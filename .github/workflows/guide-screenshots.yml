@@ -108,19 +108,33 @@ jobs:
       - name: Resolve Swift packages
         run: |
           set +e
-          # Isolated from the build so a stall here is visible. Prints, every 20 s: the
-          # resolver's last lines, folder sizes, the network connections of xcodebuild and
-          # its child processes. A watchdog stops it after 12 minutes.
+          # Isolated from the build so a stall here is visible.
+          echo "---- can this runner reach the package hosts? ----"
+          for u in https://github.com https://objects.githubusercontent.com https://ocsp.apple.com https://swscan.apple.com; do
+            curl -sS -m 15 -o /dev/null -w "  $u -> HTTP %{http_code} in %{time_total}s\n" "$u" 2>&1 | head -1
+          done
+          for r in https://github.com/mpvkit/MPVKit.git https://github.com/swhitty/SwiftDraw; do
+            S=$(date +%s); perl -e 'alarm shift; exec @ARGV' 30 git ls-remote --tags "$r" 2>&1 | tail -n 1 | cut -c1-120
+            echo "  git ls-remote $r finished in $(( $(date +%s) - S ))s"
+          done
+          export GIT_TERMINAL_PROMPT=0
+
           mkdir -p SourcePackages
           (
+            i=0
             while true; do
-              sleep 20
+              sleep 20; i=$((i+1))
               echo "[resolve $(date +%H:%M:%S)] SourcePackages: $(du -sk SourcePackages 2>/dev/null | cut -f1) KB, swiftpm cache: $(du -sk "$HOME/Library/Caches/org.swift.swiftpm" 2>/dev/null | cut -f1) KB"
-              tail -n 3 resolve.log 2>/dev/null | cut -c1-180 | sed 's/^/    last: /'
-              PID=$(pgrep -x xcodebuild | head -1)
-              if [ -n "$PID" ]; then
-                lsof -nP -i -a -p "$PID" 2>/dev/null | tail -n +2 | head -4 | cut -c1-150 | sed 's/^/    net: /'
-                ps -axo pid=,ppid=,etime=,state=,command= | awk -v p="$PID" '$2==p' | cut -c1-170 | head -4 | sed 's/^/    child: /'
+              tail -n 3 resolve.log 2>/dev/null | grep -v '^\s*$' | cut -c1-180 | sed 's/^/    last: /'
+              if [ "$i" = 9 ] || [ "$i" = 18 ]; then
+                echo "---- what is stuck? (sample $i) ----"
+                echo "user-space processes:"
+                ps -axo pid=,ppid=,etime=,state=,command= | grep -vE ' /(System|usr/libexec|usr/sbin|sbin|Library|private/var/folders)' | tail -n 22 | cut -c1-200 | sed 's/^/    /'
+                for P in $(pgrep -x xcodebuild | head -1) $(pgrep -f 'XCBBuildService|SWBBuildService' | head -2); do
+                  echo "  sample of pid $P ($(ps -p $P -o comm= 2>/dev/null)):"
+                  sample "$P" 3 -file "/tmp/sample-$P.txt" >/dev/null 2>&1
+                  grep -E 'Thread_|Call graph|\+ [0-9]+ |semaphore|mach_msg|connect|getaddrinfo|read|waitpid|flock|SecItem|Security|trust|OCSP|SCM|git|Package' "/tmp/sample-$P.txt" 2>/dev/null | head -45 | cut -c1-190 | sed 's/^/      /'
+                done
               fi
             done
           ) &
