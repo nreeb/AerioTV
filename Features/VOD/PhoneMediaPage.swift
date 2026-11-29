@@ -342,7 +342,6 @@ struct PhoneMediaPage: View {
                 }
                 .tint(.primary)
             }
-            .visibilityPriority(ToolbarItemVisibilityPriority(higherThan: .high))
         }
         ToolbarItem(placement: .topBarTrailing) {
             Menu { sortMenu() } label: { Label("Sort", systemImage: "arrow.up.arrow.down") }
