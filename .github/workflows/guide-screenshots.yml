@@ -19,6 +19,10 @@ on:
         description: "Xcode app to use, e.g. Xcode_26.2.app (empty = newest installed)"
         required: false
         default: ""
+      runner:
+        description: "Runner label (macos-15, or xcode-27 for the Xcode 27 image)"
+        required: false
+        default: "macos-15"
       swift_flags:
         description: "Extra Swift compiler flags (OTHER_SWIFT_FLAGS)"
         required: false
@@ -30,13 +34,13 @@ permissions:
 # Manual runs only. Runs with different Xcode / flag inputs go side by side; a rerun
 # with the same inputs replaces the one still in progress.
 concurrency:
-  group: guide-screenshots-${{ github.ref }}-${{ github.event.inputs.xcode }}-${{ github.event.inputs.swift_flags }}
+  group: guide-screenshots-${{ github.ref }}-${{ github.event.inputs.xcode }}-${{ github.event.inputs.runner }}-${{ github.event.inputs.swift_flags }}
   cancel-in-progress: true
 
 jobs:
   screenshots:
     name: ${{ matrix.name }}
-    runs-on: macos-15
+    runs-on: ${{ github.event.inputs.runner || 'macos-15' }}
     timeout-minutes: 75
     strategy:
       fail-fast: false
