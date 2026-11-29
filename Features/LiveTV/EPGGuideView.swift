@@ -6951,13 +6951,24 @@ struct EPGGuideView: View {
     // channel column's `zIndex(0.5)`. Any leftward overflow was
     // therefore invisible (covered by the opaque channel column),
     // which means this simplification loses no visible behaviour.
+    @KeyedAppStorage(LogoCorners.guideStyleKey) private var railGuideStyleRaw = LogoCorners.guideStyleDefault
+    @KeyedAppStorage(LogoCorners.guideColorsKey) private var railGuideColorsRaw = LogoCorners.guideColorsDefault
+    @Environment(\.colorScheme) private var railColorScheme
+    /// Channel column fill: Studio's rail layer, else the card color.
+    private var guideRailBackground: Color {
+        if let s = GuideStudioPalette.resolved(colors: railGuideColorsRaw, style: railGuideStyleRaw, isDark: railColorScheme == .dark) {
+            return Color(s.rail)
+        }
+        return Color.cardBackground
+    }
+
     private func guideRow(for channel: ChannelDisplayItem, screenWidth: CGFloat, focusTargetID: String? = nil) -> some View {
         HStack(spacing: 0) {
             // Left: fixed-width channel column. Standalone UIView;
             // no overlap with program cells.
             channelCell(for: channel)
                 .frame(width: channelColumnWidth, height: rowHeight)
-                .background(Color.cardBackground)
+                .background(guideRailBackground)
                 .overlay(alignment: .trailing) {
                     Rectangle().fill(Color.accentPrimary.opacity(0.2)).frame(width: 1)
                 }
@@ -9296,6 +9307,30 @@ private struct GuideProgramButton: View {
     /// Settings > Live TV > Guide Style ("classic" | "broadcast").
     @KeyedAppStorage(LogoCorners.guideStyleKey) private var guideStyleRaw = LogoCorners.guideStyleDefault
     private var guideStyle: GuideStyle { GuideStyle(stored: guideStyleRaw) }
+    /// Settings > Live TV > Guide Colors ("auto" | "theme" | "studio").
+    @KeyedAppStorage(LogoCorners.guideColorsKey) private var guideColorsRaw = LogoCorners.guideColorsDefault
+    @Environment(\.colorScheme) private var cellColorScheme
+    /// The Studio palette when it applies to this cell, else nil (app theme).
+    private var studio: GuideStudioPalette? {
+        GuideStudioPalette.resolved(colors: guideColorsRaw, style: guideStyleRaw, isDark: cellColorScheme == .dark)
+    }
+    /// Category tint wins over Studio, as it wins over the neutral fills.
+    private var hasCategoryTint: Bool {
+        categoryColorsEnabled && CategoryColor.backgroundColor(
+            rawCategory: prog.category, isLive: prog.isLive, isFocused: false) != nil
+    }
+    #if os(tvOS)
+    /// Text color on the focused cell: white normally, dark ink on Studio's
+    /// near-white focus cell (unless a category tint is in play).
+    private var focusInk: Color {
+        if let s = studio, !hasCategoryTint { return Color(s.ink) }
+        return .white
+    }
+    private func focusInkSecondary(_ whiteOpacity: Double) -> Color {
+        if let s = studio, !hasCategoryTint { return Color(s.inkSecondary) }
+        return .white.opacity(whiteOpacity)
+    }
+    #endif
     /// Cell outline: square when Rounded Program Cells is off, else
     /// `LogoCorners.guideRadius`, capped at a quarter of the shorter side so
     /// a one-minute sliver never turns into a pill. Broadcast style always
@@ -9420,11 +9455,11 @@ private struct GuideProgramButton: View {
                 if canReplayNow {
                     Image(systemName: "clock.arrow.circlepath")
                         .scaledFont(.system(size: 18, weight: .semibold))
-                        .foregroundColor(isFocused ? .white : .accentPrimary)
+                        .foregroundColor(isFocused ? focusInk : .accentPrimary)
                 }
                 Text(prog.title)
                     .scaledFont(.system(size: 26, weight: .semibold))
-                    .foregroundColor(isFocused ? .white : .textPrimary)
+                    .foregroundColor(isFocused ? focusInk : .textPrimary)
                     .lineLimit(1)
                 if hasReminder {
                     Image(systemName: "bell.fill")
@@ -9468,14 +9503,14 @@ private struct GuideProgramButton: View {
                 Text(sub)
                     .scaledFont(.system(size: 18))
                     .italic()
-                    .foregroundColor(isFocused ? .white.opacity(0.85) : Color.contrastText(.textSecondary))
+                    .foregroundColor(isFocused ? focusInkSecondary(0.85) : Color.contrastText(.textSecondary))
                     .lineLimit(1)
                     .layoutPriority(1)
             }
             if !prog.description.isEmpty {
                 Text(prog.description)
                     .scaledFont(.system(size: 18).subtext())
-                    .foregroundColor(isFocused ? .white.opacity(0.8) : Color.contrastText(.textSecondary))
+                    .foregroundColor(isFocused ? focusInkSecondary(0.8) : Color.contrastText(.textSecondary))
                     .lineLimit(nil)
             }
             // Time range + season/episode pill + feed badges, folded onto
@@ -9488,7 +9523,7 @@ private struct GuideProgramButton: View {
             HStack(spacing: 4) {
                 Text("\(shortTimeFormatter.string(from: prog.start)) - \(shortTimeFormatter.string(from: prog.end))")
                     .scaledFont(.system(size: 17))
-                    .foregroundColor(isFocused ? .white.opacity(0.6) : Color.contrastText(.textTertiary))
+                    .foregroundColor(isFocused ? focusInkSecondary(0.6) : Color.contrastText(.textTertiary))
                 if showEpgBadges && width >= minWidthForBadges {
                     SeasonEpisodePill(season: prog.season, episode: prog.episode, compact: true)
                     EPGFlagsRow(isLiveBroadcast: prog.isLiveBroadcast, isNew: prog.isNew,
@@ -9597,8 +9632,8 @@ private struct GuideProgramButton: View {
         .overlay {
             if isFocused {
                 ZStack {
-                    Color.white.opacity(0.20)
-                    cellShape.strokeBorder(Color.white, lineWidth: 4)
+                    if studio == nil { Color.white.opacity(0.20) }
+                    cellShape.strokeBorder(studio == nil ? Color.white : Color.accentPrimary, lineWidth: 4)
                 }
             }
         }
@@ -10312,6 +10347,7 @@ private struct GuideProgramButton: View {
         ) {
             return cat
         }
+        if let s = studio { return Color(isFocused ? s.focus : (prog.isLive ? s.airing : s.cell)) }
         if isFocused { return Color.white.opacity(0.25) }
         if prog.isLive { return Color.white.opacity(0.12) }
         return Color.white.opacity(0.05)
@@ -10330,6 +10366,7 @@ private struct GuideProgramButton: View {
         ) {
             return cat
         }
+        if let s = studio { return Color(prog.isLive ? s.airing : s.cell) }
         return prog.isLive ? Color.accentPrimary.opacity(0.25) : Color.cardBackground
     }
     #endif
@@ -11189,6 +11226,8 @@ struct GuideCanvasStyle: Equatable {
     var rounded: Bool
     /// Settings > Live TV > Guide Style is Broadcast.
     var broadcast: Bool = false
+    /// Settings > Live TV > Guide Colors resolves to the Studio palette.
+    var studio: Bool = false
     var isPhone: Bool
     var themeToken: String
 }
@@ -11217,6 +11256,8 @@ struct GuideCanvasRow: View {
     @KeyedAppStorage(epgBadgesVisibleKey) private var showEpgBadges = true
     @KeyedAppStorage(LogoCorners.guideCellsKey) private var roundedGuideCorners = LogoCorners.guideCellsDefault
     @KeyedAppStorage(LogoCorners.guideStyleKey) private var guideStyleRaw = LogoCorners.guideStyleDefault
+    @KeyedAppStorage(LogoCorners.guideColorsKey) private var guideColorsRaw = LogoCorners.guideColorsDefault
+    @Environment(\.colorScheme) private var rowColorScheme
     @AppStorage(GuideProgramInfoButton.key) private var programInfoButtonMode = GuideProgramInfoButton.defaultValue
     /// Settings > Live TV > Program Info Button > Guide View.
     @AppStorage(GuideProgramInfoButton.guideViewKey) private var programInfoInGuide = true
@@ -11257,6 +11298,7 @@ struct GuideCanvasRow: View {
             showBadges: showEpgBadges, hiddenBadges: hiddenEpgBadgesRaw,
             categoryColors: categoryColorsEnabled, rounded: roundedGuideCorners,
             broadcast: GuideStyle(stored: guideStyleRaw) == .broadcast,
+            studio: GuideStudioPalette.active(colors: guideColorsRaw, style: guideStyleRaw, isDark: rowColorScheme == .dark),
             isPhone: UIDevice.current.userInterfaceIdiom == .phone,
             themeToken: "\(theme.selectedTheme)|\(theme.appearanceMode)|\(theme.useCustomAccent)|\(theme.customAccentHex)|\(theme.customThemeHex)|\(theme.textContrast)|\(theme.trueBlack)")
     }
@@ -11495,8 +11537,8 @@ private struct GuideCanvasPalette {
     let accent: CGColor
     let border: CGColor
     let record: CGColor
-    let liveFill: CGColor
-    let cardFill: CGColor
+    var liveFill: CGColor
+    var cardFill: CGColor
     let infoImage: CGImage?
     var categoryFills: [String: CGColor] = [:]
 
@@ -11611,7 +11653,18 @@ final class GuideCanvasRowView: UIView, GuideHScrollListener, UIContextMenuInter
         self.rowHeight = rowHeight
         self.viewportWidth = viewportWidth
         self.style = style
-        if styleChanged || palette == nil { palette = GuideCanvasPalette(traits: traitCollection) }
+        if styleChanged || palette == nil {
+            var fresh = GuideCanvasPalette(traits: traitCollection)
+            if style.studio {
+                // Studio: lifted cell and airing layers derived from the theme.
+                let studio = GuideStudioPalette.make(
+                    background: UIColor(Color.appBackground).resolvedColor(with: traitCollection),
+                    accent: UIColor(Color.accentPrimary).resolvedColor(with: traitCollection))
+                fresh.cardFill = studio.cell.cgColor
+                fresh.liveFill = studio.airing.cgColor
+            }
+            palette = fresh
+        }
 
         CATransaction.begin()
         CATransaction.setDisableActions(true)
