@@ -5779,7 +5779,9 @@ struct EPGGuideView: View {
 
     // Layout constants
     #if os(tvOS)
-    private let channelColumnWidth: CGFloat = 240
+    /// Broadcast widens the Apple TV channel column (300 vs 240 pt) for a bigger logo
+    /// and full channel names; the time grid gives up the difference.
+    private var channelColumnWidth: CGFloat { GuideStyle(stored: railGuideStyleRaw) == .broadcast ? 300 : 240 }
     /// Channel Preview layout (Logan 2026-09-05): a banner above the grid
     /// shows the focused programme, and the cells keep only the title and
     /// the LIVE / NEW / REPEAT tags, so rows are shorter.
