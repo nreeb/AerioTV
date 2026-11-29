@@ -108,8 +108,9 @@ jobs:
       - name: Build
         run: |
           set +e
-          # Default: report slow type-checks as warnings so the log shows where time goes.
-          FLAGS="${SWIFT_FLAGS:--Xfrontend -warn-long-expression-type-checking=3000 -Xfrontend -warn-long-function-bodies=10000}"
+          # No extra flags by default: Xcode 26.3 gives up on a too-complex expression in
+          # minutes (a short fix loop), while raised limits let the compiler grind for ever.
+          FLAGS="$SWIFT_FLAGS"
           xcodebuild \
             -workspace Aerio.xcworkspace -scheme "${{ matrix.scheme }}" \
             -configuration Debug -sdk ${{ matrix.sdk }} \

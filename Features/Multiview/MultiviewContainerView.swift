@@ -377,7 +377,10 @@ struct MultiviewContainerView: View {
         let unifiedPath = PlaybackFeatureFlags.useUnifiedPlayback
         let isSoleTile = unifiedPath && store.tiles.count == 1
 
-        ZStack {
+        // CI build note (ci/guide-screenshots branch only): the original single modifier
+        // chain made Xcode 26.x give up ("unable to type-check this expression in reasonable
+        // time"). The same modifiers, in the same order, now run in five short stages.
+        let base = ZStack {
             Color.black.ignoresSafeArea()
 
             VStack(spacing: 0) {
@@ -776,6 +779,14 @@ struct MultiviewContainerView: View {
 
         }
         .environmentObject(chromeState)
+        containerStage5(containerStage4(containerStage3(containerStage2(containerStage1(base)))))
+    }
+
+    private var unifiedPath: Bool { PlaybackFeatureFlags.useUnifiedPlayback }
+    private var isSoleTile: Bool { unifiedPath && store.tiles.count == 1 }
+
+    private func containerStage1<V: View>(_ view: V) -> some View {
+        view
         // NOTE: intentionally NO `onAppear { chromeState.reportInteraction() }`.
         // Under the new UX the container mounts with chrome hidden
         // (see `MultiviewChromeState.isVisible = false`). The user
@@ -1014,6 +1025,10 @@ struct MultiviewContainerView: View {
             }
         }
         #endif
+    }
+
+    private func containerStage2<V: View>(_ view: V) -> some View {
+        view
         #if os(iOS)
         // iPad/iPhone: any tap anywhere in multiview reveals chrome +
         // resets the 5s fade timer. `.simultaneousGesture` so it
@@ -1228,6 +1243,10 @@ struct MultiviewContainerView: View {
             }
         }
         #endif
+    }
+
+    private func containerStage3<V: View>(_ view: V) -> some View {
+        view
         .onChange(of: showAddSheet) { _, presenting in
             // Flip `isPickerPresented` whenever the add-sheet opens
             // or closes. Every tile's `MultiviewTileView.shouldPause`
@@ -1326,6 +1345,10 @@ struct MultiviewContainerView: View {
             }
         }
         #endif
+    }
+
+    private func containerStage4<V: View>(_ view: V) -> some View {
+        view
         #if os(iOS)
         .sheet(isPresented: $showAddSheet) {
             // The real channel picker: Favorites / Recent / All
@@ -1416,6 +1439,10 @@ struct MultiviewContainerView: View {
         // raises a store flag. Small delay lets the system menu finish
         // dismissing before the sheet presents.
         .modifier(AddSheetRequestBridge(store: store, showAddSheet: $showAddSheet))
+    }
+
+    private func containerStage5<V: View>(_ view: V) -> some View {
+        view
         #if os(tvOS)
         // Per-tile Switch Stream as a NATIVE dialog (Logan 2026-08-28:
         // the custom picker was a visual break in the tile flow). The
