@@ -63,9 +63,16 @@ jobs:
     steps:
       - name: Check out (plain git, no actions)
         run: |
-          git clone --depth 1 --branch "$GITHUB_REF_NAME" \
-            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          # The token goes in an HTTP header, NOT in the URL. A token in the URL makes
+          # git's macOS credential helper save it to the keychain with an access rule that
+          # blocks other programs; SwiftPM then hangs forever reading it (no screen to
+          # click the permission prompt). The header form stores nothing.
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64)
+          git -c credential.helper= -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" \
+            clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
           git log --oneline -1
+          # Belt and braces: nothing for github.com in the keychain.
+          while security delete-internet-password -s github.com >/dev/null 2>&1; do :; done
 
       - name: Pick Xcode
         run: |
@@ -244,7 +251,9 @@ jobs:
             git config user.email "guide-screenshots@users.noreply.github.com"
             git add .
             git commit -q -m "Guide screenshots: ${{ matrix.name }} from ${GITHUB_SHA::7} (run ${GITHUB_RUN_ID})"
-            git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "shots:ci-screenshots-${{ matrix.platform }}"
+            AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64)
+            git -c credential.helper= -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" \
+              push -f "https://github.com/${GITHUB_REPOSITORY}.git" "shots:ci-screenshots-${{ matrix.platform }}"
           else
             echo "No screenshots to publish."
           fi
