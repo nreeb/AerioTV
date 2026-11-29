@@ -236,6 +236,9 @@ struct LiveTVSettingsView: View {
                     footer: "Classic is the flat guide grid. Broadcast is a clean TV-listings look: soft rounded cells with thin gaps, and the program airing now lit a little brighter.",
                     icon: "tv"
                 )
+                .onChange(of: guideStyleRaw) { _, newStyle in
+                    GuideStyle.adoptDefaultTheme(for: newStyle)
+                }
                 .listRowBackground(Color.cardBackground)
                 SettingsChoicePicker(
                     "Guide Colors",
@@ -694,6 +697,9 @@ struct LiveTVSettingsView: View {
                     footer: "Classic is the flat guide grid. Broadcast is a clean TV-listings look: soft rounded cells with thin gaps, and the program airing now lit a little brighter.",
                     icon: "tv"
                 )
+                .onChange(of: guideStyleRaw) { _, newStyle in
+                    GuideStyle.adoptDefaultTheme(for: newStyle)
+                }
                 SettingsChoicePicker(
                     "Guide Colors",
                     options: [
