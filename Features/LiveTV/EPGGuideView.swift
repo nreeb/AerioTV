@@ -5781,7 +5781,7 @@ struct EPGGuideView: View {
     #if os(tvOS)
     /// Broadcast widens the Apple TV channel column (300 vs 240 pt) for a bigger logo
     /// and full channel names; the time grid gives up the difference.
-    private var channelColumnWidth: CGFloat { GuideStyle(stored: railGuideStyleRaw) == .broadcast ? 300 : 240 }
+    private var channelColumnWidth: CGFloat { GuideStyle(stored: railGuideStyleRaw) == .broadcast ? 340 : 240 }
     /// Channel Preview layout (Logan 2026-09-05): a banner above the grid
     /// shows the focused programme, and the cells keep only the title and
     /// the LIVE / NEW / REPEAT tags, so rows are shorter.
@@ -9087,16 +9087,15 @@ private struct GuideChannelButton: View {
     /// logo over name) that does not fit the shorter Broadcast rows.
     private var broadcastChannelLabel: some View {
         let logoHeight = max(0, rowHeight - LogoMetrics.inset * 2)
-        let logoWidth: CGFloat = 72
-        return HStack(spacing: 12) {
+        let logoWidth: CGFloat = 60
+        return HStack(spacing: 10) {
             if showChannelNumbers {
                 Text(channel.number)
-                    .font(.system(size: 22, weight: .semibold, design: .rounded))
+                    .font(.system(size: 21, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .foregroundColor(.white.opacity(0.55))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .frame(width: 44, alignment: .trailing)
+                    .frame(width: 38, alignment: .trailing)
             }
             ChannelBadge(logoURL: channel.logoURL,
                          number: channel.number,
@@ -9117,10 +9116,10 @@ private struct GuideChannelButton: View {
                 .frame(width: logoWidth, height: logoHeight)
             if showChannelNames {
                 Text(channel.name)
-                    .font(.system(size: 24, weight: .medium))
+                    .font(.system(size: 21, weight: .medium))
                     .foregroundColor(.white)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    .truncationMode(.tail)
             }
             Spacer(minLength: 0)
             if favoritesStore.isFavorite(channel.id) {
