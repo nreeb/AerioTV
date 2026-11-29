@@ -116,8 +116,11 @@ jobs:
             -configuration Debug -sdk ${{ matrix.sdk }} \
             -destination "platform=${{ matrix.runtime }} Simulator,id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
-            OTHER_SWIFT_FLAGS="\$(inherited) $FLAGS" build > build.log 2>&1
-          STATUS=$?
+            OTHER_SWIFT_FLAGS="\$(inherited) $FLAGS" build 2>&1 \
+            | tee build.log \
+            | grep --line-buffered -E "error:|BUILD (SUCCEEDED|FAILED)|SwiftCompile normal|Ld |CompileC " \
+            | cut -c1-170
+          STATUS=${PIPESTATUS[0]}
           echo "xcodebuild exit status: $STATUS"
           echo "---- slowest type-checks (ms) ----"
           grep -E "took [0-9]+ms to type-check" build.log | sed 's|^.*/work/[^/]*/[^/]*/||' | sort -u | head -25
