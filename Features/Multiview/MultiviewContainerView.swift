@@ -3315,28 +3315,9 @@ struct HalfFoldGeometry: Equatable {
     /// shape counts too. nil for anything else (flat, closed, a vertical
     /// fold, the camera).
     static func from(_ proxy: GeometryProxy) -> HalfFoldGeometry? {
-        guard #available(iOS 27.1, *) else { return nil }
-        let size = proxy.size
-        guard size.width > 0, size.height > 0 else { return nil }
-        let division = proxy.reservedRegions(kind: .division, options: .includeInactive)
-        let occlusion = proxy.reservedRegions(kind: .occlusion, options: .includeInactive)
-        // Logged once per change so the system's fold shape is on record.
-        func describe(_ rs: [ReservedRegion]) -> String {
-            rs.map { "\(Int($0.frame.minX)),\(Int($0.frame.minY)) \(Int($0.frame.width))x\(Int($0.frame.height))\($0.isActive ? "" : " inactive")" }
-                .joined(separator: "; ")
-        }
-        let signature = "division [\(describe(division))] occlusion [\(describe(occlusion))] in \(Int(size.width))x\(Int(size.height))"
-        if signature != lastRegionSignature {
-            lastRegionSignature = signature
-            debugLog("[HALFFOLD] reserved regions: \(signature)")
-        }
-        for region in division + occlusion where region.isActive {
-            let f = region.frame
-            if f.width >= size.width * 0.8, f.height < size.height * 0.3,
-               f.minY > size.height * 0.2, f.maxY < size.height * 0.8 {
-                return HalfFoldGeometry(foldTop: f.minY, foldBottom: f.maxY, height: size.height)
-            }
-        }
+        // CI screenshot build: the iOS 27 reservedRegions API is not in the
+        // runner's SDK, so the fold geometry is compiled out here.
+        _ = proxy
         return nil
     }
 }

@@ -630,7 +630,12 @@ struct ChannelListView: View {
                                          favorites: favoritesStore, collections: collectionsStore,
                                          guide: GuideStore.shared)
         LiveTVStack {
-            mainContent
+            channelListStage4(channelListStage3(channelListStage2(channelListStage1(mainContent))))
+        }
+    }
+
+    private func channelListStage1<V: View>(_ view: V) -> some View {
+        view
                 #if os(tvOS)
                 .overlay(alignment: .bottom) {
                     if let msg = defaultGroupToast {
@@ -770,6 +775,10 @@ struct ChannelListView: View {
                     }
                     #endif
                 }
+    }
+
+    private func channelListStage2<V: View>(_ view: V) -> some View {
+        view
                 #if os(iOS)
                 // v1.6.13.x: iPhone keeps the classic always-visible
                 // nav-bar drawer search field (collapsing under
@@ -847,6 +856,10 @@ struct ChannelListView: View {
                 }
                 #endif
 
+    }
+
+    private func channelListStage3<V: View>(_ view: V) -> some View {
+        view
                 // Sync filtered list whenever the store delivers new data.
                 .onChange(of: channelStore.channels) { _, items in
                     // A group selected under the previous playlist may not exist
@@ -1014,6 +1027,10 @@ struct ChannelListView: View {
                     showGuideView = resolvedGuideDefault(hasEPG: hasEPG)
                 }
                 #endif
+    }
+
+    private func channelListStage4<V: View>(_ view: V) -> some View {
+        view
                 .onReceive(NotificationCenter.default.publisher(for: .syncManagerDidApplyPreferences)) { _ in
                     ManageGroupsSheet.seedRecentlyWatchedHidden(storageKey: hiddenGroupsKey)
                     hiddenGroups = HiddenGroupsStore.load(forKey: hiddenGroupsKey)
@@ -1047,8 +1064,8 @@ struct ChannelListView: View {
                         debugLog("📺 EPG prefetch: cancelled, playback started")
                     }
                 }
-        }
     }
+
 
     // MARK: - Main Content
 
@@ -5466,7 +5483,6 @@ struct ChannelRow: View {
     /// Replayable entries (inside the channel's archive window) carry the
     /// rewind badge and tap straight into catch-up playback; the rest are
     /// dimmed reference rows.
-    @ViewBuilder
     /// Program Info for one schedule entry (expanded row).
     private func presentProgramInfo(for entry: EPGEntry) {
         let start = entry.startTime ?? Date()
