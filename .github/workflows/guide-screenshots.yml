@@ -99,14 +99,18 @@ jobs:
           data = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))
           want_rt = "${{ matrix.runtime }}"
           want = "${{ matrix.device }}"
+          import re
           best = None
-          for runtime, devices in data["devices"].items():
+          fallback = None
+          for runtime, devices in sorted(data["devices"].items()):
               if want_rt not in runtime:
                   continue
               for d in devices:
                   if d["name"].startswith(want):
                       best = d["udid"]
-          print(best or "")
+                  elif want.startswith("iPhone") and re.match(r"^iPhone \d+ Pro$", d["name"]):
+                      fallback = d["udid"]
+          print(best or fallback or "")
           PY
           )
           if [ -z "$UDID" ]; then
