@@ -111,7 +111,25 @@ jobs:
           # No extra flags by default: Xcode 26.3 gives up on a too-complex expression in
           # minutes (a short fix loop), while raised limits let the compiler grind for ever.
           FLAGS="$SWIFT_FLAGS"
-          xcodebuild \
+
+          # xcodebuild holds its output in a buffer when piped and prints it only at the
+          # end, so a long build looks silent. Report progress from the running processes
+          # instead: compiled object files, and the source files the compiler has been on
+          # the longest (elapsed time first).
+          (
+            while true; do
+              sleep 60
+              echo "[progress $(date +%H:%M:%S)] object files so far: $(find build -name '*.o' 2>/dev/null | wc -l | tr -d ' ')"
+              ps -axo etime=,args= | grep '[s]wift-frontend' \
+                | sed -E 's/^ *([0-9:.-]+) .*primary-file ([^ ]+).*/\1 \2/' \
+                | sed 's|/Users/runner/work/[^/]*/[^/]*/||' \
+                | grep -E '^[0-9:.-]+ ' | sort -r | head -6 | sed 's/^/    compiling for /'
+            done
+          ) &
+          PROGRESS_PID=$!
+
+          # A pseudo-terminal makes xcodebuild print line by line.
+          script -q /dev/null xcodebuild \
             -workspace Aerio.xcworkspace -scheme "${{ matrix.scheme }}" \
             -configuration Debug -sdk ${{ matrix.sdk }} \
             -destination "platform=${{ matrix.runtime }} Simulator,id=${{ steps.sim.outputs.udid }}" \
@@ -120,10 +138,9 @@ jobs:
             | tee build.log \
             | grep --line-buffered -E "error:|BUILD (SUCCEEDED|FAILED)|SwiftCompile normal|Ld |CompileC " \
             | cut -c1-170
-          STATUS=${PIPESTATUS[0]}
-          echo "xcodebuild exit status: $STATUS"
-          echo "---- slowest type-checks (ms) ----"
-          grep -E "took [0-9]+ms to type-check" build.log | sed 's|^.*/work/[^/]*/[^/]*/||' | sort -u | head -25
+          kill $PROGRESS_PID 2>/dev/null
+          if grep -q "BUILD SUCCEEDED" build.log; then STATUS=0; else STATUS=1; fi
+          echo "build status: $STATUS"
           echo "---- distinct compiler errors ----"
           grep -E "error:" build.log | sed 's|^.*/work/[^/]*/[^/]*/||' | sort -u | head -40
           tail -n 15 build.log
