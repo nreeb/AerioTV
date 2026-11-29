@@ -1,0 +1,147 @@
+name: Guide screenshots
+
+# Builds the Debug app for the iOS and tvOS simulators, serves a fake playlist and
+# guide from the runner, launches the app on each simulator in the Classic and
+# Broadcast guide styles, and uploads a screenshot of each as an artifact.
+# Nothing here ships: the test playlist hook only exists in Debug builds.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "Features/LiveTV/**"
+      - "Design/**"
+      - "App/AerioApp.swift"
+      - "Scripts/ci/**"
+      - ".github/workflows/guide-screenshots.yml"
+
+concurrency:
+  group: guide-screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    name: ${{ matrix.name }}
+    runs-on: macos-15
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: iPhone
+            platform: ios
+            scheme: Aerio_iOS
+            sdk: iphonesimulator
+            runtime: iOS
+            device: iPhone 16 Pro
+            wait: 45
+          - name: Apple TV
+            platform: tvos
+            scheme: Aerio_tvOS
+            sdk: appletvsimulator
+            runtime: tvOS
+            device: Apple TV 4K
+            wait: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pick Xcode
+        run: |
+          ls -d /Applications/Xcode*.app | sort -V
+          NEWEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST/Contents/Developer"; fi
+          xcodebuild -version
+
+      - name: Cache CocoaPods
+        uses: actions/cache@v4
+        with:
+          path: Pods
+          key: pods-${{ runner.os }}-${{ hashFiles('Podfile.lock') }}
+
+      - name: Install pods
+        run: pod install
+
+      - name: Find the simulator
+        id: sim
+        run: |
+          xcrun simctl list runtimes
+          UDID=$(python3 - <<'PY'
+          import json, subprocess, os
+          data = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))
+          want_rt = "${{ matrix.runtime }}"
+          want = "${{ matrix.device }}"
+          best = None
+          for runtime, devices in data["devices"].items():
+              if want_rt not in runtime:
+                  continue
+              for d in devices:
+                  if d["name"].startswith(want):
+                      best = d["udid"]
+          print(best or "")
+          PY
+          )
+          if [ -z "$UDID" ]; then
+            echo "No ${{ matrix.device }} simulator found; available devices:"
+            xcrun simctl list devices available
+            exit 1
+          fi
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -workspace Aerio.xcworkspace -scheme "${{ matrix.scheme }}" \
+            -configuration Debug -sdk ${{ matrix.sdk }} \
+            -destination "platform=${{ matrix.runtime }} Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | tail -n 40
+
+      - name: Serve the fake playlist and guide
+        run: |
+          python3 Scripts/ci/make-guide-fixtures.py fixtures http://127.0.0.1:8080
+          (cd fixtures && nohup python3 -m http.server 8080 > ../server.log 2>&1 &)
+          sleep 2
+          curl -fsS http://127.0.0.1:8080/test.m3u | head -3
+
+      - name: Boot the simulator and install the app
+        id: app
+        run: |
+          UDID=${{ steps.sim.outputs.udid }}
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          APP=$(find build/Build/Products -maxdepth 2 -name "*.app" ! -name "*TopShelf*" | head -1)
+          echo "app: $APP"
+          BID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
+          echo "bundle id: $BID"
+          xcrun simctl install "$UDID" "$APP"
+          echo "bid=$BID" >> "$GITHUB_OUTPUT"
+
+      - name: Screenshots
+        run: |
+          UDID=${{ steps.sim.outputs.udid }}
+          BID=${{ steps.app.outputs.bid }}
+          mkdir -p shots
+          shoot() {
+            STYLE=$1; THEME=$2; shift 2
+            xcrun simctl terminate "$UDID" "$BID" 2>/dev/null || true
+            xcrun simctl launch "$UDID" "$BID" \
+              -uiTestM3U http://127.0.0.1:8080/test.m3u \
+              -uiTestEPG http://127.0.0.1:8080/test.xml \
+              -guide.style "$STYLE" -selectedTheme "$THEME" -defaultLiveTVView guide "$@"
+            sleep ${{ matrix.wait }}
+            xcrun simctl io "$UDID" screenshot "shots/${{ matrix.platform }}-$STYLE.png"
+          }
+          shoot classic aerio
+          shoot broadcast primetime
+          ls -la shots
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: guide-${{ matrix.platform }}
+          path: |
+            shots/*.png
+            build.log
+            server.log
+          if-no-files-found: warn

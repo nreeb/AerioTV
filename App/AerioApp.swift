@@ -563,6 +563,11 @@ struct AerioApp: App {
             // window above every alert and sheet (LaunchLockWindow).
             ProfileManager.shared.armLaunchGate()
             LaunchLockWindow.shared.install()
+            #if DEBUG
+            // CI guide screenshots: seeds a test playlist when launched with
+            // `-uiTestM3U <url>`. Compiled out of Release builds.
+            UITestFixture.seedIfRequested(container: self.sharedModelContainer)
+            #endif
         } catch {
             fatalError("Could not initialize ModelContainer: \(error)")
         }
@@ -2529,3 +2534,31 @@ enum RewindExitSweep {
         RewindDiskGovernor.shared.purgeAllForExit(reason: reason)
     }
 }
+
+#if DEBUG
+/// CI guide-screenshot support. DEBUG builds only (never in a Release build).
+/// Launch with `-uiTestM3U <m3u url>` and optionally `-uiTestEPG <xmltv url>` and
+/// the app starts with that one M3U playlist already added, so a simulator run can
+/// show the guide without driving the onboarding screens.
+enum UITestFixture {
+    private static func argument(_ name: String) -> String? {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: name), i + 1 < args.count else { return nil }
+        return args[i + 1]
+    }
+
+    static func seedIfRequested(container: ModelContainer) {
+        guard let m3u = argument("-uiTestM3U") else { return }
+        let context = ModelContext(container)
+        let existing = (try? context.fetch(FetchDescriptor<ServerConnection>())) ?? []
+        if existing.contains(where: { $0.baseURL == m3u }) { return }
+        for s in existing { s.isActive = false }
+        let server = ServerConnection(name: "Test Guide", type: .m3uPlaylist, baseURL: m3u,
+                                      epgURL: argument("-uiTestEPG") ?? "", isActive: true)
+        server.isVerified = true
+        server.lastConnected = Date()
+        context.insert(server)
+        try? context.save()
+    }
+}
+#endif
