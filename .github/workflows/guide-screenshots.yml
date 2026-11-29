@@ -118,12 +118,16 @@ jobs:
           # the longest (elapsed time first).
           (
             while true; do
-              sleep 60
-              echo "[progress $(date +%H:%M:%S)] object files so far: $(find build -name '*.o' 2>/dev/null | wc -l | tr -d ' ')"
-              ps -axo etime=,args= | grep '[s]wift-frontend' \
-                | sed -E 's/^ *([0-9:.-]+) .*primary-file ([^ ]+).*/\1 \2/' \
-                | sed 's|/Users/runner/work/[^/]*/[^/]*/||' \
-                | grep -E '^[0-9:.-]+ ' | sort -r | head -6 | sed 's/^/    compiling for /'
+              sleep 30
+              echo "[progress $(date +%H:%M:%S)] object files: $(find build -name '*.o' 2>/dev/null | wc -l | tr -d ' ')  build dir: $(du -sk build 2>/dev/null | cut -f1) KB"
+              echo "    xcodebuild's last lines:"
+              tail -n 4 build.log 2>/dev/null | cut -c1-190 | sed 's/^/        /'
+              echo "    busiest processes (cpu%, elapsed, command):"
+              ps -Ao pcpu=,etime=,args= -r | head -6 | cut -c1-190 | sed 's/^/        /'
+              echo "    compiler processes:"
+              ps -axo etime=,args= | grep '[s]wift-frontend' | sed -E 's/^ *([0-9:.-]+) .*primary-file ([^ ]+).*/\1 \2/' | sed 's|/Users/runner/work/[^/]*/[^/]*/||' | cut -c1-160 | sort -r | head -4 | sed 's/^/        /'
+              echo "    network/package activity:"
+              ps -axo etime=,args= | grep -E '[g]it |[c]url|[s]wift-package|[s]wift-build|[S]WBBuildService|[X]CBBuildService' | cut -c1-170 | head -5 | sed 's/^/        /'
             done
           ) &
           PROGRESS_PID=$!
