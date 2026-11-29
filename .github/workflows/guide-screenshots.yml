@@ -105,6 +105,34 @@ jobs:
           fi
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
 
+      - name: Resolve Swift packages
+        run: |
+          set +e
+          # Isolated from the build so a stall here is visible. Prints, every 20 s: the
+          # resolver's last lines, folder sizes, the network connections of xcodebuild and
+          # its child processes. A watchdog stops it after 12 minutes.
+          mkdir -p SourcePackages
+          (
+            while true; do
+              sleep 20
+              echo "[resolve $(date +%H:%M:%S)] SourcePackages: $(du -sk SourcePackages 2>/dev/null | cut -f1) KB, swiftpm cache: $(du -sk "$HOME/Library/Caches/org.swift.swiftpm" 2>/dev/null | cut -f1) KB"
+              tail -n 3 resolve.log 2>/dev/null | cut -c1-180 | sed 's/^/    last: /'
+              PID=$(pgrep -x xcodebuild | head -1)
+              if [ -n "$PID" ]; then
+                lsof -nP -i -a -p "$PID" 2>/dev/null | tail -n +2 | head -4 | cut -c1-150 | sed 's/^/    net: /'
+                ps -axo pid=,ppid=,etime=,state=,command= | awk -v p="$PID" '$2==p' | cut -c1-170 | head -4 | sed 's/^/    child: /'
+              fi
+            done
+          ) &
+          LOOP=$!
+          perl -e 'alarm shift; exec @ARGV' 720 script -q /dev/null xcodebuild -resolvePackageDependencies \
+            -workspace Aerio.xcworkspace -scheme "${{ matrix.scheme }}" \
+            -clonedSourcePackagesDirPath SourcePackages \
+            -skipPackagePluginValidation -skipMacroValidation 2>&1 | tee resolve.log | cut -c1-180
+          echo "resolve exit status: ${PIPESTATUS[0]}"
+          kill $LOOP 2>/dev/null
+          ls -la SourcePackages SourcePackages/checkouts 2>/dev/null | head -20
+
       - name: Build
         run: |
           set +e
@@ -138,6 +166,8 @@ jobs:
             -configuration Debug -sdk ${{ matrix.sdk }} \
             -destination "platform=${{ matrix.runtime }} Simulator,id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            -clonedSourcePackagesDirPath SourcePackages -disableAutomaticPackageResolution \
+            -skipPackagePluginValidation -skipMacroValidation \
             OTHER_SWIFT_FLAGS="\$(inherited) $FLAGS" build 2>&1 \
             | tee build.log \
             | grep --line-buffered -E "error:|BUILD (SUCCEEDED|FAILED)|SwiftCompile normal|Ld |CompileC " \
