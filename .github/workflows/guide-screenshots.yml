@@ -23,15 +23,14 @@ on:
         description: "Extra Swift compiler flags (OTHER_SWIFT_FLAGS)"
         required: false
         default: ""
-  push:
-    branches:
-      - ci/guide-screenshots
 
 permissions:
   contents: write
 
+# Manual runs only. Runs with different Xcode / flag inputs go side by side; a rerun
+# with the same inputs replaces the one still in progress.
 concurrency:
-  group: guide-screenshots-${{ github.ref }}
+  group: guide-screenshots-${{ github.ref }}-${{ github.event.inputs.xcode }}-${{ github.event.inputs.swift_flags }}
   cancel-in-progress: true
 
 jobs:
