@@ -1130,7 +1130,11 @@ enum GuideStyle: String, CaseIterable {
     /// Corner radius of a program cell in this style, before the
     /// `LogoCorners.maxRadiusFraction` cap. Classic defers to the Rounded
     /// Program Cells toggle, so it returns nil.
+    #if os(tvOS)
+    var cellRadius: CGFloat? { self == .broadcast ? 16 : nil }
+    #else
     var cellRadius: CGFloat? { self == .broadcast ? 10 : nil }
+    #endif
     /// Gap kept around each cell, in points.
     var cellGap: CGFloat { self == .broadcast ? 2 : 0 }
 
