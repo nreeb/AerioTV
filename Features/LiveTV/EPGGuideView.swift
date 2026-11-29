@@ -9584,15 +9584,6 @@ private struct GuideProgramButton: View {
         // Program Cells is on (GH #87).
         .frame(width: width, height: rowHeight, alignment: .topLeading)
         .background(cellBackground, in: cellShape)
-        // Broadcast: a hairline rim on every cell, and an accent rim on the
-        // airing one, so "on now" reads at a glance.
-        .overlay {
-            if guideStyle == .broadcast {
-                cellShape.strokeBorder(
-                    prog.isLive ? Color.accentPrimary.opacity(0.75) : Color.white.opacity(0.10),
-                    lineWidth: prog.isLive ? 1.5 : 0.5)
-            }
-        }
         #if os(tvOS)
         // The focus highlight is the brighter cellBackground, but on
         // category-tinted (and live) cells that is only a same-hue opacity
@@ -11748,10 +11739,7 @@ final class GuideCanvasRowView: UIView, GuideHScrollListener, UIContextMenuInter
         if style.broadcast, let radius = GuideStyle.broadcast.cellRadius {
             cell.container.cornerRadius = max(0, min(radius, min(m.width, rowHeight) * LogoCorners.maxRadiusFraction))
             cell.container.cornerCurve = .continuous
-            cell.container.borderWidth = m.isLive ? 1.5 : 0.5
-            cell.container.borderColor = (m.isLive
-                ? UIColor(Color.accentPrimary).withAlphaComponent(0.75)
-                : UIColor.white.withAlphaComponent(0.10)).resolvedColor(with: traitCollection).cgColor
+            cell.container.borderWidth = 0
         } else {
             cell.container.cornerRadius = style.rounded
                 ? max(0, min(LogoCorners.guideRadius, min(m.width, rowHeight) * LogoCorners.maxRadiusFraction))

@@ -1116,8 +1116,8 @@ final class KeyedDefaultsHub {
 
 /// Settings > Live TV > Guide Style: the look of the guide grid. `classic`
 /// is the original flat grid (default, unchanged); `broadcast` is the
-/// traditional TV-listings look: rounded, gapped cells with a rim, and an
-/// accent-lit "on now" cell. Unknown stored values fall back to `classic`.
+/// clean TV-listings look: flat, rounded, thinly gapped cells with no gloss or
+/// outlines. Unknown stored values fall back to `classic`.
 enum GuideStyle: String, CaseIterable {
     case classic
     case broadcast
@@ -1127,7 +1127,7 @@ enum GuideStyle: String, CaseIterable {
     /// Corner radius of a program cell in this style, before the
     /// `LogoCorners.maxRadiusFraction` cap. Classic defers to the Rounded
     /// Program Cells toggle, so it returns nil.
-    var cellRadius: CGFloat? { self == .broadcast ? 12 : nil }
+    var cellRadius: CGFloat? { self == .broadcast ? 10 : nil }
     /// Gap kept around each cell, in points.
     var cellGap: CGFloat { self == .broadcast ? 2 : 0 }
 }

@@ -232,7 +232,7 @@ struct LiveTVSettingsView: View {
                         SettingsChoice(GuideStyle.broadcast.rawValue, "Broadcast", icon: "rectangle.roundedtop")
                     ],
                     selection: $guideStyleRaw,
-                    footer: "Classic is the flat guide grid. Broadcast is a traditional TV-listings look: rounded cells with gaps, a soft rim, and the program airing now lit in your accent color.",
+                    footer: "Classic is the flat guide grid. Broadcast is a clean TV-listings look: soft rounded cells with thin gaps, and the program airing now lit a little brighter.",
                     icon: "tv"
                 )
                 .listRowBackground(Color.cardBackground)
@@ -678,7 +678,7 @@ struct LiveTVSettingsView: View {
                         SettingsChoice(GuideStyle.broadcast.rawValue, "Broadcast", icon: "rectangle.roundedtop")
                     ],
                     selection: $guideStyleRaw,
-                    footer: "Classic is the flat guide grid. Broadcast is a traditional TV-listings look: rounded cells with gaps, a soft rim, and the program airing now lit in your accent color.",
+                    footer: "Classic is the flat guide grid. Broadcast is a clean TV-listings look: soft rounded cells with thin gaps, and the program airing now lit a little brighter.",
                     icon: "tv"
                 )
                 TVSettingsToggleRow(
