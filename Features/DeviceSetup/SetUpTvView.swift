@@ -692,14 +692,25 @@ struct SetupHandoffRoot: ViewModifier {
     /// is landing: the profile that will be active is not settled yet.
     private var linkHeld: Bool { SetupGate.isLocked || profiles.switching }
 
+    // CI build note (ci/guide-screenshots branch only): the original single chain of
+    // eleven modifiers made Xcode 26.x give up ("unable to type-check this expression
+    // in reasonable time"). Same modifiers, same order, in four short steps.
     func body(content: Content) -> some View {
-        content
+        presentations(openLink(roleObservers(stateObservers(content))))
+    }
+
+    private func stateObservers<V: View>(_ view: V) -> some View {
+        view
             .onChange(of: scenePhase, initial: true) { _, phase in center.setForeground(phase == .active) }
             .onChange(of: servers.first(where: \.isActive)?.id, initial: true) { _, _ in
                 center.canOffer = SetupGate.canSetUpTv(servers.first(where: \.isActive))
             }
             // Fix Login's card rule reads every playlist here (FixLogin.matchPlaylist).
             .onChange(of: serverIDs, initial: true) { _, _ in center.playlists = servers }
+    }
+
+    private func roleObservers<V: View>(_ view: V) -> some View {
+        view
             // Admin or default profile only: a switch to a Child profile hides the offer.
             .onChange(of: profiles.activeRoleNow) { _, _ in
                 center.canOffer = SetupGate.canSetUpTv(servers.first(where: \.isActive))
@@ -707,6 +718,13 @@ struct SetupHandoffRoot: ViewModifier {
             .onChange(of: profiles.activeProfileIds) { _, _ in
                 center.canOffer = SetupGate.canSetUpTv(servers.first(where: \.isActive))
             }
+            .onChange(of: linkHeld) { _, held in
+                if !held { center.unlocked(allowed: SetupGate.canSetUpTv(servers.first(where: \.isActive))) }
+            }
+    }
+
+    private func openLink<V: View>(_ view: V) -> some View {
+        view
             .onOpenURL { url in
                 // aeriotv://setup from the system camera. Never log the URL.
                 guard url.scheme?.lowercased() == "aeriotv" else { return }
@@ -721,9 +739,10 @@ struct SetupHandoffRoot: ViewModifier {
                                 allowed: SetupGate.canSetUpTv(servers.first(where: \.isActive)),
                                 locked: linkHeld)
             }
-            .onChange(of: linkHeld) { _, held in
-                if !held { center.unlocked(allowed: SetupGate.canSetUpTv(servers.first(where: \.isActive))) }
-            }
+    }
+
+    private func presentations<V: View>(_ view: V) -> some View {
+        view
             .sheet(item: Binding(get: { center.presentedTarget }, set: { center.presentedTarget = $0 })) { t in
                 targetSheet(t)
             }

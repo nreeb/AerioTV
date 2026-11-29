@@ -108,14 +108,18 @@ jobs:
       - name: Build
         run: |
           set +e
+          # Default: report slow type-checks as warnings so the log shows where time goes.
+          FLAGS="${SWIFT_FLAGS:--Xfrontend -warn-long-expression-type-checking=3000 -Xfrontend -warn-long-function-bodies=10000}"
           xcodebuild \
             -workspace Aerio.xcworkspace -scheme "${{ matrix.scheme }}" \
             -configuration Debug -sdk ${{ matrix.sdk }} \
             -destination "platform=${{ matrix.runtime }} Simulator,id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
-            OTHER_SWIFT_FLAGS="\$(inherited) $SWIFT_FLAGS" build > build.log 2>&1
+            OTHER_SWIFT_FLAGS="\$(inherited) $FLAGS" build > build.log 2>&1
           STATUS=$?
           echo "xcodebuild exit status: $STATUS"
+          echo "---- slowest type-checks (ms) ----"
+          grep -E "took [0-9]+ms to type-check" build.log | sed 's|^.*/work/[^/]*/[^/]*/||' | sort -u | head -25
           echo "---- distinct compiler errors ----"
           grep -E "error:" build.log | sed 's|^.*/work/[^/]*/[^/]*/||' | sort -u | head -40
           tail -n 15 build.log
