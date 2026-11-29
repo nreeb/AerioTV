@@ -8045,7 +8045,7 @@ struct MainTabView: View {
     }
 
     private var tabContentView: some View {
-        TabView(selection: tabSelection) {
+        mainTabStage6(mainTabStage5(mainTabStage4(mainTabStage3(mainTabStage2(mainTabStage1(TabView(selection: tabSelection) {
             ChannelListView()
                 .aerioPadHidesSystemTabBar()
                 #if os(tvOS)
@@ -8127,7 +8127,11 @@ struct MainTabView: View {
                 .tabItem { Label(AppTab.settings.title, systemImage: AppTab.settings.icon) }
                 .tag(AppTab.settings)
             #endif
-        }
+        }))))))
+    }
+
+    private func mainTabStage1<V: View>(_ view: V) -> some View {
+        view
         #if os(tvOS)
         // Task #254: see tvTabViewIdentity - fresh TabView per active
         // playlist so the collapsed top bar cannot survive a switch.
@@ -8181,6 +8185,10 @@ struct MainTabView: View {
         // deliberate scroll down, full bar back on any scroll up
         // (TabBarScrollTracker).
         .aerioTabBarAutoMinimize()
+    }
+
+    private func mainTabStage2<V: View>(_ view: V) -> some View {
+        view
         // If the user deletes their last recording while on the DVR tab, redirect home.
         .onChange(of: hasRecordings) { _, _ in
             syncTabVisibility()
@@ -8256,6 +8264,10 @@ struct MainTabView: View {
             #endif
             debugLog("🔶 MainTabView.onAppear: done")
         }
+    }
+
+    private func mainTabStage3<V: View>(_ view: V) -> some View {
+        view
         // Also re-evaluate the loading screen whenever the server list
         // transitions (e.g. iCloud sync imports servers after MainTabView
         // has already appeared, without this observer the loading
@@ -8331,6 +8343,10 @@ struct MainTabView: View {
         // understanding why a warm relaunch on a large VOD library
         // sits "Syncing…" for 5+ minutes (answer: 1,258 sequential
         // per-category VOD fetches).
+    }
+
+    private func mainTabStage4<V: View>(_ view: V) -> some View {
+        view
         .onChange(of: isAnyBackgroundWork) { wasActive, nowActive in
             if nowActive && !wasActive {
                 let start = CFAbsoluteTimeGetCurrent()
@@ -8427,6 +8443,10 @@ struct MainTabView: View {
         // Channels re-fetch is fast and the new concurrency cap
         // keeps the total request rate bounded, so it's an
         // acceptable cost for race-free orchestration.
+    }
+
+    private func mainTabStage5<V: View>(_ view: V) -> some View {
+        view
         .task(id: orchestratorKey) {
             // Debounce every re-fire after the first run (see
             // orchestratorRanOnce). Task.sleep throws when SwiftUI
@@ -8517,6 +8537,10 @@ struct MainTabView: View {
             SearchView()
         }
         #endif
+    }
+
+    private func mainTabStage6<V: View>(_ view: V) -> some View {
+        view
         // Leaving the current tab closes search, like Android's pill
         // selection does.
         #if os(tvOS)
@@ -8663,6 +8687,7 @@ struct MainTabView: View {
             withAnimation { selectedTab = .liveTV }
         }
     }
+
 
     /// Selects the Settings tab for a `aerio://settings/<page>` deep link.
     @MainActor

@@ -2126,10 +2126,14 @@ final class CastFMP4Remuxer {
             specific.append(UInt8((0 << 7) | (c.bsmod << 4) | (c.acmod << 1) | c.lfeon)) // asvc = 0
             specific.append(0) // reserved(3), num_dep_sub(4) = 0, reserved(1)
         } else {
-            specific.append(UInt8((c.fscod << 6) | (c.bsid << 1) | (c.bsmod >> 2)))
-            specific.append(UInt8(((c.bsmod & 0x03) << 6) | (c.acmod << 3)
-                | (c.lfeon << 2) | ((c.bitRateCode >> 3) & 0x03)))
-            specific.append(UInt8((c.bitRateCode & 0x07) << 5))
+            let b0: Int = (c.fscod << 6) | (c.bsid << 1) | (c.bsmod >> 2)
+            let hiBits: Int = (c.bsmod & 0x03) << 6
+            let midBits: Int = (c.acmod << 3) | (c.lfeon << 2)
+            let b1: Int = hiBits | midBits | ((c.bitRateCode >> 3) & 0x03)
+            let b2: Int = (c.bitRateCode & 0x07) << 5
+            specific.append(UInt8(truncatingIfNeeded: b0))
+            specific.append(UInt8(truncatingIfNeeded: b1))
+            specific.append(UInt8(truncatingIfNeeded: b2))
         }
         let configBox = box(c.codec == .eac3 ? "dec3" : "dac3", specific)
         var body = Data(capacity: 64 + configBox.count)

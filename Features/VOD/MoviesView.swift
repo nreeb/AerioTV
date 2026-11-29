@@ -576,7 +576,7 @@ struct MoviesView: View {
     private var vodPageContent: some View {
         let _ = TabProbe.body("MoviesView")
         NavigationStack(path: $navPath) {
-            ZStack {
+            moviesStage4(moviesStage3(moviesStage2(moviesStage1(ZStack {
                 Color.appBackground.ignoresSafeArea()
 
                 if libraryCount == 0 && (isLoadingLibrary || (!hasLoadedLibrary && libraryError == nil)) {
@@ -591,7 +591,12 @@ struct MoviesView: View {
                 } else {
                     content
                 }
-            }
+            }))))
+        }
+    }
+
+    private func moviesStage1<V: View>(_ view: V) -> some View {
+        view
             .navigationDestination(for: VODDisplayItem.self) { item in
                 VODDetailView(item: item, isPlaying: $isPlaying)
                     // Nested pushes (Related, Known For) append to THIS path.
@@ -627,6 +632,10 @@ struct MoviesView: View {
             // iPhone Duo vertical bar: the bar stays on to carry the actions.
             .aerioPhoneNavigationBarHidden()
             #endif
+    }
+
+    private func moviesStage2<V: View>(_ view: V) -> some View {
+        view
             .task(id: libraryKey) {
                 // The filter and the sort run in SQL and hand back row ids
                 // plus rail buckets, never rows: about 9 bytes per title, so
@@ -708,6 +717,10 @@ struct MoviesView: View {
                     refreshLibrary()
                 }
             }
+    }
+
+    private func moviesStage3<V: View>(_ view: V) -> some View {
+        view
             .sheet(isPresented: $showManageGroups) {
                 ManageGroupsSheet(
                     title: "Manage Groups",
@@ -778,6 +791,10 @@ struct MoviesView: View {
                 tryHandleMovieDeepLink(id: pendingID)
             }
             #endif
+    }
+
+    private func moviesStage4<V: View>(_ view: V) -> some View {
+        view
             .fullScreenCover(item: $resumePlayingURL) { wrapper in
                 PlayerView(
                     urls: [wrapper.url],
@@ -810,8 +827,8 @@ struct MoviesView: View {
                 personMatchName = nil
                 personMatches = []
             }
-        }
     }
+
 
     #if os(tvOS)
     /// Looks up a movie by ID in the given list and pushes its detail view
