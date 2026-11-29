@@ -568,6 +568,10 @@ enum LogoCorners {
     /// Program cells default OFF (flat strip).
     static let guideCellsDefault = false
 
+    /// Settings > Live TV > Guide Style. Device-local, not synced.
+    static let guideStyleKey = "guide.style"
+    static let guideStyleDefault = GuideStyle.classic.rawValue
+
     /// Radius the guide surfaces use when the Guide toggle is on: small,
     /// because neither the channel column nor the preview banner has a card
     /// behind the art to be concentric with. Still subject to the shared
@@ -1107,4 +1111,23 @@ final class KeyedDefaultsHub {
     private func refreshAll() {
         for case let box as KeyedDefaultsRefreshing in boxes.allObjects { box.refresh() }
     }
+}
+
+
+/// Settings > Live TV > Guide Style: the look of the guide grid. `classic`
+/// is the original flat grid (default, unchanged); `broadcast` is the
+/// traditional TV-listings look: rounded, gapped cells with a rim, and an
+/// accent-lit "on now" cell. Unknown stored values fall back to `classic`.
+enum GuideStyle: String, CaseIterable {
+    case classic
+    case broadcast
+
+    init(stored: String) { self = GuideStyle(rawValue: stored) ?? .classic }
+
+    /// Corner radius of a program cell in this style, before the
+    /// `LogoCorners.maxRadiusFraction` cap. Classic defers to the Rounded
+    /// Program Cells toggle, so it returns nil.
+    var cellRadius: CGFloat? { self == .broadcast ? 12 : nil }
+    /// Gap kept around each cell, in points.
+    var cellGap: CGFloat { self == .broadcast ? 2 : 0 }
 }

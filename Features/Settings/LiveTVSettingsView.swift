@@ -31,6 +31,7 @@ struct LiveTVSettingsView: View {
     @KeyedAppStorage(LogoCorners.listKey)  private var roundedLogoCorners = LogoCorners.listDefault
     @KeyedAppStorage(LogoCorners.guideKey) private var roundedGuideCorners = LogoCorners.guideDefault
     @KeyedAppStorage(LogoCorners.guideCellsKey) private var roundedProgramCells = LogoCorners.guideCellsDefault
+    @KeyedAppStorage(LogoCorners.guideStyleKey) private var guideStyleRaw = LogoCorners.guideStyleDefault
     /// Guide on-air cell "i" button: "off" (default), "current", "all".
     @AppStorage(GuideProgramInfoButton.key) private var programInfoButton = GuideProgramInfoButton.defaultValue
 
@@ -224,6 +225,17 @@ struct LiveTVSettingsView: View {
                 .onChange(of: roundedGuideCorners) { _, _ in
                     SyncManager.shared.pushPreferencesImmediate()
                 }
+                SettingsChoicePicker(
+                    "Guide Style",
+                    options: [
+                        SettingsChoice(GuideStyle.classic.rawValue, "Classic", icon: "square.grid.3x3"),
+                        SettingsChoice(GuideStyle.broadcast.rawValue, "Broadcast", icon: "rectangle.roundedtop")
+                    ],
+                    selection: $guideStyleRaw,
+                    footer: "Classic is the flat guide grid. Broadcast is a traditional TV-listings look: rounded cells with gaps, a soft rim, and the program airing now lit in your accent color.",
+                    icon: "tv"
+                )
+                .listRowBackground(Color.cardBackground)
                 Toggle(isOn: $roundedProgramCells) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Rounded Program Cells")
@@ -658,6 +670,16 @@ struct LiveTVSettingsView: View {
                     subtitle: "Round the channel logos in the guide.",
                     isOn: $roundedGuideCorners,
                     onChange: { _ in SyncManager.shared.pushPreferencesImmediate() }
+                )
+                SettingsChoicePicker(
+                    "Guide Style",
+                    options: [
+                        SettingsChoice(GuideStyle.classic.rawValue, "Classic", icon: "square.grid.3x3"),
+                        SettingsChoice(GuideStyle.broadcast.rawValue, "Broadcast", icon: "rectangle.roundedtop")
+                    ],
+                    selection: $guideStyleRaw,
+                    footer: "Classic is the flat guide grid. Broadcast is a traditional TV-listings look: rounded cells with gaps, a soft rim, and the program airing now lit in your accent color.",
+                    icon: "tv"
                 )
                 TVSettingsToggleRow(
                     icon: "square.grid.3x3",

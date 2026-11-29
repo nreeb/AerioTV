@@ -9293,13 +9293,22 @@ private struct GuideProgramButton: View {
     /// GH #87: Settings > Live TV > Rounded Program Cells, separate from the
     /// logo corner setting. Off keeps the flat Emby-style strip.
     @KeyedAppStorage(LogoCorners.guideCellsKey) private var roundedGuideCorners = LogoCorners.guideCellsDefault
+    /// Settings > Live TV > Guide Style ("classic" | "broadcast").
+    @KeyedAppStorage(LogoCorners.guideStyleKey) private var guideStyleRaw = LogoCorners.guideStyleDefault
+    private var guideStyle: GuideStyle { GuideStyle(stored: guideStyleRaw) }
     /// Cell outline: square when Rounded Program Cells is off, else
     /// `LogoCorners.guideRadius`, capped at a quarter of the shorter side so
-    /// a one-minute sliver never turns into a pill.
+    /// a one-minute sliver never turns into a pill. Broadcast style always
+    /// rounds, at its own larger radius, under the same cap.
     private var cellShape: RoundedRectangle {
-        let r = roundedGuideCorners
-            ? min(LogoCorners.guideRadius, min(width, rowHeight) * LogoCorners.maxRadiusFraction)
-            : 0
+        let r: CGFloat
+        if let broadcast = guideStyle.cellRadius {
+            r = min(broadcast, min(width, rowHeight) * LogoCorners.maxRadiusFraction)
+        } else {
+            r = roundedGuideCorners
+                ? min(LogoCorners.guideRadius, min(width, rowHeight) * LogoCorners.maxRadiusFraction)
+                : 0
+        }
         return RoundedRectangle(cornerRadius: max(0, r), style: .continuous)
     }
     /// Settings > Appearance > Channel List > Show Program Subtitles.
@@ -9575,6 +9584,15 @@ private struct GuideProgramButton: View {
         // Program Cells is on (GH #87).
         .frame(width: width, height: rowHeight, alignment: .topLeading)
         .background(cellBackground, in: cellShape)
+        // Broadcast: a hairline rim on every cell, and an accent rim on the
+        // airing one, so "on now" reads at a glance.
+        .overlay {
+            if guideStyle == .broadcast {
+                cellShape.strokeBorder(
+                    prog.isLive ? Color.accentPrimary.opacity(0.75) : Color.white.opacity(0.10),
+                    lineWidth: prog.isLive ? 1.5 : 0.5)
+            }
+        }
         #if os(tvOS)
         // The focus highlight is the brighter cellBackground, but on
         // category-tinted (and live) cells that is only a same-hue opacity
@@ -11178,6 +11196,8 @@ struct GuideCanvasStyle: Equatable {
     var hiddenBadges: String
     var categoryColors: Bool
     var rounded: Bool
+    /// Settings > Live TV > Guide Style is Broadcast.
+    var broadcast: Bool = false
     var isPhone: Bool
     var themeToken: String
 }
@@ -11205,6 +11225,7 @@ struct GuideCanvasRow: View {
     @AppStorage(CategoryColor.enabledKey) private var categoryColorsEnabled: Bool = true
     @KeyedAppStorage(epgBadgesVisibleKey) private var showEpgBadges = true
     @KeyedAppStorage(LogoCorners.guideCellsKey) private var roundedGuideCorners = LogoCorners.guideCellsDefault
+    @KeyedAppStorage(LogoCorners.guideStyleKey) private var guideStyleRaw = LogoCorners.guideStyleDefault
     @AppStorage(GuideProgramInfoButton.key) private var programInfoButtonMode = GuideProgramInfoButton.defaultValue
     /// Settings > Live TV > Program Info Button > Guide View.
     @AppStorage(GuideProgramInfoButton.guideViewKey) private var programInfoInGuide = true
@@ -11244,6 +11265,7 @@ struct GuideCanvasRow: View {
             textScale: textScale, subtextScale: subtextScale,
             showBadges: showEpgBadges, hiddenBadges: hiddenEpgBadgesRaw,
             categoryColors: categoryColorsEnabled, rounded: roundedGuideCorners,
+            broadcast: GuideStyle(stored: guideStyleRaw) == .broadcast,
             isPhone: UIDevice.current.userInterfaceIdiom == .phone,
             themeToken: "\(theme.selectedTheme)|\(theme.appearanceMode)|\(theme.useCustomAccent)|\(theme.customAccentHex)|\(theme.customThemeHex)|\(theme.textContrast)|\(theme.trueBlack)")
     }
@@ -11717,10 +11739,25 @@ final class GuideCanvasRowView: UIView, GuideHScrollListener, UIContextMenuInter
     private func layoutContainer(_ cell: Cell) {
         guard let style, var palette else { return }
         let m = cell.model
-        cell.container.frame = CGRect(x: m.x - originX, y: 0, width: m.width, height: rowHeight)
-        cell.container.cornerRadius = style.rounded
-            ? max(0, min(LogoCorners.guideRadius, min(m.width, rowHeight) * LogoCorners.maxRadiusFraction))
-            : 0
+        // Broadcast leaves a small gutter around each cell so the guide reads
+        // as separate rounded tiles. Text is laid out inside the container,
+        // so the container just shrinks by the gap.
+        let gap = style.broadcast ? GuideStyle.broadcast.cellGap : 0
+        cell.container.frame = CGRect(x: m.x - originX + gap, y: gap,
+                                      width: max(1, m.width - 2 * gap), height: rowHeight - 2 * gap)
+        if style.broadcast, let radius = GuideStyle.broadcast.cellRadius {
+            cell.container.cornerRadius = max(0, min(radius, min(m.width, rowHeight) * LogoCorners.maxRadiusFraction))
+            cell.container.cornerCurve = .continuous
+            cell.container.borderWidth = m.isLive ? 1.5 : 0.5
+            cell.container.borderColor = (m.isLive
+                ? UIColor(Color.accentPrimary).withAlphaComponent(0.75)
+                : UIColor.white.withAlphaComponent(0.10)).resolvedColor(with: traitCollection).cgColor
+        } else {
+            cell.container.cornerRadius = style.rounded
+                ? max(0, min(LogoCorners.guideRadius, min(m.width, rowHeight) * LogoCorners.maxRadiusFraction))
+                : 0
+            cell.container.borderWidth = 0
+        }
         let key = "\(m.prog.category)|\(m.isLive)"
         let fill: CGColor
         if style.categoryColors, let cached = palette.categoryFills[key] {
