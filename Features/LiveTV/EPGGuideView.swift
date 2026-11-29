@@ -5806,12 +5806,14 @@ struct EPGGuideView: View {
     }
     private var timeHeaderHeight: CGFloat { TextScale.grow(50, textScale) }
     private let pixelsPerHour: CGFloat = 600
-    private let cellGap: CGFloat = 1        // hairline gap between program cells (Emby style)
+    /// Hairline gap between program cells (Emby style); Broadcast leaves a visible gutter so
+    /// the rounded tiles read as separate at TV distance.
+    private var cellGap: CGFloat { GuideStyle(stored: railGuideStyleRaw) == .broadcast ? 4 : 1 }
     /// Sticky label (Logan 2026-10-11): the airing cell never shows less than
     /// this while its right edge is on screen (18 minutes at 600 pt/h), so a
     /// program with a few minutes left still shows its title.
     static let liveMinVisibleWidth: CGFloat = 180
-    private let rowGap: CGFloat = 1         // hairline gap between rows
+    private var rowGap: CGFloat { GuideStyle(stored: railGuideStyleRaw) == .broadcast ? 4 : 1 }
     #else
     /// User-controllable guide scale (Settings → Network → Guide Display →
     /// Guide Size). Range 0.75…1.5, default 1.0. Multiplies the iOS/iPadOS/Mac
@@ -9066,7 +9068,74 @@ private struct GuideChannelButton: View {
         #endif
     }
 
+    @KeyedAppStorage(LogoCorners.guideStyleKey) private var railStyleRaw = LogoCorners.guideStyleDefault
+
     private var channelLabel: some View {
+        #if os(tvOS)
+        if GuideStyle(stored: railStyleRaw) == .broadcast {
+            return AnyView(broadcastChannelLabel)
+        }
+        return AnyView(classicChannelLabel)
+        #else
+        return classicChannelLabel
+        #endif
+    }
+
+    #if os(tvOS)
+    /// Broadcast rail row: channel number, logo and name on ONE line, like a TV
+    /// guide's channel column, instead of the classic stack (number band over
+    /// logo over name) that does not fit the shorter Broadcast rows.
+    private var broadcastChannelLabel: some View {
+        let logoHeight = max(0, rowHeight - LogoMetrics.inset * 2)
+        let logoWidth: CGFloat = 72
+        return HStack(spacing: 12) {
+            if showChannelNumbers {
+                Text(channel.number)
+                    .font(.system(size: 22, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundColor(.white.opacity(0.55))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(width: 44, alignment: .trailing)
+            }
+            ChannelBadge(logoURL: channel.logoURL,
+                         number: channel.number,
+                         name: channel.name,
+                         showNumber: false,
+                         showName: false,
+                         isRadio: false,
+                         width: logoWidth,
+                         maxHeight: logoHeight,
+                         numberFontSize: LogoMetrics.bandNumberSize,
+                         nameFontSize: 18,
+                         containerRadius: LogoCorners.guideRadius,
+                         lineGap: LogoMetrics.textGap,
+                         minimumLogoHeight: 32,
+                         usesGuideCorners: true,
+                         logoScale: logoFactor,
+                         logoRoom: CGSize(width: logoWidth, height: logoHeight))
+                .frame(width: logoWidth, height: logoHeight)
+            if showChannelNames {
+                Text(channel.name)
+                    .font(.system(size: 24, weight: .medium))
+                    .foregroundColor(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+            Spacer(minLength: 0)
+            if favoritesStore.isFavorite(channel.id) {
+                Image(systemName: "star.fill")
+                    .font(.system(size: 14))
+                    .foregroundColor(.accentPrimary)
+            }
+        }
+        .padding(.leading, 6)
+        .padding(.trailing, 10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+    #endif
+
+    private var classicChannelLabel: some View {
         #if os(tvOS)
         // The cell's usable box below the band: the full column width minus
         // the two 8 pt insets, and the row height minus those insets and the

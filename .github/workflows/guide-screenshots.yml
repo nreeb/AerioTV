@@ -241,7 +241,7 @@ jobs:
               -uiTestM3U http://127.0.0.1:8080/test.m3u \
               -uiTestEPG http://127.0.0.1:8080/test.xml \
               -guide.style "$STYLE" -selectedTheme "$THEME" -defaultLiveTVView guide \
-              -whatsNew.permanentlyDisabled YES "$@"
+              -whatsNew.permanentlyDisabled YES -enableCategoryColors NO "$@"
             sleep ${{ matrix.wait }}
             xcrun simctl io "$UDID" screenshot "shots/${{ matrix.platform }}-$STYLE.png"
           }
