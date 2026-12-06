@@ -126,6 +126,12 @@ final class VODStore: ObservableObject {
         return await catalog.items(playlistKey: key, kind: kind, ids: ids)
     }
 
+    /// Candidate pool for the Recommended for You row (see Recommendations).
+    func recommendationPool(kind: VODItemType, hiddenGroups: Set<String>) async -> [RecoTitle] {
+        guard let key = catalogKey else { return [] }
+        return await catalog.recommendationPool(playlistKey: key, kind: kind, hiddenGroups: hiddenGroups)
+    }
+
     func itemsByTMDBID(kind: VODItemType, tmdbIDs: [String]) async -> [String: VODDisplayItem] {
         guard let key = catalogKey else { return [:] }
         return await catalog.itemsByTMDBID(playlistKey: key, kind: kind, tmdbIDs: tmdbIDs)
