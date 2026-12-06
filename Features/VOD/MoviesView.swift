@@ -387,6 +387,10 @@ struct MoviesView: View {
     /// Watchlist, newest first; scoped to the active playlist below.
     @Query(sort: \WatchlistEntry.addedAt, order: .reverse)
     private var watchlistEntries: [WatchlistEntry]
+    /// Every progress row, finished ones included: the history that feeds
+    /// Recommended for You (allProgress above is unfinished only).
+    @Query(sort: \WatchProgress.updatedAt, order: .reverse)
+    private var everyProgress: [WatchProgress]
     @AppStorage("moviesSortOrder") private var movieSortRaw = MoviesSortOrder.titleAZ.rawValue
     @AppStorage("seriesSortOrder") private var seriesSortRaw = MoviesSortOrder.titleAZ.rawValue
     private var sortOrderRaw: String {
@@ -679,7 +683,7 @@ struct MoviesView: View {
             }
             .onAppear {
                 pushRouter.push = { navPath.append($0) }
-                refreshDispatcharrHeaders(); refreshHeroPages(); refreshWatchlistItems()
+                refreshDispatcharrHeaders(); refreshHeroPages(); refreshWatchlistItems(); refreshRecommended()
                 enrichArt()
                 reportScreenPresence()
             }
@@ -694,6 +698,7 @@ struct MoviesView: View {
             .onChange(of: hasLoadedLibrary) { _, loaded in if loaded { enrichArt() } }
             .onChange(of: TMDBArtCache.shared.version) { _, _ in heroPages = heroPages.map { applyBackdrop($0) } }
             .onChange(of: watchlistKey) { _, _ in refreshWatchlistItems() }
+            .onChange(of: recommendedKey) { _, _ in refreshRecommended() }
             .onChange(of: dispatcharrHeadersKey) { _, _ in refreshDispatcharrHeaders() }
             .onAppear {
                 hiddenGroups = HiddenGroupsStore.load(forKey: hiddenGroupsKey)
@@ -1346,6 +1351,73 @@ struct MoviesView: View {
         }
     }
 
+    // MARK: - Recommended for You
+
+    @State private var recommendedItems: [VODDisplayItem] = []
+    @State private var recommendedTask: Task<Void, Never>?
+
+    /// Changes when the history, the watchlist, hidden titles or the library
+    /// size change, which is when the row needs re-scoring.
+    private var recommendedKey: String {
+        let history = everyProgress.prefix(60).map { "\($0.vodID)|\($0.isFinished)|\($0.positionMs)" }.joined(separator: ",")
+        let saved = watchlistEntries.map(\.vodID).joined(separator: ",")
+        return "\(history)#\(saved)#\(libraryCount)#\(hiddenKeys.count)#\(effectiveHiddenGroups.count)#\(activeServerIDString ?? "")"
+    }
+
+    /// Re-scores the loaded catalog against this profile's history. Local
+    /// only; the row stays empty until there is enough history.
+    private func refreshRecommended() {
+        recommendedTask?.cancel()
+        let sid = activeServerIDString
+        let type = progressType
+        let isSeries = kind == .series
+        let history = everyProgress.filter { p in
+            guard p.vodType == type else { return false }
+            guard let sid else { return true }
+            return p.serverID == nil || p.serverID == sid
+        }
+        let saved = watchlistEntries.filter { e in
+            guard e.vodType == kindString else { return false }
+            guard let sid else { return true }
+            return e.serverID == nil || e.serverID == sid
+        }
+        guard !history.isEmpty else { recommendedItems = []; return }
+        let hidden = hiddenKeys
+        let groups = effectiveHiddenGroups
+        let k = kind
+        recommendedTask = Task { @MainActor in
+            let pool = await vodStore.recommendationPool(kind: k, hiddenGroups: groups)
+            guard !Task.isCancelled, !pool.isEmpty else { return }
+            let byKey = Dictionary(pool.map { ($0.key, $0) }, uniquingKeysWith: { a, _ in a })
+            let now = Date()
+            var signals: [String: RecoSignal] = [:]
+            var seen = Set<String>()
+            func add(_ title: RecoTitle, weight: Double, age: Double) {
+                if let old = signals[title.key], old.weight >= weight { return }
+                signals[title.key] = RecoSignal(title: title, weight: weight, ageDays: age)
+            }
+            for p in history {
+                let id = isSeries ? p.seriesID : p.vodID
+                guard let id else { continue }
+                seen.insert(id)
+                guard let title = byKey[id] else { continue }
+                let w = Recommendations.watchWeight(positionMs: Int(p.positionMs), durationMs: Int(p.durationMs),
+                                                    finished: p.isFinished)
+                add(title, weight: w, age: max(0, now.timeIntervalSince(p.updatedAt) / 86_400))
+            }
+            for e in saved {
+                seen.insert(e.vodID)
+                if let title = byKey[e.vodID] { add(title, weight: Recommendations.watchlistWeight, age: 0) }
+            }
+            let ranked = Recommendations.rank(signals: Array(signals.values), candidates: pool, exclude: seen)
+            guard !ranked.isEmpty else { recommendedItems = []; return }
+            let ids = ranked.map(\.key)
+            let byID = await vodStore.items(kind: k, ids: ids)
+            guard !Task.isCancelled else { return }
+            recommendedItems = HiddenVODStore.apply(ids.compactMap { byID[$0] }, hiddenKeys: hidden, onlyHidden: false)
+        }
+    }
+
     private static func syntheticItem(from e: WatchlistEntry) -> VODDisplayItem? {
         guard let sid = e.serverID, let serverUUID = UUID(uuidString: sid) else { return nil }
         if e.vodType == "series" {
@@ -1508,6 +1580,7 @@ struct MoviesView: View {
     private var phoneContent: some View {
         let gridCount = isSearching ? filteredMovies.count : libraryMovies.count
         let watchlistPages = watchlistItems.map { MoviesHeroPage(item: $0, progress: nil) }
+        let recommendedPages = recommendedItems.map { MoviesHeroPage(item: $0, progress: nil) }
         return VStack(spacing: 0) {
             if !hiddenGroups.isEmpty && searchText.isEmpty {
                 hiddenGroupsBanner
@@ -1519,6 +1592,9 @@ struct MoviesView: View {
                     }),
                     PhoneDeck(title: "Watchlist", cards: watchlistPages.map { page in
                         PhoneDeckCard(id: "wl-" + page.id) { AnyView(phoneHero(page, inWatchlistDeck: true)) }
+                    }),
+                    PhoneDeck(title: "Recommended for You", cards: recommendedPages.map { page in
+                        PhoneDeckCard(id: "rec-" + page.id) { AnyView(phoneHero(page, inWatchlistDeck: false)) }
                     }),
                 ],
                 headerTitle: isSearching ? "Results" : "All \(kindTitle)",
@@ -1830,6 +1906,10 @@ struct MoviesView: View {
                                             .onChange(of: g.size.height) { _, h in geometryBox.watchlistShelfHeight = h }
                                     })
                                 #endif
+                            }
+                            if !recommendedItems.isEmpty {
+                                posterShelf(title: "Recommended for You", items: recommendedItems)
+                                    .padding(.leading, contentLeadingInset)
                             }
                             // No Recently Added shelf (Logan 2026-09-04): the Watchlist
                             // is the one shelf under the hero. recentlyAdded still
