@@ -7,7 +7,7 @@ name: Build
 
 on:
   push:
-    branches: ['ci/build', 'ci/build-**']
+    branches: ['ci/build-up']
   workflow_dispatch:
 
 permissions:
@@ -20,7 +20,7 @@ concurrency:
 jobs:
   tests:
     name: Logic tests
-    runs-on: macos-15
+    runs-on: xcode-27
     timeout-minutes: 30
     steps:
       - &checkout
@@ -51,7 +51,7 @@ jobs:
 
   build:
     name: Build ${{ matrix.sdk }}
-    runs-on: macos-15
+    runs-on: xcode-27
     timeout-minutes: 75
     strategy:
       fail-fast: false
