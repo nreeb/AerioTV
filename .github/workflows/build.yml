@@ -16,6 +16,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq zsh >/dev/null
           swiftc --version
+          printf '#!/bin/sh\nexec "$@"\n' | sudo tee /usr/local/bin/xcrun >/dev/null && sudo chmod +x /usr/local/bin/xcrun
           FAILED=""
           for d in filler history storage; do zsh Scripts/$d-tests/run.sh || FAILED="$FAILED $d"; done
           if [ -n "$FAILED" ]; then echo "FAILED:$FAILED"; exit 1; fi
