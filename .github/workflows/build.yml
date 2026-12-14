@@ -20,7 +20,7 @@ concurrency:
 jobs:
   tests:
     name: Logic tests
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 30
     steps:
       - &checkout
@@ -51,7 +51,7 @@ jobs:
 
   build:
     name: Build ${{ matrix.sdk }}
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 75
     strategy:
       fail-fast: false
@@ -75,7 +75,7 @@ jobs:
             -workspace Aerio.xcworkspace -scheme "${{ matrix.scheme }}" \
             -configuration Debug -sdk ${{ matrix.sdk }} \
             -destination "generic/platform=${{ matrix.platform }}" \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=arm64 \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=x86_64 \
             -skipPackagePluginValidation -skipMacroValidation build 2>&1 \
             | tee build.log \
             | grep --line-buffered -E "error:|BUILD (SUCCEEDED|FAILED)" | cut -c1-200
