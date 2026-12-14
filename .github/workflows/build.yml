@@ -1,0 +1,85 @@
+name: Build
+
+# FORK-ONLY. Lives on ci/** branches, never on a branch offered upstream.
+# Builds the Debug app for the iOS and tvOS simulators and runs the pure-logic
+# tests under Scripts/*-tests. Push a ci/<topic> branch (feature branch plus this
+# file) to check it. No `uses:` actions, same as the screenshot harness.
+
+on:
+  push:
+    branches: ['ci/build', 'ci/build-**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Logic tests
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - &checkout
+        name: Check out
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64)
+          git -c credential.helper= -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" \
+            clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git log --oneline -1
+          while security delete-internet-password -s github.com >/dev/null 2>&1; do :; done
+      - &xcode
+        name: Pick Xcode
+        run: |
+          CHOSEN=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$CHOSEN/Contents/Developer"
+          xcodebuild -version
+      - name: Run Scripts/*-tests
+        run: |
+          FAILED=""
+          for t in Scripts/*-tests/run.sh; do
+            echo "::group::$t"
+            zsh "$t" || FAILED="$FAILED $t"
+            echo "::endgroup::"
+          done
+          if [ -n "$FAILED" ]; then echo "FAILED:$FAILED"; exit 1; fi
+
+  build:
+    name: Build ${{ matrix.sdk }}
+    runs-on: macos-15
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - scheme: Aerio_iOS
+            sdk: iphonesimulator
+            platform: iOS Simulator
+          - scheme: Aerio_tvOS
+            sdk: appletvsimulator
+            platform: tvOS Simulator
+    steps:
+      - *checkout
+      - *xcode
+      - name: Install pods
+        run: pod install
+      - name: Build
+        run: |
+          set +e
+          script -q /dev/null xcodebuild \
+            -workspace Aerio.xcworkspace -scheme "${{ matrix.scheme }}" \
+            -configuration Debug -sdk ${{ matrix.sdk }} \
+            -destination "generic/platform=${{ matrix.platform }}" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=arm64 \
+            -skipPackagePluginValidation -skipMacroValidation build 2>&1 \
+            | tee build.log \
+            | grep --line-buffered -E "error:|BUILD (SUCCEEDED|FAILED)" | cut -c1-200
+          if grep -q "BUILD SUCCEEDED" build.log; then exit 0; fi
+          grep -E "error:" build.log | sed 's|^.*/work/[^/]*/[^/]*/||' | sort -u | head -40
+          tail -n 20 build.log
+          exit 1
