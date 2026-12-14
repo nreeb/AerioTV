@@ -7,7 +7,7 @@ name: Build
 
 on:
   push:
-    branches: ['ci/build-up']
+    branches: ['ci/build', 'ci/build-**']
   workflow_dispatch:
 
 permissions:
