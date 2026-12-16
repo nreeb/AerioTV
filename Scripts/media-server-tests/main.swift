@@ -355,5 +355,46 @@ check(SharedSetup.plexOf(merged)?.libraries == nil, "all libraries when absent")
 let unknownPart = SharedSetup.merge(["somethingNew": ["x": 1, "changedAt": 5] as SharedSetup.Doc], docA)
 check(unknownPart["somethingNew"] != nil, "an unknown part is kept")
 
+// MARK: Clients over a fake transport
+
+final class FakeTransport: MediaTransport, @unchecked Sendable {
+    private let lock = NSLock()
+    private var sent: [MediaHTTPRequest] = []
+    let reply: @Sendable (MediaHTTPRequest) -> MediaHTTPResponse?
+    init(_ reply: @escaping @Sendable (MediaHTTPRequest) -> MediaHTTPResponse?) { self.reply = reply }
+    func send(_ request: MediaHTTPRequest) async -> MediaHTTPResponse? {
+        lock.lock(); sent.append(request); lock.unlock()
+        return reply(request)
+    }
+    var requests: [MediaHTTPRequest] { lock.lock(); defer { lock.unlock() }; return sent }
+}
+
+let seerrFake = FakeTransport { req in
+    if req.url.hasSuffix("/auth/plex") { return MediaHTTPResponse(status: 200, body: "{}", setCookie: "connect.sid=abc123; Path=/; HttpOnly") }
+    return MediaHTTPResponse(status: 200, body: "{\"results\":[],\"totalPages\":1}")
+}
+let seerrClient = SeerrClient(transport: seerrFake, baseURL: "https://seerr.example")
+let signIn = await seerrClient.signIn(plexToken: "T")
+eq(signIn, SeerrSignIn.ok(session: "connect.sid=abc123"), "sign in keeps only the session pair")
+check(seerrFake.requests.first?.body.flatMap { String(data: $0, encoding: .utf8) }?.contains("authToken") == true, "sign in sends the Plex token in the body")
+_ = await seerrClient.search("a b", session: "connect.sid=abc123")
+check(seerrFake.requests.last?.url.contains("query=a%20b") == true, "a space is encoded as %20")
+eq(seerrFake.requests.last?.headers["Cookie"], "connect.sid=abc123", "the session goes in the Cookie header")
+check(seerrFake.requests.last?.url.hasPrefix("https://seerr.example/api/v1/search") == true, "calls the versioned API")
+
+let blocked = SeerrClient(transport: FakeTransport { _ in MediaHTTPResponse(status: 403, body: "<html>error code: 1010</html>") }, baseURL: "https://s.example")
+eq(await blocked.signIn(plexToken: "T"), SeerrSignIn.blocked, "a protection page is not a refusal")
+let down = SeerrClient(transport: FakeTransport { _ in nil }, baseURL: "https://s.example")
+eq(await down.signIn(plexToken: "T"), SeerrSignIn.unreachable, "no answer is unreachable")
+
+let plexFake = FakeTransport { _ in nil }
+let plexClient = PlexClient(transport: plexFake, clientId: "client-1")
+let link = PlexLink(connection: PlexConnection(uri: "https://plex.example:32400", local: false, relay: false), serverHasPass: false)
+check(plexClient.playbackURL(link, partKey: "/library/parts/9/file.mkv")?.absoluteString == "https://plex.example:32400/library/parts/9/file.mkv", "direct play address")
+check(!(plexClient.playbackURL(link, partKey: "/library/parts/9/file.mkv")?.absoluteString.contains("X-Plex-Token") ?? true), "the token is never in the address")
+eq(plexClient.playbackHeaders(token: "TOK")["X-Plex-Token"], "TOK", "the token travels in a header")
+let tc = plexClient.transcodeURL(link, ratingKey: "42", session: "sess")?.absoluteString ?? ""
+check(tc.contains("directStream=1") && tc.contains("session=sess") && !tc.contains("TOK"), "transcode keeps direct stream and carries no token")
+
 print("\(checks) checks, \(failures) failures")
 if failures == 0 { print("ALL TESTS PASSED") } else { exit(1) }

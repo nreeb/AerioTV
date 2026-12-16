@@ -6,6 +6,7 @@ set -e
 cd "$(dirname "$0")"
 OUT=$(mktemp -d)
 SRC=../../Shared/MediaServer
+NET=../../Networking/MediaServer
 xcrun swiftc -swift-version 6 -O -o "$OUT/media_server_tests" \
     main.swift \
     "$SRC/PlexModels.swift" \
@@ -17,5 +18,8 @@ xcrun swiftc -swift-version 6 -O -o "$OUT/media_server_tests" \
     "$SRC/MediaState.swift" \
     "$SRC/RequestRules.swift" \
     "$SRC/TitleMatcher.swift" \
-    "$SRC/SharedSetup.swift"
+    "$SRC/SharedSetup.swift" \
+    "$NET/MediaTransport.swift" \
+    "$NET/PlexClient.swift" \
+    "$NET/SeerrClient.swift"
 "$OUT/media_server_tests"
