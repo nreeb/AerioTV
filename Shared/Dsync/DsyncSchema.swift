@@ -17,6 +17,8 @@ import CryptoKit
 enum DsyncKey: String, CaseIterable, Sendable {
     case favorites, recents, progress, reminders, watchlist, hiddenTitles, hiddenGroups, groupOrder,
          settings, remoteMap, radioDefault, collections, profiles, tmdbKey,
+         /// Plex and Seerr setup without sign-ins (schema section 4.14). Base user only; no toggle.
+         mediaServers,
          /// DVR recording resume points: see RecProgressRow. Gated by the Watch Progress toggle.
          recProgress
 
@@ -33,7 +35,7 @@ enum DsyncKey: String, CaseIterable, Sendable {
         case .reminders: return .reminders
         case .watchlist, .hiddenTitles: return .watchlist
         case .hiddenGroups, .groupOrder, .settings, .remoteMap, .radioDefault: return .preferences
-        case .profiles, .tmdbKey: return nil
+        case .profiles, .tmdbKey, .mediaServers: return nil
         }
     }
 
@@ -836,7 +838,7 @@ enum DsyncMerge {
 /// Pending-write and dirty-key rules (section 7).
 enum DsyncGate {
     /// Keys merged row by row with the server copy when this device has an unsent change.
-    static let ROW_MERGE_KEYS: Set<DsyncKey> = [.favorites, .recents, .progress, .collections, .reminders, .recProgress]
+    static let ROW_MERGE_KEYS: Set<DsyncKey> = [.favorites, .recents, .progress, .collections, .reminders, .recProgress, .mediaServers]
 
     /// Reminders union by identity (channelId, start); local row first.
     static func remindersUnion(_ local: [ReminderRow], _ remote: [ReminderRow]) -> [ReminderRow] {
@@ -1052,7 +1054,7 @@ enum DsyncCoexistence {
     /// with a category maps; an unmapped one traps, never a default.
     static func cloudFileFor(_ key: DsyncKey) -> DsyncCategory? {
         switch key {
-        case .profiles, .tmdbKey: return nil
+        case .profiles, .tmdbKey, .mediaServers: return nil
         case .remoteMap, .radioDefault: return .preferences
         // Recording rows already ride the iCloud Watch Progress snapshot.
         case .recProgress: return .watchProgress

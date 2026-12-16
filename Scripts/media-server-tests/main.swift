@@ -397,5 +397,28 @@ eq(plexClient.playbackHeaders(token: "TOK")["X-Plex-Token"], "TOK", "the token t
 let tc = plexClient.transcodeURL(link, ratingKey: "42", session: "sess")?.absoluteString ?? ""
 check(tc.contains("directStream=1") && tc.contains("session=sess") && !tc.contains("TOK"), "transcode keeps direct stream and carries no token")
 
+// MARK: MediaSharedStore
+
+let storeSuite = "aerio.media-tests.\(UUID().uuidString)"
+let store = UserDefaults(suiteName: storeSuite)!
+check(MediaSharedStore.current(store).isEmpty, "nothing set up sends nothing")
+var cfg = MediaServerConfig()
+cfg.plexServerId = "s1"; cfg.plexServerName = "Home"; cfg.seerrURL = "https://seerr.example"
+store.set(try! JSONEncoder().encode(cfg), forKey: MediaSharedStore.configKey)
+let legacy = MediaSharedStore.current(store)
+eq(SharedSetup.plexOf(legacy)?.serverId, "s1", "a setup made before sharing existed is sent")
+eq(SharedSetup.seerrURL(legacy), "https://seerr.example", "the request server is sent too")
+check(MediaSharedStore.stored(store).isEmpty, "that fallback is not stored")
+MediaSharedStore.record(part: SharedSetup.plex, value: SharedSetup.removedEntry(changedAt: 500), store)
+check(SharedSetup.isRemoved(MediaSharedStore.current(store), part: SharedSetup.plex), "a recorded removal beats the old setup")
+eq(SharedSetup.seerrURL(MediaSharedStore.current(store)), "https://seerr.example", "other parts stay")
+let sigA = MediaSharedStore.signature(store)
+MediaSharedStore.record(part: SharedSetup.seerr, value: SharedSetup.seerrEntry(url: "https://other.example", changedAt: 600), store)
+check(sigA != MediaSharedStore.signature(store), "a change changes the signature")
+let beforeDoc = MediaSharedStore.current(store)
+let afterDoc = SharedSetup.merge(beforeDoc, [SharedSetup.plex: SharedSetup.plexEntry(.init(serverId: "s2", serverName: "B", libraries: nil), changedAt: 700)])
+eq(MediaSharedStore.changedParts(before: beforeDoc, after: afterDoc), Set([SharedSetup.plex]), "only the changed part is reported")
+store.removePersistentDomain(forName: storeSuite)
+
 print("\(checks) checks, \(failures) failures")
 if failures == 0 { print("ALL TESTS PASSED") } else { exit(1) }

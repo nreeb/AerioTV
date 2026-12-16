@@ -19,6 +19,8 @@ xcrun swiftc -swift-version 6 -O -o "$OUT/media_server_tests" \
     "$SRC/RequestRules.swift" \
     "$SRC/TitleMatcher.swift" \
     "$SRC/SharedSetup.swift" \
+    "$SRC/MediaServerConfig.swift" \
+    "$SRC/MediaSharedStore.swift" \
     "$NET/MediaTransport.swift" \
     "$NET/PlexClient.swift" \
     "$NET/SeerrClient.swift"
