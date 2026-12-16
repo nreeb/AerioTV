@@ -363,9 +363,10 @@ final class FakeTransport: MediaTransport, @unchecked Sendable {
     let reply: @Sendable (MediaHTTPRequest) -> MediaHTTPResponse?
     init(_ reply: @escaping @Sendable (MediaHTTPRequest) -> MediaHTTPResponse?) { self.reply = reply }
     func send(_ request: MediaHTTPRequest) async -> MediaHTTPResponse? {
-        lock.lock(); sent.append(request); lock.unlock()
+        record(request)
         return reply(request)
     }
+    private func record(_ r: MediaHTTPRequest) { lock.lock(); sent.append(r); lock.unlock() }
     var requests: [MediaHTTPRequest] { lock.lock(); defer { lock.unlock() }; return sent }
 }
 
