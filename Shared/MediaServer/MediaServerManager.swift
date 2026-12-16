@@ -1,0 +1,780 @@
+import Foundation
+import SwiftUI
+
+// The app's single owner of the Plex and Seerr connections: sign-in, the server's library, what
+// is being watched, requests and what has arrived. Everything is off until the person connects
+// something: with nothing connected no network call is made. All network runs off the main actor
+// (the clients are plain async structs); this class only holds the results.
+
+/// One Continue Watching entry from Plex: a partly watched movie, or the show an episode belongs to.
+struct PlexContinueEntry: Identifiable, Equatable {
+    /// The movie or episode to resume.
+    let item: PlexItem
+    var isShow: Bool { item.type == .episode }
+    var id: String { isShow ? ContinueHide.showKey(item.showKey ?? item.ratingKey) : ContinueHide.movieKey(item.ratingKey) }
+    var title: String { isShow ? (item.showTitle ?? item.title) : item.title }
+    var thumb: String? { isShow ? (item.showThumb ?? item.thumb) : item.thumb }
+    var subtitle: String? {
+        guard isShow else { return nil }
+        if let s = item.season, let e = item.episode { return "S\(s) E\(e)" }
+        return item.title
+    }
+    var progress: Double {
+        guard item.durationMs > 0 else { return 0 }
+        return min(1, max(0, Double(item.viewOffsetMs) / Double(item.durationMs)))
+    }
+}
+
+struct DiscoverRow: Identifiable, Equatable {
+    let id: String
+    let title: String
+    let items: [SeerrTitle]
+}
+
+@MainActor
+final class MediaServerManager: ObservableObject {
+    static let shared = MediaServerManager()
+
+    // MARK: Published state
+
+    @Published private(set) var config: MediaServerConfig
+    /// The code to enter at plex.tv/link while a sign-in is waiting.
+    @Published private(set) var pin: PlexPin?
+    @Published var message: String?
+    /// Servers to pick from after signing in with more than one.
+    @Published private(set) var serversToPick: [PlexServer] = []
+    @Published private(set) var link: PlexLink?
+    @Published private(set) var plexMovies: [PlexItem] = []
+    @Published private(set) var plexShows: [PlexItem] = []
+    @Published private(set) var libraryLoaded = false
+    @Published private(set) var libraryLoading = false
+    @Published private(set) var availableLibraries: [PlexLibrary] = []
+    @Published private(set) var continueEntries: [PlexContinueEntry] = []
+    @Published private(set) var recentlyAdded: [PlexItem] = []
+    @Published private(set) var isSigningIn = false
+
+    @Published private(set) var seerrSignedIn = false
+    @Published private(set) var discoverMovies: [DiscoverRow] = []
+    @Published private(set) var discoverShows: [DiscoverRow] = []
+    @Published private(set) var discoverLoading = false
+    @Published private(set) var openRequests: [OpenRequest] = []
+    @Published private(set) var readyBoard = ReadyBoard()
+    /// A title that has just arrived, shown as a banner while the app is open.
+    @Published var readyBanner: RequestedTitle?
+
+    // MARK: Plumbing
+
+    private let defaults = UserDefaults.standard
+    let transport: MediaTransport
+    private let reach = SeerrReach()
+    private var signInTask: Task<Void, Never>?
+    private var dismissedKeys = Set<String>()
+    private var hidden: [String: Int64] = [:]
+    private var hiddenOrder: [String] = []
+    private var pending: [PendingReports.Report] = []
+    private var requestNames: [String: RequestedTitle] = [:]
+    private var requestsCheckedAt: Date?
+    /// "movie:123" to when Plex last saw it watched, in ms. Presence means the title is on the server.
+    private var tmdbOnServer: [String: Int64] = [:]
+    private var seerrSession: String?
+    private var applyingShared = false
+
+    private static let configKey = "mediaServer.config.v1"
+    private static let hiddenKey = "mediaServer.hidden.v1"
+    private static let pendingKey = "mediaServer.pending.v1"
+    private static let boardKey = "mediaServer.board.v1"
+    private static let clientKey = "mediaServer.clientId.v1"
+
+    init() {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+        transport = URLSessionMediaTransport(userAgent: "AerioTV/\(version)")
+        if let data = UserDefaults.standard.data(forKey: Self.configKey),
+           let saved = try? JSONDecoder().decode(MediaServerConfig.self, from: data) {
+            config = saved
+        } else {
+            config = MediaServerConfig()
+        }
+        if let data = UserDefaults.standard.data(forKey: Self.hiddenKey),
+           let saved = try? JSONDecoder().decode(HiddenState.self, from: data) {
+            hidden = saved.hidden
+            hiddenOrder = saved.order
+        }
+        pending = PendingReports.decode(UserDefaults.standard.string(forKey: Self.pendingKey))
+        if let data = UserDefaults.standard.data(forKey: Self.boardKey),
+           let saved = try? JSONDecoder().decode(ReadyBoard.self, from: data) {
+            readyBoard = saved
+            dismissedKeys = Set(saved.dismissed)
+        }
+        seerrSession = KeychainHelper.load(key: MediaServerSecretKey.seerrSession)
+        seerrSignedIn = seerrSession != nil
+    }
+
+    private struct HiddenState: Codable {
+        var hidden: [String: Int64]
+        var order: [String]
+    }
+
+    // MARK: Derived
+
+    var plexConnected: Bool { config.plexConnected && plexServerToken != nil }
+    var seerrConnected: Bool { config.seerrConnected && plexAccountToken != nil }
+    /// With neither connected the tabs and rows this feature adds stay hidden.
+    var anyConnected: Bool { plexConnected || seerrConnected }
+    var route: PlexRoute? { link.map { PlexAccess.route($0.connection) } }
+    var plexSignedIn: Bool { plexAccountToken != nil }
+
+    private var plexAccountToken: String? { KeychainHelper.load(key: MediaServerSecretKey.plexAccount) }
+    var plexServerToken: String? { KeychainHelper.load(key: MediaServerSecretKey.plexServer) }
+
+    var clientId: String {
+        if let id = defaults.string(forKey: Self.clientKey) { return id }
+        let id = UUID().uuidString
+        defaults.set(id, forKey: Self.clientKey)
+        return id
+    }
+
+    var plexClient: PlexClient { PlexClient(transport: transport, clientId: clientId) }
+
+    private func save() {
+        if let data = try? JSONEncoder().encode(config) { defaults.set(data, forKey: Self.configKey) }
+    }
+    private func saveHidden() {
+        if let data = try? JSONEncoder().encode(HiddenState(hidden: hidden, order: hiddenOrder)) { defaults.set(data, forKey: Self.hiddenKey) }
+    }
+    private func savePending() { defaults.set(PendingReports.encode(pending), forKey: Self.pendingKey) }
+    private func saveBoard() {
+        var b = readyBoard
+        b.dismissed = Array(Set(b.dismissed).union(dismissedKeys))
+        if let data = try? JSONEncoder().encode(b) { defaults.set(data, forKey: Self.boardKey) }
+    }
+
+    func update(_ change: (inout MediaServerConfig) -> Void) {
+        var copy = config
+        change(&copy)
+        config = copy
+        save()
+    }
+
+    private func now() -> Int64 { Int64(Date().timeIntervalSince1970) }
+    private func nowMs() -> Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
+
+    // MARK: Plex sign-in
+
+    func beginPlexSignIn() {
+        guard signInTask == nil else { return }
+        message = nil
+        isSigningIn = true
+        signInTask = Task { [weak self] in await self?.runSignIn() }
+    }
+
+    func cancelPlexSignIn() {
+        signInTask?.cancel()
+        signInTask = nil
+        pin = nil
+        isSigningIn = false
+    }
+
+    private func runSignIn() async {
+        defer { signInTask = nil; pin = nil; isSigningIn = false }
+        guard let code = await plexClient.createPin() else {
+            message = "Could not reach Plex. Check your connection and try again."
+            return
+        }
+        pin = code
+        let deadline = Date().addingTimeInterval(300)
+        while Date() < deadline && !Task.isCancelled {
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            if Task.isCancelled { return }
+            if let token = await plexClient.checkPin(code) {
+                await finishSignIn(token: token)
+                return
+            }
+        }
+        if !Task.isCancelled { message = "The code expired. Try again." }
+    }
+
+    private func finishSignIn(token: String) async {
+        _ = KeychainHelper.save(token, for: MediaServerSecretKey.plexAccount)
+        let account = await plexClient.account(token: token)
+        update {
+            $0.plexAccountName = account?.name ?? "Plex"
+            $0.plexAccountHasPass = account?.subscriptionActive ?? false
+        }
+        guard let servers = await plexClient.servers(token: token) else {
+            message = "Signed in, but Plex's server list could not be read. Try again."
+            return
+        }
+        if servers.isEmpty {
+            message = "No Plex servers were found for this account."
+        } else if servers.count == 1 {
+            await chooseServer(servers[0])
+        } else {
+            serversToPick = servers
+        }
+        await applyWaitingSetup()
+    }
+
+    func chooseServer(_ server: PlexServer) async {
+        serversToPick = []
+        _ = KeychainHelper.save(server.accessToken, for: MediaServerSecretKey.plexServer)
+        let stamp = now()
+        update {
+            $0.plexServerId = server.id
+            $0.plexServerName = server.name
+            $0.plexConnections = server.connections
+            $0.plexLibraries = nil
+            $0.plexChangedAt = stamp
+        }
+        link = nil
+        resetLibrary()
+        guard await ensureLink() != nil else {
+            message = "Could not reach \(server.name). Check that it is on and try again."
+            return
+        }
+        sharedSetupChanged()
+        await reloadLibrary()
+    }
+
+    func signOutPlex() {
+        cancelPlexSignIn()
+        disconnectSeerr(record: false)
+        _ = KeychainHelper.delete(MediaServerSecretKey.plexAccount)
+        _ = KeychainHelper.delete(MediaServerSecretKey.plexServer)
+        let stamp = now()
+        update {
+            let seerrChanged = $0.seerrChangedAt
+            let notify = $0.notifyReady
+            let watch = $0.playlistWatch
+            $0 = MediaServerConfig()
+            $0.notifyReady = notify
+            $0.playlistWatch = watch
+            $0.plexChangedAt = stamp
+            $0.seerrChangedAt = seerrChanged
+        }
+        link = nil
+        serversToPick = []
+        resetLibrary()
+        sharedSetupChanged(removed: [SharedSetup.plex, SharedSetup.seerr])
+    }
+
+    /// Switch servers: the account stays signed in.
+    func changeServer() async {
+        guard let token = plexAccountToken else { return }
+        guard let servers = await plexClient.servers(token: token) else {
+            message = "Plex's server list could not be read. Try again."
+            return
+        }
+        serversToPick = servers
+    }
+
+    private func resetLibrary() {
+        plexMovies = []
+        plexShows = []
+        continueEntries = []
+        recentlyAdded = []
+        libraryLoaded = false
+        availableLibraries = []
+        tmdbOnServer = [:]
+    }
+
+    private func currentServer() -> PlexServer? {
+        guard let id = config.plexServerId, let token = plexServerToken, !config.plexConnections.isEmpty else { return nil }
+        return PlexServer(id: id, name: config.plexServerName ?? "Server", owned: true, accessToken: token, connections: config.plexConnections)
+    }
+
+    /// The address Plex is being reached at, found when first needed and kept.
+    func ensureLink() async -> PlexLink? {
+        if let link { return link }
+        guard let server = currentServer() else { return nil }
+        let found = await plexClient.connect(server)
+        link = found
+        return found
+    }
+
+    // MARK: Plex library
+
+    func setLibraries(_ keys: [String]?) {
+        let stamp = now()
+        update { $0.plexLibraries = keys; $0.plexChangedAt = stamp }
+        sharedSetupChanged()
+        Task { await reloadLibrary() }
+    }
+
+    func loadLibraryIfNeeded() async {
+        guard plexConnected, !libraryLoaded, !libraryLoading else { return }
+        await reloadLibrary()
+    }
+
+    func reloadLibrary() async {
+        guard plexConnected, !libraryLoading else { return }
+        libraryLoading = true
+        defer { libraryLoading = false }
+        guard let link = await ensureLink(), let token = plexServerToken else { return }
+        guard let libs = await plexClient.libraries(link, token: token) else { return }
+        availableLibraries = libs
+        let wanted: Set<String>? = config.plexLibraries.map { Set($0) }
+        var movies: [PlexItem] = []
+        var shows: [PlexItem] = []
+        for lib in libs where wanted == nil || wanted!.contains(lib.key) {
+            var start = 0
+            while true {
+                guard let page = await plexClient.libraryPage(link, token: token, libraryKey: lib.key, start: start, size: 200) else { break }
+                if lib.type == .movie {
+                    movies += page.items.filter { $0.type == .movie }
+                } else {
+                    shows += page.items.filter { $0.type == .show }
+                }
+                start += 200
+                if start >= page.totalSize || page.items.isEmpty { break }
+            }
+        }
+        plexMovies = movies
+        plexShows = shows
+        libraryLoaded = true
+        indexForRequests()
+        await refreshContinue()
+        await refreshRecentlyAdded()
+        await sendPending()
+    }
+
+    func refreshContinue() async {
+        guard plexConnected, let link = await ensureLink(), let token = plexServerToken,
+              let onDeck = await plexClient.continueWatching(link, token: token) else { return }
+        var entries: [String: PlexContinueEntry] = [:]
+        func add(_ item: PlexItem) {
+            let entry = PlexContinueEntry(item: item)
+            if let old = entries[entry.id], old.item.lastViewedAt >= item.lastViewedAt { return }
+            entries[entry.id] = entry
+        }
+        // Partly watched movies come with the library; episodes come from On Deck.
+        for m in plexMovies where m.viewOffsetMs > 0 && m.viewCount == 0 { add(m) }
+        for i in onDeck where i.viewOffsetMs > 0 { add(i) }
+        continueEntries = entries.values
+            .filter { ContinueHide.visible(lastViewedAt: $0.item.lastViewedAt, hiddenAt: hidden[$0.id]) }
+            .sorted { $0.item.lastViewedAt > $1.item.lastViewedAt }
+    }
+
+    func refreshRecentlyAdded() async {
+        guard plexConnected, let link = await ensureLink(), let token = plexServerToken else { return }
+        let keys: Set<String>? = config.plexLibraries.map { Set($0) }
+        var all: [PlexItem] = []
+        for lib in availableLibraries where keys == nil || keys!.contains(lib.key) {
+            all += await plexClient.recentlyAdded(link, token: token, libraryKey: lib.key) ?? []
+        }
+        recentlyAdded = all
+    }
+
+    /// Takes a title out of Continue Watching on this device. Nothing is sent to Plex.
+    func hideFromContinue(_ entry: PlexContinueEntry) {
+        hide(key: entry.id, lastViewedAt: entry.item.lastViewedAt)
+    }
+
+    func hideFromContinue(movie ratingKey: String, lastViewedAt: Int64) {
+        hide(key: ContinueHide.movieKey(ratingKey), lastViewedAt: lastViewedAt)
+    }
+
+    func hideFromContinue(show ratingKey: String, lastViewedAt: Int64) {
+        hide(key: ContinueHide.showKey(ratingKey), lastViewedAt: lastViewedAt)
+    }
+
+    private func hide(key: String, lastViewedAt: Int64) {
+        let result = ContinueHide.hide(hidden, order: hiddenOrder, key: key, lastViewedAt: lastViewedAt)
+        hidden = result.hidden
+        hiddenOrder = result.order
+        saveHidden()
+        continueEntries.removeAll { $0.id == key }
+    }
+
+    func isInContinue(movie ratingKey: String) -> Bool { continueEntries.contains { $0.id == ContinueHide.movieKey(ratingKey) } }
+    func isInContinue(show ratingKey: String) -> Bool { continueEntries.contains { $0.id == ContinueHide.showKey(ratingKey) } }
+
+    // MARK: Playback and watch state
+
+    /// The address and headers to play one title, or nil when the server cannot be reached.
+    func playbackSource(for item: PlexItem, transcode: Bool, session: String) async -> (url: URL, headers: [String: String])? {
+        guard let link = await ensureLink(), let token = plexServerToken else { return nil }
+        let headers = plexClient.playbackHeaders(token: token)
+        if transcode {
+            guard let url = plexClient.transcodeURL(link, ratingKey: item.ratingKey, session: session) else { return nil }
+            return (url, headers)
+        }
+        guard let part = item.partKey, let url = plexClient.playbackURL(link, partKey: part) else { return nil }
+        return (url, headers)
+    }
+
+    /// The full record of a movie or episode (with its file), as the library list may lack it.
+    func fullItem(_ ratingKey: String) async -> PlexItem? {
+        guard let link = await ensureLink(), let token = plexServerToken else { return nil }
+        return await plexClient.item(link, token: token, ratingKey: ratingKey)
+    }
+
+    func episodes(of show: PlexItem) async -> [PlexItem] {
+        guard let link = await ensureLink(), let token = plexServerToken else { return [] }
+        return await plexClient.episodes(link, token: token, showKey: show.ratingKey) ?? []
+    }
+
+    /// Tells Plex where this account is. A failed report is kept and sent later (newest per title).
+    func report(_ item: PlexItem, state: String, positionMs: Int64, durationMs: Int64) async {
+        guard plexConnected, let serverId = config.plexServerId else { return }
+        guard let link = await ensureLink(), let token = plexServerToken else {
+            if state == "stopped" { keep(serverId, item, positionMs, durationMs, watched: nil) }
+            return
+        }
+        let ok = await plexClient.timeline(link, token: token, ratingKey: item.ratingKey, state: state, positionMs: positionMs, durationMs: durationMs)
+        guard state == "stopped" else { return }
+        if ok {
+            if WatchRules.isWatched(positionMs: positionMs, durationMs: durationMs) {
+                _ = await plexClient.markWatched(link, token: token, ratingKey: item.ratingKey, watched: true)
+            }
+            pending = PendingReports.without(pending, serverId: serverId, ratingKey: item.ratingKey)
+            savePending()
+        } else {
+            keep(serverId, item, positionMs, durationMs, watched: nil)
+        }
+        await refreshContinue()
+    }
+
+    func markWatched(_ item: PlexItem, watched: Bool) async {
+        guard plexConnected, let serverId = config.plexServerId, let link = await ensureLink(), let token = plexServerToken else { return }
+        let ok = await plexClient.markWatched(link, token: token, ratingKey: item.ratingKey, watched: watched)
+        if !ok { keep(serverId, item, 0, item.durationMs, watched: watched) }
+        await refreshContinue()
+    }
+
+    private func keep(_ serverId: String, _ item: PlexItem, _ pos: Int64, _ dur: Int64, watched: Bool?) {
+        let report = PendingReports.Report(serverId: serverId, ratingKey: item.ratingKey, positionMs: pos, durationMs: dur, watched: watched, atMs: nowMs())
+        pending = PendingReports.add(pending, report)
+        savePending()
+    }
+
+    /// Sends what could not be sent before, unless Plex has seen the title since.
+    private func sendPending() async {
+        guard let serverId = config.plexServerId, let link = await ensureLink(), let token = plexServerToken else { return }
+        for r in pending where r.serverId == serverId {
+            let seen = (plexMovies + continueEntries.map(\.item)).first { $0.ratingKey == r.ratingKey }?.lastViewedAt ?? 0
+            if !PendingReports.isStale(r, serverSeenSec: seen, nowMs: nowMs()) {
+                if let w = r.watched {
+                    _ = await plexClient.markWatched(link, token: token, ratingKey: r.ratingKey, watched: w)
+                } else {
+                    _ = await plexClient.timeline(link, token: token, ratingKey: r.ratingKey, state: "stopped", positionMs: r.positionMs, durationMs: r.durationMs)
+                }
+            }
+            pending = PendingReports.without(pending, serverId: r.serverId, ratingKey: r.ratingKey)
+        }
+        savePending()
+    }
+
+    /// The title in the Plex library with this TMDB id, if any.
+    func plexItem(tmdbId: Int, isMovie: Bool) -> PlexItem? {
+        let id = String(tmdbId)
+        return (isMovie ? plexMovies : plexShows).first { $0.tmdbId == id }
+    }
+
+    private func indexForRequests() {
+        var map: [String: Int64] = [:]
+        for m in plexMovies {
+            if let id = m.tmdbId, let t = Int(id) { map[requestKey(tmdbId: t, isMovie: true)] = m.lastViewedAt * 1000 }
+        }
+        for s in plexShows {
+            if let id = s.tmdbId, let t = Int(id) { map[requestKey(tmdbId: t, isMovie: false)] = s.lastViewedAt * 1000 }
+        }
+        tmdbOnServer = map
+    }
+
+    // MARK: Seerr
+
+    /// Connects the request server. It needs the Plex sign-in: Seerr signs in with the same account.
+    func connectSeerr(address: String, home: String) async {
+        message = nil
+        guard let plexToken = plexAccountToken else { message = "Sign in to Plex first."; return }
+        var homeURL: String?
+        let typedHome = home.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !typedHome.isEmpty {
+            switch SeerrAddress.parse(typedHome) {
+            case .ok(let u): homeURL = u
+            default: message = "The home network address is not valid."; return
+            }
+        }
+        let baseURL: String
+        switch SeerrAddress.parse(address) {
+        case .ok(let u): baseURL = u
+        case .needsHTTPS: message = "That address is on the internet, so it must start with https://."; return
+        case .invalid: message = "That is not a valid address."; return
+        }
+        // The home address answers first when it can; the main one is the fallback.
+        var result: SeerrSignIn = .unreachable
+        for candidate in [homeURL, baseURL].compactMap({ $0 }) {
+            result = await SeerrClient(transport: transport, baseURL: candidate).signIn(plexToken: plexToken)
+            if case .ok = result { break }
+        }
+        switch result {
+        case .ok(let session):
+            seerrSession = session
+            _ = KeychainHelper.save(session, for: MediaServerSecretKey.seerrSession)
+            let stamp = now()
+            update { $0.seerrURL = baseURL; $0.seerrHomeURL = homeURL; $0.seerrChangedAt = stamp }
+            seerrSignedIn = true
+            reach.answered()
+            sharedSetupChanged()
+            await refreshDiscover()
+        case .refused:
+            message = "The request server did not accept this Plex account."
+        case .blocked:
+            message = "A protection page in front of the server answered instead of it. Allow this device or try the home network address."
+        case .unreachable:
+            message = "Could not reach the request server."
+        }
+    }
+
+    func disconnectSeerr(record: Bool = true) {
+        _ = KeychainHelper.delete(MediaServerSecretKey.seerrSession)
+        seerrSession = nil
+        seerrSignedIn = false
+        let stamp = now()
+        update { $0.seerrURL = nil; $0.seerrHomeURL = nil; $0.seerrChangedAt = stamp }
+        discoverMovies = []
+        discoverShows = []
+        openRequests = []
+        readyBoard = ReadyBoard()
+        dismissedKeys = []
+        requestNames = [:]
+        saveBoard()
+        if record { sharedSetupChanged(removed: [SharedSetup.seerr]) }
+    }
+
+    /// Runs one Seerr call: the home address first when it answered lately, then the main one. A
+    /// signed-out answer signs in again once.
+    func seerr<T: Sendable>(_ call: @Sendable @escaping (SeerrClient, String) async -> T?) async -> T? {
+        guard seerrConnected, let main = config.seerrURL else { return nil }
+        let home: String? = config.seerrHomeURL.flatMap { reach.worthTrying() ? $0 : nil }
+        let urls = [home, main].compactMap { $0 }
+        for (i, url) in urls.enumerated() {
+            let client = SeerrClient(transport: transport, baseURL: url)
+            if i == 0 && home != nil {
+                guard await client.reachable() else { reach.silent(); continue }
+                reach.answered()
+            }
+            guard let session = await sessionFor(client) else { continue }
+            if let result = await call(client, session) { return result }
+            if await client.signedOut(session: session) {
+                seerrSession = nil
+                if let fresh = await sessionFor(client), let result = await call(client, fresh) { return result }
+            }
+        }
+        return nil
+    }
+
+    private func sessionFor(_ client: SeerrClient) async -> String? {
+        if let s = seerrSession { return s }
+        guard let token = plexAccountToken else { return nil }
+        if case .ok(let session) = await client.signIn(plexToken: token) {
+            seerrSession = session
+            _ = KeychainHelper.save(session, for: MediaServerSecretKey.seerrSession)
+            return session
+        }
+        return nil
+    }
+
+    func posterURL(tmdbPath: String?) -> URL? {
+        tmdbPath.flatMap { URL(string: "https://image.tmdb.org/t/p/w342\($0)") }
+    }
+
+    // MARK: Discover
+
+    func refreshDiscover() async {
+        guard seerrConnected, !discoverLoading else { return }
+        discoverLoading = true
+        defer { discoverLoading = false }
+        discoverMovies = await discoverRows([("Trending Movies", .trending), ("Popular Movies", .popularMovies), ("Upcoming Movies", .upcomingMovies)], movies: true)
+        discoverShows = await discoverRows([("Trending TV Shows", .trending), ("Popular TV Shows", .popularShows), ("Upcoming TV Shows", .upcomingShows)], movies: false)
+    }
+
+    private func discoverRows(_ spec: [(String, SeerrList)], movies: Bool) async -> [DiscoverRow] {
+        var out: [DiscoverRow] = []
+        for (title, list) in spec {
+            let page: SeerrPage? = await seerr { c, s in await c.list(list, session: s) }
+            let items = (page?.items ?? []).filter { $0.isMovie == movies }
+            if !items.isEmpty { out.append(DiscoverRow(id: title, title: title, items: items)) }
+        }
+        return out
+    }
+
+    func search(_ query: String) async -> [SeerrTitle] {
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard q.count >= 2 else { return [] }
+        let page: SeerrPage? = await seerr { c, s in await c.search(q, session: s) }
+        return page?.items ?? []
+    }
+
+    func detail(tmdbId: Int, isMovie: Bool) async -> SeerrDetail? {
+        await seerr { c, s in await c.detail(tmdbId: tmdbId, isMovie: isMovie, session: s) }
+    }
+
+    /// The request server's id for a playlist title that carries none: found by name and year, and
+    /// only when exactly one result fits.
+    func findTmdbId(isMovie: Bool, title: String, year: Int?) async -> Int? {
+        let clean = LibraryTitle.clean(title)
+        let results = await search(title)
+        let hits = results.filter { $0.isMovie == isMovie && LibraryTitle.clean($0.title) == clean && (year == nil || $0.year == year) }
+        return hits.count == 1 ? hits[0].tmdbId : nil
+    }
+
+    func request(tmdbId: Int, isMovie: Bool, seasons: [Int]?) async -> SeerrRequestResult {
+        let result: SeerrRequestResult? = await seerr { c, s in await c.request(tmdbId: tmdbId, isMovie: isMovie, seasons: seasons, session: s) }
+        if result == .sent { Task { await refreshRequests(force: true) } }
+        return result ?? .failed
+    }
+
+    // MARK: Requests
+
+    /// Asks the server where this person's requests stand. Quick repeat calls are skipped.
+    func refreshRequests(force: Bool = false) async {
+        guard seerrConnected else { return }
+        if !force, let t = requestsCheckedAt, Date().timeIntervalSince(t) < 20 { return }
+        requestsCheckedAt = Date()
+        let fetched: [SeerrRequestItem]? = await seerr { c, s in await c.myRequests(session: s) }
+        guard let items = fetched else { return }
+        var open: [OpenRequest] = []
+        for item in items {
+            guard let title = await requestTitle(item) else { continue }
+            let key = requestKey(tmdbId: item.tmdbId, isMovie: item.isMovie)
+            let state = RequestRules.state(requestStatus: item.status, media: item.media, downloading: item.download != nil,
+                                           onServer: tmdbOnServer[key] != nil, seasonsDone: item.seasonsDone)
+            open.append(OpenRequest(title: title, state: state, percent: item.download?.percent, finishesAt: item.download?.finishesAt))
+        }
+        let result = RequestRules.update(board: readyBoard, requests: open, playedAtMs: tmdbOnServer, nowMs: nowMs())
+        var board = result.board
+        board.dismissed = Array(Set(board.dismissed).union(dismissedKeys).prefix(200))
+        readyBoard = board
+        dismissedKeys = Set(board.dismissed)
+        saveBoard()
+        openRequests = RequestRules.visibleOpen(open, dismissed: dismissedKeys)
+        if config.notifyReady, let first = result.newlyReady.first { readyBanner = first }
+    }
+
+    func dismissRequest(key: String) {
+        readyBoard = RequestRules.dismiss(readyBoard, key: key)
+        dismissedKeys.insert(key)
+        saveBoard()
+        openRequests.removeAll { $0.title.key == key && RequestRules.isClearable($0.state) }
+    }
+
+    /// A request carries no name, so each title's page is read once.
+    private func requestTitle(_ item: SeerrRequestItem) async -> RequestedTitle? {
+        let key = requestKey(tmdbId: item.tmdbId, isMovie: item.isMovie)
+        if let n = requestNames[key] { return n }
+        guard let d = await detail(tmdbId: item.tmdbId, isMovie: item.isMovie) else { return nil }
+        let t = RequestedTitle(tmdbId: item.tmdbId, isMovie: item.isMovie, title: d.title.title, year: d.title.year, posterPath: d.title.posterPath)
+        requestNames[key] = t
+        return t
+    }
+
+    /// The app opened or came back to the front: look again.
+    func appBecameActive() async {
+        if plexConnected {
+            await sendPending()
+            if libraryLoaded { await refreshContinue() }
+        }
+        if seerrConnected && (!readyBoard.waiting.isEmpty || openRequests.isEmpty) { await refreshRequests() }
+    }
+
+    // MARK: Shared setup (Dispatcharr Sync `mediaServers` category)
+
+    /// The shared setup this device would send.
+    func sharedDocument() -> SharedSetup.Doc {
+        var doc = SharedSetup.Doc()
+        if let id = config.plexServerId {
+            let plex = SharedSetup.Plex(serverId: id, serverName: config.plexServerName ?? "", libraries: config.plexLibraries.map { Set($0) })
+            doc = SharedSetup.with(doc, part: SharedSetup.plex, value: SharedSetup.plexEntry(plex, changedAt: config.plexChangedAt))
+        }
+        if let url = config.seerrURL {
+            doc = SharedSetup.with(doc, part: SharedSetup.seerr, value: SharedSetup.seerrEntry(url: url, changedAt: config.seerrChangedAt))
+        }
+        return doc
+    }
+
+    /// Set by whoever carries the category; called when this device's setup changed.
+    var onSharedSetupChanged: (@MainActor (SharedSetup.Doc) -> Void)?
+
+    private func sharedSetupChanged(removed: [String] = []) {
+        guard !applyingShared else { return }
+        var doc = sharedDocument()
+        for part in removed { doc = SharedSetup.with(doc, part: part, value: SharedSetup.removedEntry(changedAt: now())) }
+        onSharedSetupChanged?(doc)
+    }
+
+    /// What arrived while there was no Plex sign-in.
+    private(set) var pendingShared: SharedSetup.Doc?
+    var needsSignInToFinish: Bool {
+        guard let doc = pendingShared else { return false }
+        return plexAccountToken == nil && SharedSetup.plexOf(doc) != nil
+    }
+
+    /// Takes in a document from another device. Never signs anyone in: with no Plex sign-in the
+    /// settings wait, and the settings screen says "Sign in to finish".
+    func receiveShared(_ remote: SharedSetup.Doc) async {
+        let merged = SharedSetup.merge(sharedDocument(), remote)
+        pendingShared = merged
+        await applyShared(merged)
+    }
+
+    func applyWaitingSetup() async {
+        if let doc = pendingShared { await applyShared(doc) }
+    }
+
+    private func applyShared(_ doc: SharedSetup.Doc) async {
+        applyingShared = true
+        defer { applyingShared = false }
+        if SharedSetup.isRemoved(doc, part: SharedSetup.plex) {
+            if plexAccountToken != nil && config.plexServerId != nil { signOutPlexQuietly() }
+            return
+        }
+        guard let token = plexAccountToken else { return }
+        if let wanted = SharedSetup.plexOf(doc) {
+            if config.plexServerId != wanted.serverId,
+               let servers = await plexClient.servers(token: token),
+               let server = servers.first(where: { $0.id == wanted.serverId }) {
+                await chooseServer(server)
+            }
+            if config.plexServerId == wanted.serverId {
+                let libs: [String]? = wanted.libraries.map { Array($0).sorted() }
+                if libs != config.plexLibraries {
+                    update { $0.plexLibraries = libs }
+                    Task { await reloadLibrary() }
+                }
+            }
+        }
+        if SharedSetup.isRemoved(doc, part: SharedSetup.seerr) {
+            if config.seerrConnected { disconnectSeerr(record: false) }
+        } else if let url = SharedSetup.seerrURL(doc), config.seerrURL != url, plexServerToken != nil {
+            // The home address stays: it is per device and not shared.
+            await connectSeerr(address: url, home: config.seerrHomeURL ?? "")
+        }
+    }
+
+    private func signOutPlexQuietly() {
+        disconnectSeerr(record: false)
+        _ = KeychainHelper.delete(MediaServerSecretKey.plexAccount)
+        _ = KeychainHelper.delete(MediaServerSecretKey.plexServer)
+        update {
+            let notify = $0.notifyReady
+            let watch = $0.playlistWatch
+            $0 = MediaServerConfig()
+            $0.notifyReady = notify
+            $0.playlistWatch = watch
+        }
+        link = nil
+        resetLibrary()
+    }
+}
+
+/// Folds a title's name the way both sides are compared. The app's own `LibraryMatcher.cleanTitle`
+/// does the same for playlist titles; this is its Foundation-only twin for the media server code.
+enum LibraryTitle {
+    static func clean(_ raw: String) -> String {
+        var s = raw.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).lowercased()
+        s = s.replacingOccurrences(of: "&", with: " and ")
+        let scalars = s.unicodeScalars.map { CharacterSet.alphanumerics.contains($0) ? Character($0) : " " }
+        return String(scalars).split(separator: " ").joined(separator: " ")
+    }
+}
