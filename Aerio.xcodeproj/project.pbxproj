@@ -482,6 +482,10 @@
 		125A0170137A4E29F1CFFF5E /* PlexTabHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 423CA6C4C9B77C0C9BC49E8C /* PlexTabHost.swift */; };
 		C6DFA5C64996725167F0A42C /* MediaSharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86F41A619096C5B4E8E197AF /* MediaSharedStore.swift */; };
 		B4AEB508A154D536960644E7 /* MediaSharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86F41A619096C5B4E8E197AF /* MediaSharedStore.swift */; };
+		A72322C4E8BF8CCB1037BD9A /* MediaPlaylistWatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BBD012556150BFD5D9E0FD9 /* MediaPlaylistWatch.swift */; };
+		B7DFECB2E90C967D99749455 /* MediaPlaylistWatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BBD012556150BFD5D9E0FD9 /* MediaPlaylistWatch.swift */; };
+		7AFFE709FD68157729BB2B3A /* MediaRequestBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42F74B531F33870426D7C560 /* MediaRequestBackground.swift */; };
+		1E50F5A34F61B3703A380EDD /* MediaRequestBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42F74B531F33870426D7C560 /* MediaRequestBackground.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -793,6 +797,8 @@
 		E5838D665E0057A753FEDD3E /* DiscoverView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DiscoverView.swift; sourceTree = "<group>"; };
 		423CA6C4C9B77C0C9BC49E8C /* PlexTabHost.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlexTabHost.swift; sourceTree = "<group>"; };
 		86F41A619096C5B4E8E197AF /* MediaSharedStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MediaSharedStore.swift; sourceTree = "<group>"; };
+		4BBD012556150BFD5D9E0FD9 /* MediaPlaylistWatch.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MediaPlaylistWatch.swift; sourceTree = "<group>"; };
+		42F74B531F33870426D7C560 /* MediaRequestBackground.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MediaRequestBackground.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1413,6 +1419,8 @@
 		80408DEA624C3228028DCBA1 /* MediaServer */ = {
 			isa = PBXGroup;
 			children = (
+				42F74B531F33870426D7C560 /* MediaRequestBackground.swift */,
+				4BBD012556150BFD5D9E0FD9 /* MediaPlaylistWatch.swift */,
 				86F41A619096C5B4E8E197AF /* MediaSharedStore.swift */,
 				88596042E98411D885120B9D /* MediaServerManager.swift */,
 				5E39C66AA6F124E1F2042089 /* MediaServerConfig.swift */,
@@ -1712,6 +1720,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7AFFE709FD68157729BB2B3A /* MediaRequestBackground.swift in Sources */,
+				A72322C4E8BF8CCB1037BD9A /* MediaPlaylistWatch.swift in Sources */,
 				C6DFA5C64996725167F0A42C /* MediaSharedStore.swift in Sources */,
 				831BCAB3E2184934BFB220E5 /* PlexTabHost.swift in Sources */,
 				990CFFC089738F76BC54E72C /* DiscoverView.swift in Sources */,
@@ -1938,6 +1948,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1E50F5A34F61B3703A380EDD /* MediaRequestBackground.swift in Sources */,
+				B7DFECB2E90C967D99749455 /* MediaPlaylistWatch.swift in Sources */,
 				B4AEB508A154D536960644E7 /* MediaSharedStore.swift in Sources */,
 				125A0170137A4E29F1CFFF5E /* PlexTabHost.swift in Sources */,
 				44B0A35C84C854ED916490E0 /* DiscoverView.swift in Sources */,

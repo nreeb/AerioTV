@@ -471,6 +471,7 @@ struct VODDetailView: View {
         }
         .task {
             await loadDetail()
+            noteMediaServerOpened()
             await loadVersionProviders()
             // Provider-info has settled once loadDetail() returns (the
             // task is sequential), satisfying the backfill's settled gate.
@@ -978,6 +979,7 @@ struct VODDetailView: View {
                 seriesID: ep.seriesID, seasonNumber: ep.seasonNumber, episodeNumber: ep.episodeNumber)
         } else {
             WatchProgressManager.delete(vodID: ep.id, serverID: ep.serverID.uuidString)
+            MediaPlaylistWatch.shared.marked(vodID: ep.id, watched: false)
         }
     }
 
@@ -2504,6 +2506,25 @@ struct VODDetailView: View {
         try? await Task.sleep(for: .milliseconds(350))
         pushDetail(hit)
         return true
+    }
+
+    /// Lets Plex, when connected, find its copy of this title so progress is reported and resumed.
+    private func noteMediaServerOpened() {
+        guard MediaServerManager.shared.plexConnected else { return }
+        switch item.type {
+        case .movie:
+            let movie = fullMovie ?? item.movie
+            MediaPlaylistWatch.shared.noteMovie(vodID: item.id, title: item.name, releaseYear: item.releaseYear, tmdbId: movie?.tmdbID)
+        case .series:
+            guard let series = fullSeries ?? item.series else { return }
+            let refs = series.seasons.flatMap { $0.episodes }.map {
+                MediaPlaylistWatch.EpisodeRef(videoId: $0.id, season: $0.seasonNumber, episode: $0.episodeNumber)
+            }
+            MediaPlaylistWatch.shared.noteSeries(seriesID: item.id, title: item.name, releaseYear: item.releaseYear,
+                                                 tmdbId: series.tmdbID, refs: refs)
+        case .episode:
+            break
+        }
     }
 
     private func loadDetail() async {

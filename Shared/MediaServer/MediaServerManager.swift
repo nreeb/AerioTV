@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import UIKit
 
 // The app's single owner of the Plex and Seerr connections: sign-in, the server's library, what
 // is being watched, requests and what has arrived. Everything is off until the person connects
@@ -84,6 +85,7 @@ final class MediaServerManager: ObservableObject {
     private static let pendingKey = "mediaServer.pending.v1"
     private static let boardKey = "mediaServer.board.v1"
     private static let clientKey = "mediaServer.clientId.v1"
+    private static let indexKey = "mediaServer.onserver.v1"
 
     init() {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
@@ -275,6 +277,7 @@ final class MediaServerManager: ObservableObject {
         libraryLoaded = false
         availableLibraries = []
         tmdbOnServer = [:]
+        defaults.removeObject(forKey: Self.indexKey)
     }
 
     private func currentServer() -> PlexServer? {
@@ -418,34 +421,43 @@ final class MediaServerManager: ObservableObject {
 
     /// Tells Plex where this account is. A failed report is kept and sent later (newest per title).
     func report(_ item: PlexItem, state: String, positionMs: Int64, durationMs: Int64) async {
+        await report(ratingKey: item.ratingKey, state: state, positionMs: positionMs, durationMs: durationMs)
+    }
+
+    /// The same by rating key, for a playlist copy of a title the server also has.
+    func report(ratingKey: String, state: String, positionMs: Int64, durationMs: Int64) async {
         guard plexConnected, let serverId = config.plexServerId else { return }
         guard let link = await ensureLink(), let token = plexServerToken else {
-            if state == "stopped" { keep(serverId, item, positionMs, durationMs, watched: nil) }
+            if state == "stopped" { keep(serverId, ratingKey, positionMs, durationMs, watched: nil) }
             return
         }
-        let ok = await plexClient.timeline(link, token: token, ratingKey: item.ratingKey, state: state, positionMs: positionMs, durationMs: durationMs)
+        let ok = await plexClient.timeline(link, token: token, ratingKey: ratingKey, state: state, positionMs: positionMs, durationMs: durationMs)
         guard state == "stopped" else { return }
         if ok {
             if WatchRules.isWatched(positionMs: positionMs, durationMs: durationMs) {
-                _ = await plexClient.markWatched(link, token: token, ratingKey: item.ratingKey, watched: true)
+                _ = await plexClient.markWatched(link, token: token, ratingKey: ratingKey, watched: true)
             }
-            pending = PendingReports.without(pending, serverId: serverId, ratingKey: item.ratingKey)
+            pending = PendingReports.without(pending, serverId: serverId, ratingKey: ratingKey)
             savePending()
         } else {
-            keep(serverId, item, positionMs, durationMs, watched: nil)
+            keep(serverId, ratingKey, positionMs, durationMs, watched: nil)
         }
         await refreshContinue()
     }
 
     func markWatched(_ item: PlexItem, watched: Bool) async {
+        await markWatched(ratingKey: item.ratingKey, durationMs: item.durationMs, watched: watched)
+    }
+
+    func markWatched(ratingKey: String, durationMs: Int64, watched: Bool) async {
         guard plexConnected, let serverId = config.plexServerId, let link = await ensureLink(), let token = plexServerToken else { return }
-        let ok = await plexClient.markWatched(link, token: token, ratingKey: item.ratingKey, watched: watched)
-        if !ok { keep(serverId, item, 0, item.durationMs, watched: watched) }
+        let ok = await plexClient.markWatched(link, token: token, ratingKey: ratingKey, watched: watched)
+        if !ok { keep(serverId, ratingKey, 0, durationMs, watched: watched) }
         await refreshContinue()
     }
 
-    private func keep(_ serverId: String, _ item: PlexItem, _ pos: Int64, _ dur: Int64, watched: Bool?) {
-        let report = PendingReports.Report(serverId: serverId, ratingKey: item.ratingKey, positionMs: pos, durationMs: dur, watched: watched, atMs: nowMs())
+    private func keep(_ serverId: String, _ ratingKey: String, _ pos: Int64, _ dur: Int64, watched: Bool?) {
+        let report = PendingReports.Report(serverId: serverId, ratingKey: ratingKey, positionMs: pos, durationMs: dur, watched: watched, atMs: nowMs())
         pending = PendingReports.add(pending, report)
         savePending()
     }
@@ -467,6 +479,11 @@ final class MediaServerManager: ObservableObject {
         savePending()
     }
 
+    /// What this account has watched of each Plex item, for a playlist copy to resume from.
+    func plexLibraryItem(ratingKey: String) -> PlexItem? {
+        plexMovies.first { $0.ratingKey == ratingKey } ?? continueEntries.first { $0.item.ratingKey == ratingKey }?.item
+    }
+
     /// The title in the Plex library with this TMDB id, if any.
     func plexItem(tmdbId: Int, isMovie: Bool) -> PlexItem? {
         let id = String(tmdbId)
@@ -482,6 +499,35 @@ final class MediaServerManager: ObservableObject {
             if let id = s.tmdbId, let t = Int(id) { map[requestKey(tmdbId: t, isMovie: false)] = s.lastViewedAt * 1000 }
         }
         tmdbOnServer = map
+        persistIndex()
+    }
+
+    /// What the server had when it was last read, kept so a check made while the app is closed
+    /// still knows what arrived since.
+    private func persistIndex() {
+        if let data = try? JSONEncoder().encode(tmdbOnServer) { defaults.set(data, forKey: Self.indexKey) }
+    }
+
+    /// A check made while the app is closed: the newest additions are read and added to what was
+    /// known, then the requests are looked at again. Never the whole library.
+    func checkRequestsInBackground() async {
+        guard seerrConnected else { return }
+        if plexConnected {
+            if tmdbOnServer.isEmpty,
+               let data = defaults.data(forKey: Self.indexKey),
+               let saved = try? JSONDecoder().decode([String: Int64].self, from: data) { tmdbOnServer = saved }
+            if availableLibraries.isEmpty, let link = await ensureLink(), let token = plexServerToken {
+                availableLibraries = await plexClient.libraries(link, token: token) ?? []
+            }
+            await refreshRecentlyAdded()
+            for item in recentlyAdded {
+                guard let id = item.tmdbId, let t = Int(id) else { continue }
+                let key = requestKey(tmdbId: t, isMovie: item.type == .movie)
+                if tmdbOnServer[key] == nil { tmdbOnServer[key] = 0 }
+            }
+            persistIndex()
+        }
+        await refreshRequests(force: true)
     }
 
     // MARK: Seerr
@@ -519,6 +565,7 @@ final class MediaServerManager: ObservableObject {
             seerrSignedIn = true
             reach.answered()
             recordSeerr()
+            if config.notifyReady { Task { await MediaRequestBackground.requestPermission() } }
             await refreshDiscover()
         case .refused:
             message = "The request server did not accept this Plex account."
@@ -652,7 +699,18 @@ final class MediaServerManager: ObservableObject {
         dismissedKeys = Set(board.dismissed)
         saveBoard()
         openRequests = RequestRules.visibleOpen(open, dismissed: dismissedKeys)
-        if config.notifyReady, let first = result.newlyReady.first { readyBanner = first }
+        if config.notifyReady, !result.newlyReady.isEmpty { announce(result.newlyReady) }
+        MediaRequestBackground.update()
+    }
+
+    /// In the app: a banner. Outside it (iPhone and iPad): a notification.
+    private func announce(_ titles: [RequestedTitle]) {
+        if UIApplication.shared.applicationState == .active {
+            readyBanner = titles.first
+        } else {
+            MediaRequestBackground.notify(titles)
+            readyBanner = titles.first
+        }
     }
 
     func dismissRequest(key: String) {

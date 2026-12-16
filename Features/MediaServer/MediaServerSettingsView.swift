@@ -88,7 +88,11 @@ struct MediaServerSettingsView: View {
                 row("Status", m.seerrSignedIn ? "Connected" : "Not signed in")
                 Toggle("Notify Me When Ready", isOn: Binding(
                     get: { m.config.notifyReady },
-                    set: { on in m.update { $0.notifyReady = on } }))
+                    set: { on in
+                        m.update { $0.notifyReady = on }
+                        if on { Task { await MediaRequestBackground.requestPermission() } }
+                        MediaRequestBackground.update()
+                    }))
                 Button("Disconnect", role: .destructive) { m.disconnectSeerr() }
             } else {
                 TextField("Server Address", text: $address)
