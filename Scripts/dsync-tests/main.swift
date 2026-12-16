@@ -1149,6 +1149,12 @@ do {
     check(DsyncKey.tmdbKey.category == nil, "no Sync Categories toggle")
     check(DsyncCoexistence.cloudFileFor(.tmdbKey) == nil, "never in an iCloud snapshot")
     check(!DsyncCoexistence.FORCE_KEYS.contains(.tmdbKey), "not a setup-choice key")
+    eq(DsyncKey.mediaServers.suffix, "mediaServers", "media servers category name")
+    check(DsyncKey.mediaServers.category == nil, "media servers has no Sync Categories toggle")
+    check(DsyncCoexistence.cloudFileFor(.mediaServers) == nil, "media servers never in an iCloud snapshot")
+    check(!DsyncCoexistence.FORCE_KEYS.contains(.mediaServers), "media servers is not a setup-choice key")
+    check(DsyncGate.ROW_MERGE_KEYS.contains(.mediaServers), "media servers merges when both sides changed")
+    check(DsyncKey.isValidKeyName(DsyncKey.mediaServers.wire), "media servers wire name is valid")
 
     // Codec: apiKey string, trimmed; missing = cleared; wrong type = malformed; unknown members round-trip.
     eq(DsyncPayloads.decodeTMDBKey(obj(#"{"apiKey":"abc123"}"#)), "abc123", "decode a key")

@@ -231,7 +231,7 @@ final class MediaServerManager: ObservableObject {
             message = "Could not reach \(server.name). Check that it is on and try again."
             return
         }
-        sharedSetupChanged()
+        recordPlex()
         await reloadLibrary()
     }
 
@@ -254,7 +254,7 @@ final class MediaServerManager: ObservableObject {
         link = nil
         serversToPick = []
         resetLibrary()
-        sharedSetupChanged(removed: [SharedSetup.plex, SharedSetup.seerr])
+        recordRemoved([SharedSetup.plex, SharedSetup.seerr])
     }
 
     /// Switch servers: the account stays signed in.
@@ -299,7 +299,7 @@ final class MediaServerManager: ObservableObject {
     func setLibraries(_ keys: [String]?) {
         let stamp = now()
         update { $0.plexLibraries = keys; $0.plexChangedAt = stamp }
-        sharedSetupChanged()
+        recordPlex()
         Task { await reloadLibrary() }
     }
 
@@ -518,7 +518,7 @@ final class MediaServerManager: ObservableObject {
             update { $0.seerrURL = baseURL; $0.seerrHomeURL = homeURL; $0.seerrChangedAt = stamp }
             seerrSignedIn = true
             reach.answered()
-            sharedSetupChanged()
+            recordSeerr()
             await refreshDiscover()
         case .refused:
             message = "The request server did not accept this Plex account."
@@ -542,7 +542,7 @@ final class MediaServerManager: ObservableObject {
         dismissedKeys = []
         requestNames = [:]
         saveBoard()
-        if record { sharedSetupChanged(removed: [SharedSetup.seerr]) }
+        if record { recordRemoved([SharedSetup.seerr]) }
     }
 
     /// Runs one Seerr call: the home address first when it answered lately, then the main one. A
@@ -684,75 +684,85 @@ final class MediaServerManager: ObservableObject {
     // MARK: Shared setup (Dispatcharr Sync `mediaServers` category)
 
     /// The shared setup this device would send.
-    func sharedDocument() -> SharedSetup.Doc {
-        var doc = SharedSetup.Doc()
-        if let id = config.plexServerId {
-            let plex = SharedSetup.Plex(serverId: id, serverName: config.plexServerName ?? "", libraries: config.plexLibraries.map { Set($0) })
-            doc = SharedSetup.with(doc, part: SharedSetup.plex, value: SharedSetup.plexEntry(plex, changedAt: config.plexChangedAt))
-        }
-        if let url = config.seerrURL {
-            doc = SharedSetup.with(doc, part: SharedSetup.seerr, value: SharedSetup.seerrEntry(url: url, changedAt: config.seerrChangedAt))
-        }
-        return doc
+    func sharedDocument() -> SharedSetup.Doc { MediaSharedStore.current() }
+
+    private func recordPlex() {
+        guard !applyingShared, let id = config.plexServerId else { return }
+        let value = SharedSetup.Plex(serverId: id, serverName: config.plexServerName ?? "",
+                                     libraries: config.plexLibraries.map { Set($0) })
+        MediaSharedStore.record(part: SharedSetup.plex, value: SharedSetup.plexEntry(value, changedAt: now()))
     }
 
-    /// Set by whoever carries the category; called when this device's setup changed.
-    var onSharedSetupChanged: (@MainActor (SharedSetup.Doc) -> Void)?
+    private func recordSeerr() {
+        guard !applyingShared, let url = config.seerrURL else { return }
+        MediaSharedStore.record(part: SharedSetup.seerr, value: SharedSetup.seerrEntry(url: url, changedAt: now()))
+    }
 
-    private func sharedSetupChanged(removed: [String] = []) {
+    private func recordRemoved(_ parts: [String]) {
         guard !applyingShared else { return }
-        var doc = sharedDocument()
-        for part in removed { doc = SharedSetup.with(doc, part: part, value: SharedSetup.removedEntry(changedAt: now())) }
-        onSharedSetupChanged?(doc)
+        for part in parts { MediaSharedStore.record(part: part, value: SharedSetup.removedEntry(changedAt: now())) }
     }
 
-    /// What arrived while there was no Plex sign-in.
-    private(set) var pendingShared: SharedSetup.Doc?
+    /// Whether settings that came from another device are waiting for a Plex sign-in here.
     var needsSignInToFinish: Bool {
-        guard let doc = pendingShared else { return false }
+        let doc = MediaSharedStore.stored()
         return plexAccountToken == nil && SharedSetup.plexOf(doc) != nil
     }
 
-    /// Takes in a document from another device. Never signs anyone in: with no Plex sign-in the
-    /// settings wait, and the settings screen says "Sign in to finish".
-    func receiveShared(_ remote: SharedSetup.Doc) async {
-        let merged = SharedSetup.merge(sharedDocument(), remote)
-        pendingShared = merged
-        await applyShared(merged)
+    /// Takes in a document from another device and applies the parts that changed. Never signs
+    /// anyone in: with no Plex sign-in the settings wait, and settings says "Sign in to finish".
+    /// Returns true when this device holds something newer than `remote`, which should be sent back.
+    func receiveShared(_ remote: SharedSetup.Doc) async -> Bool {
+        let before = sharedDocument()
+        let merged = SharedSetup.merge(before, remote)
+        if !SharedSetup.equal(MediaSharedStore.stored(), merged) { MediaSharedStore.save(merged) }
+        let changed = MediaSharedStore.changedParts(before: before, after: merged)
+        if !changed.isEmpty { await applyShared(merged, parts: changed) }
+        return !SharedSetup.equal(merged, remote)
     }
 
+    /// After signing in to Plex here: take up what was waiting for it.
     func applyWaitingSetup() async {
-        if let doc = pendingShared { await applyShared(doc) }
+        let doc = MediaSharedStore.stored()
+        let parts = Set([SharedSetup.plex, SharedSetup.seerr]).filter { !SharedSetup.isRemoved(doc, part: $0) }
+        if !parts.isEmpty { await applyShared(doc, parts: parts) }
     }
 
-    private func applyShared(_ doc: SharedSetup.Doc) async {
+    private func applyShared(_ doc: SharedSetup.Doc, parts: Set<String>) async {
         applyingShared = true
         defer { applyingShared = false }
+        if parts.contains(SharedSetup.plex) { await applySharedPlex(doc) }
+        if parts.contains(SharedSetup.seerr) { await applySharedSeerr(doc) }
+        // "Notify Me When Ready" and playlist reporting stay per device.
+    }
+
+    private func applySharedPlex(_ doc: SharedSetup.Doc) async {
         if SharedSetup.isRemoved(doc, part: SharedSetup.plex) {
             if plexAccountToken != nil && config.plexServerId != nil { signOutPlexQuietly() }
             return
         }
-        guard let token = plexAccountToken else { return }
-        if let wanted = SharedSetup.plexOf(doc) {
-            if config.plexServerId != wanted.serverId,
-               let servers = await plexClient.servers(token: token),
-               let server = servers.first(where: { $0.id == wanted.serverId }) {
-                await chooseServer(server)
-            }
-            if config.plexServerId == wanted.serverId {
-                let libs: [String]? = wanted.libraries.map { Array($0).sorted() }
-                if libs != config.plexLibraries {
-                    update { $0.plexLibraries = libs }
-                    Task { await reloadLibrary() }
-                }
-            }
+        guard let token = plexAccountToken, let wanted = SharedSetup.plexOf(doc) else { return }
+        if config.plexServerId != wanted.serverId {
+            // Only a server this account can see is taken.
+            guard let servers = await plexClient.servers(token: token),
+                  let server = servers.first(where: { $0.id == wanted.serverId }) else { return }
+            await chooseServer(server)
         }
+        let libs: [String]? = wanted.libraries.map { Array($0).sorted() }
+        if libs != config.plexLibraries {
+            update { $0.plexLibraries = libs }
+            Task { await reloadLibrary() }
+        }
+    }
+
+    private func applySharedSeerr(_ doc: SharedSetup.Doc) async {
         if SharedSetup.isRemoved(doc, part: SharedSetup.seerr) {
             if config.seerrConnected { disconnectSeerr(record: false) }
-        } else if let url = SharedSetup.seerrURL(doc), config.seerrURL != url, plexServerToken != nil {
-            // The home address stays: it is per device and not shared.
-            await connectSeerr(address: url, home: config.seerrHomeURL ?? "")
+            return
         }
+        guard let url = SharedSetup.seerrURL(doc), config.seerrURL != url, plexAccountToken != nil else { return }
+        // The home address stays: it is per device and not shared.
+        await connectSeerr(address: url, home: config.seerrHomeURL ?? "")
     }
 
     private func signOutPlexQuietly() {

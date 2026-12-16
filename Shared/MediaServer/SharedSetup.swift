@@ -94,4 +94,13 @@ enum SharedSetup {
     }
 
     static func equal(_ a: Doc, _ b: Doc) -> Bool { text(a) == text(b) }
+
+    /// Whether two parts hold the same thing. A missing part equals only a missing part.
+    static func samePart(_ a: Any?, _ b: Any?) -> Bool {
+        switch (a, b) {
+        case (nil, nil): return true
+        case (let x?, let y?): return text(x) == text(y)
+        default: return false
+        }
+    }
 }

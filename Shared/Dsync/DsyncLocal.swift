@@ -495,6 +495,21 @@ enum DsyncLocal {
         case .tmdbKey: return SHA256.hash(data: Data(tmdbKey().utf8)).map { String(format: "%02x", $0) }.joined()
         case .collections: return collections().map { "\($0.id)|\($0.name)|\($0.placement.rawValue)|\($0.memberIDs)" }.joined(separator: ",")
         case .profiles: return ""
+        case .mediaServers: return MediaSharedStore.signature()
         }
+    }
+
+    /// The media server setup as the wire object and back (schema section 4.14).
+    static func mediaDoc(_ o: DsyncObject) -> SharedSetup.Doc {
+        guard let data = DsyncJSONEncoder.encode(o).data(using: .utf8),
+              let doc = (try? JSONSerialization.jsonObject(with: data)) as? SharedSetup.Doc else { return [:] }
+        return doc
+    }
+
+    static func mediaObject(_ doc: SharedSetup.Doc) -> DsyncObject? {
+        guard JSONSerialization.isValidJSONObject(doc),
+              let data = try? JSONSerialization.data(withJSONObject: doc, options: [.sortedKeys]),
+              let text = String(data: data, encoding: .utf8) else { return nil }
+        return DsyncJSONParser.parseObject(text)
     }
 }
