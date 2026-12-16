@@ -1,0 +1,359 @@
+// Media server pure-logic tests. Names follow the Android tests so the two suites can be compared.
+
+import Foundation
+
+nonisolated(unsafe) var failures = 0
+nonisolated(unsafe) var checks = 0
+
+func check(_ cond: Bool, _ msg: String, line: Int = #line) {
+    checks += 1
+    if !cond { failures += 1; print("FAIL \(line): \(msg)") }
+}
+func eq<T: Equatable>(_ a: T, _ b: T, _ msg: String, line: Int = #line) {
+    check(a == b, "\(msg): expected \(b), got \(a)", line: line)
+}
+
+// MARK: PlexParser (PlexParserTest)
+
+let pinBody = #"{"id":42,"code":"ABCD"}"#
+eq(PlexParser.pin(pinBody), PlexPin(id: 42, code: "ABCD"), "pin")
+check(PlexParser.pin("not json") == nil, "pin: bad body")
+check(PlexParser.pinToken(#"{"id":1,"authToken":null}"#) == nil, "pin token: still waiting")
+eq(PlexParser.pinToken(#"{"authToken":"tok"}"#), "tok", "pin token")
+eq(PlexParser.account(#"{"friendlyName":"Nick","subscription":{"active":true}}"#), PlexAccount(name: "Nick", subscriptionActive: true), "account")
+eq(PlexParser.account(#"{"username":"n"}"#)?.subscriptionActive, false, "account without subscription")
+
+let serversBody = """
+[{"name":"Home","provides":"server","clientIdentifier":"abc","owned":true,"accessToken":"t1",
+  "connections":[{"uri":"http://192.168.1.2:32400","local":true,"relay":false},{"uri":"https://x.plex.direct:32400","local":false,"relay":false}]},
+ {"name":"Player","provides":"player","clientIdentifier":"p","accessToken":"t2","connections":[{"uri":"http://a","local":true}]},
+ {"name":"NoWay","provides":"server","clientIdentifier":"n","accessToken":"t3","connections":[]},
+ {"name":"Shared","provides":"server,client","clientIdentifier":"s","owned":0,"accessToken":"t4","connections":[{"uri":"https://r","local":0,"relay":1}]}]
+"""
+let servers = PlexParser.servers(serversBody)
+eq(servers.map(\.id), ["abc", "s"], "servers: only servers with a way in")
+eq(servers[0].owned, true, "owned")
+eq(servers[1].owned, false, "owned 0")
+eq(servers[1].connections[0].relay, true, "relay 1")
+check(PlexParser.servers("{}").isEmpty, "servers: wrong shape")
+
+check(PlexParser.serverHasPass(#"{"MediaContainer":{"myPlexSubscription":true}}"#), "server pass true")
+check(PlexParser.serverHasPass(#"{"MediaContainer":{"myPlexSubscription":"1"}}"#), "server pass 1")
+check(!PlexParser.serverHasPass(#"{"MediaContainer":{}}"#), "server pass absent")
+
+let libs = PlexParser.libraries(#"{"MediaContainer":{"Directory":[{"key":"1","title":"Movies","type":"movie"},{"key":"2","title":"Shows","type":"show"},{"key":"3","title":"Music","type":"artist"}]}}"#)
+eq(libs.map(\.key), ["1", "2"], "libraries skip music")
+eq(libs[1].type, .show, "library type")
+
+let pageBody = """
+{"MediaContainer":{"totalSize":120,"Metadata":[
+ {"ratingKey":"10","type":"movie","title":"Dune","year":2021,"thumb":"/t/10","duration":9300000,"viewOffset":120000,
+  "Guid":[{"id":"imdb://tt1"},{"id":"tmdb://438631"}],"Media":[{"Part":[{"key":"/library/parts/1/file.mkv"}]}]},
+ {"ratingKey":"11","type":"episode","title":"Pilot","parentIndex":1,"index":2,"grandparentRatingKey":"9","grandparentTitle":"Show","viewCount":1,"lastViewedAt":1700000000},
+ {"ratingKey":"12","type":"track","title":"Song"},
+ {"type":"movie","title":"No key"}]}}
+"""
+let page = PlexParser.page(pageBody)!
+eq(page.totalSize, 120, "page total")
+eq(page.items.map(\.ratingKey), ["10", "11"], "page skips unknown and keyless rows")
+eq(page.items[0].tmdbId, "438631", "tmdb guid")
+eq(page.items[0].partKey, "/library/parts/1/file.mkv", "part key")
+eq(page.items[0].viewOffsetMs, 120000, "view offset")
+eq(page.items[1].season, 1, "episode season")
+eq(page.items[1].episode, 2, "episode number")
+eq(page.items[1].showKey, "9", "episode show key")
+eq(page.items[1].lastViewedAt, 1700000000, "last viewed")
+eq(PlexParser.page(#"{"MediaContainer":{"size":0}}"#)?.items.count, 0, "empty page")
+
+// MARK: PlexAccess (PlexAccessTest)
+
+let home = PlexConnection(uri: "http://10.0.0.2:32400", local: true, relay: false)
+let direct = PlexConnection(uri: "https://a.plex.direct:32400", local: false, relay: false)
+let directHTTP = PlexConnection(uri: "http://1.2.3.4:32400", local: false, relay: false)
+let relay = PlexConnection(uri: "https://r.plex.services", local: false, relay: true)
+eq(PlexAccess.preferred([relay, directHTTP, direct, home]), [home, direct, directHTTP, relay], "route order, https first")
+eq(PlexAccess.route(relay), .relay, "relay route")
+check(PlexAccess.awayFromHomeNote(serverHasPass: true, accountHasPass: false).contains("included"), "note: server pass")
+check(PlexAccess.awayFromHomeNote(serverHasPass: false, accountHasPass: false).contains("needs a Plex Pass"), "note: neither")
+
+// MARK: PlexPlayback (PlexPlaybackTest)
+
+eq(PlexPlayback.fixFor(cannotPlayHere: true, httpStatus: 0, route: .local, alreadyTranscoding: false), .useTranscode, "decoder failure transcodes")
+check(PlexPlayback.fixFor(cannotPlayHere: false, httpStatus: 0, route: .local, alreadyTranscoding: false) == nil, "network failure is not a fix")
+check(PlexPlayback.fixFor(cannotPlayHere: true, httpStatus: 0, route: .local, alreadyTranscoding: true) == nil, "transcode only once")
+if case .explain(let text)? = PlexPlayback.fixFor(cannotPlayHere: false, httpStatus: 403, route: .remote, alreadyTranscoding: false) {
+    check(text.contains("away from home"), "403 away explains the pass")
+} else { check(false, "403 should explain") }
+if case .explain(let text)? = PlexPlayback.fixFor(cannotPlayHere: false, httpStatus: 401, route: .local, alreadyTranscoding: true) {
+    check(text.contains("Check that this account"), "401 at home")
+} else { check(false, "401 should explain even when transcoding") }
+
+func ep(_ s: Int, _ e: Int, offset: Int64 = 0, views: Int = 0, seen: Int64 = 0) -> PlexItem {
+    PlexItem(ratingKey: "e\(s)\(e)", type: .episode, title: "E", year: nil, thumb: nil, summary: nil, partKey: nil,
+             season: s, episode: e, viewOffsetMs: offset, viewCount: views, lastViewedAt: seen)
+}
+check(PlexNextEpisode.pick([]) == nil, "no episodes")
+eq(PlexNextEpisode.pick([ep(1, 2), ep(1, 1)])?.item.ratingKey, "e11", "new show starts at the first")
+eq(PlexNextEpisode.pick([ep(1, 1, views: 1), ep(1, 2), ep(1, 3)])?.item.ratingKey, "e12", "next after watched")
+let part = PlexNextEpisode.pick([ep(1, 1, views: 1), ep(1, 2, offset: 5000, seen: 10), ep(1, 3, offset: 100, seen: 20)])
+eq(part?.item.ratingKey, "e13", "most recent part way")
+eq(part?.resuming, true, "resuming flag")
+eq(PlexNextEpisode.pick([ep(1, 1, views: 1), ep(1, 2, views: 1)])?.item.ratingKey, "e11", "all watched: back to the first")
+
+// MARK: SeerrParser (SeerrParserTest)
+
+let list = """
+{"page":1,"totalPages":3,"results":[
+ {"id":1,"mediaType":"movie","title":"Dune","releaseDate":"2021-10-22","posterPath":"/p.jpg","mediaInfo":{"status":5}},
+ {"id":2,"mediaType":"tv","name":"Show","firstAirDate":"2020-01-01"},
+ {"id":3,"mediaType":"person","name":"Someone"},
+ {"mediaType":"movie","title":"No id"},
+ {"id":4,"mediaType":"movie","title":"Busy","mediaInfo":{"status":3,"downloadStatus":[{"size":1000,"sizeLeft":250,"timeLeft":"00:10:00"},{"size":1000,"sizeLeft":500,"estimatedCompletionTime":"2030-01-01T00:00:00.000Z"}]}}]}
+"""
+let sp = SeerrParser.page(list)!
+eq(sp.items.map(\.tmdbId), [1, 2, 4], "seerr page skips people and rows without ids")
+eq(sp.totalPages, 3, "total pages")
+eq(sp.items[0].status, .available, "status")
+eq(sp.items[0].year, 2021, "year")
+eq(sp.items[1].status, .unknown, "no media info reads as unknown")
+let dl = sp.items[2].download
+eq(dl?.sizeBytes, 2000, "download size")
+eq(dl?.leftBytes, 750, "download left")
+eq(dl?.percent, 62, "download percent")
+check(dl?.finishesAt != nil, "finish time known when every file says")
+check(SeerrParser.page("[]") == nil, "seerr page: wrong shape")
+eq(SeerrStatus.of(99), .unknown, "unknown status code")
+
+let noTime = SeerrParser.page(#"{"results":[{"id":9,"mediaType":"movie","title":"T","mediaInfo":{"status":3,"downloadStatus":[{"size":10,"sizeLeft":5,"timeLeft":"00:01:00"},{"size":10,"sizeLeft":5}]}}]}"#)!
+check(noTime.items[0].download?.finishesAt == nil, "finish time unknown when a file says nothing")
+
+let show = """
+{"id":5,"name":"Show","firstAirDate":"2019-05-05",
+ "mediaInfo":{"status":4,"seasons":[{"seasonNumber":1,"status":5},{"seasonNumber":2,"status":3}],"requests":[{"status":1,"seasons":[{"seasonNumber":3}]},{"status":3,"seasons":[{"seasonNumber":4}]}]},
+ "seasons":[{"seasonNumber":0},{"seasonNumber":1},{"seasonNumber":2},{"seasonNumber":3},{"seasonNumber":4}],
+ "nextEpisodeToAir":{"airDate":"2026-12-20","seasonNumber":2,"episodeNumber":5}}
+"""
+let sd = SeerrParser.detail(show, isMovie: false)!
+eq(sd.seasons.map(\.number), [1, 2, 3, 4], "specials skipped")
+eq(sd.seasons.map(\.available), [true, false, false, false], "season availability")
+eq(sd.seasons.map(\.requested), [false, true, true, false], "season requested; declined request is open again")
+eq(sd.seasons.map(\.requestable), [false, false, false, true], "requestable")
+eq(sd.nextEpisode, SeerrNextEpisode(season: 2, episode: 5, airDate: DayStamp(year: 2026, month: 12, day: 20)), "next episode")
+check(SeerrParser.detail(show, isMovie: true)?.nextEpisode == nil, "a movie has no next episode")
+check(SeerrParser.detail(#"{"id":5,"name":"S","nextEpisodeToAir":null}"#, isMovie: false)?.nextEpisode == nil, "null next episode")
+check(SeerrParser.detail(#"{"id":5,"name":"S","nextEpisodeToAir":{"airDate":"soon","seasonNumber":1,"episodeNumber":1}}"#, isMovie: false)?.nextEpisode == nil, "bad date")
+check(DayStamp("2026-12-20T00:00:00.000Z") == DayStamp(year: 2026, month: 12, day: 20), "date with a time")
+
+let reqs = SeerrParser.requests("""
+{"results":[{"type":"movie","status":2,"media":{"tmdbId":7,"status":5}},
+ {"type":"tv","status":2,"media":{"tmdbId":8,"status":4},"seasons":[{"status":5},{"status":5}]},
+ {"type":"tv","status":2,"media":{"tmdbId":9,"status":4},"seasons":[{"status":5},{"status":3}]},
+ {"type":"x","status":2,"media":{"tmdbId":10}},{"status":2}]}
+""")!
+eq(reqs.map(\.tmdbId), [7, 8, 9], "requests skip unknown kinds")
+eq(reqs.map(\.seasonsDone), [false, true, false], "seasons done")
+eq(SeerrParser.userId(#"{"id":12,"email":"x"}"#), 12, "user id")
+
+// MARK: SeerrAddress / SeerrReach (SeerrAddressTest, SeerrReachTest)
+
+eq(SeerrAddress.parse("overseerr.example.com/"), .ok("https://overseerr.example.com"), "adds https, trims slash")
+eq(SeerrAddress.parse("http://192.168.1.5:5055"), .ok("http://192.168.1.5:5055"), "http on a home address")
+eq(SeerrAddress.parse("http://100.64.1.1:5055"), .ok("http://100.64.1.1:5055"), "mesh VPN counts as local")
+eq(SeerrAddress.parse("http://example.com"), .needsHTTPS, "http to a public host")
+eq(SeerrAddress.parse("http://seerr:5055"), .ok("http://seerr:5055"), "single-label host is local")
+eq(SeerrAddress.parse("https://user:pw@example.com"), .invalid, "credentials in the address")
+eq(SeerrAddress.parse("ftp://example.com"), .invalid, "wrong scheme")
+eq(SeerrAddress.parse("   "), .invalid, "empty")
+eq(SeerrAddress.parse("https://example.com/?a=1"), .invalid, "query")
+eq(SeerrAddress.parse("http://172.40.0.1"), .needsHTTPS, "172.40 is public")
+
+nonisolated(unsafe) var clock = Date(timeIntervalSince1970: 1000)
+let reach = SeerrReach(now: { clock })
+check(reach.worthTrying(), "reach: new")
+reach.silent()
+check(!reach.worthTrying(), "reach: silent")
+clock = clock.addingTimeInterval(59)
+check(!reach.worthTrying(), "reach: still silent at 59 s")
+clock = clock.addingTimeInterval(2)
+check(reach.worthTrying(), "reach: tried again after 60 s")
+reach.silent(); reach.answered()
+check(reach.worthTrying(), "reach: answered clears")
+
+// MARK: DownloadEta (DownloadEtaTest)
+
+eq(DownloadEta.parseTimeLeft("00:12:30"), 750, "time left")
+eq(DownloadEta.parseTimeLeft("1.02:00:00"), 93600, "time left with days")
+eq(DownloadEta.parseTimeLeft("00:00:05.123"), 5, "fraction")
+check(DownloadEta.parseTimeLeft("soon") == nil, "unknown text")
+check(DownloadEta.parseTimeLeft(nil) == nil, "nil text")
+let t0 = Date(timeIntervalSince1970: 0)
+func at(_ s: Double) -> Date { t0.addingTimeInterval(s) }
+eq(DownloadEta.left(finishesAt: at(30), now: t0), "under 1 min left", "under a minute")
+eq(DownloadEta.left(finishesAt: at(600), now: t0), "about 10 min left", "minutes")
+eq(DownloadEta.left(finishesAt: at(3600), now: t0), "about 1 h left", "an hour")
+eq(DownloadEta.left(finishesAt: at(5400), now: t0), "about 1 h 30 min left", "hour and minutes")
+eq(DownloadEta.left(finishesAt: at(90000), now: t0), "over a day left", "a day")
+check(DownloadEta.left(finishesAt: at(-5), now: t0) == nil, "passed")
+check(DownloadEta.left(finishesAt: nil, now: t0) == nil, "unknown")
+eq(DownloadEta.label(percent: 45, finishesAt: at(600), now: t0), "Downloading 45%, about 10 min left", "label")
+eq(DownloadEta.label(percent: 45, finishesAt: nil, now: t0), "Downloading 45%", "label without a time")
+
+// MARK: TitleActions (TitleActionTest)
+
+eq(TitleActions.of(playable: true, status: nil, download: nil), .play(canRequestMore: false), "playable, no seerr")
+eq(TitleActions.of(playable: true, status: .partiallyAvailable, download: nil), .play(canRequestMore: true), "playable, partly available")
+eq(TitleActions.of(playable: false, status: nil, download: nil), .unavailable, "nothing, no seerr")
+eq(TitleActions.of(playable: false, status: .unknown, download: nil), .request, "can request")
+eq(TitleActions.of(playable: false, status: .pending, download: nil), .requested, "pending")
+eq(TitleActions.of(playable: false, status: .processing, download: nil), .requested, "processing, no download")
+eq(TitleActions.of(playable: false, status: .processing, download: SeerrDownload(sizeBytes: 100, leftBytes: 25)), .downloading(percent: 75, finishesAt: nil), "downloading")
+eq(TitleActions.of(playable: false, status: .available, download: nil), .notInLibraryYet, "available but not here")
+eq(TitleActions.of(playable: false, status: .blocklisted, download: nil), .unavailable, "blocklisted")
+
+// MARK: WatchRules (WatchRulesTest)
+
+check(WatchRules.isWatched(positionMs: 90, durationMs: 100), "watched at 90 percent")
+check(!WatchRules.isWatched(positionMs: 89, durationMs: 100), "not at 89")
+check(!WatchRules.isWatched(positionMs: 100, durationMs: 0), "unknown length is not watched")
+check(WatchRules.sameLength(playingMs: 7_200_000, serverMs: 7_260_000), "close lengths")
+check(!WatchRules.sameLength(playingMs: 7_200_000, serverMs: 8_400_000), "different cut")
+check(!WatchRules.sameLength(playingMs: 0, serverMs: 8_400_000), "unknown length counts as different")
+eq(WatchRules.serverResume(serverOffsetMs: 5000, serverSeenSec: 100, localUpdatedMs: 99_000), 5000, "server newer")
+check(WatchRules.serverResume(serverOffsetMs: 5000, serverSeenSec: 100, localUpdatedMs: 101_000) == nil, "local newer")
+check(WatchRules.serverResume(serverOffsetMs: 0, serverSeenSec: 100, localUpdatedMs: 0) == nil, "no server position")
+
+// MARK: ContinueHide (ContinueHideTest)
+
+check(ContinueHide.visible(lastViewedAt: 5, hiddenAt: nil), "never hidden")
+check(!ContinueHide.visible(lastViewedAt: 5, hiddenAt: 5), "hidden at the same time")
+check(ContinueHide.visible(lastViewedAt: 6, hiddenAt: 5), "watched again returns")
+var hidden: [String: Int64] = [:]
+var order: [String] = []
+for i in 0..<205 { (hidden, order) = ContinueHide.hide(hidden, order: order, key: ContinueHide.movieKey("\(i)"), lastViewedAt: Int64(i)) }
+eq(hidden.count, 200, "capped at 200")
+check(hidden[ContinueHide.movieKey("0")] == nil && hidden[ContinueHide.movieKey("204")] != nil, "oldest drop first")
+eq(ContinueHide.showKey("9"), "s:9", "show key")
+
+// MARK: PendingReports (PendingReportsTest)
+
+func rep(_ key: String, _ at: Int64, watched: Bool? = nil) -> PendingReports.Report {
+    .init(serverId: "s", ratingKey: key, positionMs: 1, durationMs: 2, watched: watched, atMs: at)
+}
+var pending = PendingReports.add([], rep("a", 1))
+pending = PendingReports.add(pending, rep("b", 2))
+pending = PendingReports.add(pending, rep("a", 3))
+eq(pending.map(\.ratingKey), ["b", "a"], "newest per title")
+eq(PendingReports.decode(PendingReports.encode(pending)), pending, "round trip")
+check(PendingReports.decode("garbage").isEmpty, "bad text")
+check(PendingReports.isStale(rep("a", 1000), serverSeenSec: 2, nowMs: 1500), "server saw it after")
+check(!PendingReports.isStale(rep("a", 1000), serverSeenSec: 0, nowMs: 1500), "fresh")
+check(PendingReports.isStale(rep("a", 0), serverSeenSec: 0, nowMs: 31 * 24 * 3600 * 1000), "too old")
+var many: [PendingReports.Report] = []
+for i in 0..<60 { many = PendingReports.add(many, rep("k\(i)", Int64(i))) }
+eq(many.count, 50, "limit")
+
+// MARK: DiscoverBadge (DiscoverBadgeTest)
+
+eq(DiscoverBadge.of(status: .available, download: nil), "Available", "badge available")
+eq(DiscoverBadge.of(status: .partiallyAvailable, download: nil), "Partly Available", "badge partly")
+eq(DiscoverBadge.of(status: .pending, download: nil), "Requested", "badge requested")
+eq(DiscoverBadge.of(status: .processing, download: nil), "Requested", "badge processing, none yet")
+eq(DiscoverBadge.of(status: .processing, download: SeerrDownload(sizeBytes: 10, leftBytes: 5)), "Downloading", "badge downloading")
+check(DiscoverBadge.of(status: .unknown, download: nil) == nil, "badge: can be requested has none")
+
+// MARK: NextEpisodeLabel (NextEpisodeLabelTest)
+
+let today = DayStamp(year: 2026, month: 12, day: 15)
+func next(_ y: Int, _ m: Int, _ d: Int) -> SeerrNextEpisode { .init(season: 2, episode: 5, airDate: DayStamp(year: y, month: m, day: d)) }
+func fmt(_ d: DayStamp) -> String { "\(d.month)/\(d.day)/\(d.year)" }
+eq(NextEpisodeLabel.of(next(2026, 12, 15), today: today, formatDate: fmt), "Next episode (S2 E5) today", "label today")
+eq(NextEpisodeLabel.of(next(2026, 12, 16), today: today, formatDate: fmt), "Next episode (S2 E5) tomorrow", "label tomorrow")
+eq(NextEpisodeLabel.of(next(2026, 12, 20), today: today, formatDate: fmt), "Next episode (S2 E5) on 12/20/2026", "label later")
+eq(NextEpisodeLabel.of(next(2027, 1, 2), today: today, formatDate: fmt), "Next episode (S2 E5) on 1/2/2027", "label across a year")
+check(NextEpisodeLabel.of(next(2026, 12, 14), today: today, formatDate: fmt) == nil, "label: past")
+check(NextEpisodeLabel.of(nil, today: today, formatDate: fmt) == nil, "label: unknown")
+eq(DayStamp(year: 2026, month: 12, day: 30).days(to: DayStamp(year: 2027, month: 1, day: 2)), 3, "days across a year")
+eq(DayStamp(year: 2028, month: 2, day: 28).days(to: DayStamp(year: 2028, month: 3, day: 1)), 2, "leap year")
+
+// MARK: RequestRules (RequestRulesTest, RequestClearTest, RequestRowsTest)
+
+eq(RequestRules.state(requestStatus: 3, media: .unknown, downloading: false, onServer: false), .declined, "declined")
+eq(RequestRules.state(requestStatus: 4, media: .unknown, downloading: false, onServer: false), .failed, "failed")
+eq(RequestRules.state(requestStatus: 2, media: .available, downloading: false, onServer: true), .ready, "ready needs both")
+eq(RequestRules.state(requestStatus: 2, media: .available, downloading: false, onServer: false), .notOnServerYet, "arrived but not in Plex")
+eq(RequestRules.state(requestStatus: 5, media: .partiallyAvailable, downloading: false, onServer: true), .ready, "request completed")
+eq(RequestRules.state(requestStatus: 2, media: .partiallyAvailable, downloading: false, onServer: true, seasonsDone: true), .ready, "seasons done")
+eq(RequestRules.state(requestStatus: 2, media: .processing, downloading: true, onServer: false), .downloading, "downloading")
+eq(RequestRules.state(requestStatus: 1, media: .pending, downloading: false, onServer: false), .awaitingApproval, "awaiting approval")
+eq(RequestRules.state(requestStatus: 2, media: .processing, downloading: false, onServer: false), .searching, "searching")
+
+func title(_ id: Int, _ name: String = "T") -> RequestedTitle { RequestedTitle(tmdbId: id, isMovie: true, title: name) }
+func open(_ id: Int, _ s: RequestState) -> OpenRequest { OpenRequest(title: title(id), state: s) }
+// Seen waiting, then arrived: announced once.
+var board = RequestRules.update(board: ReadyBoard(), requests: [open(1, .searching)], playedAtMs: [:], nowMs: 100).board
+check(board.waiting.contains("movie:1"), "waiting is remembered")
+var upd = RequestRules.update(board: board, requests: [open(1, .ready)], playedAtMs: [:], nowMs: 200)
+eq(upd.newlyReady.map(\.tmdbId), [1], "announced")
+eq(upd.board.ready.first?.readyAtMs, 200, "ready time")
+board = upd.board
+upd = RequestRules.update(board: board, requests: [open(1, .ready)], playedAtMs: [:], nowMs: 300)
+check(upd.newlyReady.isEmpty, "not announced twice")
+eq(upd.board.ready.count, 1, "stays until dismissed")
+// First sight of an arrived title is not announced.
+upd = RequestRules.update(board: ReadyBoard(), requests: [open(2, .ready)], playedAtMs: [:], nowMs: 400)
+check(upd.newlyReady.isEmpty && upd.board.ready.isEmpty, "never saw it waiting")
+// Two requests for one show: arrived only when none is waiting.
+let s1 = OpenRequest(title: RequestedTitle(tmdbId: 5, isMovie: false, title: "S"), state: .ready)
+let s2 = OpenRequest(title: RequestedTitle(tmdbId: 5, isMovie: false, title: "S"), state: .downloading)
+let b2 = RequestRules.update(board: ReadyBoard(waiting: ["tv:5"]), requests: [s1, s2], playedAtMs: [:], nowMs: 1).board
+check(b2.ready.isEmpty && b2.waiting.contains("tv:5"), "a season still coming")
+// Played after it arrived: leaves the row.
+upd = RequestRules.update(board: board, requests: [open(1, .ready)], playedAtMs: ["movie:1": 999], nowMs: 500)
+check(upd.board.ready.isEmpty, "played removes it")
+// Dismiss.
+let dismissedBoard = RequestRules.dismiss(board, key: "movie:1")
+check(dismissedBoard.ready.isEmpty && dismissedBoard.dismissed == ["movie:1"], "dismissed")
+// My Requests rows.
+let rows = RequestRules.visibleOpen([open(1, .declined), open(2, .searching), open(3, .ready), open(2, .downloading)], dismissed: ["movie:1"])
+eq(rows.map(\.title.tmdbId), [2], "cleared declined and ready are hidden; one row per title")
+check(RequestRules.isClearable(.failed) && !RequestRules.isClearable(.searching), "clearable")
+
+// MARK: TitleMatcher (TitleMatcherTest)
+
+func mt(_ id: String, _ tmdb: String?, _ name: String, _ year: Int?) -> MatchTitle { .init(id: id, tmdbId: tmdb, cleanTitle: name, year: year) }
+let m1 = TitleMatcher.match(
+    server: [mt("p1", "100", "dune", 2021), mt("p2", "100", "dune", 2021), mt("p3", nil, "heat", 1995), mt("p4", "300", "solo", 2018)],
+    playlist: [mt("a", "100", "dune", 2021), mt("b", nil, "heat", 1995), mt("c", nil, "heat", 1995), mt("d", nil, "none", 2000)])
+eq(m1.links["a"], "p1", "tmdb match, same film in two libraries is one")
+check(m1.links["b"] == nil && m1.links["c"] == nil, "two playlist rows for one title stay apart")
+eq(m1.serverOnly, ["p3", "p4"], "server-only titles")
+let m2 = TitleMatcher.match(server: [mt("p3", nil, "heat", 1995)], playlist: [mt("b", nil, "heat", 1995)])
+eq(m2.links["b"], "p3", "title and year when unique")
+let m3 = TitleMatcher.match(server: [mt("p3", nil, "heat", 1995), mt("p5", nil, "heat", 1995)], playlist: [mt("b", nil, "heat", 1995)])
+check(m3.links.isEmpty, "ambiguous server titles stay unpaired")
+
+// MARK: SharedSetup (SharedSetupTest)
+
+let plexA = SharedSetup.plexEntry(.init(serverId: "s1", serverName: "Home", libraries: ["2", "1"]), changedAt: 100)
+let docA = SharedSetup.with([:], part: "plex", value: plexA)
+eq(SharedSetup.plexOf(docA)?.libraries, ["1", "2"], "libraries read")
+eq(SharedSetup.plexOf(docA)?.serverId, "s1", "server read")
+let removedLater = SharedSetup.with(docA, part: "plex", value: SharedSetup.removedEntry(changedAt: 200))
+check(SharedSetup.plexOf(removedLater) == nil && SharedSetup.isRemoved(removedLater, part: "plex"), "a later removal wins")
+let olderCopy = SharedSetup.merge(removedLater, docA)
+check(SharedSetup.isRemoved(olderCopy, part: "plex"), "an older copy cannot bring the server back")
+check(SharedSetup.equal(SharedSetup.merge(docA, removedLater), SharedSetup.merge(removedLater, docA)), "merge order does not matter")
+// Part by part, and unknown fields survive.
+var withUnknown = plexA; withUnknown["futureField"] = "keep"
+let docB = ["plex": withUnknown, "seerr": SharedSetup.seerrEntry(url: "https://s.example", changedAt: 50)] as SharedSetup.Doc
+let newerPlex = SharedSetup.plexEntry(.init(serverId: "s2", serverName: "Other", libraries: nil), changedAt: 300)
+let merged = SharedSetup.merge(docB, ["plex": newerPlex])
+eq(SharedSetup.plexOf(merged)?.serverId, "s2", "newer plex wins")
+eq(SharedSetup.seerrURL(merged), "https://s.example", "seerr part untouched")
+eq((merged["plex"] as? SharedSetup.Doc)?["futureField"] as? String, "keep", "unknown field kept")
+check(SharedSetup.plexOf(merged)?.libraries == nil, "all libraries when absent")
+let unknownPart = SharedSetup.merge(["somethingNew": ["x": 1, "changedAt": 5] as SharedSetup.Doc], docA)
+check(unknownPart["somethingNew"] != nil, "an unknown part is kept")
+
+print("\(checks) checks, \(failures) failures")
+if failures == 0 { print("ALL TESTS PASSED") } else { exit(1) }

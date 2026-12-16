@@ -1,0 +1,97 @@
+import Foundation
+
+/// The media server setup that travels between devices: the `mediaServers` category of Dispatcharr
+/// Sync (docs/DispatcharrSyncSchema.md section 4.14). No sign-ins and nothing platform-specific.
+/// Each part carries the time it was last changed (Unix seconds), so the newest change wins part by
+/// part and a disconnect stays disconnected. Fields this version does not know are kept.
+/// Ported from the Android app (core/media/share/SharedSetup.kt).
+enum SharedSetup {
+    typealias Doc = [String: Any]
+
+    static let plex = "plex"
+    static let seerr = "seerr"
+    private static let changed = "changedAt"
+    private static let removedKey = "removed"
+    private static let known: [String: Set<String>] = [
+        "plex": ["serverId", "serverName", "libraries", removedKey, changed],
+        "seerr": ["url", removedKey, changed],
+        // Per device on Apple as on Android; an older copy may still hold them and they are kept.
+        "notifyReady": ["on", changed],
+        "playlistWatch": ["on", changed],
+    ]
+
+    struct Plex: Equatable {
+        let serverId: String
+        let serverName: String
+        /// nil means all of the server's libraries.
+        let libraries: Set<String>?
+    }
+
+    static func plexEntry(_ value: Plex, changedAt: Int64) -> Doc {
+        var o: Doc = ["serverId": value.serverId, "serverName": value.serverName, changed: changedAt]
+        if let libs = value.libraries { o["libraries"] = libs.sorted() }
+        return o
+    }
+
+    static func seerrEntry(url: String, changedAt: Int64) -> Doc { ["url": url, changed: changedAt] }
+    static func removedEntry(changedAt: Int64) -> Doc { [removedKey: true, changed: changedAt] }
+
+    static func with(_ doc: Doc, part: String, value: Doc) -> Doc { merge(doc, [part: value]) }
+
+    /// The newer change of each part. The order of the two documents does not matter.
+    static func merge(_ a: Doc, _ b: Doc) -> Doc {
+        var out: Doc = [:]
+        for name in Set(a.keys).union(b.keys) {
+            switch (a[name], b[name]) {
+            case (nil, let r?): out[name] = r
+            case (let l?, nil): out[name] = l
+            case (let l?, let r?):
+                guard let lo = l as? Doc, let ro = r as? Doc else { out[name] = newer(l, r); break }
+                let leftWins = isNewer(lo, than: ro)
+                let winner = leftWins ? lo : ro
+                let loser = leftWins ? ro : lo
+                // Unknown fields survive; a known field the winner lacks is gone.
+                var merged = loser.filter { !(known[name] ?? []).contains($0.key) }
+                for (k, v) in winner { merged[k] = v }
+                out[name] = merged
+            default: break
+            }
+        }
+        return out
+    }
+
+    private static func newer(_ l: Any, _ r: Any) -> Any {
+        guard let lo = l as? Doc, let ro = r as? Doc else { return text(l) >= text(r) ? l : r }
+        return isNewer(lo, than: ro) ? lo : ro
+    }
+
+    /// Later `changedAt` wins; equal times fall back to the text so both devices pick the same one.
+    private static func isNewer(_ l: Doc, than r: Doc) -> Bool {
+        let lc = stamp(l), rc = stamp(r)
+        if lc != rc { return lc > rc }
+        return text(l) >= text(r)
+    }
+
+    private static func stamp(_ o: Doc) -> Int64 { o.int64(changed) ?? 0 }
+
+    private static func text(_ v: Any) -> String {
+        guard JSONSerialization.isValidJSONObject(["v": v]),
+              let d = try? JSONSerialization.data(withJSONObject: ["v": v], options: [.sortedKeys]) else { return "\(v)" }
+        return String(data: d, encoding: .utf8) ?? ""
+    }
+
+    static func isRemoved(_ doc: Doc, part: String) -> Bool { (doc[part] as? Doc)?[removedKey] as? Bool == true }
+
+    static func plexOf(_ doc: Doc) -> Plex? {
+        if isRemoved(doc, part: plex) { return nil }
+        guard let o = doc[plex] as? Doc, let id = o.str("serverId") else { return nil }
+        let libs = (o["libraries"] as? [Any])?.compactMap { $0 as? String }
+        return Plex(serverId: id, serverName: o.str("serverName") ?? "", libraries: libs.map(Set.init))
+    }
+
+    static func seerrURL(_ doc: Doc) -> String? {
+        isRemoved(doc, part: seerr) ? nil : (doc[seerr] as? Doc)?.str("url")
+    }
+
+    static func equal(_ a: Doc, _ b: Doc) -> Bool { text(a) == text(b) }
+}
