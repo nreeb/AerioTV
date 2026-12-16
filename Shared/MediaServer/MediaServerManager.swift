@@ -282,6 +282,9 @@ final class MediaServerManager: ObservableObject {
         return PlexServer(id: id, name: config.plexServerName ?? "Server", owned: true, accessToken: token, connections: config.plexConnections)
     }
 
+    /// Forgets the address Plex was reached at, so the next call finds the best one again.
+    func resetLink() { link = nil }
+
     /// The address Plex is being reached at, found when first needed and kept.
     func ensureLink() async -> PlexLink? {
         if let link { return link }
@@ -778,3 +781,4 @@ enum LibraryTitle {
         return String(scalars).split(separator: " ").joined(separator: " ")
     }
 }
+

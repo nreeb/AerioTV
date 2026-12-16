@@ -4711,10 +4711,13 @@ enum AppTab: String, CaseIterable {
     // selection from an older build decodes to nil and falls back to Live TV.
     case movies    = "movies"
     case tvShows   = "tvshows"
+    /// Shown only while a request server (Seerr) is connected.
+    case discover  = "discover"
     case settings  = "settings"
 
-    /// Tabs a user can pick as the default. Favorites is a channel group now.
-    static var selectable: [AppTab] { allCases.filter { $0 != .favorites } }
+    /// Tabs a user can pick as the default. Favorites is a channel group now, and Discover only
+    /// exists while a request server is connected.
+    static var selectable: [AppTab] { allCases.filter { $0 != .favorites && $0 != .discover } }
 
     var title: String {
         switch self {
@@ -4723,6 +4726,7 @@ enum AppTab: String, CaseIterable {
         case .dvr:       return "DVR"
         case .movies:    return "Movies"
         case .tvShows:   return "TV Shows"
+        case .discover:  return "Discover"
         case .settings:  return "Settings"
         }
     }
@@ -4736,6 +4740,7 @@ enum AppTab: String, CaseIterable {
         // "tv" has a separate screen layer that keeps its own colour in the
         // selected pill (Logan 2026-09-05); the filled glyph is one layer.
         case .tvShows:   return "tv.fill"
+        case .discover:  return "sparkle.magnifyingglass"
         case .settings:  return "gearshape.fill"
         }
     }
@@ -5150,6 +5155,8 @@ struct MainTabView: View {
     /// (which protects users who pressed Home mid-watch and want
     /// to come back to the same stream still running).
     @Environment(\.scenePhase) private var scenePhase
+    /// Plex and Seerr: decides the Discover tab and whether Movies and TV Shows carry Plex.
+    @ObservedObject private var mediaServer = MediaServerManager.shared
 
     init() {
         debugLog("🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=\(Thread.current)")
@@ -5750,6 +5757,7 @@ struct MainTabView: View {
 
     private func handleAutoResumeScenePhase(from oldPhase: ScenePhase, to newPhase: ScenePhase) {
         guard oldPhase != .active, newPhase == .active else { return }
+        Task { await MediaServerManager.shared.appBecameActive() }
         guard !nowPlaying.isActive else { return }
         debugLog("🎮 Auto-resume: scenePhase \(oldPhase) → active with no active player, re-trying")
         didAttemptAutoResume = false
@@ -7647,12 +7655,24 @@ struct MainTabView: View {
     /// re-evaluate this body; the permission half stays here, where the active
     /// server lives.
     private var hasMovies: Bool {
+        // A connected Plex server gives the tab content of its own.
+        if mediaServer.plexConnected { return true }
+        return playlistHasMovies
+    }
+
+    /// What the active playlist alone offers for Movies.
+    private var playlistHasMovies: Bool {
         if let active = activeServerForTabs, !active.dispatcharrCanViewVOD { return false }
         return vodFacts.hasMovies
     }
 
     /// Series half. Mirrors `hasMovies` against `vod_series_enabled`.
     private var hasSeries: Bool {
+        if mediaServer.plexConnected { return true }
+        return playlistHasSeries
+    }
+
+    private var playlistHasSeries: Bool {
         if let active = activeServerForTabs, !active.dispatcharrCanViewSeries { return false }
         return vodFacts.hasSeries
     }
@@ -7717,6 +7737,7 @@ struct MainTabView: View {
         case .dvr:               return showRecordingsTab
         case .movies:            return showMoviesTab
         case .tvShows:           return showSeriesTab
+        case .discover:          return mediaServer.seerrConnected
         }
     }
 
@@ -7970,6 +7991,7 @@ struct MainTabView: View {
         if showRecordingsTab { tabs.append(.dvr) }
         if showMoviesTab { tabs.append(.movies) }
         if showSeriesTab { tabs.append(.tvShows) }
+        if mediaServer.seerrConnected { tabs.append(.discover) }
         tabs.append(.settings)
         return tabs
     }
@@ -8092,9 +8114,11 @@ struct MainTabView: View {
                 // while the Live TV tab was on screen. Once a tab has been
                 // selected it stays built, so tab-switch latency is unchanged.
                 LazyTabContent(isSelected: selectedTab == .movies) {
+                    PlexTabHost(kind: .movies, playlistHasContent: playlistHasMovies) {
                     MoviesView(vodStore: vodStore, isPlaying: $isPlaying,
                                isDetailPushed: $isVODDetailPushed, popRequested: $vodNavPopRequested,
                                isSelected: selectedTab == .movies)
+                    }
                 }
                     .aerioPadHidesSystemTabBar()
                     .tabItem { Label(AppTab.movies.title, systemImage: AppTab.movies.icon) }
@@ -8105,9 +8129,11 @@ struct MainTabView: View {
             // deny `vod_series_enabled` while movies stay allowed.
             if showSeriesTab {
                 LazyTabContent(isSelected: selectedTab == .tvShows) {
+                PlexTabHost(kind: .shows, playlistHasContent: playlistHasSeries) {
                 MoviesView(vodStore: vodStore, isPlaying: $isPlaying,
                            isDetailPushed: $isVODDetailPushed, popRequested: $vodNavPopRequested,
                            isSelected: selectedTab == .tvShows, kind: .series)
+                }
                 }
                     .aerioPadHidesSystemTabBar()
                     .tabItem {
@@ -8115,6 +8141,14 @@ struct MainTabView: View {
                             .symbolRenderingMode(.monochrome)
                     }
                     .tag(AppTab.tvShows)
+            }
+
+            // Discover: what is popular on the request server, and requests. Only while Seerr is connected.
+            if mediaServer.seerrConnected {
+                LazyTabContent(isSelected: selectedTab == .discover) { DiscoverView() }
+                    .aerioPadHidesSystemTabBar()
+                    .tabItem { Label(AppTab.discover.title, systemImage: AppTab.discover.icon) }
+                    .tag(AppTab.discover)
             }
 
             #if os(tvOS)
