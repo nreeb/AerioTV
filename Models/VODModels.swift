@@ -335,6 +335,9 @@ enum WatchProgressManager {
         }
         try? context.save()
         NotificationCenter.default.post(name: .watchProgressDidChange, object: nil)
+        // A playlist title the Plex server also has is reported there as well.
+        MediaPlaylistWatch.shared.saved(vodID: vodID, title: title, vodType: vodType,
+                                        positionMs: Int64(positionMs), durationMs: Int64(durationMs), isFinished: isFinished)
     }
 
     /// Metadata-only upsert. Use this when playback has NOT produced a
@@ -414,9 +417,16 @@ enum WatchProgressManager {
     static func getResumePosition(vodID: String, serverID: String? = nil) -> Int32? {
         guard let context = modelContext else { return nil }
         let matches = matchingProgress(context: context, vodID: vodID)
-        guard let progress = pickMatch(matches, serverID: serverID, claimLegacy: false),
-              !progress.isFinished, progress.positionMs > 0 else { return nil }
-        return progress.positionMs
+        let progress = pickMatch(matches, serverID: serverID, claimLegacy: false)
+        let local: Int32? = {
+            guard let progress, !progress.isFinished, progress.positionMs > 0 else { return nil }
+            return progress.positionMs
+        }()
+        // The Plex server's position wins when it is newer and the title is the same length.
+        let updatedMs = Int64((progress?.updatedAt.timeIntervalSince1970 ?? 0) * 1000)
+        let merged = MediaPlaylistWatch.shared.resume(vodID: vodID, localMs: local.map(Int64.init), localUpdatedMs: updatedMs,
+                                                      localDurationMs: Int64(progress?.durationMs ?? 0))
+        return merged.flatMap { Int32(exactly: $0) } ?? local
     }
 
     /// GH #75: saved position + duration + finished flag for a row, or
