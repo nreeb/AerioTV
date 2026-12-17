@@ -1419,6 +1419,22 @@ struct MoviesView: View {
         }
     }
 
+    /// Recommended for You + Collections for the tvOS / iPad layout. Kept
+    /// out of `legacyContent` so that already-large ViewBuilder does not
+    /// grow (and the type-checker does not slow down on it).
+    @ViewBuilder private var recommendedAndCollections: some View {
+        if showsRecommended {
+            posterShelf(title: "Recommended for You", items: recommendedItems)
+                .padding(.leading, contentLeadingInset)
+        }
+        if showsCollections {
+            collectionsRow
+                .padding(.leading, contentLeadingInset)
+            collectionStatusView
+                .padding(.leading, contentLeadingInset)
+        }
+    }
+
     private var showsRecommended: Bool { !recommendedItems.isEmpty && !isSearching }
     private var showsCollections: Bool { kind == .movie && !isSearching }
 
@@ -1989,16 +2005,7 @@ struct MoviesView: View {
                                     })
                                 #endif
                             }
-                            if showsRecommended {
-                                posterShelf(title: "Recommended for You", items: recommendedItems)
-                                    .padding(.leading, contentLeadingInset)
-                            }
-                            if showsCollections {
-                                collectionsRow
-                                    .padding(.leading, contentLeadingInset)
-                                collectionStatusView
-                                    .padding(.leading, contentLeadingInset)
-                            }
+                            recommendedAndCollections
                             // No Recently Added shelf (Logan 2026-09-04): the Watchlist
                             // is the one shelf under the hero. recentlyAdded still
                             // feeds the hero's fallback page.
