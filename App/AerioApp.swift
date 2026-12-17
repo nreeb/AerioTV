@@ -1690,6 +1690,10 @@ struct RootView: View {
                 if !hasAnySource {
                     TopShelfDataManager.clearAll()
                 }
+                // CI only: fake watch history for the Top Shelf screenshots.
+                if ProcessInfo.processInfo.arguments.contains("-uiTestSeedProgress") {
+                    seedProgressForScreenshots()
+                }
                 // Initial Top Shelf sync for Continue Watching
                 if let all = try? modelContext.fetch(FetchDescriptor<WatchProgress>()) {
                     let srv = (try? modelContext.fetch(FetchDescriptor<ServerConnection>())) ?? []
@@ -1778,6 +1782,26 @@ struct RootView: View {
                     #endif
                 }
             }
+    }
+
+    /// CI only, never offered upstream.
+    private func seedProgressForScreenshots() {
+        try? modelContext.delete(model: WatchProgress.self)
+        func add(_ id: String, _ title: String, _ poster: Int, age: TimeInterval,
+                 position: Int32, finished: Bool = false, series: String? = nil) {
+            modelContext.insert(WatchProgress(
+                vodID: id, title: title, positionMs: position, durationMs: position > 0 ? 3_600_000 : 0,
+                posterURL: "http://127.0.0.1:8080/\(poster).png",
+                vodType: series == nil ? "movie" : "episode",
+                updatedAt: Date().addingTimeInterval(-age), isFinished: finished, seriesID: series))
+        }
+        add("n1", "Night Shift S1E1", 1, age: 20, position: 3_600_000, finished: true, series: "night")
+        add("n2", "Night Shift S1E2", 1, age: 10, position: 0, series: "night")
+        add("o1", "Opened Only", 2, age: 30, position: 0)
+        add("r4", "Long Road S2E4", 3, age: 40, position: 900_000, series: "road")
+        add("r3", "Long Road S2E3", 3, age: 50, position: 1_800_000, series: "road")
+        add("h1", "Harbor Lights", 4, age: 60, position: 1_200_000)
+        try? modelContext.save()
     }
 
     // MARK: - Orphaned EPG Cleanup

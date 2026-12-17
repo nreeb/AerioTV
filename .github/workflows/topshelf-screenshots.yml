@@ -1,0 +1,112 @@
+name: Top Shelf screenshots
+
+# FORK-ONLY. Seeds fake watch history in the Apple TV simulator and screenshots the
+# home screen Top Shelf with the old Continue Watching filter and with the new one.
+# Screenshots go to the ci-screenshots-watch-next branch of this repository.
+
+on:
+  push:
+    branches: ['ci/build-watch-next']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: topshelf-screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    name: Apple TV
+    runs-on: xcode-27
+    timeout-minutes: 75
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out
+        run: |
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64)
+          git -c credential.helper= -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" \
+            clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git log --oneline -1
+          while security delete-internet-password -s github.com >/dev/null 2>&1; do :; done
+      - name: Pick Xcode
+        run: |
+          CHOSEN=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$CHOSEN/Contents/Developer"
+          xcodebuild -version
+      - name: Install pods
+        run: pod install
+      - name: Serve the posters
+        run: |
+          xcrun swift Scripts/ci/make-posters.swift
+          (cd posters && nohup python3 -m http.server 8080 > ../server.log 2>&1 &)
+          sleep 3
+          curl -fsSI http://127.0.0.1:8080/1.png | head -1
+      - name: Boot an Apple TV simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys
+          d=json.load(sys.stdin)["devices"]
+          print(next(x["udid"] for r,v in sorted(d.items(), reverse=True) if "tvOS" in r for x in v))')
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+      - name: Screenshot before and after
+        run: |
+          mkdir -p shots
+          # Signed ad hoc so the app and the Top Shelf extension share the keychain group.
+          build() {
+            xcodebuild -workspace Aerio.xcworkspace -scheme Aerio_tvOS -configuration Debug \
+              -sdk appletvsimulator -destination "generic/platform=tvOS Simulator" \
+              -derivedDataPath build ARCHS=arm64 \
+              CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= \
+              -skipPackagePluginValidation -skipMacroValidation build > build.log 2>&1
+            if ! grep -q "BUILD SUCCEEDED" build.log; then grep "error:" build.log | sort -u | head -30; tail -n 30 build.log; exit 1; fi
+          }
+          shoot() {
+            LABEL=$1
+            APP=$(find build/Build/Products -maxdepth 2 -name "*.app" ! -name "*TopShelf*" | head -1)
+            BID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
+            xcrun simctl uninstall "$UDID" "$BID" 2>/dev/null || true
+            xcrun simctl install "$UDID" "$APP"
+            xcrun simctl launch --console-pty "$UDID" "$BID" \
+              -uiTestSeedProgress -whatsNew.permanentlyDisabled YES > "app-$LABEL.log" 2>&1 &
+            sleep 30
+            xcrun simctl io "$UDID" screenshot "shots/$LABEL-app.png" || true
+            xcrun simctl terminate "$UDID" "$BID" || true
+            sleep 30
+            xcrun simctl io "$UDID" screenshot "shots/$LABEL-home.png" || true
+            echo "================ $LABEL: app ================"
+            grep -E "TopShelf" "app-$LABEL.log" | cut -c1-200 | head -20
+            echo "================ $LABEL: extension ================"
+            xcrun simctl spawn "$UDID" log show --last 2m --info --style compact \
+              --predicate 'subsystem == "app.molinete.aerio.topshelf"' | tail -20
+          }
+          python3 - <<'PY'
+          p = "Features/Home/HomeView.swift"
+          s = open(p).read()
+          new = "let recent = ContinueWatching.rows(items.filter(permitted)).prefix(10)"
+          old = "let recent = items.filter { !$0.isFinished && permitted($0) }.sorted { $0.updatedAt > $1.updatedAt }.prefix(10)"
+          assert s.count(new) == 1
+          open(p, "w").write(s.replace(new, old))
+          PY
+          build
+          shoot before
+          git checkout Features/Home/HomeView.swift
+          build
+          shoot after
+      - name: Publish screenshots to a branch of this repository
+        if: always()
+        run: |
+          ls shots/*.png >/dev/null 2>&1 || { echo "No screenshots to publish."; exit 0; }
+          rm -rf /tmp/pub && mkdir /tmp/pub && cp shots/*.png /tmp/pub/
+          cd /tmp/pub
+          git init -q -b shots
+          git config user.name "topshelf-screenshots"
+          git config user.email "topshelf-screenshots@users.noreply.github.com"
+          git add .
+          git commit -q -m "Top Shelf screenshots from ${GITHUB_SHA::7} (run ${GITHUB_RUN_ID})"
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64)
+          git -c credential.helper= -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" \
+            push -f "https://github.com/${GITHUB_REPOSITORY}.git" "shots:ci-screenshots-watch-next"
