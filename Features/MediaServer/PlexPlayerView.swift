@@ -16,6 +16,16 @@ final class PlexPlaybackController: ObservableObject {
     let player = AVPlayer()
     @Published private(set) var failure: String?
     @Published private(set) var starting = true
+    @Published private(set) var quality = Quality.original
+    /// Why the quality just changed by itself.
+    @Published private(set) var qualityNote: String?
+    @Published private(set) var showSkipIntro = false
+    private var intro: IntroMarker?
+    private var stalls = StallWatch()
+    private var qualityChosen = false
+    private var ticker: Task<Void, Never>?
+    /// Where the next item starts, when the stream is swapped mid-title.
+    private var resumeMs: Int64 = 0
 
     private var item: ServerItem
     private let startMs: Int64
@@ -35,12 +45,60 @@ final class PlexPlaybackController: ObservableObject {
     func start() async {
         // The list may not carry the file; the title's own record does.
         if item.partKey == nil, let full = await MediaServerManager.shared.fullItem(item.ratingKey) { item = full }
+        resumeMs = startMs
         await load(transcode: false)
+        ticker = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                await self?.tick()
+            }
+        }
+        intro = await MediaServerManager.shared.session()?.introMarker(item.ratingKey)
+    }
+
+    func skipIntro() {
+        guard let intro else { return }
+        stalls.reset(nowMs: Self.nowMs)
+        showSkipIntro = false
+        player.seek(to: CMTime(value: intro.endMs, timescale: 1000))
+    }
+
+    /// The viewer picks a quality, which ends the automatic changes.
+    func pick(_ choice: Quality) {
+        qualityChosen = true
+        qualityNote = nil
+        guard choice != quality else { return }
+        Task { await switchTo(choice) }
+    }
+
+    private static var nowMs: Int64 { Int64(ProcessInfo.processInfo.systemUptime * 1000) }
+
+    private func tick() async {
+        guard !stopped else { return }
+        showSkipIntro = intro?.covers(positionMs) ?? false
+        guard !qualityChosen, failure == nil else { return }
+        let waiting = player.timeControlStatus == .waitingToPlayAtSpecifiedRate
+        guard stalls.tick(nowMs: Self.nowMs, buffering: waiting, wantsToPlay: player.timeControlStatus != .paused),
+              let lower = Quality.below(quality) else { return }
+        await switchTo(lower)
+        qualityNote = "Lowered quality to keep playing: \(lower.label)"
+        Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 6_000_000_000)
+            self?.qualityNote = nil
+        }
+    }
+
+    private func switchTo(_ choice: Quality) async {
+        resumeMs = positionMs > 0 ? positionMs : resumeMs
+        stalls.reset(nowMs: Self.nowMs, started: false)
+        quality = choice
+        await load(transcode: choice != .original)
     }
 
     private func load(transcode: Bool) async {
         let manager = MediaServerManager.shared
-        guard let source = await manager.playbackSource(for: item, transcode: transcode, sessionId: sessionId) else {
+        guard let source = await manager.playbackSource(for: item, transcode: transcode, sessionId: sessionId,
+                                                  maxKbps: quality.maxKbps ?? 20_000) else {
             failure = "Plex could not be reached. Check that the server is on and try again."
             starting = false
             return
@@ -72,8 +130,8 @@ final class PlexPlaybackController: ObservableObject {
         starting = false
         guard !seeked else { return }
         seeked = true
-        if startMs > 0 {
-            player.seek(to: CMTime(seconds: Double(startMs) / 1000, preferredTimescale: 1000))
+        if resumeMs > 0 {
+            player.seek(to: CMTime(value: resumeMs, timescale: 1000))
         }
     }
 
@@ -126,6 +184,8 @@ final class PlexPlaybackController: ObservableObject {
     func stop() {
         guard !stopped else { return }
         stopped = true
+        ticker?.cancel()
+        ticker = nil
         let item = self.item, pos = positionMs, dur = durationMs, wasPlaying = !starting || failure == nil
         if let timeObserver { player.removeTimeObserver(timeObserver) }
         timeObserver = nil
@@ -150,8 +210,49 @@ struct PlexPlayerView: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
+            #if os(tvOS)
+            TVPlayer(controller: controller, showSkipIntro: controller.showSkipIntro, quality: controller.quality)
+                .ignoresSafeArea()
+            #else
             VideoPlayer(player: controller.player)
                 .ignoresSafeArea()
+            VStack {
+                HStack {
+                    Spacer()
+                    Menu {
+                        ForEach(Quality.all) { q in
+                            Button { controller.pick(q) } label: {
+                                if q == controller.quality { Label(q.label, systemImage: "checkmark") } else { Text(q.label) }
+                            }
+                        }
+                    } label: {
+                        Text("Quality").font(.callout.weight(.semibold))
+                            .padding(.horizontal, 12).padding(.vertical, 6)
+                            .background(.ultraThinMaterial, in: Capsule())
+                    }
+                }
+                Spacer()
+                if controller.showSkipIntro {
+                    HStack {
+                        Spacer()
+                        Button("Skip Intro") { controller.skipIntro() }
+                            .buttonStyle(.borderedProminent)
+                    }
+                    .padding(.bottom, 80)
+                }
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 60)
+            #endif
+            if let note = controller.qualityNote {
+                VStack {
+                    Text(note).font(.footnote)
+                        .padding(.horizontal, 14).padding(.vertical, 8)
+                        .background(.ultraThinMaterial, in: Capsule())
+                    Spacer()
+                }
+                .padding(.top, 40)
+            }
             if controller.starting && controller.failure == nil {
                 ProgressView().scaleEffect(1.6)
             }
@@ -169,3 +270,29 @@ struct PlexPlayerView: View {
         .onDisappear { controller.stop() }
     }
 }
+
+#if os(tvOS)
+/// The system player, with Skip Intro as its own contextual button and Quality in the transport bar,
+/// where the remote can reach them.
+private struct TVPlayer: UIViewControllerRepresentable {
+    let controller: PlexPlaybackController
+    let showSkipIntro: Bool
+    let quality: Quality
+
+    func makeUIViewController(context: Context) -> AVPlayerViewController {
+        let view = AVPlayerViewController()
+        view.player = controller.player
+        return view
+    }
+
+    func updateUIViewController(_ view: AVPlayerViewController, context: Context) {
+        view.contextualActions = showSkipIntro
+            ? [UIAction(title: "Skip Intro") { [weak controller] _ in controller?.skipIntro() }]
+            : []
+        view.transportBarCustomMenuItems = [UIMenu(title: "Quality", image: UIImage(systemName: "speedometer"),
+            children: Quality.all.map { q in
+                UIAction(title: q.label, state: q == quality ? .on : .off) { [weak controller] _ in controller?.pick(q) }
+            })]
+    }
+}
+#endif

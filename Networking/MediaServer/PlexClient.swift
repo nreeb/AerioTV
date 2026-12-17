@@ -100,6 +100,10 @@ struct PlexClient: Sendable {
         await page(link, token, "/library/sections/\(enc(libraryKey))/all?type=4&sort=addedAt:desc&X-Plex-Container-Start=0&X-Plex-Container-Size=200")?.items
     }
 
+    func introMarker(_ link: PlexLink, token: String, ratingKey: String) async -> IntroMarker? {
+        await ok("GET", "\(link.connection.uri)/library/metadata/\(enc(ratingKey))?includeMarkers=1", token: token).flatMap(PlexParser.intro)
+    }
+
     /// One movie or episode, with the file to play.
     func item(_ link: PlexLink, token: String, ratingKey: String) async -> ServerItem? {
         await page(link, token, "/library/metadata/\(enc(ratingKey))?includeGuids=1")?.items.first

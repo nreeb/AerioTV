@@ -18,6 +18,7 @@ protocol MediaServerSession: Sendable {
     func recentlyAdded(libraryKey: String) async -> [ServerItem]?
     /// The episodes added to a show library, newest first.
     func recentEpisodes(libraryKey: String) async -> [ServerItem]?
+    func introMarker(_ ratingKey: String) async -> IntroMarker?
     /// `state` is "playing", "paused" or "stopped".
     func timeline(_ ratingKey: String, state: String, positionMs: Int64, durationMs: Int64) async -> Bool
     func markWatched(_ ratingKey: String, watched: Bool) async -> Bool

@@ -24,6 +24,9 @@ struct PlexMediaSession: MediaServerSession {
     func recentEpisodes(libraryKey: String) async -> [ServerItem]? {
         await client.recentEpisodes(link, token: token, libraryKey: libraryKey)
     }
+    func introMarker(_ ratingKey: String) async -> IntroMarker? {
+        await client.introMarker(link, token: token, ratingKey: ratingKey)
+    }
     func timeline(_ ratingKey: String, state: String, positionMs: Int64, durationMs: Int64) async -> Bool {
         await client.timeline(link, token: token, ratingKey: ratingKey, state: state, positionMs: positionMs, durationMs: durationMs)
     }
