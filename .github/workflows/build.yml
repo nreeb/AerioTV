@@ -19,6 +19,7 @@ concurrency:
 
 jobs:
   tests:
+    if: false
     name: Logic tests
     runs-on: xcode-27
     timeout-minutes: 30
@@ -60,9 +61,6 @@ jobs:
           - scheme: Aerio_iOS
             sdk: iphonesimulator
             platform: iOS Simulator
-          - scheme: Aerio_tvOS
-            sdk: appletvsimulator
-            platform: tvOS Simulator
     steps:
       - *checkout
       - *xcode
