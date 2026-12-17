@@ -249,12 +249,12 @@
 		A8E322C238A7CE0B55BA3D4D /* AerioApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08B4D4146C07D85405524861 /* AerioApp.swift */; };
 		AA10CA7A0001000000000002 /* VODCatalogModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10CA7A0001000000000001 /* VODCatalogModels.swift */; };
 		AA10CA7A0001000000000003 /* VODCatalogModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10CA7A0001000000000001 /* VODCatalogModels.swift */; };
-		AA10CA7A0001000000000022 /* SeasonalCollection.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10CA7A0001000000000021 /* SeasonalCollection.swift */; };
-		AA10CA7A0001000000000023 /* SeasonalCollection.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10CA7A0001000000000021 /* SeasonalCollection.swift */; };
+		AA10CA7A00010000000000A2 /* SeasonalCollection.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10CA7A00010000000000A1 /* SeasonalCollection.swift */; };
+		AA10CA7A00010000000000A3 /* SeasonalCollection.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10CA7A00010000000000A1 /* SeasonalCollection.swift */; };
 		AA10CA7A0001000000000012 /* VODCatalogStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10CA7A0001000000000011 /* VODCatalogStore.swift */; };
 		AA10CA7A0001000000000013 /* VODCatalogStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10CA7A0001000000000011 /* VODCatalogStore.swift */; };
-		AA10CA7A0001000000000032 /* VODRecommendations.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10CA7A0001000000000031 /* VODRecommendations.swift */; };
-		AA10CA7A0001000000000033 /* VODRecommendations.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10CA7A0001000000000031 /* VODRecommendations.swift */; };
+		AA10CA7A00010000000000B2 /* VODRecommendations.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10CA7A00010000000000B1 /* VODRecommendations.swift */; };
+		AA10CA7A00010000000000B3 /* VODRecommendations.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10CA7A00010000000000B1 /* VODRecommendations.swift */; };
 		AA10CA7A0001000000000022 /* VODSweepActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10CA7A0001000000000021 /* VODSweepActivity.swift */; };
 		AA10CA7A0001000000000023 /* VODSweepActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10CA7A0001000000000021 /* VODSweepActivity.swift */; };
 		ACAEB60B5118B283BF99CF16 /* PlaylistImportViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5CEFA9081ED5FC944CB0895 /* PlaylistImportViews.swift */; };
@@ -625,9 +625,9 @@
 		A660E9D8B5D23C804B590C79 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		A89CA175FB602262C1F1669D /* RecentChannelsOverlay.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RecentChannelsOverlay.swift; sourceTree = "<group>"; };
 		AA10CA7A0001000000000001 /* VODCatalogModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VODCatalogModels.swift; sourceTree = "<group>"; };
-		AA10CA7A0001000000000021 /* SeasonalCollection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeasonalCollection.swift; sourceTree = "<group>"; };
+		AA10CA7A00010000000000A1 /* SeasonalCollection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeasonalCollection.swift; sourceTree = "<group>"; };
 		AA10CA7A0001000000000011 /* VODCatalogStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VODCatalogStore.swift; sourceTree = "<group>"; };
-		AA10CA7A0001000000000031 /* VODRecommendations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VODRecommendations.swift; sourceTree = "<group>"; };
+		AA10CA7A00010000000000B1 /* VODRecommendations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VODRecommendations.swift; sourceTree = "<group>"; };
 		AA10CA7A0001000000000021 /* VODSweepActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VODSweepActivity.swift; sourceTree = "<group>"; };
 		AA1234567890ABCDEF123456 /* DebugLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugLogger.swift; sourceTree = "<group>"; };
 		AB1234567890ABCDEF123456 /* NowPlayingBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingBridge.swift; sourceTree = "<group>"; };
@@ -1023,7 +1023,7 @@
 				EA33B18A62A3411B6425B661 /* PlaylistModels.swift */,
 				2B5CE40DD6A5BBCBB943E551 /* VODModels.swift */,
 				AA10CA7A0001000000000001 /* VODCatalogModels.swift */,
-				AA10CA7A0001000000000021 /* SeasonalCollection.swift */,
+				AA10CA7A00010000000000A1 /* SeasonalCollection.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -1276,7 +1276,7 @@
 				5A11C0DE0000000000000001 /* SyncRules.swift */,
 				E5A3C0DE0000000000000001 /* LiveSearchMatcher.swift */,
 				AA10CA7A0001000000000011 /* VODCatalogStore.swift */,
-				AA10CA7A0001000000000031 /* VODRecommendations.swift */,
+				AA10CA7A00010000000000B1 /* VODRecommendations.swift */,
 				AA10CA7A0001000000000021 /* VODSweepActivity.swift */,
 				4B9C3D4E2F6A718903BB5C7D /* SyncFlags.swift */,
 				F6123CC8F10ADF7063AE0E97 /* ReminderBannerView.swift */,
@@ -1687,10 +1687,10 @@
 				353CD0D32CB0D6B2998B1AD4 /* VODDetailView.swift in Sources */,
 				9D874ED59E97CB1D868F596D /* VODModels.swift in Sources */,
 				AA10CA7A0001000000000012 /* VODCatalogStore.swift in Sources */,
-				AA10CA7A0001000000000032 /* VODRecommendations.swift in Sources */,
+				AA10CA7A00010000000000B2 /* VODRecommendations.swift in Sources */,
 				AA10CA7A0001000000000022 /* VODSweepActivity.swift in Sources */,
 				AA10CA7A0001000000000002 /* VODCatalogModels.swift in Sources */,
-				AA10CA7A0001000000000022 /* SeasonalCollection.swift in Sources */,
+				AA10CA7A00010000000000A2 /* SeasonalCollection.swift in Sources */,
 				BA33A33C572E086E61AA73AB /* VODService.swift in Sources */,
 				8D2CF5152AE5713290F75C94 /* WelcomeView.swift in Sources */,
 				5A0B9F5CC2E3B26FD8D10C19 /* OnboardingSyncSteps.swift in Sources */,
@@ -1897,10 +1897,10 @@
 				97309F3B0C6B3769882EF361 /* VODDetailView.swift in Sources */,
 				B743C668A35FABC8A1BECB16 /* VODModels.swift in Sources */,
 				AA10CA7A0001000000000013 /* VODCatalogStore.swift in Sources */,
-				AA10CA7A0001000000000033 /* VODRecommendations.swift in Sources */,
+				AA10CA7A00010000000000B3 /* VODRecommendations.swift in Sources */,
 				AA10CA7A0001000000000023 /* VODSweepActivity.swift in Sources */,
 				AA10CA7A0001000000000003 /* VODCatalogModels.swift in Sources */,
-				AA10CA7A0001000000000023 /* SeasonalCollection.swift in Sources */,
+				AA10CA7A00010000000000A3 /* SeasonalCollection.swift in Sources */,
 				D707545F75A250B3657868F5 /* VODService.swift in Sources */,
 				58753215820D219D87D24402 /* WelcomeView.swift in Sources */,
 				BFDFC37CFD67AE5D56606A1B /* OnboardingSyncSteps.swift in Sources */,
