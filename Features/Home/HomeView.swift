@@ -12323,3 +12323,24 @@ private struct InitialLoadingCoverMarker: UIViewRepresentable {
     }
     func updateUIView(_ uiView: UIView, context: Context) {}
 }
+
+#if DEBUG
+/// CI simulator probe (fork only): one Dispatcharr channel on a fake server.
+@MainActor
+enum BlackoutProbe {
+    static func start(_ base: String) {
+        let server = ServerConnection(name: "Probe", type: .dispatcharrAPI, baseURL: base, apiKey: "probe")
+        ChannelStore.shared.probeSetServer(server)
+        guard let url = URL(string: base + "/proxy/ts/stream/chan?output_format=mpegts") else { return }
+        let item = ChannelDisplayItem(
+            id: "probe", name: "Probe Channel", number: "1", logoURL: nil, group: "",
+            categoryOrder: 0, streamURL: url, streamURLs: [url],
+            uuid: "chan", dispatcharrChannelID: 1)
+        PlayerSession.shared.enterMultiview(seeding: item, server: server)
+    }
+}
+
+extension ChannelStore {
+    func probeSetServer(_ server: ServerConnection) { activeServer = server }
+}
+#endif

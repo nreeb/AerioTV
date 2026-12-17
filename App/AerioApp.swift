@@ -1359,6 +1359,15 @@ struct AppEntryView: View {
         return URL(string: args[i + 1])
     }
     #endif
+    #if DEBUG
+    /// `-AerioBlackoutProbeURL <server>`: CI simulator probe (fork only).
+    static var blackoutProbeBase: String? {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-AerioBlackoutProbeURL"),
+              args.indices.contains(i + 1) else { return nil }
+        return args[i + 1]
+    }
+    #endif
     @State private var splashFinished = false
     @Environment(\.modelContext) private var modelContext
     // Observes appearance mode so `.preferredColorScheme` re-resolves live
@@ -1368,7 +1377,12 @@ struct AppEntryView: View {
     var body: some View {
         ZStack {
             #if DEBUG
-            if let probeURL = Self.fadeProbeURL {
+            if let base = Self.blackoutProbeBase {
+                MultiviewContainerView()
+                    .overlay { BlackoutCheckOverlay() }
+                    .ignoresSafeArea()
+                    .task { BlackoutProbe.start(base) }
+            } else if let probeURL = Self.fadeProbeURL {
                 // Test-only harness: boots straight into the native
                 // AVPlayer screen with the URL from the launch
                 // arguments, bypassing onboarding/server state, so a

@@ -1,0 +1,118 @@
+name: Blackout probe
+
+# FORK-ONLY. Plays a fake multi-feed channel in the Apple TV simulator and
+# checks what the blackout check did with it.
+
+on:
+  push:
+    branches: ['ci/probe-blackout']
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: xcode-27
+    timeout-minutes: 75
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out
+        run: |
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64)
+          git -c credential.helper= -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" \
+            clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git log --oneline -1
+          while security delete-internet-password -s github.com >/dev/null 2>&1; do :; done
+      - name: Pick Xcode
+        run: |
+          CHOSEN=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$CHOSEN/Contents/Developer"
+          xcodebuild -version
+      - name: Rule tests
+        run: zsh Scripts/blackout-tests/run.sh
+      - name: Make the test feeds
+        run: |
+          command -v ffmpeg >/dev/null || brew install ffmpeg
+          xcrun swift Scripts/ci/make-slate.swift slate-a.png 0.12 "This program is not available" "in your region"
+          xcrun swift Scripts/ci/make-slate.swift slate-b.png 0.45 "BLACKOUT" "Unavailable in your area"
+          enc="-c:v libx264 -preset veryfast -profile:v main -pix_fmt yuv420p -g 60 -keyint_min 60 -sc_threshold 0 -b:v 2M -minrate 2M -maxrate 2M -bufsize 2M -x264-params nal-hrd=cbr -c:a aac -b:a 128k -ac 2 -t 150 -muxrate 2600k -f mpegts"
+          for s in slate-a slate-b; do
+            ffmpeg -hide_banner -loglevel error -loop 1 -framerate 30 -i $s.png \
+              -f lavfi -i anullsrc=r=48000:cl=stereo $=enc $s.ts
+          done
+          ffmpeg -hide_banner -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=30 \
+            -f lavfi -i sine=frequency=440:sample_rate=48000 $=enc moving.ts
+          ls -l *.ts
+        shell: zsh {0}
+      - name: Install pods
+        run: pod install
+      - name: Build
+        run: |
+          set +e
+          xcodebuild -workspace Aerio.xcworkspace -scheme Aerio_tvOS -configuration Debug \
+            -sdk appletvsimulator -destination "generic/platform=tvOS Simulator" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=arm64 \
+            -skipPackagePluginValidation -skipMacroValidation build > build.log 2>&1
+          if ! grep -q "BUILD SUCCEEDED" build.log; then grep "error:" build.log | sed 's|^.*/work/[^/]*/[^/]*/||' | sort -u | head -40; exit 1; fi
+      - name: Boot an Apple TV simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys
+          d=json.load(sys.stdin)["devices"]
+          print(next(x["udid"] for r,v in sorted(d.items(), reverse=True) if "tvOS" in r for x in v))')
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+      - name: Run the scenarios
+        run: |
+          APP=$(find build/Build/Products -maxdepth 2 -name "*.app" ! -name "*TopShelf*" | head -1)
+          BID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
+          mkdir -p shots
+          FAILED=""
+          run() {
+            NAME=$1
+            python3 -u Scripts/ci/fake-dispatcharr.py "$NAME" > "server-$NAME.log" 2>&1 &
+            SERVER=$!
+            xcrun simctl uninstall "$UDID" "$BID" 2>/dev/null || true
+            xcrun simctl install "$UDID" "$APP"
+            xcrun simctl launch --console-pty "$UDID" "$BID" \
+              -AerioBlackoutProbeURL http://127.0.0.1:8080 -autoDetectBlackouts YES \
+              -whatsNew.permanentlyDisabled YES > "app-$NAME.log" 2>&1 &
+            for t in 1 2 3 4 5 6 7 8 9 10; do
+              sleep 10
+              xcrun simctl io "$UDID" screenshot "shots/$NAME-$(printf %02d $t)0s.png" >/dev/null 2>&1 || true
+            done
+            xcrun simctl terminate "$UDID" "$BID" || true
+            kill $SERVER
+            echo "================ $NAME: server ================"
+            cat "server-$NAME.log" | head -40
+            echo "================ $NAME: app ($(wc -l < "app-$NAME.log") lines) ================"
+            grep -E "BLACKOUT|AVP-MV|Engine\]|MV-Tile|FAILOVER|SwitchStream|[Ee]rror" "app-$NAME.log" | cut -c1-200 | head -80
+          }
+          expect() {
+            if grep -qE "$2" "app-$1.log"; then echo "PASS $1: $3"; else echo "FAIL $1: $3"; FAILED=1; fi
+          }
+          run found
+          run allout
+          run moving
+          echo "================ results ================"
+          expect found "\[BLACKOUT\] auto-detected" "the slate is detected"
+          expect found "\[BLACKOUT\] playing feed 3 after skipping 2" "it lands on the moving feed"
+          expect allout "\[BLACKOUT\] every feed is blacked out" "all slates are reported"
+          if grep -qE "BLACKOUT\] (auto-detected|playing feed)" app-moving.log; then echo "FAIL moving: a moving picture was changed"; FAILED=1; else echo "PASS moving: a moving picture is left alone"; fi
+          [ -z "$FAILED" ]
+      - name: Publish screenshots and logs to a branch of this repository
+        if: always()
+        run: |
+          mkdir -p /tmp/pub
+          cp shots/*.png app-*.log server-*.log /tmp/pub/ 2>/dev/null || true
+          [ -n "$(ls /tmp/pub)" ] || exit 0
+          cd /tmp/pub
+          git init -q -b shots
+          git config user.name "blackout-probe"
+          git config user.email "blackout-probe@users.noreply.github.com"
+          git add .
+          git commit -q -m "Blackout probe from ${GITHUB_SHA::7} (run ${GITHUB_RUN_ID})"
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64)
+          git -c credential.helper= -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" \
+            push -f "https://github.com/${GITHUB_REPOSITORY}.git" shots:ci-screenshots-blackout
