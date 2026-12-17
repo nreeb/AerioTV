@@ -1,0 +1,34 @@
+name: Build
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  ios-simulator:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      # Use the newest Xcode on the runner (Xcode 27 when the image has it)
+      # and print which one was picked, so the log shows what built the app.
+      - name: Select newest Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          LATEST=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          sudo xcode-select -s "$LATEST/Contents/Developer"
+          xcodebuild -version
+
+      - name: Install pods
+        run: pod install
+
+      - name: Build iOS app for the simulator
+        run: |
+          xcodebuild build \
+            -workspace Aerio.xcworkspace \
+            -scheme Aerio_iOS \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            | tail -n 60
+          exit ${PIPESTATUS[0]}
