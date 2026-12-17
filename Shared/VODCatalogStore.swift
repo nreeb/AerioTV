@@ -654,6 +654,106 @@ final class VODCatalogStore: @unchecked Sendable {
         return list
     }
 
+    /// A seasonal collection over the whole library: ids in display order.
+    ///
+    /// Without TMDB ids a title is in when a title word matches a whole word
+    /// of its name or a category word appears in its provider group (a SQL
+    /// LIKE prefilter keeps the Swift pass small). With ids it is in when its
+    /// tmdbId is tagged, its group matches, or an unambiguous "strong" word
+    /// is in the name; the SQL prefilter is skipped because tagged titles can
+    /// carry no holiday word at all.
+    func buildCollection(playlistKey: String, kind: VODItemType, titleWords: [String],
+                         categoryWords: [String], strongWords: [String], tmdbIDs: Set<String>,
+                         hiddenGroups: Set<String>, hiddenTitleKeys: Set<String>,
+                         sortRaw: String) async -> VODWindowList {
+        let list = await offMain { [weak self] () -> VODWindowList in
+            guard let self, self.ensureOpen() != nil else { return VODWindowList.empty }
+            var sql = "SELECT id, bucket, title, category, tmdbId FROM vod_title WHERE playlistKey = ? AND kind = ?"
+            var args: [Bound] = [.text(playlistKey), .text(self.kindCode(kind))]
+            let prefix = (kind == .series ? "series" : "movie") + "|"
+            let hiddenIDs = hiddenTitleKeys
+                .filter { $0.hasPrefix(prefix) }
+                .map { String($0.dropFirst(prefix.count)) }
+                .prefix(Self.maxBind)
+            if !hiddenIDs.isEmpty {
+                sql += " AND itemKey NOT IN (\(Self.placeholders(hiddenIDs.count)))"
+                args += hiddenIDs.map { Bound.text($0) }
+            }
+            if !hiddenGroups.isEmpty {
+                let groups = Array(hiddenGroups.prefix(Self.maxBind))
+                sql += " AND (category IS NULL OR category NOT IN (\(Self.placeholders(groups.count))))"
+                args += groups.map { Bound.text($0) }
+            }
+            if tmdbIDs.isEmpty {
+                func escape(_ w: String) -> String {
+                    w.replacingOccurrences(of: "\\", with: "\\\\")
+                        .replacingOccurrences(of: "%", with: "\\%")
+                        .replacingOccurrences(of: "_", with: "\\_")
+                }
+                var clauses: [String] = []
+                for w in titleWords {
+                    clauses.append("title LIKE ? ESCAPE '\\'")
+                    args.append(.text("%" + escape(w) + "%"))
+                }
+                for w in categoryWords {
+                    clauses.append("category LIKE ? ESCAPE '\\'")
+                    args.append(.text("%" + escape(w) + "%"))
+                }
+                guard !clauses.isEmpty else { return VODWindowList.empty }
+                sql += " AND (" + clauses.joined(separator: " OR ") + ")"
+            }
+            sql += " ORDER BY " + Self.orderClause(sortRaw)
+
+            let titleRegex = SeasonalCollection.wordRegex(titleWords)
+            let strongRegex = SeasonalCollection.wordRegex(strongWords)
+            let cats = categoryWords.map { $0.lowercased() }
+            func matches(_ regex: NSRegularExpression?, _ s: String) -> Bool {
+                guard let regex else { return false }
+                return regex.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) != nil
+            }
+            var ids: [Int64] = []
+            var buckets: [UInt8] = []
+            self.query(sql, args) { stmt in
+                let title = self.text(stmt, 2) ?? ""
+                let category = (self.text(stmt, 3) ?? "").lowercased()
+                let inCategory = !category.isEmpty && cats.contains { category.contains($0) }
+                let keep: Bool
+                if tmdbIDs.isEmpty {
+                    keep = inCategory || matches(titleRegex, title)
+                } else {
+                    let tmdb = self.text(stmt, 4) ?? ""
+                    keep = (!tmdb.isEmpty && tmdbIDs.contains(tmdb)) || inCategory || matches(strongRegex, title)
+                }
+                guard keep else { return }
+                ids.append(sqlite3_column_int64(stmt, 0))
+                buckets.append(self.text(stmt, 1)?.utf8.first ?? UInt8(ascii: "#"))
+            }
+            return VODWindowList(store: self, rowIDs: ids, buckets: buckets)
+        }
+        if !list.isEmpty { await offMain { [weak self] in self?.loadWindow(rowIDs: list.rowIDs, around: 0) } }
+        return list
+    }
+
+    /// Best-rated titles in `categories`, rating first, newest as tiebreak.
+    func topRated(playlistKey: String, kind: VODItemType, categories: [String],
+                  limit: Int) async -> [VODDisplayItem] {
+        guard !categories.isEmpty else { return [] }
+        return await offMain { [weak self] in
+            guard let self, self.ensureOpen() != nil else { return [] }
+            let groups = Array(categories.prefix(Self.maxBind))
+            let sql = "SELECT payload FROM vod_title WHERE playlistKey = ? AND kind = ? "
+                + "AND category IN (\(Self.placeholders(groups.count))) "
+                + "ORDER BY COALESCE(ratingValue, -1.0) DESC, (year IS NULL) ASC, year DESC LIMIT ?"
+            let args: [Bound] = [.text(playlistKey), .text(self.kindCode(kind))]
+                + groups.map { Bound.text($0) } + [.int(Int64(limit))]
+            var out: [VODDisplayItem] = []
+            self.query(sql, args) { stmt in
+                if let item = self.decodeRow(stmt, 0) { out.append(item) }
+            }
+            return out
+        }
+    }
+
     private static func orderClause(_ sortRaw: String) -> String {
         switch MoviesSortOrder(rawValue: sortRaw) ?? .titleAZ {
         case .titleAZ:       return "sortKey ASC, id ASC"
