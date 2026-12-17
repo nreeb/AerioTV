@@ -82,6 +82,7 @@ private func msBadgeColors(_ kind: BadgeKind) -> (fill: Color, ink: Color) {
     case .requested: return (Color(red: 1, green: 0.69, blue: 0.13), Color(red: 0.14, green: 0.09, blue: 0))
     case .downloading: return (Color(red: 0.55, green: 0.36, blue: 0.96), .white)
     case .available: return (Color(red: 0.13, green: 0.66, blue: 0.38), .white)
+    case .playlist: return (Color(red: 0.06, green: 0.71, blue: 0.68), Color(red: 0, green: 0.13, blue: 0.12))
     case .other: return (Color(red: 0.13, green: 0.15, blue: 0.2).opacity(0.9), .white)
     }
 }

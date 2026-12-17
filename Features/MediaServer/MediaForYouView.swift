@@ -11,6 +11,33 @@ enum MediaSubTab: String, CaseIterable {
     case library = "Search and Library"
 }
 
+/// The playlist's side of a request server title: the request server does not know what the
+/// playlist has, so without this such a title would still say "Request".
+struct PlaylistLookup {
+    let store: VODStore
+    let open: (VODDisplayItem) -> Void
+
+    /// The playlist's copies, by TMDB id. A name alone counts only for a title with no id, and only
+    /// when the years do not differ.
+    @MainActor func copies(of titles: [SeerrTitle], movies: Bool) async -> [Int: VODDisplayItem] {
+        guard !titles.isEmpty else { return [:] }
+        let kind: VODItemType = movies ? .movie : .series
+        let byID = await store.itemsByTMDBID(kind: kind, tmdbIDs: titles.map { String($0.tmdbId) })
+        let byName = await store.itemsByNormalizedTitle(
+            kind: kind, titles: titles.map { VODCatalogStore.normalized($0.title) }, requireNoTMDBID: true)
+        var out: [Int: VODDisplayItem] = [:]
+        for title in titles {
+            if let hit = byID[String(title.tmdbId)] {
+                out[title.tmdbId] = hit
+            } else if let hit = byName[VODCatalogStore.normalized(title.title)] {
+                if let mine = Int(hit.releaseYear), let theirs = title.year, mine != theirs { continue }
+                out[title.tmdbId] = hit
+            }
+        }
+        return out
+    }
+}
+
 /// For You when the playlist has nothing for this tab.
 struct MediaForYouView: View {
     let kind: PlexKind
@@ -27,6 +54,8 @@ struct MediaForYouView: View {
 /// connected, and rows from the media server only with that.
 struct MediaForYouRows: View {
     let kind: PlexKind
+    var playlist: PlaylistLookup? = nil
+    @State private var copies: [Int: VODDisplayItem] = [:]
     @ObservedObject private var m = MediaServerManager.shared
     @State private var selected: SeerrTitle?
     @State private var detail: ServerItem?
@@ -47,7 +76,7 @@ struct MediaForYouRows: View {
         }
         ForEach(movies ? m.discoverMovies : m.discoverShows) { row in
             MSRow(title: row.title, isEmpty: row.items.isEmpty) {
-                ForEach(row.items) { title in SeerrCard(title: title) { selected = title } }
+                ForEach(row.items) { title in card(title) }
             }
         }
         brandRow
@@ -69,13 +98,13 @@ struct MediaForYouRows: View {
         .task { await load() }
         .sheet(item: $selected) { title in NavigationStack { SeerrTitleView(title: title) } }
         .sheet(item: $detail) { item in NavigationStack { PlexDetailView(item: item) } }
-        .sheet(item: $brand) { brand in NavigationStack { BrandTitlesView(brand: brand) } }
+        .sheet(item: $brand) { brand in NavigationStack { BrandTitlesView(brand: brand, playlist: playlist) } }
         .fullScreenCover(item: $playing) { PlexPlayerView(target: $0) }
     }
 
     @ViewBuilder private var suggestionRow: some View {
         MSRow(title: "Recommended to Request", isEmpty: suggestions.isEmpty) {
-            ForEach(suggestions) { title in SeerrCard(title: title) { selected = title } }
+            ForEach(suggestions) { title in card(title) }
         }
     }
 
@@ -85,6 +114,8 @@ struct MediaForYouRows: View {
         await m.refreshRequests(force: force)
         arrivals = await m.newArrivals(movies: movies)
         suggestions = await m.suggestions(movies: movies)
+        let shown = (movies ? m.discoverMovies : m.discoverShows).flatMap(\.items) + suggestions
+        copies = await playlist?.copies(of: shown, movies: movies) ?? [:]
     }
 
     @ViewBuilder private var continueRow: some View {
@@ -122,6 +153,16 @@ struct MediaForYouRows: View {
         }
     }
 
+    private func card(_ title: SeerrTitle) -> some View {
+        SeerrCard(title: title, inPlaylist: copies[title.tmdbId] != nil) {
+            if let copy = copies[title.tmdbId], m.plexItem(tmdbId: title.tmdbId, isMovie: title.isMovie) == nil {
+                playlist?.open(copy)
+            } else {
+                selected = title
+            }
+        }
+    }
+
     private func requestCard(_ r: OpenRequest) -> some View {
         Button {
             selected = SeerrTitle(tmdbId: r.title.tmdbId, isMovie: r.title.isMovie, title: r.title.title, year: r.title.year,
@@ -141,12 +182,15 @@ struct MediaForYouRows: View {
 /// A request server title, saying whether it is already there or can be asked for.
 struct SeerrCard: View {
     let title: SeerrTitle
+    var inPlaylist = false
     let open: () -> Void
     @ObservedObject private var m = MediaServerManager.shared
 
     var body: some View {
         let onServer = m.plexItem(tmdbId: title.tmdbId, isMovie: title.isMovie) != nil
-        let badge = onServer ? "In Plex" : (DiscoverBadge.of(status: title.status, download: title.download) ?? "Request")
+        let available = title.status == .available || title.status == .partiallyAvailable
+        let badge = onServer ? "In Plex"
+            : (inPlaylist && !available ? "In Playlist" : (DiscoverBadge.of(status: title.status, download: title.download) ?? "Request"))
         Button(action: open) {
             MSPosterCard(imageURL: m.posterURL(tmdbPath: title.posterPath), title: title.title,
                          subtitle: title.year.map(String.init), note: badge)
@@ -158,6 +202,8 @@ struct SeerrCard: View {
 /// The most popular titles from one studio or network, with a sort.
 struct BrandTitlesView: View {
     let brand: Brand
+    var playlist: PlaylistLookup? = nil
+    @State private var copies: [Int: VODDisplayItem] = [:]
     @ObservedObject private var m = MediaServerManager.shared
     @Environment(\.dismiss) private var dismiss
     @State private var titles: [SeerrTitle] = []
@@ -181,7 +227,16 @@ struct BrandTitlesView: View {
                 }
                 .pickerStyle(.segmented)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: msPosterWidth), spacing: msRowSpacing, alignment: .top)], spacing: msRowSpacing) {
-                    ForEach(sorted) { title in SeerrCard(title: title) { selected = title } }
+                    ForEach(sorted) { title in
+                        SeerrCard(title: title, inPlaylist: copies[title.tmdbId] != nil) {
+                            if let copy = copies[title.tmdbId], m.plexItem(tmdbId: title.tmdbId, isMovie: title.isMovie) == nil {
+                                dismiss()
+                                playlist?.open(copy)
+                            } else {
+                                selected = title
+                            }
+                        }
+                    }
                 }
                 if loading { ProgressView().frame(maxWidth: .infinity) }
                 else if titles.isEmpty { Text("No results.").foregroundStyle(.secondary) }
@@ -192,6 +247,7 @@ struct BrandTitlesView: View {
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
         .task {
             titles = await m.titles(of: brand)
+            copies = await playlist?.copies(of: titles, movies: brand.isStudio) ?? [:]
             loading = false
         }
         .sheet(item: $selected) { title in NavigationStack { SeerrTitleView(title: title) } }
@@ -203,6 +259,7 @@ struct BrandTitlesView: View {
 struct RequestSearchRow: View {
     let kind: PlexKind
     let query: String
+    var playlist: PlaylistLookup? = nil
     @ObservedObject private var m = MediaServerManager.shared
     @State private var results: [SeerrTitle] = []
     @State private var selected: SeerrTitle?
@@ -226,13 +283,15 @@ struct RequestSearchRow: View {
         if let brand = Brand.named(q, movies: movies) { found = await m.titles(of: brand) }
         else { found = await m.search(q) }
         if Task.isCancelled { return }
-        results = found.filter { $0.isMovie == movies && m.plexItem(tmdbId: $0.tmdbId, isMovie: movies) == nil }
+        let mine = await playlist?.copies(of: found, movies: movies) ?? [:]
+        results = found.filter { $0.isMovie == movies && mine[$0.tmdbId] == nil && m.plexItem(tmdbId: $0.tmdbId, isMovie: movies) == nil }
     }
 }
 
 /// A holiday collection's titles that are not in the library, so they can be requested.
 struct CollectionRequestRow: View {
     let collection: SeasonalCollection
+    var playlist: PlaylistLookup? = nil
     @ObservedObject private var m = MediaServerManager.shared
     @State private var titles: [SeerrTitle] = []
     @State private var selected: SeerrTitle?
@@ -243,8 +302,9 @@ struct CollectionRequestRow: View {
         }
         .task(id: collection) {
             titles = []
-            titles = await m.titles(keyword: collection.rawValue == "valentines" ? "valentine's day" : collection.rawValue)
-                .filter { m.plexItem(tmdbId: $0.tmdbId, isMovie: true) == nil }
+            let found = await m.titles(keyword: collection.rawValue == "valentines" ? "valentine's day" : collection.rawValue)
+            let mine = await playlist?.copies(of: found, movies: true) ?? [:]
+            titles = found.filter { mine[$0.tmdbId] == nil && m.plexItem(tmdbId: $0.tmdbId, isMovie: true) == nil }
         }
         .sheet(item: $selected) { title in NavigationStack { SeerrTitleView(title: title) } }
     }
