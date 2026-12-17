@@ -500,6 +500,10 @@
 		B7DFECB2E90C967D99749455 /* MediaPlaylistWatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BBD012556150BFD5D9E0FD9 /* MediaPlaylistWatch.swift */; };
 		7AFFE709FD68157729BB2B3A /* MediaRequestBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42F74B531F33870426D7C560 /* MediaRequestBackground.swift */; };
 		1E50F5A34F61B3703A380EDD /* MediaRequestBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42F74B531F33870426D7C560 /* MediaRequestBackground.swift */; };
+		E604BBB2E7C331256F614D92 /* SeasonalCollection.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFBB82BB934BAE88AE0C7615 /* SeasonalCollection.swift */; };
+		3ED1E95D753E057CC49951F3 /* SeasonalCollection.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFBB82BB934BAE88AE0C7615 /* SeasonalCollection.swift */; };
+		EA47894E96DBDF7666E0EE4C /* VODRecommendations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6018B869D30AE8B872D9FBAA /* VODRecommendations.swift */; };
+		7AC4F8916B38E2A3A52C00BB /* VODRecommendations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6018B869D30AE8B872D9FBAA /* VODRecommendations.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -2696,7 +2700,3 @@
 	};
 	rootObject = FF7071163D6291891DEC5B95 /* Project object */;
 }
-		E604BBB2E7C331256F614D92 /* SeasonalCollection.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFBB82BB934BAE88AE0C7615 /* SeasonalCollection.swift */; };
-		3ED1E95D753E057CC49951F3 /* SeasonalCollection.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFBB82BB934BAE88AE0C7615 /* SeasonalCollection.swift */; };
-		EA47894E96DBDF7666E0EE4C /* VODRecommendations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6018B869D30AE8B872D9FBAA /* VODRecommendations.swift */; };
-		7AC4F8916B38E2A3A52C00BB /* VODRecommendations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6018B869D30AE8B872D9FBAA /* VODRecommendations.swift */; };
