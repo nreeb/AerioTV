@@ -1,0 +1,7 @@
+[FAKE] 18:16:59 other request /ready
+[FAKE] 18:17:09 streams listed
+[FAKE] 18:17:10 stream chan (slate-a) connected
+[FAKE] 18:17:19 stream h2 (slate-b) connected
+[FAKE] 18:17:19 stream chan disconnected
+[FAKE] 18:17:25 stream h3 (moving) connected
+[FAKE] 18:17:25 stream h2 disconnected

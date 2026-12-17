@@ -1,0 +1,324 @@
+[GROUPS] seeded tvOS group selector = sidebar (freshInstall=true)
+[DebugLogger][diag] first append OK: 92 B at /Users/runner/Library/Developer/CoreSimulator/Devices/EEECF6DF-0C98-4EC2-9E08-A61990AA4D94/data/Containers/Data/Application/668F8B36-A6A3-4A0E-81DF-AAC091A6259A/Library/Caches/aerio_debug_logs.txt
+🗄️ SwiftData warmup fetch: 0ms (off-main)
+[REWIND] launch sweep: removed 0 rewind folder(s), 0 spool file(s), 0 temp item(s), freed 0 MB
+2026-12-17 18:19:59.182 Aerio[18409:52431] [MV-Audio] refcount inc 0→1 caller=unknown
+2026-12-17 18:19:59.258 Aerio[18409:52431] [MV-Audio] session activated (refcount 0→1) caller=unknown
+[FOCUS] tracer on
+[HANG] detector armed: main-thread pings every 250ms, reporting blocks > 250ms
+[MV-Chrome] chrome+info visible=false reason=tap
+[MV-Audio] enterMultiview pre-increment refcount (transition float)
+[MV-Cmd] tile menu built tile=probe sole=true
+[VIDEO-SCALE] applied fit gravity=AVLayerVideoGravityResizeAspect tile=probe allowsFill=true pip=false
+[VIDEO-SCALE] applied fit gravity=AVLayerVideoGravityResizeAspect tile=probe allowsFill=true pip=false
+2026-12-17 18:19:59.538 Aerio[18409:52431] [MV-Audio] refcount inc 1→2 caller=avp-tile
+[TS-REMUX] delivery: loopback (no system proxy)
+[FAILOVER] channel=Probe Channel silent-start budget 28s (learned none, first attempt)
+[MV-Tile] onAppear id=probe name=Probe Channel
+[MV-ProgressStore] register tileID=probe wasAudio=true audioTileID=probe dictCount=1
+[MV-Tile] task(id) fired id=probe name=Probe Channel
+[VIDEO-SCALE] applied fit gravity=AVLayerVideoGravityResizeAspect tile=probe allowsFill=true pip=false
+[TS-REMUX] ingest started (headers: Authorization,User-Agent,X-API-Key)
+[TS-REMUX] ingest network policy: allowsCellular=true allowsExpensive=true allowsConstrained=true waitsForConnectivity=false multipath=n/a airPlayRoute=false; path unknown lowPower=false
+[TS-REMUX] loopback server ready on port 51781
+[TS-REMUX] ingest path changed: path satisfied via wired (available wired) expensive=false constrained=false
+[MV-Cmd] tile menu built tile=probe sole=true
+[FOCUS] none: nil -> nil
+[PROFILE] main-thread sampler armed: turns > 100ms sampled every 10ms, 96 frames
+[CHROME] focus -> Pause (chrome opened by Select)
+🔵 SyncManager.startObserving: sync disabled, skipping
+[MV-Cmd] tile menu built tile=probe sole=true
+[FOCUS] none: nil -> nil
+[TS-REMUX] first byte after 252ms (278060 B)
+[TS-REMUX] PAT: program 1 -> PMT PID 4096
+[FAILOVER] channel=Probe Channel firstByte in 0.3s; learning
+[TS-REMUX] PMT: H.264 video PID 256, audio types [0x0F] -> codec gate PASSED
+[TS-REMUX] video: declared 30.00fps progressive (H.264 SPS VUI)
+[FAILOVER] learned first byte 0.3s (observed 0.3s, TTL 24h)
+[TS-REMUX] AAC: profile=2 sr=48000 ch=2 frames/PES=17
+[AVP-DISPLAY] window for criteria: 0x0000000103419bc0 isKeyWindow=true sceneWindows=1 scenes=1 firstFrameSeen=false force=false
+[TS-REMUX] seg 0 start=1.467 end=3.467 dur=2.000 bytes=649540 lead=[9, 7, 8, 6, 6]
+[TS-REMUX] segment 0 closed (2.00s, 634 KB), buffered 1
+[AVP-DISPLAY] apply gen=1 sig=0x0|SDR|30.00 previousCriteria=nil readback=set switchInProgress=false matchingEnabled=false
+[AVP-DISPLAY] display criteria applied early at SPS (0x0|SDR|30.00)
+[AVP-DISPLAY] display criteria set: 0x0 SDR @ 30.00Hz (matchingEnabled=false)
+[TS-REMUX] seg 1 start=3.467 end=5.467 dur=2.000 bytes=650292 lead=[9, 7, 8, 6, 6, 5]
+[TS-REMUX] READY on seg1 -> http://127.0.0.1:51781/live.m3u8
+[TS-REMUX] pacing active
+[AVP-MV] live edge offset 6.0s at join (3x targetDuration 2.0 = 6.0, learned 6.0, floor 6.0, stream buffer 0.0) channel=Probe Channel
+[AVP-MV] live offset=server fwdBuf=automatic channel=Probe Channel
+[AVP-MV] tile playing REMUXED channel=Probe Channel muted=false
+2026-12-17 18:19:59.947 Aerio[18409:52431] [MV-Audio] refcount dec 2→1 caller=unknown
+[AVP-LAYER] isReadyForDisplay=false at +3ms from layer attach
+[FOCUS] none: nil -> UIKitFocusableViewResponderItem @0,0 1920x1080
+[MV-Audio] enterMultiview float released
+[AVP-STREAM] waiting to play (reason=AVPlayerWaitingWhileEvaluatingBufferingRateReason)
+[VIDEO-SCALE] applied fit gravity=AVLayerVideoGravityResizeAspect layer=avplayer allowsFill=true pip=false
+[HANG] main runloop turn 115ms
+[AVP-STREAM] waiting to play (reason=AVPlayerWaitingToMinimizeStallsReason)
+[TS-REMUX] GET /live.m3u8 -> 200 119 B (segments 0...1)
+[TS-REMUX] GET /seg0.ts -> 200 649540 B (segments 0...1)
+[AVP-LAYER] isReadyForDisplay=true at +145ms from layer attach
+[MV-Cmd] tile menu built tile=probe sole=true
+[AVP-ITEM] AVPlayerItem readyToPlay
+[AVP-STREAM] startup=147ms indicatedBitrate=-0kbps observed=990701kbps uri-changes=0
+[AVP-HDR] video track codec=avc1 transfer=IEC_sRGB primaries=ITU_R_709_2
+[TS-REMUX] GET /seg1.ts -> 200 650292 B (segments 0...1)
+[AVP-TRACKS] audible=0 [] legible=0 externalSubs=false
+[AVP-STREAM] first frame playing in 242ms from screen open
+[TS-REMUX] seg 2 start=5.467 end=7.467 dur=2.000 bytes=650480 lead=[9, 7, 8, 6, 6, 5]
+[TS-REMUX] paced: starvation release seg 2
+[AVP-STREAM] first frame rendered by +783ms from screen open (clock at 0.50s, +/-0.5s sampling)
+[TS-REMUX] GET /live.m3u8 -> 200 142 B (segments 0...2)
+[TS-REMUX] GET /seg2.ts -> 200 650480 B (segments 0...2)
+[TS-REMUX] seg 3 start=7.467 end=9.467 dur=2.000 bytes=650292 lead=[9, 7, 8, 6, 6, 5]
+[AVP-DISPLAY] panel reports 60Hz 3s after criteria request
+[TS-REMUX] GET /live.m3u8 -> 200 165 B (segments 0...3)
+[TS-REMUX] GET /seg3.ts -> 200 650292 B (segments 0...3)
+[TS-REMUX] seg 4 start=9.467 end=11.467 dur=2.000 bytes=650480 lead=[9, 7, 8, 6, 6, 5]
+[TS-REMUX] segment 4 closed (2.00s, 635 KB), buffered 5
+[HANG] main runloop turn 308ms
+[MV-Cmd] tile menu built tile=probe sole=true
+[PROFILE] turn 6ms: 10 samples
+  100%  _ZN5swift34runJobInEstablishedExecutorContextEPNS_3JobENS_17SerialExecutorRefENS_15TaskExecutorRefE (libswift_Concurrency.dylib)
+  90%  (3) suspend resume partial function for Aerio.BlackoutCheck.(grab in _6C9D576BCA08030CD9CC28AD314D0B1D)(__C.AVPlayerItemVideoOutput) async -> Swift.Optional<__C.CGImageRef> (Aerio.debug.dylib)
+  90%  -[CIContext(CIRenderDestination) _startTaskToRender:toDestination:forPrepareRender:forClear:error:] (CoreImage)
+  90%  -[CIContext(CIRenderDestination) startTaskToRender:fromRect:toDestination:atPoint:error:] (CoreImage)
+  90%  -[CIContext(_createCGImageInternal) _createCGImage:fromRect:format:premultiplied:colorSpace:deferred:renderCallback:] (CoreImage)
+  90%  -[CIContext(createCGImage) createCGImage:fromRect:] (CoreImage)
+  90%  -[CIRenderDestination _render:withContext:] (CoreImage)
+  90%  _ZN2CI12MetalContext11render_nodeEPKNS_17RenderDestinationEPNS_8TileTaskERKNS_9parentROIERK6CGRectPPU21objcproto10MTLTexture11objc_objectPP10__CVBufferPP11__IOSurfacem (CoreImage)
+  90%  _ZN2CI12MetalContext12compute_quadENS_9NodeIndexEPKNS_16MetalMainProgramERK6CGSizePPU21objcproto10MTLTexture11objc_objectPP10__CVBuffermNS_10DimensionsESE_ (CoreImage)
+  90%  _ZN2CI12MetalContext24render_intermediate_nodeEPNS_8TileTaskERKNS_9parentROIEPNS_14intermediate_tEbU13block_pointerFvvE (CoreImage)
+  90%  _ZN2CI22image_render_to_bitmapEPNS_7ContextEPNS_5ImageE6CGRectP12CGColorSpacePNS_6BitmapEPKNS_17RenderDestinationE (CoreImage)
+  90%  _ZN2CI7Context16recursive_renderEPKNS_17RenderDestinationEPNS_8TileTaskERKNS_6roiKeyEPKNS_4NodeEb (CoreImage)
+[PROFILE]   leaves:
+  90%  kevent_id (libsystem_kernel.dylib)
+  10%  _platform_memmove (libsystem_platform.dylib)
+[TS-REMUX] seg 5 start=11.467 end=13.467 dur=2.000 bytes=650292 lead=[9, 7, 8, 6, 6, 5]
+[TS-REMUX] paced: starvation release seg 5
+[TS-REMUX] GET /live.m3u8 -> 200 211 B (segments 0...5)
+[TS-REMUX] GET /seg4.ts -> 200 650480 B (segments 0...5)
+[TS-REMUX] GET /seg5.ts -> 200 650292 B (segments 0...5)
+[BLACKOUT] still picture: 44 characters read, verdict blackout(Aerio.BlackoutReason.noticeText)
+[BLACKOUT] auto-detected (noticeText)
+[BLACKOUT] playing feed 2 directly
+[MV-Cmd] tile menu built tile=probe sole=true
+[MV-Tile] task(id) fired id=probe name=Probe Channel
+[AVP-DISPLAY] display criteria kept across tile retry (0x0|SDR|30.00) channel=Probe Channel
+[MV-Cmd] tile menu built tile=probe sole=true
+[TS-REMUX] stopped (ingested 4 MB)
+[TS-REMUX] stopped (ingested 4 MB)
+[TS-REMUX] ingest transport: cellular=false expensive=false constrained=false multipath=false local=127.0.0.1 reused=false
+[AVP-MV] flip start after confirmed teardown (no settle: target was not ours) channel=Probe Channel
+[TS-REMUX] delivery: loopback (no system proxy)
+[FAILOVER] channel=Probe Channel silent-start budget 28s (learned none, first attempt)
+[TS-REMUX] ingest started (headers: Authorization,User-Agent,X-API-Key)
+[TS-REMUX] ingest network policy: allowsCellular=true allowsExpensive=true allowsConstrained=true waitsForConnectivity=false multipath=n/a airPlayRoute=false; path satisfied via wired (available wired) expensive=false constrained=false lowPower=false
+[TS-REMUX] loopback server ready on port 51951
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] first byte after 131ms (16270 B)
+[TS-REMUX] PAT: program 1 -> PMT PID 4096
+[TS-REMUX] PMT: H.264 video PID 256, audio types [0x0F] -> codec gate PASSED
+[FAILOVER] channel=Probe Channel firstByte in 0.1s; learning
+[TS-REMUX] video: declared 30.00fps progressive (H.264 SPS VUI)
+[TS-REMUX] AAC: profile=2 sr=48000 ch=2 frames/PES=17
+[FAILOVER] learned first byte 0.1s (observed 0.1s, TTL 24h)
+[AVP-DISPLAY] display criteria unchanged (0x0|SDR|30.00); no mode switch
+[TS-REMUX] seg 0 start=1.467 end=3.467 dur=2.000 bytes=649540 lead=[9, 7, 8, 6, 6]
+[TS-REMUX] segment 0 closed (2.00s, 634 KB), buffered 1
+[TS-REMUX] seg 1 start=3.467 end=5.467 dur=2.000 bytes=650292 lead=[9, 7, 8, 6, 6, 5]
+[TS-REMUX] READY on seg1 -> http://127.0.0.1:51951/live.m3u8
+[TS-REMUX] pacing active
+[AVP-MV] live edge offset 6.0s at join (3x targetDuration 2.0 = 6.0, learned 6.0, floor 6.0, stream buffer 0.0) channel=Probe Channel
+[AVP-MV] live offset=server fwdBuf=automatic channel=Probe Channel
+[AVP-MV] tile playing REMUXED channel=Probe Channel muted=false
+[AVP-LAYER] isReadyForDisplay=false at +0ms from layer attach
+[AVP-STREAM] waiting to play (reason=AVPlayerWaitingWhileEvaluatingBufferingRateReason)
+[VIDEO-SCALE] applied fit gravity=AVLayerVideoGravityResizeAspect layer=avplayer allowsFill=true pip=false
+[AVP-STREAM] waiting to play (reason=AVPlayerWaitingToMinimizeStallsReason)
+[TS-REMUX] GET /live.m3u8 -> 200 119 B (segments 0...1)
+[TS-REMUX] GET /seg0.ts -> 200 649540 B (segments 0...1)
+[AVP-LAYER] isReadyForDisplay=true at +34ms from layer attach
+[MV-Cmd] tile menu built tile=probe sole=true
+[TS-REMUX] GET /seg1.ts -> 200 650292 B (segments 0...1)
+[AVP-ITEM] AVPlayerItem readyToPlay
+[AVP-HDR] video track codec=avc1 transfer=IEC_sRGB primaries=ITU_R_709_2
+[AVP-TRACKS] audible=0 [] legible=0 externalSubs=false
+[AVP-STREAM] first frame playing in 85ms from screen open
+[TS-REMUX] seg 2 start=5.467 end=7.467 dur=2.000 bytes=650480 lead=[9, 7, 8, 6, 6, 5]
+[TS-REMUX] paced: starvation release seg 2
+[AVP-STREAM] first frame rendered by +630ms from screen open (clock at 0.50s, +/-0.5s sampling)
+[AVP-DISPLAY] gen=1 watch ended 10s after apply: switchInProgress=false readback=set matchingEnabled=false
+[TS-REMUX] seg 3 start=7.467 end=9.467 dur=2.000 bytes=650292 lead=[9, 7, 8, 6, 6, 5]
+[TS-REMUX] paced: starvation release seg 3
+[TS-REMUX] GET /live.m3u8 -> 200 165 B (segments 0...3)
+[TS-REMUX] GET /seg2.ts -> 200 650480 B (segments 0...3)
+[TS-REMUX] GET /seg3.ts -> 200 650292 B (segments 0...3)
+[TS-REMUX] seg 4 start=9.467 end=11.467 dur=2.000 bytes=650480 lead=[9, 7, 8, 6, 6, 5]
+[TS-REMUX] segment 4 closed (2.00s, 635 KB), buffered 5
+[TS-REMUX] GET /live.m3u8 -> 200 188 B (segments 0...4)
+[TS-REMUX] GET /seg4.ts -> 200 650480 B (segments 0...4)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[BLACKOUT] every feed is blacked out
+[MV-Cmd] tile menu built tile=probe sole=true
+[MV-Tile] task(id) fired id=probe name=Probe Channel
+[AVP-DISPLAY] display criteria kept across tile retry (0x0|SDR|30.00) channel=Probe Channel
+[TS-REMUX] stopped (ingested 3 MB)
+[TS-REMUX] stopped (ingested 3 MB)
+[TS-REMUX] ingest transport: cellular=false expensive=false constrained=false multipath=false local=127.0.0.1 reused=false
+[MV-Cmd] tile menu built tile=probe sole=true
+[AVP-MV] flip start after confirmed teardown (no settle: target was not ours) channel=Probe Channel
+[TS-REMUX] delivery: loopback (no system proxy)
+[FAILOVER] channel=Probe Channel silent-start budget 28s (learned 0.3s, first attempt)
+[TS-REMUX] ingest started (headers: Authorization,User-Agent,X-API-Key)
+[TS-REMUX] ingest network policy: allowsCellular=true allowsExpensive=true allowsConstrained=true waitsForConnectivity=false multipath=n/a airPlayRoute=false; path satisfied via wired (available wired) expensive=false constrained=false lowPower=false
+[TS-REMUX] loopback server ready on port 52077
+[TS-REMUX] first byte after 33ms (163372 B)
+[TS-REMUX] PAT: program 1 -> PMT PID 4096
+[FAILOVER] channel=Probe Channel firstByte in 0.0s; learning
+[TS-REMUX] PMT: H.264 video PID 256, audio types [0x0F] -> codec gate PASSED
+[TS-REMUX] video: declared 30.00fps progressive (H.264 SPS VUI)
+[FAILOVER] learned first byte 0.1s (observed 0.0s, TTL 24h)
+[AVP-DISPLAY] display criteria unchanged (0x0|SDR|30.00); no mode switch
+[TS-REMUX] AAC: profile=2 sr=48000 ch=2 frames/PES=17
+[TS-REMUX] seg 0 start=1.467 end=3.467 dur=2.000 bytes=649540 lead=[9, 7, 8, 6, 6]
+[TS-REMUX] segment 0 closed (2.00s, 634 KB), buffered 1
+[TS-REMUX] seg 1 start=3.467 end=5.467 dur=2.000 bytes=650292 lead=[9, 7, 8, 6, 6, 5]
+[TS-REMUX] READY on seg1 -> http://127.0.0.1:52077/live.m3u8
+[TS-REMUX] pacing active
+[AVP-MV] live edge offset 6.0s at join (3x targetDuration 2.0 = 6.0, learned 6.0, floor 6.0, stream buffer 0.0) channel=Probe Channel
+[AVP-MV] live offset=server fwdBuf=automatic channel=Probe Channel
+[AVP-MV] tile playing REMUXED channel=Probe Channel muted=false
+[AVP-LAYER] isReadyForDisplay=false at +0ms from layer attach
+[AVP-STREAM] waiting to play (reason=AVPlayerWaitingWhileEvaluatingBufferingRateReason)
+[VIDEO-SCALE] applied fit gravity=AVLayerVideoGravityResizeAspect layer=avplayer allowsFill=true pip=false
+[AVP-STREAM] waiting to play (reason=AVPlayerWaitingToMinimizeStallsReason)
+[TS-REMUX] GET /live.m3u8 -> 200 119 B (segments 0...1)
+[TS-REMUX] GET /seg0.ts -> 200 649540 B (segments 0...1)
+[AVP-LAYER] isReadyForDisplay=true at +26ms from layer attach
+[MV-Cmd] tile menu built tile=probe sole=true
+[TS-REMUX] GET /seg1.ts -> 200 650292 B (segments 0...1)
+[AVP-ITEM] AVPlayerItem readyToPlay
+[AVP-HDR] video track codec=avc1 transfer=IEC_sRGB primaries=ITU_R_709_2
+[AVP-TRACKS] audible=0 [] legible=0 externalSubs=false
+[AVP-STREAM] first frame playing in 65ms from screen open
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[AVP-STREAM] first frame rendered by +611ms from screen open (clock at 0.50s, +/-0.5s sampling)
+[TS-REMUX] seg 2 start=5.467 end=7.467 dur=2.000 bytes=650480 lead=[9, 7, 8, 6, 6, 5]
+[TS-REMUX] paced: starvation release seg 2
+[TS-REMUX] GET /live.m3u8 -> 200 142 B (segments 0...2)
+[TS-REMUX] GET /seg2.ts -> 200 650480 B (segments 0...2)
+[TS-REMUX] seg 3 start=7.467 end=9.467 dur=2.000 bytes=650292 lead=[9, 7, 8, 6, 6, 5]
+[TS-REMUX] paced: starvation release seg 3
+[TS-REMUX] GET /live.m3u8 -> 200 165 B (segments 0...3)
+[TS-REMUX] GET /seg3.ts -> 200 650292 B (segments 0...3)
+[TS-REMUX] seg 4 start=9.467 end=11.467 dur=2.000 bytes=650480 lead=[9, 7, 8, 6, 6, 5]
+[TS-REMUX] segment 4 closed (2.00s, 635 KB), buffered 5
+[TS-REMUX] GET /live.m3u8 -> 200 188 B (segments 0...4)
+[TS-REMUX] GET /seg4.ts -> 200 650480 B (segments 0...4)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] seg 5 start=11.467 end=13.467 dur=2.000 bytes=650292 lead=[9, 7, 8, 6, 6, 5]
+[TS-REMUX] GET /live.m3u8 -> 200 211 B (segments 0...5)
+[TS-REMUX] GET /seg5.ts -> 200 650292 B (segments 0...5)
+[TS-REMUX] seg 6 start=13.467 end=15.467 dur=2.000 bytes=650480 lead=[9, 7, 8, 6, 6, 5]
+[TS-REMUX] paced: starvation release seg 6
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 234 B (segments 0...6)
+[TS-REMUX] GET /seg6.ts -> 200 650480 B (segments 0...6)
+[TS-REMUX] GET /live.m3u8 -> 200 234 B (segments 0...6)
+[TS-REMUX] seg 7 start=15.467 end=19.467 dur=4.000 bytes=1300208 lead=[9, 7, 8, 6, 6, 5]
+[TS-REMUX] GET /live.m3u8 -> 200 257 B (segments 0...7)
+[TS-REMUX] GET /seg7.ts -> 200 1300208 B (segments 0...7)
+[TS-REMUX] seg 8 start=19.467 end=21.467 dur=2.000 bytes=650480 lead=[9, 7, 8, 6, 6, 5]
+[TS-REMUX] paced: starvation release seg 8
+[AVP-PERF] stalls:+0(0) dropped:+0(0) observed=1391946kbps mediaReqs=8 edge=-8.9s fp=143.1 MB
+[TS-REMUX] seg 9 start=21.467 end=23.467 dur=2.000 bytes=650292 lead=[9, 7, 8, 6, 6, 5]
+[TS-REMUX] segment 9 closed (2.00s, 635 KB), buffered 10
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] GET /live.m3u8 -> 200 257 B (segments 0...9)
+[TS-REMUX] GET /seg8.ts -> 200 650480 B (segments 0...9)
+[TS-REMUX] GET /seg9.ts -> 200 650292 B (segments 0...9)
+[TS-REMUX] seg 10 start=23.467 end=25.467 dur=2.000 bytes=650480 lead=[9, 7, 8, 6, 6, 5]
+[TS-REMUX] GET /live.m3u8 -> 200 258 B (segments 0...10)
+[TS-REMUX] GET /seg10.ts -> 200 650480 B (segments 0...10)
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] seg 11 start=25.467 end=27.467 dur=2.000 bytes=650292 lead=[9, 7, 8, 6, 6, 5]
+[TS-REMUX] GET /live.m3u8 -> 200 259 B (segments 0...11)
+[TS-REMUX] GET /seg11.ts -> 200 650292 B (segments 0...11)
+[TS-REMUX] GET /live.m3u8 -> 200 260 B (segments 1...12)
+[TS-REMUX] segment 14 closed (2.00s, 635 KB), buffered 12
+[TS-REMUX] GET /live.m3u8 -> 200 73 B (segments -1...-1)
+[TS-REMUX] paced: starvation release seg 16
+[AVP-PERF] stalls:+0(0) dropped:+0(0) observed=1372232kbps mediaReqs=16 edge=-7.9s fp=150.0 MB
+[TS-REMUX] GET /live.m3u8 -> 200 264 B (segments 5...16)
+[TS-REMUX] segment 19 closed (2.00s, 635 KB), buffered 12
+[TS-REMUX] paced: starvation release seg 21
+[TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 10...21)
+[AVP-PERF] stalls:+0(0) dropped:+0(0) observed=1422507kbps mediaReqs=23 edge=-8.9s fp=153.6 MB
+[TS-REMUX] segment 24 closed (2.00s, 635 KB), buffered 12
+[TS-REMUX] paced: starvation release seg 26
+[TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 15...26)
+[TS-REMUX] segment 29 closed (2.00s, 635 KB), buffered 12
+[AVP-PERF] stalls:+0(0) dropped:+0(0) observed=1424596kbps mediaReqs=31 edge=-7.9s fp=137.7 MB
+[TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 20...31)
+[TS-REMUX] segment 34 closed (2.00s, 635 KB), buffered 12
+[TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 25...36)
+[TS-REMUX] paced: starvation release seg 37
+[AVP-PERF] stalls:+0(0) dropped:+0(0) observed=1360346kbps mediaReqs=38 edge=-8.9s fp=137.3 MB
+[TS-REMUX] segment 39 closed (2.00s, 635 KB), buffered 12
+[PROFILE] turn 0ms: 1 samples
+  100%  0x102f29e80 (unknown)
+  100%  CFRetain (CoreFoundation)
+  100%  GSEventRunModal (GraphicsServices)
+  100%  SwiftUI.runApp<A where A: SwiftUI.App>(A) -> Swift.Never (SwiftUI)
+  100%  UIApplicationMain (UIKitCore)
+  100%  _CFRunLoopRunSpecificWithOptions (CoreFoundation)
+  100%  __CFRunLoopDoTimer (CoreFoundation)
+  100%  __CFRunLoopDoTimers (CoreFoundation)
+  100%  __CFRunLoopRun (CoreFoundation)
+  100%  __debug_main_executable_dylib_entry_point (Aerio.debug.dylib)
+  100%  closure #1 (Swift.UnsafeMutablePointer<Swift.Optional<Swift.UnsafeMutablePointer<Swift.Int8>>>) -> Swift.Never in SwiftUI.(KitRendererCommon in _ACC2C5639A7D76F611E170E831FCA491)(Swift.AnyObject.Type) -> Swift.Never (SwiftUI)
+  100%  dyld-internal (dyld)
+[PROFILE]   leaves:
+  100%  CFRetain (CoreFoundation)
+[TS-REMUX] paced: starvation release seg 41
+[TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 30...41)
+[TS-REMUX] segment 44 closed (2.00s, 635 KB), buffered 12
+[AVP-PERF] stalls:+0(0) dropped:+0(0) observed=1392176kbps mediaReqs=46 edge=-7.9s fp=137.6 MB
+[TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 35...46)
+[TS-REMUX] paced: starvation release seg 47
+[TS-REMUX] segment 49 closed (2.00s, 635 KB), buffered 12
+[TS-REMUX] paced: starvation release seg 51
+[TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 40...51)
+[AVP-PERF] stalls:+0(0) dropped:+0(0) observed=1310866kbps mediaReqs=53 edge=-8.9s fp=137.4 MB
+[TS-REMUX] segment 54 closed (2.00s, 635 KB), buffered 12
+app.molinete.aerio: 18409
