@@ -565,6 +565,9 @@ struct AerioApp: App {
             // window above every alert and sheet (LaunchLockWindow).
             ProfileManager.shared.armLaunchGate()
             LaunchLockWindow.shared.install()
+            #if DEBUG
+            UITestFixture.seedIfRequested(container: self.sharedModelContainer)
+            #endif
         } catch {
             fatalError("Could not initialize ModelContainer: \(error)")
         }
@@ -2531,3 +2534,37 @@ enum RewindExitSweep {
         RewindDiskGovernor.shared.purgeAllForExit(reason: reason)
     }
 }
+
+#if DEBUG
+/// CI screenshot support, on ci/screenshots-** branches only. `-uiTestXtream <url>` adds the fake
+/// playlist with some watch history; `-uiTestMedia <url>` connects the fake Plex and Seerr.
+enum UITestFixture {
+    static func seedIfRequested(container: ModelContainer) {
+        let d = UserDefaults.standard
+        if let base = d.string(forKey: "uiTestMedia") {
+            var config = MediaServerConfig()
+            config.plexAccountName = "Test"
+            config.plexServerId = "test"
+            config.plexServerName = "Test Server"
+            config.plexConnections = [PlexConnection(uri: base, local: true, relay: false)]
+            config.seerrURL = base
+            config.notifyReady = false
+            d.set(try? JSONEncoder().encode(config), forKey: "mediaServer.config.v1")
+        }
+        guard let base = d.string(forKey: "uiTestXtream") else { return }
+        let context = ModelContext(container)
+        let existing = (try? context.fetch(FetchDescriptor<ServerConnection>())) ?? []
+        if existing.contains(where: { $0.baseURL == base }) { return }
+        let server = ServerConnection(name: "Test VOD", type: .xtreamCodes, baseURL: base,
+                                      username: "test", password: "test", isActive: true)
+        server.isVerified = true
+        server.lastConnected = Date()
+        context.insert(server)
+        let sid = server.id.uuidString
+        context.insert(WatchProgress(vodID: "5", title: "Night Courier", positionMs: 2_400_000, durationMs: 7_200_000,
+                                     vodType: "movie", updatedAt: Date(), isFinished: false, serverID: sid))
+        context.insert(WatchlistEntry(vodID: "13", title: "Wedding Crashers Anonymous", vodType: "movie", serverID: sid))
+        try? context.save()
+    }
+}
+#endif

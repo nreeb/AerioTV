@@ -1,0 +1,162 @@
+name: Media screenshots
+
+# FORK-ONLY TEST HARNESS. Lives on ci/screenshots-** branches, never on a branch
+# offered upstream. Builds the Debug app for the iOS and tvOS simulators, serves a
+# fake Xtream server (Scripts/ci/vod-fixture-server.py), launches the app on the
+# Movies / TV Shows tabs and publishes screenshots to the ci-screenshots-media-<platform>
+# branches of THIS repository. No `uses:` anywhere (plain git clone and push).
+
+on:
+  push:
+    branches: ['ci/screenshots-**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: media-screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    name: ${{ matrix.name }}
+    runs-on: xcode-27
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: iPhone
+            platform: ios
+            scheme: Aerio_iOS
+            sdk: iphonesimulator
+            runtime: iOS
+            device: iPhone 16 Pro
+            wait: 60
+          - name: Apple TV
+            platform: tvos
+            scheme: Aerio_tvOS
+            sdk: appletvsimulator
+            runtime: tvOS
+            device: Apple TV 4K
+            wait: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out (plain git, no actions)
+        run: |
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64)
+          git -c credential.helper= -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" \
+            clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git log --oneline -1
+          while security delete-internet-password -s github.com >/dev/null 2>&1; do :; done
+
+      - name: Pick Xcode
+        run: |
+          CHOSEN=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$CHOSEN/Contents/Developer"
+          xcodebuild -version
+
+      - name: Media server logic tests
+        if: matrix.platform == 'ios'
+        run: zsh Scripts/media-server-tests/run.sh
+
+      - name: Install pods
+        run: pod install
+
+      - name: Find the simulator
+        id: sim
+        run: |
+          UDID=$(python3 - <<'PY'
+          import json, subprocess, re
+          data = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))
+          want_rt = "${{ matrix.runtime }}"
+          want = "${{ matrix.device }}"
+          best = fallback = None
+          for runtime, devices in sorted(data["devices"].items()):
+              if want_rt not in runtime:
+                  continue
+              for d in devices:
+                  if d["name"].startswith(want):
+                      best = d["udid"]
+                  elif want.startswith("iPhone") and re.match(r"^iPhone \d+ Pro$", d["name"]):
+                      fallback = d["udid"]
+          print(best or fallback or "")
+          PY
+          )
+          if [ -z "$UDID" ]; then xcrun simctl list devices available; exit 1; fi
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: |
+          set +e
+          script -q /dev/null xcodebuild \
+            -workspace Aerio.xcworkspace -scheme "${{ matrix.scheme }}" \
+            -configuration Debug -sdk ${{ matrix.sdk }} \
+            -destination "platform=${{ matrix.runtime }} Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            -skipPackagePluginValidation -skipMacroValidation build 2>&1 \
+            | tee build.log \
+            | grep --line-buffered -E "error:|BUILD (SUCCEEDED|FAILED)" | cut -c1-200
+          if grep -q "BUILD SUCCEEDED" build.log; then exit 0; fi
+          grep -E "error:" build.log | sed 's|^.*/work/[^/]*/[^/]*/||' | sort -u | head -40
+          tail -n 20 build.log
+          exit 1
+
+      - name: Serve the fake Xtream server
+        run: |
+          nohup python3 Scripts/ci/vod-fixture-server.py 8080 > server.log 2>&1 &
+          sleep 2
+          curl -fsS "http://127.0.0.1:8080/player_api.php?action=get_vod_categories" | head -c 200
+
+      - name: Boot the simulator and install the app
+        id: app
+        run: |
+          UDID=${{ steps.sim.outputs.udid }}
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          APP=$(find build/Build/Products -maxdepth 2 -name "*.app" ! -name "*TopShelf*" | head -1)
+          BID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
+          xcrun simctl install "$UDID" "$APP"
+          echo "bid=$BID" >> "$GITHUB_OUTPUT"
+
+      - name: Screenshots
+        run: |
+          UDID=${{ steps.sim.outputs.udid }}
+          BID=${{ steps.app.outputs.bid }}
+          mkdir -p shots
+          shoot() {
+            NAME=$1; shift
+            xcrun simctl terminate "$UDID" "$BID" 2>/dev/null || true
+            xcrun simctl launch "$UDID" "$BID" \
+              -uiTestXtream http://127.0.0.1:8080 -whatsNew.permanentlyDisabled YES "$@"
+            sleep ${{ matrix.wait }}
+            for attempt in 1 2 3 4 5; do
+              if xcrun simctl io "$UDID" screenshot "shots/${{ matrix.platform }}-$NAME.png"; then break; fi
+              sleep 20
+            done
+          }
+          M="-uiTestMedia http://127.0.0.1:8080"
+          for id in 5 1 2 3; do
+            shoot "title-movie-$id" -defaultTab movies $M -uiTestOpenVOD $id -uiTestOpenKind movie
+          done
+          shoot title-movie-5-no-servers -defaultTab movies -uiTestOpenVOD 5 -uiTestOpenKind movie
+          shoot title-series-1 -defaultTab tvshows $M -uiTestOpenVOD 1 -uiTestOpenKind series
+          ls -la shots
+
+      - name: Publish screenshots to a branch of this repository
+        if: always()
+        run: |
+          if ls shots/*.png >/dev/null 2>&1; then
+            rm -rf /tmp/pub && mkdir /tmp/pub && cp shots/*.png /tmp/pub/
+            cd /tmp/pub
+            git init -q -b shots
+            git config user.name "media-screenshots"
+            git config user.email "media-screenshots@users.noreply.github.com"
+            git add .
+            git commit -q -m "Media screenshots: ${{ matrix.name }} from ${GITHUB_SHA::7} (run ${GITHUB_RUN_ID})"
+            AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64)
+            git -c credential.helper= -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" \
+              push -f "https://github.com/${GITHUB_REPOSITORY}.git" "shots:ci-screenshots-detail-${{ matrix.platform }}"
+          fi

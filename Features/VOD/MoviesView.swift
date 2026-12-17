@@ -652,6 +652,26 @@ struct MoviesView: View {
             // iPhone Duo vertical bar: the bar stays on to carry the actions.
             .aerioPhoneNavigationBarHidden()
             #endif
+            .task {
+                #if DEBUG
+                // CI screenshots: `-uiTestCollection christmas` opens that collection.
+                if kind == .movie, activeCollection == nil,
+                   let raw = UserDefaults.standard.string(forKey: "uiTestCollection") {
+                    activeCollection = SeasonalCollection(rawValue: raw)
+                }
+                #endif
+            }
+            .task(id: libraryCount) {
+                #if DEBUG
+                // CI screenshots: `-uiTestOpenVOD <id>` opens that title's page once the catalog has it.
+                if navPath.isEmpty, libraryCount > 0,
+                   let id = UserDefaults.standard.string(forKey: "uiTestOpenVOD"),
+                   (UserDefaults.standard.string(forKey: "uiTestOpenKind") ?? "movie") == kindString,
+                   let hit = await vodStore.items(kind: kind, ids: [id])[id] {
+                    navPath.append(hit)
+                }
+                #endif
+            }
             .task(id: activeCollection) {
                 // TMDB's keyword-tagged movies for the collection. Its own
                 // task so the library sweep's republish cannot cancel the walk.
