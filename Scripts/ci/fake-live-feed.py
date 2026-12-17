@@ -53,6 +53,10 @@ class Feed(BaseHTTPRequestHandler):
 
     def do_GET(self):
         global started
+        if self.path == "/health":  # does not start the clock
+            self.send_response(200)
+            self.end_headers()
+            return
         if started is None:
             started = time.time()
         self.send_response(200)

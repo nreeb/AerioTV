@@ -40,19 +40,19 @@ jobs:
           ls -l feed.ts
       - name: Install pods
         run: pod install
-      - name: Boot an Apple TV simulator
+      - name: Boot an iPhone simulator
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys
           d=json.load(sys.stdin)["devices"]
-          print(next(x["udid"] for r,v in sorted(d.items(), reverse=True) if "tvOS" in r for x in v))')
+          print(next(x["udid"] for r,v in sorted(d.items(), reverse=True) if "iOS" in r for x in v if x["name"].startswith("iPhone")))')
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
           echo "UDID=$UDID" >> "$GITHUB_ENV"
       - name: Probe with and without the guard
         run: |
           build() {
-            xcodebuild -workspace Aerio.xcworkspace -scheme Aerio_tvOS -configuration Debug \
-              -sdk appletvsimulator -destination "generic/platform=tvOS Simulator" \
+            xcodebuild -workspace Aerio.xcworkspace -scheme Aerio_iOS -configuration Debug \
+              -sdk iphonesimulator -destination "generic/platform=iOS Simulator" \
               -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=arm64 \
               -skipPackagePluginValidation -skipMacroValidation build > build.log 2>&1
             if ! grep -q "BUILD SUCCEEDED" build.log; then grep "error:" build.log | sort -u | head -30; exit 1; fi
@@ -62,6 +62,8 @@ jobs:
             PORT=$2
             python3 -u Scripts/ci/fake-live-feed.py feed.ts 325000 "$PORT" > "feed-$LABEL.log" 2>&1 &
             SERVER=$!
+            sleep 3
+            curl -sS -m 5 -o /dev/null -w "$LABEL server health: HTTP %{http_code}\n" "http://127.0.0.1:$PORT/health" || { cat "feed-$LABEL.log"; lsof -nP -iTCP -sTCP:LISTEN | grep -i python; }
             APP=$(find build/Build/Products -maxdepth 2 -name "*.app" ! -name "*TopShelf*" | head -1)
             BID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
             xcrun simctl uninstall "$UDID" "$BID" 2>/dev/null || true
@@ -76,7 +78,7 @@ jobs:
             echo "================ $LABEL: feed server ================"
             cat "feed-$LABEL.log"
             echo "================ $LABEL: player (app log $(wc -l < "app-$LABEL.log") lines) ================"
-            grep -E "\[AVP-NUDGE\]|\[AVP-HOLDBACK\]|\[AVP-HLS\]|\[TS-REMUX\]|\[AVP-STALL\]|[Ss]tall|reconnect" "app-$LABEL.log" \
+            grep -E "\[AVP-STREAM\]|\[AVP-NUDGE\]|\[AVP-HOLDBACK\]|\[AVP-HLS\]|\[TS-REMUX\]|\[AVP-STALL\]|[Ss]tall|reconnect" "app-$LABEL.log" \
               | grep -vE "holding [0-9]+ s until" | cut -c1-220 | head -150
             echo "holding ticks: $(grep -cE 'holding [0-9]+ s until' "app-$LABEL.log")"
           }
