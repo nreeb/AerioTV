@@ -3,6 +3,8 @@ import SwiftUI
 /// One title on the request server: its state, a Request button, and for shows each season.
 struct SeerrTitleView: View {
     let title: SeerrTitle
+    var playlist: PlaylistLookup? = nil
+    @State private var copy: VODDisplayItem?
     @ObservedObject private var m = MediaServerManager.shared
     @Environment(\.dismiss) private var dismiss
     @State private var detail: SeerrDetail?
@@ -26,6 +28,14 @@ struct SeerrTitleView: View {
                         if let o = current.overview { Text(o).font(.callout).lineLimit(8) }
                     }
                 }
+                // Every place this can be watched from, then what can be asked for.
+                if let copy {
+                    Button("Watch from Playlist") {
+                        dismiss()
+                        playlist?.open(copy)
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
                 actionArea
                 if let line = nextLine { Text(line).font(.callout).foregroundStyle(.secondary) }
                 if let note { Text(note).font(.footnote).foregroundStyle(.secondary) }
@@ -34,7 +44,10 @@ struct SeerrTitleView: View {
             .padding(msEdge)
         }
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
-        .task { detail = await m.detail(tmdbId: title.tmdbId, isMovie: title.isMovie) }
+        .task {
+            copy = await playlist?.copies(of: [title], movies: title.isMovie)[title.tmdbId]
+            detail = await m.detail(tmdbId: title.tmdbId, isMovie: title.isMovie)
+        }
         .fullScreenCover(item: $playing) { PlexPlayerView(target: $0) }
     }
 
@@ -46,7 +59,7 @@ struct SeerrTitleView: View {
         switch action {
         case .play(let more):
             if let hit = plexHit {
-                Button("Play") { playing = PlexPlayTarget(item: hit, startMs: hit.viewOffsetMs) }
+                Button("Watch from Plex") { playing = PlexPlayTarget(item: hit, startMs: hit.viewOffsetMs) }
                     .buttonStyle(.borderedProminent)
             }
             if more { requestButton(title.isMovie ? "Request" : "Request Missing Seasons", seasons: missingSeasons) }
