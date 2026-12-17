@@ -1368,7 +1368,11 @@ struct AppEntryView: View {
     var body: some View {
         ZStack {
             #if DEBUG
-            if let probeURL = Self.fadeProbeURL {
+            if let feed = UserDefaults.standard.string(forKey: "AerioFeedProbeURL") {
+                MultiviewContainerView()
+                    .ignoresSafeArea()
+                    .task { FeedProbe.start(feed) }
+            } else if let probeURL = Self.fadeProbeURL {
                 // Test-only harness: boots straight into the native
                 // AVPlayer screen with the URL from the launch
                 // arguments, bypassing onboarding/server state, so a

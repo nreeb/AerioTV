@@ -57,6 +57,10 @@ class Feed(BaseHTTPRequestHandler):
             self.send_response(200)
             self.end_headers()
             return
+        if "/proxy/ts/stream/" not in self.path:  # API calls: not the feed
+            self.send_response(404)
+            self.end_headers()
+            return
         if started is None:
             started = time.time()
         self.send_response(200)

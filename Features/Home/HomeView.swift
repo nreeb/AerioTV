@@ -12320,3 +12320,25 @@ private struct InitialLoadingCoverMarker: UIViewRepresentable {
     }
     func updateUIView(_ uiView: UIView, context: Context) {}
 }
+
+#if DEBUG
+/// CI simulator probe (fork only): plays one live TS URL in the normal player.
+@MainActor
+enum FeedProbe {
+    static func start(_ feed: String) {
+        guard let url = URL(string: feed), let scheme = url.scheme, let host = url.host else { return }
+        let base = "\(scheme)://\(host):\(url.port ?? 80)"
+        let server = ServerConnection(name: "Probe", type: .dispatcharrAPI, baseURL: base, apiKey: "probe")
+        ChannelStore.shared.probeSetServer(server)
+        let item = ChannelDisplayItem(
+            id: "probe", name: "Probe Channel", number: "1", logoURL: nil, group: "",
+            categoryOrder: 0, streamURL: url, streamURLs: [url],
+            uuid: "chan", dispatcharrChannelID: 1)
+        PlayerSession.shared.enterMultiview(seeding: item, server: server)
+    }
+}
+
+extension ChannelStore {
+    func probeSetServer(_ server: ServerConnection) { activeServer = server }
+}
+#endif
