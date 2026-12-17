@@ -17,6 +17,11 @@ struct PlaylistLookup {
     let store: VODStore
     let open: (VODDisplayItem) -> Void
 
+    /// For a title page opened from a sheet, which has to close too before the copy can show.
+    func closing(_ close: @escaping () -> Void) -> PlaylistLookup {
+        PlaylistLookup(store: store, open: { item in close(); open(item) })
+    }
+
     /// The playlist's copies, by TMDB id. A name alone counts only for a title with no id, and only
     /// when the years do not differ.
     @MainActor func copies(of titles: [SeerrTitle], movies: Bool) async -> [Int: VODDisplayItem] {
@@ -96,7 +101,7 @@ struct MediaForYouRows: View {
             if m.discoverLoading || m.libraryLoading { ProgressView().frame(maxWidth: .infinity) }
         }
         .task { await load() }
-        .sheet(item: $selected) { title in NavigationStack { SeerrTitleView(title: title) } }
+        .sheet(item: $selected) { title in NavigationStack { SeerrTitleView(title: title, playlist: playlist) } }
         .sheet(item: $detail) { item in NavigationStack { PlexDetailView(item: item) } }
         .sheet(item: $brand) { brand in NavigationStack { BrandTitlesView(brand: brand, playlist: playlist) } }
         .fullScreenCover(item: $playing) { PlexPlayerView(target: $0) }
@@ -154,13 +159,7 @@ struct MediaForYouRows: View {
     }
 
     private func card(_ title: SeerrTitle) -> some View {
-        SeerrCard(title: title, inPlaylist: copies[title.tmdbId] != nil) {
-            if let copy = copies[title.tmdbId], m.plexItem(tmdbId: title.tmdbId, isMovie: title.isMovie) == nil {
-                playlist?.open(copy)
-            } else {
-                selected = title
-            }
-        }
+        SeerrCard(title: title, inPlaylist: copies[title.tmdbId] != nil) { selected = title }
     }
 
     private func requestCard(_ r: OpenRequest) -> some View {
@@ -228,14 +227,7 @@ struct BrandTitlesView: View {
                 .pickerStyle(.segmented)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: msPosterWidth), spacing: msRowSpacing, alignment: .top)], spacing: msRowSpacing) {
                     ForEach(sorted) { title in
-                        SeerrCard(title: title, inPlaylist: copies[title.tmdbId] != nil) {
-                            if let copy = copies[title.tmdbId], m.plexItem(tmdbId: title.tmdbId, isMovie: title.isMovie) == nil {
-                                dismiss()
-                                playlist?.open(copy)
-                            } else {
-                                selected = title
-                            }
-                        }
+                        SeerrCard(title: title, inPlaylist: copies[title.tmdbId] != nil) { selected = title }
                     }
                 }
                 if loading { ProgressView().frame(maxWidth: .infinity) }
@@ -250,7 +242,9 @@ struct BrandTitlesView: View {
             copies = await playlist?.copies(of: titles, movies: brand.isStudio) ?? [:]
             loading = false
         }
-        .sheet(item: $selected) { title in NavigationStack { SeerrTitleView(title: title) } }
+        .sheet(item: $selected) { title in
+            NavigationStack { SeerrTitleView(title: title, playlist: playlist?.closing { dismiss() }) }
+        }
     }
 }
 
