@@ -56,6 +56,8 @@ struct PhoneMediaPage: View {
     @ObservedObject private var themeLive = ThemeManager.shared
     var decks: [PhoneDeck] = []
     var rows: [PhoneRow] = []
+    /// False on For You, which has no grid of everything.
+    var showsLibrary: Bool = true
     let headerTitle: String
     let headerCount: Int
     /// Shows the small "Updating" spinner beside the count while the page's
@@ -134,6 +136,7 @@ struct PhoneMediaPage: View {
                                         .aerioClipsAtVerticalBar()
                                 }
                                 ForEach(rows) { row in row.view().aerioClipsAtVerticalBar() }
+                                if showsLibrary {
                                 libraryHeader(proxy: proxy)
                                     .id("page-library")
                                 if let search, search.isActive.wrappedValue {
@@ -161,6 +164,7 @@ struct PhoneMediaPage: View {
                                 if let footer {
                                     footer()
                                         .padding(.horizontal, 16)
+                                }
                                 }
                             }
                             Color.clear.frame(height: 96)
