@@ -39,6 +39,9 @@ enum MediaSharedStore {
         if let url = config.seerrURL, doc[SharedSetup.seerr] == nil {
             doc = SharedSetup.with(doc, part: SharedSetup.seerr, value: SharedSetup.seerrEntry(url: url, changedAt: 0))
         }
+        if doc[SharedSetup.perProfile] == nil, defaults.bool(forKey: "mediaServer.perProfile.v1") {
+            doc = SharedSetup.with(doc, part: SharedSetup.perProfile, value: SharedSetup.flagEntry(true, changedAt: 0))
+        }
         return doc
     }
 
@@ -52,7 +55,12 @@ enum MediaSharedStore {
         let doc = current(defaults)
         guard JSONSerialization.isValidJSONObject(doc),
               let data = try? JSONSerialization.data(withJSONObject: doc, options: [.sortedKeys]) else { return "" }
-        return String(data: data, encoding: .utf8) ?? ""
+        // Each profile's sign-in is sent with that profile, so its changes count too.
+        let accounts = defaults.dictionaryRepresentation().keys.filter { $0.hasPrefix(configKey) }.sorted().map { key -> String in
+            let config = defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(MediaServerConfig.self, from: $0) }
+            return "\(key)=\(config?.plexChangedAt ?? 0)"
+        }
+        return (String(data: data, encoding: .utf8) ?? "") + accounts.joined(separator: ",")
     }
 
     /// The parts of `after` that differ from `before`.

@@ -108,6 +108,9 @@ final class MediaServerManager: ObservableObject {
     func setPerProfile(_ on: Bool) {
         perProfile = on
         defaults.set(on, forKey: Self.perProfileKey)
+        if !applyingShared {
+            MediaSharedStore.record(part: SharedSetup.perProfile, value: SharedSetup.flagEntry(on, changedAt: now()))
+        }
         rescope()
     }
 
@@ -137,7 +140,9 @@ final class MediaServerManager: ObservableObject {
     func applyToAllProfiles() {
         guard perProfile, let pid = DsyncLocal.activeDispatcharrPlaylist()?.id.uuidString else { return }
         let secrets = [MediaServerSecretKey.plexAccount, MediaServerSecretKey.plexServer, MediaServerSecretKey.seerrSession]
-        let data = try? JSONEncoder().encode(config)
+        var copy = config
+        copy.plexChangedAt = now()
+        let data = try? JSONEncoder().encode(copy)
         let suffixes = ProfileManager.shared.profiles(pid).map {
             MediaScope.suffix(perProfile: true, token: $0.isDefault ? "" : $0.id)
         }
@@ -263,7 +268,9 @@ final class MediaServerManager: ObservableObject {
     private func finishSignIn(token: String) async {
         _ = KeychainHelper.save(token, for: scoped(MediaServerSecretKey.plexAccount))
         let account = await plexClient.account(token: token)
+        let stamp = now()
         update {
+            $0.plexChangedAt = stamp
             $0.plexAccountName = account?.name ?? "Plex"
             $0.plexAccountHasPass = account?.subscriptionActive ?? false
         }
@@ -898,16 +905,113 @@ final class MediaServerManager: ObservableObject {
         return plexAccountToken == nil && SharedSetup.plexOf(doc) != nil
     }
 
+    // MARK: Each profile's Plex sign-in (sent under that profile's Dispatcharr user)
+
+    /// What the active profile sends over `base`, the server's copy: its own Plex sign-in, and for
+    /// the default profile the shared setup too. nil when there is nothing.
+    func outgoingShared(base: SharedSetup.Doc, isBase: Bool) -> SharedSetup.Doc? {
+        var doc = base
+        if isBase { doc = SharedSetup.merge(doc, sharedDocument()) }
+        if let part = outgoingAccount(isBase: isBase) {
+            doc = SharedSetup.with(doc, part: SharedSetup.plexAccount, value: part)
+        }
+        return doc.isEmpty ? nil : doc
+    }
+
+    /// The default profile carries the shared sign-in; another carries one only while each has its own.
+    private func outgoingAccount(isBase: Bool) -> SharedSetup.Doc? {
+        rescope()
+        guard isBase || perProfile else { return nil }
+        let at = config.plexChangedAt
+        guard let token = plexAccountToken else { return at > 0 ? SharedSetup.removedEntry(changedAt: at) : nil }
+        let account = SharedSetup.Account(token: token, name: config.plexAccountName ?? "Plex",
+                                          hasPass: config.plexAccountHasPass, serverId: config.plexServerId,
+                                          libraries: config.plexLibraries.map { Set($0) })
+        return SharedSetup.accountEntry(account, changedAt: at)
+    }
+
+    /// Takes in a profile's data from Dispatcharr Sync. True when this device should send its own back.
+    func receiveSync(_ remote: SharedSetup.Doc, isBase: Bool) async -> Bool {
+        rescope()
+        var newer = false
+        if isBase { newer = await receiveShared(remote) }
+        guard let part = remote[SharedSetup.plexAccount] as? SharedSetup.Doc else {
+            return newer || (isBase && outgoingAccount(isBase: true) != nil)
+        }
+        let accountNewer = await receiveAccount(part, isBase: isBase)
+        return newer || accountNewer
+    }
+
+    private func receiveAccount(_ part: SharedSetup.Doc, isBase: Bool) async -> Bool {
+        let incoming = SharedSetup.account(part)
+        if !isBase && !perProfile {
+            // Only a sign-in from a device with separate accounts can be here.
+            guard incoming != nil,
+                  SharedSetup.flag(MediaSharedStore.stored(), part: SharedSetup.perProfile) != false else { return false }
+            applyingShared = true
+            setPerProfile(true)
+            applyingShared = false
+        }
+        let localAt = config.plexChangedAt
+        let remoteAt = SharedSetup.changedAt(part)
+        let token = plexAccountToken
+        guard remoteAt > localAt || (token == nil && localAt == 0) else { return localAt > remoteAt }
+        guard let account = incoming else {
+            if token != nil && SharedSetup.isSignOut(part) {
+                applyingShared = true
+                signOutPlexQuietly()
+                update { $0.plexChangedAt = remoteAt }
+                applyingShared = false
+            }
+            return false
+        }
+        let profile = scope
+        var server: PlexServer?
+        let changed = token != account.token || config.plexServerId != account.serverId
+        if changed, let id = account.serverId {
+            // The server's addresses are asked of Plex; without an answer the next pull tries again.
+            guard let servers = await plexClient.servers(token: account.token),
+                  let found = servers.first(where: { $0.id == id }) else { return false }
+            server = found
+        }
+        // The profile may have been switched while Plex was answering.
+        guard scope == profile else { return false }
+        applyingShared = true
+        defer { applyingShared = false }
+        if changed {
+            if token != nil { signOutPlexQuietly() }
+            _ = KeychainHelper.save(account.token, for: scoped(MediaServerSecretKey.plexAccount))
+            update {
+                $0.plexAccountName = account.name
+                $0.plexAccountHasPass = account.hasPass
+            }
+            if let server { await chooseServer(server) }
+            guard scope == profile else { return false }
+        }
+        let libs: [String]? = account.libraries.map { Array($0).sorted() }
+        if libs != config.plexLibraries {
+            update { $0.plexLibraries = libs }
+            Task { await reloadLibrary() }
+        }
+        update { $0.plexChangedAt = remoteAt }
+        // The request server signs in with the Plex account, so it waits for one.
+        await applySharedSeerr(MediaSharedStore.stored())
+        return false
+    }
+
     /// Takes in a document from another device and applies the parts that changed. Never signs
     /// anyone in: with no Plex sign-in the settings wait, and settings says "Sign in to finish".
     /// Returns true when this device holds something newer than `remote`, which should be sent back.
     func receiveShared(_ remote: SharedSetup.Doc) async -> Bool {
         let before = sharedDocument()
-        let merged = SharedSetup.merge(before, remote)
+        // A sign-in is never kept here: it is stored in the Keychain only.
+        var arriving = remote
+        arriving[SharedSetup.plexAccount] = nil
+        let merged = SharedSetup.merge(before, arriving)
         if !SharedSetup.equal(MediaSharedStore.stored(), merged) { MediaSharedStore.save(merged) }
         let changed = MediaSharedStore.changedParts(before: before, after: merged)
         if !changed.isEmpty { await applyShared(merged, parts: changed) }
-        return !SharedSetup.equal(merged, remote)
+        return !SharedSetup.equal(merged, arriving)
     }
 
     /// After signing in to Plex here: take up what was waiting for it.
@@ -921,6 +1025,10 @@ final class MediaServerManager: ObservableObject {
     private func applyShared(_ doc: SharedSetup.Doc, parts: Set<String>) async {
         applyingShared = true
         defer { applyingShared = false }
+        if parts.contains(SharedSetup.perProfile), let on = SharedSetup.flag(doc, part: SharedSetup.perProfile),
+           on != perProfile {
+            setPerProfile(on)
+        }
         if parts.contains(SharedSetup.plex) { await applySharedPlex(doc) }
         if parts.contains(SharedSetup.seerr) { await applySharedSeerr(doc) }
         // "Notify Me When Ready" and playlist reporting stay per device.

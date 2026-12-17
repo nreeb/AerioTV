@@ -1183,6 +1183,43 @@ enum DsyncManual {
 /// known here: a category or data copy comes back without `apiKey` (its other
 /// members kept), and a bucket copy without its tmdbKey category, so no
 /// digest ever reaches a write. A clear ("") is no secret and stays as is.
+/// A profile's Plex token in a saved copy is only its digest; the token itself is in the Keychain
+/// under that digest (`save` / `load`), wherever in the copy the `plexAccount` object sits.
+enum DsyncPlexSecret {
+    static let DIGEST = "tokenSha256"
+
+    static func redact(_ o: DsyncObject, save: (_ digest: String, _ token: String) -> Void) -> DsyncObject {
+        walk(o) { account in
+            guard let token = account["token"]?.asStr, !token.isEmpty else { return account }
+            let digest = DsyncSecretCache.digest(token)
+            save(digest, token)
+            return DsyncObject(account.entries.map { $0.0 == "token" ? (DIGEST, .string(digest)) : $0 })
+        }
+    }
+
+    /// An account whose token is gone is left out, so it is never sent without one.
+    static func restore(_ o: DsyncObject, load: (_ digest: String) -> String?) -> DsyncObject {
+        walk(o) { account in
+            guard let digest = account[DIGEST]?.asStr else { return account }
+            guard let token = load(digest) else { return nil }
+            return DsyncObject(account.entries.map { $0.0 == DIGEST ? ("token", .string(token)) : $0 })
+        }
+    }
+
+    private static func walk(_ o: DsyncObject, _ change: (DsyncObject) -> DsyncObject?) -> DsyncObject {
+        var out: [(String, DsyncJSON)] = []
+        for (key, value) in o.entries {
+            guard let child = value.asObject else { out.append((key, value)); continue }
+            if key == "plexAccount" {
+                if let changed = change(child) { out.append((key, .object(changed))) }
+            } else {
+                out.append((key, .object(walk(child, change))))
+            }
+        }
+        return DsyncObject(out)
+    }
+}
+
 enum DsyncSecretCache {
     static let DIGEST = "apiKeySha256"
     private static let KEY = "apiKey"

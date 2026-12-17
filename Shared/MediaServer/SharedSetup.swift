@@ -1,7 +1,8 @@
 import Foundation
 
 /// The media server setup that travels between devices: the `mediaServers` category of Dispatcharr
-/// Sync (docs/DispatcharrSyncSchema.md section 4.14). No sign-ins and nothing platform-specific.
+/// Sync (docs/DispatcharrSyncSchema.md section 4.14). No sign-ins and nothing platform-specific:
+/// Dispatcharr Sync adds a profile's Plex sign-in beside it (`plexAccount`), never stored here.
 /// Each part carries the time it was last changed (Unix seconds), so the newest change wins part by
 /// part and a disconnect stays disconnected. Fields this version does not know are kept.
 /// Ported from the Android app (core/media/share/SharedSetup.kt).
@@ -10,6 +11,8 @@ enum SharedSetup {
 
     static let plex = "plex"
     static let seerr = "seerr"
+    static let perProfile = "perProfile"
+    static let plexAccount = "plexAccount"
     private static let changed = "changedAt"
     private static let removedKey = "removed"
     private static let known: [String: Set<String>] = [
@@ -18,7 +21,39 @@ enum SharedSetup {
         // Per device on Apple as on Android; an older copy may still hold them and they are kept.
         "notifyReady": ["on", changed],
         "playlistWatch": ["on", changed],
+        "perProfile": ["on", changed],
+        "plexAccount": ["token", "name", "hasPass", "serverId", "libraries", removedKey, changed],
     ]
+
+    /// One profile's Plex sign-in as it travels under that profile's own Dispatcharr user.
+    struct Account: Equatable {
+        let token: String
+        let name: String
+        let hasPass: Bool
+        let serverId: String?
+        let libraries: Set<String>?
+    }
+
+    static func accountEntry(_ value: Account, changedAt: Int64) -> Doc {
+        var o: Doc = ["token": value.token, "name": value.name, "hasPass": value.hasPass, changed: changedAt]
+        if let id = value.serverId { o["serverId"] = id }
+        if let libs = value.libraries { o["libraries"] = libs.sorted() }
+        return o
+    }
+
+    /// nil for a sign-out or a part with no token.
+    static func account(_ part: Doc) -> Account? {
+        if part[removedKey] as? Bool == true { return nil }
+        guard let token = part.str("token") else { return nil }
+        let libs = (part["libraries"] as? [Any])?.compactMap { $0 as? String }
+        return Account(token: token, name: part.str("name") ?? "", hasPass: part["hasPass"] as? Bool ?? false,
+                       serverId: part.str("serverId"), libraries: libs.map(Set.init))
+    }
+
+    static func changedAt(_ part: Doc) -> Int64 { stamp(part) }
+    static func isSignOut(_ part: Doc) -> Bool { part[removedKey] as? Bool == true }
+    static func flagEntry(_ on: Bool, changedAt: Int64) -> Doc { ["on": on, changed: changedAt] }
+    static func flag(_ doc: Doc, part: String) -> Bool? { (doc[part] as? Doc)?["on"] as? Bool }
 
     struct Plex: Equatable {
         let serverId: String

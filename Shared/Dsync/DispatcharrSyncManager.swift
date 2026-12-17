@@ -1425,7 +1425,7 @@ final class DispatcharrSyncManager: ObservableObject {
             setDirty(s, key, true)
             debugLog("[DSYNC] pull \(key.suffix) bytes=\(bytes) empty on server, first pull: seeding from local")
         case .merge:
-            guard let merged = mergedEnvelope(s, key, env) else { return }
+            guard let merged = await mergedEnvelope(s, key, env) else { return }
             let applied = await apply(s, key, merged)
             guard applied == .applied else {
                 if applied == .malformed { debugLog("[DSYNC] malformed category \(key.suffix)") }
@@ -1781,7 +1781,7 @@ final class DispatcharrSyncManager: ObservableObject {
             return .ok
         }
         if DsyncGate.ROW_MERGE_KEYS.contains(key) {
-            guard let merged = mergedEnvelope(s, key, env) else { return .unreachable }
+            guard let merged = await mergedEnvelope(s, key, env) else { return .unreachable }
             let applied = await apply(s, key, merged)
             if applied != .applied { return applied == .malformed ? .ok : .unreachable }
             s.suppressUntil[key] = Self.nowMs() + DsyncTiming.SUPPRESS_MS
@@ -2040,11 +2040,11 @@ final class DispatcharrSyncManager: ObservableObject {
             }
             return DsyncPayloads.encodeCollections(base, rows)
         case .mediaServers:
-            // The base user's only. With nothing set up and nothing on the server, nothing is written.
-            guard isBase(s) else { return nil }
+            // Each profile's own Plex sign-in; the default profile's also carries the shared setup.
+            // With nothing set up and nothing on the server, nothing is written.
             let remote = base.map { DsyncLocal.mediaDoc($0) } ?? [:]
-            let merged = SharedSetup.merge(remote, MediaSharedStore.current())
-            return merged.isEmpty ? nil : DsyncLocal.mediaObject(merged)
+            let merged = await MediaServerManager.shared.outgoingShared(base: remote, isBase: isBase(s))
+            return merged.flatMap { DsyncLocal.mediaObject($0) }
         case .profiles:
             return await buildProfiles(s, base)
         }
@@ -2103,7 +2103,7 @@ final class DispatcharrSyncManager: ObservableObject {
     // MARK: - Apply (data to local), section 6.1 full replace
 
     /// A newer server value against an unsent change: the row union of both sides.
-    private func mergedEnvelope(_ s: DsyncSession, _ key: DsyncKey, _ env: DsyncEnvelope) -> DsyncEnvelope? {
+    private func mergedEnvelope(_ s: DsyncSession, _ key: DsyncKey, _ env: DsyncEnvelope) async -> DsyncEnvelope? {
         let m = DsyncLocal.channelMap(s.playlistId)
         func with(_ d: DsyncObject) -> DsyncEnvelope {
             DsyncEnvelope(schemaVersion: env.schemaVersion, deviceId: env.deviceId, platform: env.platform, appVersion: env.appVersion,
@@ -2129,8 +2129,8 @@ final class DispatcharrSyncManager: ObservableObject {
             }
             return with(DsyncPayloads.encodeReminders(env.data, DsyncGate.remindersUnion(local, remote), now: Self.nowS()))
         case .mediaServers:
-            let merged = SharedSetup.merge(DsyncLocal.mediaDoc(env.data), MediaSharedStore.current())
-            return with(DsyncLocal.mediaObject(merged) ?? env.data)
+            let merged = await MediaServerManager.shared.outgoingShared(base: DsyncLocal.mediaDoc(env.data), isBase: isBase(s))
+            return with(merged.flatMap { DsyncLocal.mediaObject($0) } ?? env.data)
         default:
             return env
         }
@@ -2229,13 +2229,11 @@ final class DispatcharrSyncManager: ObservableObject {
                                   placement: $0.placement == "b" ? .beginning : .end)
             })
         case .mediaServers:
-            if isBase(s) {
-                // Applying is not a change made here. A newer change held here is sent back.
-                s.suppressUntil[key] = Self.nowMs() + DsyncTiming.SUPPRESS_MS
-                if await MediaServerManager.shared.receiveShared(DsyncLocal.mediaDoc(d)) {
-                    setDirty(s, key, true)
-                    schedule(s, key, 0)
-                }
+            // Applying is not a change made here. A newer change held here is sent back.
+            s.suppressUntil[key] = Self.nowMs() + DsyncTiming.SUPPRESS_MS
+            if await MediaServerManager.shared.receiveSync(DsyncLocal.mediaDoc(d), isBase: isBase(s)) {
+                setDirty(s, key, true)
+                schedule(s, key, 0)
             }
         case .profiles:
             return await applyProfiles(s, d)
