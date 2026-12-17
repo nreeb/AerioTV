@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// Wraps the Movies or TV Shows tab. With Plex or a request server connected it has two views,
@@ -16,6 +17,14 @@ struct PlexTabHost<Playlist: View>: View {
     @State private var query = ""
 
     var body: some View {
+        if m.anyConnected {
+            content.modifier(KeepMatchesCurrent())
+        } else {
+            content
+        }
+    }
+
+    @ViewBuilder private var content: some View {
         if !m.anyConnected {
             playlist()
         } else {
@@ -67,6 +76,27 @@ struct PlexTabHost<Playlist: View>: View {
                     RequestSearchRow(kind: kind, query: query)
                 }
                 .padding(.vertical, 12)
+            }
+        }
+    }
+}
+
+/// Asks for news when the tab opens, when the app comes back to it, and each minute while it is up.
+private struct KeepMatchesCurrent: ViewModifier {
+    @Query private var servers: [ServerConnection]
+    @Environment(\.scenePhase) private var scenePhase
+
+    func body(content: Content) -> some View {
+        content.task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            while !Task.isCancelled {
+                // Its own task: leaving the tab must not cut a read in half.
+                let known = servers
+                Task {
+                    await MediaServerManager.shared.reloadLibraryIfStale()
+                    await VODStore.shared.checkForNewTitles(servers: known)
+                }
+                try? await Task.sleep(for: .seconds(60))
             }
         }
     }

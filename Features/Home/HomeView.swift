@@ -137,6 +137,11 @@ final class VODStore: ObservableObject {
                                                     titles: titles, requireNoTMDBID: requireNoTMDBID)
     }
 
+    func allByNormalizedTitle(kind: VODItemType, titles: [String]) async -> [String: [VODDisplayItem]] {
+        guard let key = catalogKey else { return [:] }
+        return await catalog.allByNormalizedTitle(playlistKey: key, kind: kind, titles: titles)
+    }
+
     func itemsByCleanTitle(kind: VODItemType, cleanTitle: String) async -> [VODDisplayItem] {
         guard let key = catalogKey else { return [] }
         return await catalog.itemsByCleanTitle(playlistKey: key, kind: kind, cleanTitle: cleanTitle)
@@ -486,6 +491,41 @@ final class VODStore: ObservableObject {
 
     /// The quiet background sweep (Logan 2026-09-12). One at a time.
     private var backgroundSweepTask: Task<Void, Never>?
+    private var checkedForTitlesAt = Date.distantPast
+    private var sweptForProbe = ""
+
+    /// Asks Dispatcharr's two small change checks, at most once a minute, and reads again only what
+    /// moved. The cadence setting is left to the launch sweep.
+    func checkForNewTitles(servers: [ServerConnection]) async {
+        guard Date().timeIntervalSince(checkedForTitlesAt) >= 60, backgroundSweepTask == nil,
+              !isLoadingMovies, !isLoadingSeries,
+              let server = servers.first(where: { $0.isActive && $0.supportsVOD && $0.vodEnabled }),
+              server.type == .dispatcharrAPI else { return }
+        checkedForTitlesAt = Date()
+        let api = DispatcharrAPI(baseURL: server.effectiveBaseURL,
+                                 auth: .apiKey(server.effectiveApiKey),
+                                 userAgent: server.effectiveUserAgent,
+                                 authMode: server.dispatcharrHeaderMode)
+        var movies = false, series = false, seen = ""
+        if server.dispatcharrCanViewVOD, let probe = try? await api.probeVODMovies() {
+            pendingMoviesProbe = (probe.count, probe.newestCreatedAt)
+            movies = Self.probeSaysChanged(baseline: restoredMoviesProbe, probe: probe)
+            seen += "\(probe.count ?? -1)|\(probe.newestCreatedAt ?? "")"
+        }
+        if server.dispatcharrCanViewSeries, let probe = try? await api.probeVODSeries() {
+            pendingSeriesProbe = (probe.count, probe.newestCreatedAt)
+            series = Self.probeSaysChanged(baseline: restoredSeriesProbe, probe: probe)
+            seen += "|\(probe.count ?? -1)|\(probe.newestCreatedAt ?? "")"
+        }
+        // A read that did not finish leaves the old baseline, which must not restart it every minute.
+        guard movies || series, seen != sweptForProbe, backgroundSweepTask == nil else { return }
+        sweptForProbe = seen
+        backgroundSweepTask = Task(priority: .background) { [weak self] in
+            if movies { await self?.loadMovies(servers: servers, background: true) }
+            if series { await self?.loadSeries(servers: servers, background: true) }
+            self?.backgroundSweepTask = nil
+        }
+    }
 
     /// Publish a kind's title count, and the catalog revision the VOD grids
     /// rebuild from.
