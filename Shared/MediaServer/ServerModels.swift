@@ -33,6 +33,8 @@ struct ServerItem: Sendable, Equatable, Identifiable {
     var viewCount: Int = 0
     /// When this account last played it, in seconds.
     var lastViewedAt: Int64 = 0
+    /// When the server added it, in seconds.
+    var addedAt: Int64 = 0
     /// For an episode: the show it belongs to.
     var showKey: String? = nil
     var showTitle: String? = nil

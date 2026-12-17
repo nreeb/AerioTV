@@ -1574,6 +1574,11 @@ struct MoviesView: View {
 
     private var phoneSearchExtras: [PhoneRow] {
         var rows: [PhoneRow] = []
+        if MediaServerManager.shared.seerrConnected && !searchText.isEmpty {
+            rows.append(PhoneRow(id: "requestable") {
+                AnyView(RequestSearchRow(kind: kind == .series ? .shows : .movies, query: searchText))
+            })
+        }
         if let who = personMatchName {
             rows.append(PhoneRow(id: "person") {
                 AnyView(Text("Includes titles with \(who)")
@@ -1847,6 +1852,10 @@ struct MoviesView: View {
                                 }
                                 providerPills
                                     .padding(.leading, contentLeadingInset)
+                                if MediaServerManager.shared.seerrConnected {
+                                    RequestSearchRow(kind: kind == .series ? .shows : .movies, query: searchText)
+                                        .padding(.leading, contentLeadingInset)
+                                }
                                 if isSearchingLibrary {
                                     HStack(spacing: 10) {
                                         ProgressView().tint(.accentPrimary)

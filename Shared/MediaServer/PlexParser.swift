@@ -75,6 +75,7 @@ enum PlexParser {
             season: episode ? o.int("parentIndex") : nil, episode: episode ? o.int("index") : nil,
             tmdbId: tmdb, durationMs: o.int64("duration") ?? 0, viewOffsetMs: o.int64("viewOffset") ?? 0,
             viewCount: o.int("viewCount") ?? 0, lastViewedAt: o.int64("lastViewedAt") ?? 0,
+            addedAt: o.int64("addedAt") ?? 0,
             showKey: episode ? o.str("grandparentRatingKey") : nil,
             showTitle: episode ? o.str("grandparentTitle") : nil,
             showThumb: episode ? o.str("grandparentThumb") : nil)

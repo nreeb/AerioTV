@@ -76,6 +76,16 @@ struct MSPosterButtonStyle: ButtonStyle {
     }
 }
 
+private func msBadgeColors(_ kind: BadgeKind) -> (fill: Color, ink: Color) {
+    switch kind {
+    case .request: return (Color(red: 0.23, green: 0.61, blue: 1), .white)
+    case .requested: return (Color(red: 1, green: 0.69, blue: 0.13), Color(red: 0.14, green: 0.09, blue: 0))
+    case .downloading: return (Color(red: 0.55, green: 0.36, blue: 0.96), .white)
+    case .available: return (Color(red: 0.13, green: 0.66, blue: 0.38), .white)
+    case .other: return (Color(red: 0.13, green: 0.15, blue: 0.2).opacity(0.9), .white)
+    }
+}
+
 /// A poster with a title under it, an optional note over the corner and an optional progress bar.
 struct MSPosterCard: View {
     let imageURL: URL?
@@ -90,12 +100,16 @@ struct MSPosterCard: View {
             MSRemoteImage(url: imageURL, headers: headers)
                 .frame(width: msPosterWidth, height: msPosterHeight)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
-                .overlay(alignment: .topLeading) {
+                .overlay(alignment: .topTrailing) {
                     if let note {
+                        let colors = msBadgeColors(BadgeKind.of(note))
                         Text(note)
-                            .font(.caption2.weight(.semibold))
+                            .font(.caption2.weight(.bold))
+                            .lineLimit(1)
+                            .foregroundStyle(colors.ink)
                             .padding(.horizontal, 7).padding(.vertical, 3)
-                            .background(.ultraThinMaterial, in: Capsule())
+                            .background(colors.fill, in: Capsule())
+                            .shadow(radius: 3)
                             .padding(6)
                     }
                 }

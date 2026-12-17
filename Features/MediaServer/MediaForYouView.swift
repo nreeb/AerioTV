@@ -1,0 +1,214 @@
+import SwiftUI
+
+/// The two views of the Movies and TV Shows tabs.
+enum MediaSubTab: String, CaseIterable {
+    case forYou = "For You"
+    case library = "Search and Library"
+}
+
+/// For You: what is waiting, ready, popular and new. Rows from the request server show only with
+/// one connected, and rows from the media server only with that.
+struct MediaForYouView: View {
+    let kind: PlexKind
+    @ObservedObject private var m = MediaServerManager.shared
+    @State private var selected: SeerrTitle?
+    @State private var detail: ServerItem?
+    @State private var playing: PlexPlayTarget?
+    @State private var brand: Brand?
+    @State private var arrivals: [(item: ServerItem, label: String)] = []
+
+    private var movies: Bool { kind == .movies }
+    private var requests: [OpenRequest] { m.openRequests.filter { $0.title.isMovie == movies } }
+    private var continueHere: [PlexContinueEntry] { m.continueEntries.filter { movies ? !$0.isShow : $0.isShow } }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 22) {
+                    continueRow
+                    MSRow(title: "Ready to Watch", isEmpty: !requests.contains { $0.state == .ready }) {
+                        ForEach(requests.filter { $0.state == .ready }, id: \.title.key) { r in requestCard(r) }
+                    }
+                    ForEach(movies ? m.discoverMovies : m.discoverShows) { row in
+                        MSRow(title: row.title, isEmpty: row.items.isEmpty) {
+                            ForEach(row.items) { title in SeerrCard(title: title) { selected = title } }
+                        }
+                    }
+                    brandRow
+                    MSRow(title: "New in Your Library", isEmpty: arrivals.isEmpty) {
+                        ForEach(arrivals, id: \.item.ratingKey) { arrival in
+                            Button { detail = arrival.item } label: {
+                                MSPosterCard(imageURL: m.plexPoster(arrival.item.thumb), headers: m.plexImageHeaders,
+                                             title: arrival.item.title, note: arrival.label)
+                            }
+                            .buttonStyle(MSPosterButtonStyle())
+                        }
+                    }
+                    MSRow(title: "My Requests", isEmpty: !requests.contains { $0.state != .ready }) {
+                        ForEach(requests.filter { $0.state != .ready }, id: \.title.key) { r in requestCard(r) }
+                    }
+                    if m.discoverLoading || m.libraryLoading { ProgressView().frame(maxWidth: .infinity) }
+                }
+                .padding(.vertical, 12)
+            }
+            .overlay(alignment: .top) { MSReadyBanner() }
+            .task { await load() }
+            #if os(iOS)
+            .refreshable { await load(force: true) }
+            #endif
+            .sheet(item: $selected) { title in NavigationStack { SeerrTitleView(title: title) } }
+            .sheet(item: $detail) { item in NavigationStack { PlexDetailView(item: item) } }
+            .sheet(item: $brand) { brand in NavigationStack { BrandTitlesView(brand: brand) } }
+            .fullScreenCover(item: $playing) { PlexPlayerView(target: $0) }
+        }
+    }
+
+    private func load(force: Bool = false) async {
+        if force { await m.reloadLibrary() } else { await m.loadLibraryIfNeeded() }
+        await m.refreshDiscover()
+        await m.refreshRequests(force: force)
+        arrivals = await m.newArrivals(movies: movies)
+    }
+
+    @ViewBuilder private var continueRow: some View {
+        MSRow(title: "Continue Watching", isEmpty: continueHere.isEmpty) {
+            ForEach(continueHere) { entry in
+                Button {
+                    playing = PlexPlayTarget(item: entry.item, startMs: entry.item.viewOffsetMs)
+                } label: {
+                    MSPosterCard(imageURL: m.plexPoster(entry.thumb), headers: m.plexImageHeaders,
+                                 title: entry.title, subtitle: entry.subtitle, progress: entry.progress)
+                }
+                .buttonStyle(MSPosterButtonStyle())
+                .contextMenu {
+                    Button("Remove from Continue Watching", role: .destructive) { m.hideFromContinue(entry) }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private var brandRow: some View {
+        if m.seerrConnected {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(movies ? "Studios" : "Networks")
+                    .font(.title3.weight(.semibold))
+                    .padding(.horizontal, msEdge)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 10) {
+                        ForEach(Brand.of(movies: movies)) { b in Button(b.label) { brand = b } }
+                    }
+                    .buttonStyle(.bordered)
+                    .padding(.horizontal, msEdge)
+                    .padding(.vertical, 8)
+                }
+            }
+        }
+    }
+
+    private func requestCard(_ r: OpenRequest) -> some View {
+        Button {
+            selected = SeerrTitle(tmdbId: r.title.tmdbId, isMovie: r.title.isMovie, title: r.title.title, year: r.title.year,
+                                  posterPath: r.title.posterPath, overview: nil, status: .unknown, download: nil)
+        } label: {
+            MSPosterCard(imageURL: m.posterURL(tmdbPath: r.title.posterPath), title: r.title.title, note: MSRequestCopy.label(r))
+        }
+        .buttonStyle(MSPosterButtonStyle())
+        .contextMenu {
+            if RequestRules.isClearable(r.state) {
+                Button("Remove", role: .destructive) { m.dismissRequest(key: r.title.key) }
+            }
+        }
+    }
+}
+
+/// A request server title, saying whether it is already there or can be asked for.
+struct SeerrCard: View {
+    let title: SeerrTitle
+    let open: () -> Void
+    @ObservedObject private var m = MediaServerManager.shared
+
+    var body: some View {
+        let onServer = m.plexItem(tmdbId: title.tmdbId, isMovie: title.isMovie) != nil
+        let badge = onServer ? "In Plex" : (DiscoverBadge.of(status: title.status, download: title.download) ?? "Request")
+        Button(action: open) {
+            MSPosterCard(imageURL: m.posterURL(tmdbPath: title.posterPath), title: title.title,
+                         subtitle: title.year.map(String.init), note: badge)
+        }
+        .buttonStyle(MSPosterButtonStyle())
+    }
+}
+
+/// The most popular titles from one studio or network, with a sort.
+struct BrandTitlesView: View {
+    let brand: Brand
+    @ObservedObject private var m = MediaServerManager.shared
+    @Environment(\.dismiss) private var dismiss
+    @State private var titles: [SeerrTitle] = []
+    @State private var loading = true
+    @State private var sort = "Popular"
+    @State private var selected: SeerrTitle?
+
+    private var sorted: [SeerrTitle] {
+        switch sort {
+        case "Title": return titles.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+        case "Year": return titles.sorted { ($0.year ?? 0) > ($1.year ?? 0) }
+        default: return titles
+        }
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Picker("Sort", selection: $sort) {
+                    ForEach(["Popular", "Title", "Year"], id: \.self) { Text($0).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: msPosterWidth), spacing: msRowSpacing, alignment: .top)], spacing: msRowSpacing) {
+                    ForEach(sorted) { title in SeerrCard(title: title) { selected = title } }
+                }
+                if loading { ProgressView().frame(maxWidth: .infinity) }
+                else if titles.isEmpty { Text("No results.").foregroundStyle(.secondary) }
+            }
+            .padding(msEdge)
+        }
+        .navigationTitle(brand.label)
+        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+        .task {
+            titles = await m.titles(of: brand)
+            loading = false
+        }
+        .sheet(item: $selected) { title in NavigationStack { SeerrTitleView(title: title) } }
+    }
+}
+
+/// Search results the library does not have, so they can be requested. Draws nothing without a
+/// request server or a query.
+struct RequestSearchRow: View {
+    let kind: PlexKind
+    let query: String
+    @ObservedObject private var m = MediaServerManager.shared
+    @State private var results: [SeerrTitle] = []
+    @State private var selected: SeerrTitle?
+
+    var body: some View {
+        MSRow(title: "Not in Your Library", isEmpty: results.isEmpty) {
+            ForEach(results) { title in SeerrCard(title: title) { selected = title } }
+        }
+        .task(id: query) { await search() }
+        .sheet(item: $selected) { title in NavigationStack { SeerrTitleView(title: title) } }
+    }
+
+    private func search() async {
+        let q = query.trimmingCharacters(in: .whitespaces)
+        guard m.seerrConnected, q.count >= 2 else { results = []; return }
+        // Wait for a pause in typing.
+        try? await Task.sleep(nanoseconds: 400_000_000)
+        if Task.isCancelled { return }
+        let movies = kind == .movies
+        let found: [SeerrTitle]
+        if let brand = Brand.named(q, movies: movies) { found = await m.titles(of: brand) }
+        else { found = await m.search(q) }
+        if Task.isCancelled { return }
+        results = found.filter { $0.isMovie == movies && m.plexItem(tmdbId: $0.tmdbId, isMovie: movies) == nil }
+    }
+}
