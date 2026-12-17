@@ -10,11 +10,11 @@ struct PlexBrowseView: View {
     let kind: PlexKind
     @ObservedObject private var m = MediaServerManager.shared
     @State private var playing: PlexPlayTarget?
-    @State private var detail: PlexItem?
+    @State private var detail: ServerItem?
     @State private var query = ""
 
-    private var library: [PlexItem] { kind == .movies ? m.plexMovies : m.plexShows }
-    private var filtered: [PlexItem] {
+    private var library: [ServerItem] { kind == .movies ? m.plexMovies : m.plexShows }
+    private var filtered: [ServerItem] {
         let q = query.trimmingCharacters(in: .whitespaces)
         let all = library.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
         return q.isEmpty ? all : all.filter { $0.title.localizedCaseInsensitiveContains(q) }
@@ -22,7 +22,7 @@ struct PlexBrowseView: View {
     private var continueHere: [PlexContinueEntry] {
         m.continueEntries.filter { kind == .movies ? !$0.isShow : $0.isShow }
     }
-    private var recent: [PlexItem] { m.recentlyAdded.filter { kind == .movies ? $0.type == .movie : $0.type == .show } }
+    private var recent: [ServerItem] { m.recentlyAdded.filter { kind == .movies ? $0.type == .movie : $0.type == .show } }
     private var requests: [OpenRequest] { m.openRequests.filter { $0.title.isMovie == (kind == .movies) } }
 
     var body: some View {
@@ -106,11 +106,11 @@ struct PlexBrowseView: View {
         }
     }
 
-    private func showItem(for entry: PlexContinueEntry) -> PlexItem {
+    private func showItem(for entry: PlexContinueEntry) -> ServerItem {
         m.plexShows.first { $0.ratingKey == entry.item.showKey } ?? entry.item
     }
 
-    private func posterButton(_ item: PlexItem) -> some View {
+    private func posterButton(_ item: ServerItem) -> some View {
         Button { detail = item } label: {
             MSPosterCard(imageURL: m.plexPoster(item.thumb), headers: m.plexImageHeaders,
                          title: item.title, subtitle: item.year.map(String.init))
@@ -121,16 +121,16 @@ struct PlexBrowseView: View {
 
 /// A title's page: play or resume, watched state, episodes for a show, and asking for more.
 struct PlexDetailView: View {
-    @State var item: PlexItem
+    @State var item: ServerItem
     @ObservedObject private var m = MediaServerManager.shared
     @Environment(\.dismiss) private var dismiss
-    @State private var episodes: [PlexItem] = []
+    @State private var episodes: [ServerItem] = []
     @State private var playing: PlexPlayTarget?
     @State private var seerrDetail: SeerrDetail?
     @State private var requestNote: String?
 
     private var isShow: Bool { item.type == .show }
-    private var next: PlexItem? {
+    private var next: ServerItem? {
         PlexNextEpisode.pick(episodes)?.item
     }
 

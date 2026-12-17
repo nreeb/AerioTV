@@ -3,7 +3,7 @@ import SwiftUI
 
 /// One title to play and where to start, in milliseconds.
 struct PlexPlayTarget: Identifiable, Equatable {
-    let item: PlexItem
+    let item: ServerItem
     let startMs: Int64
     var id: String { "\(item.ratingKey)@\(startMs)" }
 }
@@ -17,9 +17,9 @@ final class PlexPlaybackController: ObservableObject {
     @Published private(set) var failure: String?
     @Published private(set) var starting = true
 
-    private var item: PlexItem
+    private var item: ServerItem
     private let startMs: Int64
-    private let session = UUID().uuidString
+    private let sessionId = UUID().uuidString
     private var transcoding = false
     private var timeObserver: Any?
     private var statusObserver: NSKeyValueObservation?
@@ -27,7 +27,7 @@ final class PlexPlaybackController: ObservableObject {
     private var stopped = false
     private var seeked = false
 
-    init(item: PlexItem, startMs: Int64) {
+    init(item: ServerItem, startMs: Int64) {
         self.item = item
         self.startMs = startMs
     }
@@ -40,7 +40,7 @@ final class PlexPlaybackController: ObservableObject {
 
     private func load(transcode: Bool) async {
         let manager = MediaServerManager.shared
-        guard let source = await manager.playbackSource(for: item, transcode: transcode, session: session) else {
+        guard let source = await manager.playbackSource(for: item, transcode: transcode, sessionId: sessionId) else {
             failure = "Plex could not be reached. Check that the server is on and try again."
             starting = false
             return
@@ -80,8 +80,7 @@ final class PlexPlaybackController: ObservableObject {
     private func failed(domain: String, http: Int) {
         // A network failure is not a format failure: only the second is fixed by converting.
         let cannotPlayHere = domain != NSURLErrorDomain
-        let route = MediaServerManager.shared.route
-        switch PlexPlayback.fixFor(cannotPlayHere: cannotPlayHere, httpStatus: http, route: route, alreadyTranscoding: transcoding) {
+        switch MediaServerManager.shared.currentSession?.fixFor(cannotPlayHere: cannotPlayHere, httpStatus: http, alreadyTranscoding: transcoding) {
         case .useTranscode?:
             Task { await load(transcode: true) }
         case .explain(let text)?:

@@ -10,7 +10,7 @@ import UIKit
 /// One Continue Watching entry from Plex: a partly watched movie, or the show an episode belongs to.
 struct PlexContinueEntry: Identifiable, Equatable {
     /// The movie or episode to resume.
-    let item: PlexItem
+    let item: ServerItem
     var isShow: Bool { item.type == .episode }
     var id: String { isShow ? ContinueHide.showKey(item.showKey ?? item.ratingKey) : ContinueHide.movieKey(item.ratingKey) }
     var title: String { isShow ? (item.showTitle ?? item.title) : item.title }
@@ -45,13 +45,13 @@ final class MediaServerManager: ObservableObject {
     /// Servers to pick from after signing in with more than one.
     @Published private(set) var serversToPick: [PlexServer] = []
     @Published private(set) var link: PlexLink?
-    @Published private(set) var plexMovies: [PlexItem] = []
-    @Published private(set) var plexShows: [PlexItem] = []
+    @Published private(set) var plexMovies: [ServerItem] = []
+    @Published private(set) var plexShows: [ServerItem] = []
     @Published private(set) var libraryLoaded = false
     @Published private(set) var libraryLoading = false
-    @Published private(set) var availableLibraries: [PlexLibrary] = []
+    @Published private(set) var availableLibraries: [ServerLibrary] = []
     @Published private(set) var continueEntries: [PlexContinueEntry] = []
-    @Published private(set) var recentlyAdded: [PlexItem] = []
+    @Published private(set) var recentlyAdded: [ServerItem] = []
     @Published private(set) var isSigningIn = false
 
     @Published private(set) var seerrSignedIn = false
@@ -122,7 +122,7 @@ final class MediaServerManager: ObservableObject {
     var seerrConnected: Bool { config.seerrConnected && plexAccountToken != nil }
     /// With neither connected the tabs and rows this feature adds stay hidden.
     var anyConnected: Bool { plexConnected || seerrConnected }
-    var route: PlexRoute? { link.map { PlexAccess.route($0.connection) } }
+    var route: ServerRoute? { link.map { PlexAccess.route($0.connection) } }
     var plexSignedIn: Bool { plexAccountToken != nil }
 
     private var plexAccountToken: String? { KeychainHelper.load(key: MediaServerSecretKey.plexAccount) }
@@ -315,16 +315,16 @@ final class MediaServerManager: ObservableObject {
         guard plexConnected, !libraryLoading else { return }
         libraryLoading = true
         defer { libraryLoading = false }
-        guard let link = await ensureLink(), let token = plexServerToken else { return }
-        guard let libs = await plexClient.libraries(link, token: token) else { return }
+        guard let server = await session() else { return }
+        guard let libs = await server.libraries() else { return }
         availableLibraries = libs
         let wanted: Set<String>? = config.plexLibraries.map { Set($0) }
-        var movies: [PlexItem] = []
-        var shows: [PlexItem] = []
+        var movies: [ServerItem] = []
+        var shows: [ServerItem] = []
         for lib in libs where wanted == nil || wanted!.contains(lib.key) {
             var start = 0
             while true {
-                guard let page = await plexClient.libraryPage(link, token: token, libraryKey: lib.key, start: start, size: 200) else { break }
+                guard let page = await server.libraryPage(lib.key, start: start, size: 200) else { break }
                 if lib.type == .movie {
                     movies += page.items.filter { $0.type == .movie }
                 } else {
@@ -344,10 +344,9 @@ final class MediaServerManager: ObservableObject {
     }
 
     func refreshContinue() async {
-        guard plexConnected, let link = await ensureLink(), let token = plexServerToken,
-              let onDeck = await plexClient.continueWatching(link, token: token) else { return }
+        guard plexConnected, let server = await session(), let onDeck = await server.onDeck() else { return }
         var entries: [String: PlexContinueEntry] = [:]
-        func add(_ item: PlexItem) {
+        func add(_ item: ServerItem) {
             let entry = PlexContinueEntry(item: item)
             if let old = entries[entry.id], old.item.lastViewedAt >= item.lastViewedAt { return }
             entries[entry.id] = entry
@@ -361,11 +360,11 @@ final class MediaServerManager: ObservableObject {
     }
 
     func refreshRecentlyAdded() async {
-        guard plexConnected, let link = await ensureLink(), let token = plexServerToken else { return }
+        guard plexConnected, let server = await session() else { return }
         let keys: Set<String>? = config.plexLibraries.map { Set($0) }
-        var all: [PlexItem] = []
+        var all: [ServerItem] = []
         for lib in availableLibraries where keys == nil || keys!.contains(lib.key) {
-            all += await plexClient.recentlyAdded(link, token: token, libraryKey: lib.key) ?? []
+            all += await server.recentlyAdded(libraryKey: lib.key) ?? []
         }
         recentlyAdded = all
     }
@@ -396,46 +395,51 @@ final class MediaServerManager: ObservableObject {
 
     // MARK: Playback and watch state
 
+    /// The server being used, or nil when there is none or it has not been reached yet.
+    var currentSession: (any MediaServerSession)? {
+        guard let link, let token = plexServerToken, let serverId = config.plexServerId else { return nil }
+        return PlexMediaSession(client: plexClient, link: link, token: token, serverId: serverId, libraryKeys: config.plexLibraries)
+    }
+
+    /// The same, reaching the server first when needed.
+    func session() async -> (any MediaServerSession)? {
+        guard await ensureLink() != nil else { return nil }
+        return currentSession
+    }
+
+    // MARK: Playback and watch state
+
     /// The address and headers to play one title, or nil when the server cannot be reached.
-    func playbackSource(for item: PlexItem, transcode: Bool, session: String) async -> (url: URL, headers: [String: String])? {
-        guard let link = await ensureLink(), let token = plexServerToken else { return nil }
-        let headers = plexClient.playbackHeaders(token: token)
-        if transcode {
-            guard let url = plexClient.transcodeURL(link, ratingKey: item.ratingKey, session: session) else { return nil }
-            return (url, headers)
-        }
-        guard let part = item.partKey, let url = plexClient.playbackURL(link, partKey: part) else { return nil }
-        return (url, headers)
+    func playbackSource(for item: ServerItem, transcode: Bool, sessionId: String, maxKbps: Int = 20_000) async -> (url: URL, headers: [String: String])? {
+        guard let server = await session() else { return nil }
+        let url = transcode
+            ? server.transcodeURL(ratingKey: item.ratingKey, maxKbps: maxKbps, sessionId: sessionId)
+            : item.partKey.flatMap { server.playbackURL(partKey: $0) }
+        return url.map { ($0, server.playbackHeaders) }
     }
 
     /// The full record of a movie or episode (with its file), as the library list may lack it.
-    func fullItem(_ ratingKey: String) async -> PlexItem? {
-        guard let link = await ensureLink(), let token = plexServerToken else { return nil }
-        return await plexClient.item(link, token: token, ratingKey: ratingKey)
-    }
+    func fullItem(_ ratingKey: String) async -> ServerItem? { await session()?.item(ratingKey) }
 
-    func episodes(of show: PlexItem) async -> [PlexItem] {
-        guard let link = await ensureLink(), let token = plexServerToken else { return [] }
-        return await plexClient.episodes(link, token: token, showKey: show.ratingKey) ?? []
-    }
+    func episodes(of show: ServerItem) async -> [ServerItem] { await session()?.episodes(showKey: show.ratingKey) ?? [] }
 
     /// Tells Plex where this account is. A failed report is kept and sent later (newest per title).
-    func report(_ item: PlexItem, state: String, positionMs: Int64, durationMs: Int64) async {
+    func report(_ item: ServerItem, state: String, positionMs: Int64, durationMs: Int64) async {
         await report(ratingKey: item.ratingKey, state: state, positionMs: positionMs, durationMs: durationMs)
     }
 
     /// The same by rating key, for a playlist copy of a title the server also has.
     func report(ratingKey: String, state: String, positionMs: Int64, durationMs: Int64) async {
         guard plexConnected, let serverId = config.plexServerId else { return }
-        guard let link = await ensureLink(), let token = plexServerToken else {
+        guard let server = await session() else {
             if state == "stopped" { keep(serverId, ratingKey, positionMs, durationMs, watched: nil) }
             return
         }
-        let ok = await plexClient.timeline(link, token: token, ratingKey: ratingKey, state: state, positionMs: positionMs, durationMs: durationMs)
+        let ok = await server.timeline(ratingKey, state: state, positionMs: positionMs, durationMs: durationMs)
         guard state == "stopped" else { return }
         if ok {
             if WatchRules.isWatched(positionMs: positionMs, durationMs: durationMs) {
-                _ = await plexClient.markWatched(link, token: token, ratingKey: ratingKey, watched: true)
+                _ = await server.markWatched(ratingKey, watched: true)
             }
             pending = PendingReports.without(pending, serverId: serverId, ratingKey: ratingKey)
             savePending()
@@ -445,13 +449,13 @@ final class MediaServerManager: ObservableObject {
         await refreshContinue()
     }
 
-    func markWatched(_ item: PlexItem, watched: Bool) async {
+    func markWatched(_ item: ServerItem, watched: Bool) async {
         await markWatched(ratingKey: item.ratingKey, durationMs: item.durationMs, watched: watched)
     }
 
     func markWatched(ratingKey: String, durationMs: Int64, watched: Bool) async {
-        guard plexConnected, let serverId = config.plexServerId, let link = await ensureLink(), let token = plexServerToken else { return }
-        let ok = await plexClient.markWatched(link, token: token, ratingKey: ratingKey, watched: watched)
+        guard plexConnected, let serverId = config.plexServerId, let server = await session() else { return }
+        let ok = await server.markWatched(ratingKey, watched: watched)
         if !ok { keep(serverId, ratingKey, 0, durationMs, watched: watched) }
         await refreshContinue()
     }
@@ -464,14 +468,14 @@ final class MediaServerManager: ObservableObject {
 
     /// Sends what could not be sent before, unless Plex has seen the title since.
     private func sendPending() async {
-        guard let serverId = config.plexServerId, let link = await ensureLink(), let token = plexServerToken else { return }
+        guard let serverId = config.plexServerId, let server = await session() else { return }
         for r in pending where r.serverId == serverId {
             let seen = (plexMovies + continueEntries.map(\.item)).first { $0.ratingKey == r.ratingKey }?.lastViewedAt ?? 0
             if !PendingReports.isStale(r, serverSeenSec: seen, nowMs: nowMs()) {
                 if let w = r.watched {
-                    _ = await plexClient.markWatched(link, token: token, ratingKey: r.ratingKey, watched: w)
+                    _ = await server.markWatched(r.ratingKey, watched: w)
                 } else {
-                    _ = await plexClient.timeline(link, token: token, ratingKey: r.ratingKey, state: "stopped", positionMs: r.positionMs, durationMs: r.durationMs)
+                    _ = await server.timeline(r.ratingKey, state: "stopped", positionMs: r.positionMs, durationMs: r.durationMs)
                 }
             }
             pending = PendingReports.without(pending, serverId: r.serverId, ratingKey: r.ratingKey)
@@ -480,12 +484,12 @@ final class MediaServerManager: ObservableObject {
     }
 
     /// What this account has watched of each Plex item, for a playlist copy to resume from.
-    func plexLibraryItem(ratingKey: String) -> PlexItem? {
+    func plexLibraryItem(ratingKey: String) -> ServerItem? {
         plexMovies.first { $0.ratingKey == ratingKey } ?? continueEntries.first { $0.item.ratingKey == ratingKey }?.item
     }
 
     /// The title in the Plex library with this TMDB id, if any.
-    func plexItem(tmdbId: Int, isMovie: Bool) -> PlexItem? {
+    func plexItem(tmdbId: Int, isMovie: Bool) -> ServerItem? {
         let id = String(tmdbId)
         return (isMovie ? plexMovies : plexShows).first { $0.tmdbId == id }
     }
@@ -516,8 +520,8 @@ final class MediaServerManager: ObservableObject {
             if tmdbOnServer.isEmpty,
                let data = defaults.data(forKey: Self.indexKey),
                let saved = try? JSONDecoder().decode([String: Int64].self, from: data) { tmdbOnServer = saved }
-            if availableLibraries.isEmpty, let link = await ensureLink(), let token = plexServerToken {
-                availableLibraries = await plexClient.libraries(link, token: token) ?? []
+            if availableLibraries.isEmpty, let server = await session() {
+                availableLibraries = await server.libraries() ?? []
             }
             await refreshRecentlyAdded()
             for item in recentlyAdded {

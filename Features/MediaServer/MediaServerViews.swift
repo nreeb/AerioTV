@@ -146,13 +146,12 @@ struct MSRow<Content: View>: View {
 extension MediaServerManager {
     /// A Plex poster scaled by the server, or nil until the server has been reached.
     func plexPoster(_ thumb: String?, width: Int = 300) -> URL? {
-        guard let thumb, let link else { return nil }
-        return plexClient.posterURL(link, thumb: thumb, width: width)
+        guard let thumb else { return nil }
+        return currentSession?.posterURL(thumb: thumb, width: width)
     }
 
     var plexImageHeaders: [String: String] {
-        guard let token = plexServerToken else { return [:] }
-        return plexClient.playbackHeaders(token: token)
+        currentSession?.playbackHeaders ?? [:]
     }
 }
 

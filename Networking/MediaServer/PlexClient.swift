@@ -77,31 +77,31 @@ struct PlexClient: Sendable {
         }
     }
 
-    func libraries(_ link: PlexLink, token: String) async -> [PlexLibrary]? {
+    func libraries(_ link: PlexLink, token: String) async -> [ServerLibrary]? {
         await ok("GET", "\(link.connection.uri)/library/sections", token: token).map(PlexParser.libraries)
     }
 
-    func libraryPage(_ link: PlexLink, token: String, libraryKey: String, start: Int, size: Int) async -> PlexPage? {
+    func libraryPage(_ link: PlexLink, token: String, libraryKey: String, start: Int, size: Int) async -> ServerPage? {
         await page(link, token, "/library/sections/\(enc(libraryKey))/all?sort=titleSort&includeGuids=1&X-Plex-Container-Start=\(start)&X-Plex-Container-Size=\(size)")
     }
 
     /// Titles the account is part way through or is up next in, newest first.
-    func continueWatching(_ link: PlexLink, token: String) async -> [PlexItem]? {
+    func continueWatching(_ link: PlexLink, token: String) async -> [ServerItem]? {
         await page(link, token, "/library/onDeck?includeGuids=1&X-Plex-Container-Start=0&X-Plex-Container-Size=50")?.items
     }
 
     /// Recently added movies and shows.
-    func recentlyAdded(_ link: PlexLink, token: String, libraryKey: String) async -> [PlexItem]? {
+    func recentlyAdded(_ link: PlexLink, token: String, libraryKey: String) async -> [ServerItem]? {
         await page(link, token, "/library/sections/\(enc(libraryKey))/recentlyAdded?includeGuids=1&X-Plex-Container-Start=0&X-Plex-Container-Size=30")?.items
     }
 
     /// One movie or episode, with the file to play.
-    func item(_ link: PlexLink, token: String, ratingKey: String) async -> PlexItem? {
+    func item(_ link: PlexLink, token: String, ratingKey: String) async -> ServerItem? {
         await page(link, token, "/library/metadata/\(enc(ratingKey))?includeGuids=1")?.items.first
     }
 
     /// Every episode of a show, in season and episode order.
-    func episodes(_ link: PlexLink, token: String, showKey: String) async -> [PlexItem]? {
+    func episodes(_ link: PlexLink, token: String, showKey: String) async -> [ServerItem]? {
         await page(link, token, "/library/metadata/\(enc(showKey))/allLeaves")?.items
             .filter { $0.type == .episode }
             .sorted { ($0.season ?? 0, $0.episode ?? 0) < ($1.season ?? 0, $1.episode ?? 0) }
@@ -124,10 +124,10 @@ struct PlexClient: Sendable {
     /// A stream Plex prepares for this device when the original file cannot play here. Direct
     /// stream is on, so Plex keeps video and audio it can and converts only the rest. Send
     /// `playbackHeaders` with it; the token is never in the address.
-    func transcodeURL(_ link: PlexLink, ratingKey: String, session: String) -> URL? {
+    func transcodeURL(_ link: PlexLink, ratingKey: String, session: String, maxKbps: Int = 20_000) -> URL? {
         URL(string: "\(link.connection.uri)/video/:/transcode/universal/start.m3u8?hasMDE=1" +
             "&path=\(enc("/library/metadata/\(ratingKey)"))&mediaIndex=0&partIndex=0&protocol=hls" +
-            "&fastSeek=1&directPlay=0&directStream=1&videoQuality=100&maxVideoBitrate=20000" +
+            "&fastSeek=1&directPlay=0&directStream=1&videoQuality=100&maxVideoBitrate=\(maxKbps)" +
             "&session=\(enc(session))&X-Plex-Platform=\(Self.platform)&X-Plex-Product=\(Self.product)" +
             "&X-Plex-Client-Identifier=\(enc(clientId))")
     }
@@ -142,7 +142,7 @@ struct PlexClient: Sendable {
         ["X-Plex-Token": token, "X-Plex-Client-Identifier": clientId, "X-Plex-Product": Self.product]
     }
 
-    private func page(_ link: PlexLink, _ token: String, _ path: String) async -> PlexPage? {
+    private func page(_ link: PlexLink, _ token: String, _ path: String) async -> ServerPage? {
         await ok("GET", link.connection.uri + path, token: token).flatMap(PlexParser.page)
     }
 
