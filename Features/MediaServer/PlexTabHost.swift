@@ -95,6 +95,9 @@ private struct KeepMatchesCurrent: ViewModifier {
                 Task {
                     await MediaServerManager.shared.reloadLibraryIfStale()
                     await VODStore.shared.checkForNewTitles(servers: known)
+                    // Keeps the percent on the posters moving while something is coming down.
+                    let media = MediaServerManager.shared
+                    if media.openRequests.contains(where: { $0.state == .downloading }) { await media.refreshRequests() }
                 }
                 try? await Task.sleep(for: .seconds(60))
             }

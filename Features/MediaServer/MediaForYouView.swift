@@ -249,7 +249,9 @@ struct SeerrCard: View {
             ?? DiscoverBadge.of(status: title.status, download: title.download) ?? "Request"
         Button(action: open) {
             MSPosterCard(imageURL: m.posterURL(tmdbPath: title.posterPath), title: title.title,
-                         subtitle: title.year.map(String.init), note: badge)
+                         subtitle: title.year.map(String.init),
+                         note: m.downloadTag(isMovie: title.isMovie, title: title.title, year: title.year,
+                                             tmdbId: title.tmdbId) ?? badge)
         }
         .buttonStyle(MSPosterButtonStyle())
     }
