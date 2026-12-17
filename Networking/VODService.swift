@@ -2556,3 +2556,115 @@ final class TMDBArtCache: ObservableObject {
         }
     }
 }
+
+// MARK: - TMDB keyword discovery (seasonal Collections)
+
+extension TMDBService {
+
+    private struct KeywordSearchResponse: Decodable {
+        let results: [Hit]?
+        struct Hit: Decodable {
+            let id: Int?
+            let name: String?
+        }
+    }
+
+    private struct DiscoverResponse: Decodable {
+        let results: [Row]?
+        let totalPages: Int?
+        struct Row: Decodable { let id: Int? }
+        enum CodingKeys: String, CodingKey {
+            case results
+            case totalPages = "total_pages"
+        }
+    }
+
+    /// Successful lookups only, keyed by the sorted keyword list. A failed or
+    /// cancelled walk is never stored, so it retries next time.
+    private final class KeywordCache: @unchecked Sendable {
+        private let lock = NSLock()
+        private var storage: [String: Set<String>] = [:]
+        func get(_ key: String) -> Set<String>? {
+            lock.lock(); defer { lock.unlock() }
+            return storage[key]
+        }
+        func set(_ key: String, _ value: Set<String>) {
+            lock.lock(); defer { lock.unlock() }
+            storage[key] = value
+        }
+    }
+    private static let keywordCache = KeywordCache()
+
+    /// TMDB movie ids tagged with ANY of `names` (a holiday's keywords).
+    ///
+    /// Each name is resolved by EXACT match via `/search/keyword` (the search
+    /// is fuzzy, and e.g. "easter" would otherwise land on "easter island");
+    /// names TMDB does not have are skipped. The resolved ids are OR-combined
+    /// into one `/discover/movie` query (`with_keywords=1|2|3`) and paged by
+    /// popularity, up to `maxPages` pages (20 titles each), in parallel
+    /// batches of 8. Returns an empty set when nothing resolves.
+    static func movieIDs(forKeywords names: [String], apiKey: String, maxPages: Int = 80) async -> Set<String> {
+        let wanted = names.map { $0.lowercased() }.filter { !$0.isEmpty }
+        guard !wanted.isEmpty else { return [] }
+        let cacheKey = wanted.sorted().joined(separator: "|")
+        if let hit = keywordCache.get(cacheKey) { return hit }
+
+        // 1. Exact-name keyword ids.
+        var keywordIDs: [Int] = []
+        await withTaskGroup(of: Int?.self) { group in
+            for name in wanted {
+                group.addTask {
+                    guard let req = makeRequest(path: "/search/keyword",
+                                                queryItems: [URLQueryItem(name: "query", value: name)],
+                                                key: apiKey),
+                          let (data, resp) = try? await session.data(for: req),
+                          let http = resp as? HTTPURLResponse, http.statusCode == 200,
+                          let decoded = try? JSONDecoder().decode(KeywordSearchResponse.self, from: data)
+                    else { return nil }
+                    return decoded.results?.first { $0.name?.lowercased() == name }?.id
+                }
+            }
+            for await id in group { if let id { keywordIDs.append(id) } }
+        }
+        guard !keywordIDs.isEmpty, !Task.isCancelled else { return [] }
+        let joined = keywordIDs.sorted().map(String.init).joined(separator: "|")
+
+        // 2. Discover, paged.
+        func page(_ n: Int) async -> DiscoverResponse? {
+            guard let req = makeRequest(path: "/discover/movie", queryItems: [
+                URLQueryItem(name: "with_keywords", value: joined),
+                URLQueryItem(name: "sort_by", value: "popularity.desc"),
+                URLQueryItem(name: "include_adult", value: "false"),
+                URLQueryItem(name: "page", value: String(n)),
+            ], key: apiKey),
+                  let (data, resp) = try? await session.data(for: req),
+                  let http = resp as? HTTPURLResponse, http.statusCode == 200
+            else { return nil }
+            return try? JSONDecoder().decode(DiscoverResponse.self, from: data)
+        }
+
+        var ids = Set<String>()
+        guard let first = await page(1) else { return [] }
+        for row in first.results ?? [] { if let id = row.id { ids.insert(String(id)) } }
+        let lastPage = min(first.totalPages ?? 1, maxPages)
+        var complete = true
+        var next = 2
+        let batch = 8
+        while next <= lastPage, !Task.isCancelled {
+            let upper = min(next + batch - 1, lastPage)
+            var results: [DiscoverResponse?] = []
+            await withTaskGroup(of: DiscoverResponse?.self) { group in
+                for n in next...upper { group.addTask { await page(n) } }
+                for await r in group { results.append(r) }
+            }
+            for r in results {
+                guard let r else { complete = false; continue }
+                for row in r.results ?? [] { if let id = row.id { ids.insert(String(id)) } }
+            }
+            next = upper + 1
+        }
+        if complete, !Task.isCancelled { keywordCache.set(cacheKey, ids) }
+        debugLog("🎄 TMDB keywords \(wanted) -> \(keywordIDs.count) resolved, \(ids.count) movies")
+        return ids
+    }
+}

@@ -149,6 +149,25 @@ final class VODStore: ObservableObject {
                                            hiddenGroups: hiddenGroups, hiddenTitleKeys: hiddenTitleKeys)
     }
 
+    /// A seasonal collection across the WHOLE library (see `SeasonalCollection`).
+    func collectionLibrary(kind: VODItemType, collection: SeasonalCollection, tmdbIDs: Set<String>,
+                           hiddenGroups: Set<String>, hiddenTitleKeys: Set<String>,
+                           sortRaw: String) async -> VODWindowList {
+        guard let key = catalogKey else { return .empty }
+        return await catalog.buildCollection(
+            playlistKey: key, kind: kind, titleWords: collection.titleWords,
+            categoryWords: collection.categoryWords, strongWords: collection.strongWords,
+            tmdbIDs: tmdbIDs, hiddenGroups: hiddenGroups, hiddenTitleKeys: hiddenTitleKeys,
+            sortRaw: sortRaw)
+    }
+
+    /// Best-rated titles in the given provider groups (the rudimentary
+    /// Recommended for You pass).
+    func topRated(kind: VODItemType, categories: [String], limit: Int) async -> [VODDisplayItem] {
+        guard let key = catalogKey else { return [] }
+        return await catalog.topRated(playlistKey: key, kind: kind, categories: categories, limit: limit)
+    }
+
     private func count(_ kind: VODItemType) -> Int { kind == .series ? seriesCount : moviesCount }
 
     /// Resolves a poster URL string that may be absolute or relative.
