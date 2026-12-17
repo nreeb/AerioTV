@@ -815,6 +815,8 @@
 		88A2AD34AFEAE2E03B19D885 /* PlexBrowseView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlexBrowseView.swift; sourceTree = "<group>"; };
 		E5838D665E0057A753FEDD3E /* DiscoverView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DiscoverView.swift; sourceTree = "<group>"; };
 		C6A32AE91001E44ACD0F8165 /* MediaTitleStatus.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MediaTitleStatus.swift; sourceTree = "<group>"; };
+		DFBB82BB934BAE88AE0C7615 /* SeasonalCollection.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SeasonalCollection.swift; sourceTree = "<group>"; };
+		6018B869D30AE8B872D9FBAA /* VODRecommendations.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VODRecommendations.swift; sourceTree = "<group>"; };
 		C63B2B63890AC25C02D92B33 /* MediaForYouView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MediaForYouView.swift; sourceTree = "<group>"; };
 		423CA6C4C9B77C0C9BC49E8C /* PlexTabHost.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlexTabHost.swift; sourceTree = "<group>"; };
 		86F41A619096C5B4E8E197AF /* MediaSharedStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MediaSharedStore.swift; sourceTree = "<group>"; };
@@ -1114,6 +1116,7 @@
 		8F51395EA21012A33DC70238 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				DFBB82BB934BAE88AE0C7615 /* SeasonalCollection.swift */,
 				875B0901B53C33B024AF597F /* Models.swift */,
 				EA33B18A62A3411B6425B661 /* PlaylistModels.swift */,
 				2B5CE40DD6A5BBCBB943E551 /* VODModels.swift */,
@@ -1362,6 +1365,7 @@
 		FF2BFAF9459BFB3B8F20DCC8 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				6018B869D30AE8B872D9FBAA /* VODRecommendations.swift */,
 				80408DEA624C3228028DCBA1 /* MediaServer */,
 				C0468D189001A88A939DDF96 /* Setup */,
 				68C828711A3654526E9E9D04 /* ViewModels */,
@@ -1754,6 +1758,8 @@
 				831BCAB3E2184934BFB220E5 /* PlexTabHost.swift in Sources */,
 				990CFFC089738F76BC54E72C /* DiscoverView.swift in Sources */,
 				5CC93C9D2662E565FD4D4A18 /* MediaTitleStatus.swift in Sources */,
+				E604BBB2E7C331256F614D92 /* SeasonalCollection.swift in Sources */,
+				EA47894E96DBDF7666E0EE4C /* VODRecommendations.swift in Sources */,
 				5496C7D4C9A3BA161E55D37E /* MediaForYouView.swift in Sources */,
 				3500FD9685C90172FBCBFEBC /* PlexBrowseView.swift in Sources */,
 				66D5C1194B867ED0E60DED6C /* PlexPlayerView.swift in Sources */,
@@ -1989,6 +1995,8 @@
 				125A0170137A4E29F1CFFF5E /* PlexTabHost.swift in Sources */,
 				44B0A35C84C854ED916490E0 /* DiscoverView.swift in Sources */,
 				0C15E1D16EABDAE41FA4F561 /* MediaTitleStatus.swift in Sources */,
+				3ED1E95D753E057CC49951F3 /* SeasonalCollection.swift in Sources */,
+				7AC4F8916B38E2A3A52C00BB /* VODRecommendations.swift in Sources */,
 				420BA5BB5082D13CD223F439 /* MediaForYouView.swift in Sources */,
 				7DD817496FAACE973D66B7B7 /* PlexBrowseView.swift in Sources */,
 				26EB5F1AEAD509ABE887E755 /* PlexPlayerView.swift in Sources */,
@@ -2688,3 +2696,7 @@
 	};
 	rootObject = FF7071163D6291891DEC5B95 /* Project object */;
 }
+		E604BBB2E7C331256F614D92 /* SeasonalCollection.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFBB82BB934BAE88AE0C7615 /* SeasonalCollection.swift */; };
+		3ED1E95D753E057CC49951F3 /* SeasonalCollection.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFBB82BB934BAE88AE0C7615 /* SeasonalCollection.swift */; };
+		EA47894E96DBDF7666E0EE4C /* VODRecommendations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6018B869D30AE8B872D9FBAA /* VODRecommendations.swift */; };
+		7AC4F8916B38E2A3A52C00BB /* VODRecommendations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6018B869D30AE8B872D9FBAA /* VODRecommendations.swift */; };
