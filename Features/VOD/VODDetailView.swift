@@ -257,6 +257,16 @@ struct VODDetailView: View {
     @Environment(\.dismiss) private var dismiss
 
     @ObservedObject private var playlistWatch = MediaPlaylistWatch.shared
+    @ObservedObject private var mediaServer = MediaServerManager.shared
+
+    /// A play button names the playlist when Plex has the title too.
+    private func playLabel(_ plain: String) -> String {
+        let onPlex = mediaServer.plexCopy(isMovie: item.type == .movie,
+                                          title: VODDisplayItem.strippingTrailingYears(item.name),
+                                          year: Int(item.releaseYear),
+                                          tmdbId: item.type == .movie ? (fullMovie ?? item.movie)?.tmdbID : (fullSeries ?? item.series)?.tmdbID) != nil
+        return onPlex ? "\(plain) from Playlist" : plain
+    }
     @State private var fullMovie: VODMovie?
     @State private var fullSeries: VODSeries?
     /// TMDB poster fallback when the provider gave this VOD item no
@@ -832,7 +842,7 @@ struct VODDetailView: View {
         HStack(spacing: 12) {
             let target = tvSeriesTarget
             MoviesHeroButton(
-                title: isLoadingDetail ? "Loading…" : (target?.label ?? "Play"),
+                title: isLoadingDetail ? "Loading…" : playLabel(target?.label ?? "Play"),
                 systemImage: "play.fill", isPrimary: true
             ) {
                 guard let target else { return }
@@ -1035,7 +1045,7 @@ struct VODDetailView: View {
             let url = movie.flatMap { versionedMovieURL($0) ?? $0.streamURL }
             let resume = tvResumeMs
             MoviesHeroButton(
-                title: isResolvingURL ? "Loading…" : (resume > 0 ? "Resume" : "Play"),
+                title: isResolvingURL ? "Loading…" : playLabel(resume > 0 ? "Resume" : "Play"),
                 systemImage: "play.fill", isPrimary: true
             ) {
                 debugLog("[VOD-Play] pressed url=\(url?.absoluteString ?? "NIL") resolving=\(isResolvingURL)")
@@ -1752,7 +1762,7 @@ struct VODDetailView: View {
 
     private func playButton(url: URL?, title: String) -> some View {
         TVPlayButton(isResolvingURL: isResolvingURL,
-                     label: item.type == .movie && (WatchProgressManager.getResumePosition(vodID: item.id, serverID: item.serverID.uuidString) ?? 0) > 0 ? "Resume" : "Play") {
+                     label: playLabel(item.type == .movie && (WatchProgressManager.getResumePosition(vodID: item.id, serverID: item.serverID.uuidString) ?? 0) > 0 ? "Resume" : "Play")) {
             // GH #63 diagnosis: log EVERY press so a silent guard-return is
             // distinguishable from focus never reaching the button.
             debugLog("[VOD-Play] pressed url=\(url?.absoluteString ?? "NIL") resolving=\(isResolvingURL)")

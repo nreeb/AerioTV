@@ -24,7 +24,8 @@ struct MediaTitleStatus: View {
     var body: some View {
         HStack(spacing: 12) {
             if let copy {
-                Button(isMovie ? "Play from Plex" : "Episodes on Plex") {
+                Button(!isMovie ? "Episodes on Plex"
+                       : (copy.viewOffsetMs > 0 && copy.viewCount == 0 ? "Resume from Plex" : "Watch from Plex")) {
                     if isMovie { playing = PlexPlayTarget(item: copy, startMs: copy.viewOffsetMs) } else { episodes = copy }
                 }
                 .buttonStyle(.bordered)
@@ -73,6 +74,6 @@ extension MediaServerManager {
         let isMovie = item.type == .movie
         let copy = plexCopy(isMovie: isMovie, title: VODDisplayItem.strippingTrailingYears(item.name),
                             year: Int(item.releaseYear), tmdbId: isMovie ? item.movie?.tmdbID : item.series?.tmdbID)
-        return copy == nil ? "In Playlist" : "In Plex"
+        return SourceBadge.of(onPlex: copy != nil, inPlaylist: true)
     }
 }

@@ -45,11 +45,11 @@ struct SeerrTitleView: View {
             .padding(msEdge)
         }
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
-        .task {
+        .task(id: VODStore.shared.catalogRevision) {
             copy = await playlist?.copies(of: [title], movies: title.isMovie)[title.tmdbId]
             detail = await m.detail(tmdbId: title.tmdbId, isMovie: title.isMovie)
         }
-        .sheet(item: $episodes) { item in NavigationStack { PlexDetailView(item: item) } }
+        .sheet(item: $episodes) { item in NavigationStack { PlexDetailView(item: item, playlist: playlist?.closing { episodes = nil; dismiss() }) } }
         .fullScreenCover(item: $playing) { PlexPlayerView(target: $0) }
     }
 
@@ -61,7 +61,8 @@ struct SeerrTitleView: View {
         switch action {
         case .play(let more):
             if let hit = plexHit {
-                Button(title.isMovie ? "Watch from Plex" : "Episodes on Plex") {
+                Button(!title.isMovie ? "Episodes on Plex"
+                       : (hit.viewOffsetMs > 0 && hit.viewCount == 0 ? "Resume from Plex" : "Watch from Plex")) {
                     if title.isMovie { playing = PlexPlayTarget(item: hit, startMs: hit.viewOffsetMs) } else { episodes = hit }
                 }
                     .buttonStyle(.borderedProminent)
@@ -111,7 +112,7 @@ struct SeerrTitleView: View {
                 HStack {
                     Text("Season \(s.number)")
                     Spacer()
-                    if s.available { Text("Available").foregroundStyle(.secondary) }
+                    if s.available { Text(SourceBadge.plex).foregroundStyle(.secondary) }
                     else if s.requested { Text("Requested").foregroundStyle(.secondary) }
                     else {
                         Button("Request") {
