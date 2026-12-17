@@ -387,6 +387,20 @@ struct MoviesView: View {
     /// Watchlist, newest first; scoped to the active playlist below.
     @Query(sort: \WatchlistEntry.addedAt, order: .reverse)
     private var watchlistEntries: [WatchlistEntry]
+    /// Every watch-progress row, finished ones included: Recommended for You
+    /// seeds from what was WATCHED and never suggests it back.
+    @Query(sort: \WatchProgress.updatedAt, order: .reverse)
+    private var progressHistory: [WatchProgress]
+
+    // Seasonal Collections (Movies only) and Recommended for You.
+    /// The holiday filter across the whole library; nil = off.
+    @State private var activeCollection: SeasonalCollection? = nil
+    /// The collection's ids in display order; nil while building.
+    @State private var collectionList: VODWindowList? = nil
+    /// TMDB movie ids tagged for the active collection; nil until fetched
+    /// (empty = no key, or TMDB had nothing: title/group matching only).
+    @State private var collectionIDs: Set<String>? = nil
+    @State private var recommendedItems: [VODDisplayItem] = []
     @AppStorage("moviesSortOrder") private var movieSortRaw = MoviesSortOrder.titleAZ.rawValue
     @AppStorage("seriesSortOrder") private var seriesSortRaw = MoviesSortOrder.titleAZ.rawValue
     private var sortOrderRaw: String {
@@ -627,6 +641,44 @@ struct MoviesView: View {
             // iPhone Duo vertical bar: the bar stays on to carry the actions.
             .aerioPhoneNavigationBarHidden()
             #endif
+            .task(id: activeCollection) {
+                // TMDB's keyword-tagged movies for the collection. Its own
+                // task so the library sweep's republish cannot cancel the walk.
+                collectionIDs = nil
+                guard let c = activeCollection, kind == .movie else { return }
+                guard TMDBPosters.isEnabled, let key = TMDBPosters.apiKey else {
+                    collectionIDs = []
+                    return
+                }
+                let ids = await TMDBService.movieIDs(forKeywords: c.tmdbKeywords, apiKey: key)
+                guard !Task.isCancelled else { return }
+                collectionIDs = ids
+            }
+            .task(id: collectionKey) {
+                guard let c = activeCollection, kind == .movie, let ids = collectionIDs else {
+                    collectionList = nil
+                    return
+                }
+                let list = await vodStore.collectionLibrary(
+                    kind: kind, collection: c, tmdbIDs: ids,
+                    hiddenGroups: effectiveHiddenGroups, hiddenTitleKeys: hiddenKeys,
+                    sortRaw: sortOrderRaw)
+                guard !Task.isCancelled else { return }
+                collectionList = list
+            }
+            .task(id: recommendedKey) {
+                guard isSelected, libraryCount > 0 else { return }
+                let watched = watchedIDs
+                let listed = watchlistIDs
+                let hidden = hiddenKeys
+                let prefix = kindString + "|"
+                let hiddenIDs = Set(hidden.filter { $0.hasPrefix(prefix) }.map { String($0.dropFirst(prefix.count)) })
+                let items = await VODRecommendations.recommended(
+                    store: vodStore, kind: kind, watchedIDs: watched,
+                    watchlistIDs: listed, excludeIDs: hiddenIDs.union(inProgressIDs))
+                guard !Task.isCancelled else { return }
+                recommendedItems = items
+            }
             .task(id: libraryKey) {
                 // The filter and the sort run in SQL and hand back row ids
                 // plus rail buckets, never rows: about 9 bytes per title, so
@@ -736,6 +788,7 @@ struct MoviesView: View {
             .onChange(of: searchText) { _, query in
                 // Fire server-side search so items not yet locally fetched are found.
                 if query.isEmpty { selectedProviderID = nil }
+                if !query.isEmpty { activeCollection = nil }
                 searchLibrary(query, providerID: selectedProviderID)
                 searchPeople(query)
                 // Library half of the search: a catalog query per keystroke,
@@ -1281,8 +1334,109 @@ struct MoviesView: View {
         return pills
     }
 
+    private var collectionKey: String {
+        "\(activeCollection?.rawValue ?? "")|\(collectionIDs.map { String($0.count) } ?? "-")"
+            + "|\(sortOrderRaw)|\(hiddenKeys.count)|\(effectiveHiddenGroups.count)|\(libraryCount)"
+    }
+
+    /// Ids (this tab's kind) the user has watched, newest first. A series is
+    /// its show id, not an episode's.
+    private var watchedIDs: [String] {
+        let sid = activeServerIDString
+        var seen = Set<String>()
+        var out: [String] = []
+        for p in progressHistory where p.vodType == progressType {
+            if let sid, let ps = p.serverID, ps != sid { continue }
+            let id = kind == .series ? p.seriesID : p.vodID
+            guard let id, !id.isEmpty, seen.insert(id).inserted else { continue }
+            out.append(id)
+        }
+        return out
+    }
+
+    /// Started but unfinished titles: not suggested either (they are in
+    /// Continue Watching).
+    private var inProgressIDs: Set<String> {
+        Set(movieProgress.compactMap { kind == .series ? $0.seriesID : $0.vodID })
+    }
+
+    private var watchlistIDs: [String] {
+        let sid = activeServerIDString
+        return watchlistEntries.filter { e in
+            guard e.vodType == kindString else { return false }
+            guard let sid else { return true }
+            return e.serverID == nil || e.serverID == sid
+        }.map(\.vodID)
+    }
+
+    /// Re-runs Recommended only when its inputs change (not on every sweep
+    /// publish: each run can be a dozen TMDB requests).
+    private var recommendedKey: String {
+        "\(kind == .series ? "s" : "m")|\(activeServerIDString ?? "")|\(libraryCount > 0)"
+            + "|\(TMDBPosters.isEnabled)|\(watchedIDs.prefix(8).joined(separator: ","))"
+            + "|\(watchlistIDs.joined(separator: ","))|\(inProgressIDs.count)|\(hiddenKeys.count)"
+    }
+
+    /// The Collections row: one pill per holiday, in-season ones first.
+    private var collectionsRow: some View {
+        VStack(alignment: .leading, spacing: shelfTitleSpacing) {
+            Text("Collections")
+                .scaledFont(.headlineSmall)
+                .foregroundColor(.textPrimary)
+                .padding(.horizontal, 16)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: pillSpacing) {
+                    ForEach(SeasonalCollection.ordered()) { c in
+                        genrePill("\(c.emoji) \(c.label)", isSelected: activeCollection == c) {
+                            toggleCollection(c)
+                        }
+                    }
+                }
+                .padding(.horizontal, 16)
+                #if os(tvOS)
+                .padding(.vertical, 12)
+                #endif
+            }
+            #if os(tvOS)
+            .focusSection()
+            #endif
+        }
+    }
+
+    private func toggleCollection(_ c: SeasonalCollection) {
+        collectionList = nil
+        selectedGenre = nil
+        activeCollection = (activeCollection == c) ? nil : c
+    }
+
+    /// Under the pills while a collection is active: building, or empty.
+    @ViewBuilder private var collectionStatusView: some View {
+        if collectionActive, let c = activeCollection, collectionList == nil || collectionList?.isEmpty == true {
+            Text(collectionList == nil ? "Finding \(c.label) titles…" : "No \(c.label) titles found")
+                .scaledFont(.labelMedium.subtext())
+                .foregroundColor(Color.contrastText(.textTertiary))
+                .padding(.horizontal, 16)
+        }
+    }
+
+    private var showsRecommended: Bool { !recommendedItems.isEmpty && !isSearching }
+    private var showsCollections: Bool { kind == .movie && !isSearching }
+
     /// The library grid: visible movies, genre-filtered, sorted (cached).
-    private var libraryMovies: VODWindowList { derived.library }
+    private var libraryMovies: VODWindowList {
+        collectionActive ? (collectionList ?? .empty) : derived.library
+    }
+
+    /// A holiday collection is filtering the grid (Movies tab, not searching).
+    private var collectionActive: Bool {
+        kind == .movie && activeCollection != nil && !isSearching
+    }
+
+    /// "All Movies", or the active collection's name.
+    private var libraryTitle: String {
+        if collectionActive, let c = activeCollection { return "\(c.emoji) \(c.label)" }
+        return "All \(kindTitle)"
+    }
 
     private func cycleSort() {
         let all = MoviesSortOrder.allCases
@@ -1486,6 +1640,26 @@ struct MoviesView: View {
     }
 
     #if os(iOS)
+    private var phoneExtraRows: [PhoneRow] {
+        var rows: [PhoneRow] = []
+        if showsRecommended {
+            rows.append(PhoneRow(id: "recommended") {
+                AnyView(posterShelf(title: "Recommended for You", items: recommendedItems))
+            })
+        }
+        if showsCollections {
+            rows.append(PhoneRow(id: "collections") {
+                AnyView(VStack(alignment: .leading, spacing: 8) {
+                    collectionsRow
+                    collectionStatusView
+                })
+            })
+        }
+        return rows
+    }
+    #endif
+
+    #if os(iOS)
     /// Phone: the shared media page (Logan 2026-09-09, one template for
     /// Movies, TV Shows and DVR). This view only supplies data and cards.
     private var phoneContent: some View {
@@ -1504,7 +1678,8 @@ struct MoviesView: View {
                         PhoneDeckCard(id: "wl-" + page.id) { AnyView(phoneHero(page, inWatchlistDeck: true)) }
                     }),
                 ],
-                headerTitle: isSearching ? "Results" : "All \(kindTitle)",
+                rows: phoneExtraRows,
+                headerTitle: isSearching ? "Results" : libraryTitle,
                 headerCount: gridCount,
                 headerIsUpdating: !isSearching && isUpdatingLibrary,
                 search: PhoneSearch(isActive: $showSearchField, text: $searchText,
@@ -1518,7 +1693,7 @@ struct MoviesView: View {
                     })
                 },
                 onFilter: { showManageGroups = true },
-                pills: genrePills,
+                pills: collectionActive ? [] : genrePills,
                 selectedPill: $selectedGenre,
                 itemCount: gridCount,
                 cell: { index in
@@ -1814,13 +1989,23 @@ struct MoviesView: View {
                                     })
                                 #endif
                             }
+                            if showsRecommended {
+                                posterShelf(title: "Recommended for You", items: recommendedItems)
+                                    .padding(.leading, contentLeadingInset)
+                            }
+                            if showsCollections {
+                                collectionsRow
+                                    .padding(.leading, contentLeadingInset)
+                                collectionStatusView
+                                    .padding(.leading, contentLeadingInset)
+                            }
                             // No Recently Added shelf (Logan 2026-09-04): the Watchlist
                             // is the one shelf under the hero. recentlyAdded still
                             // feeds the hero's fallback page.
 
                             let gridCount = isSearching ? filteredMovies.count : libraryMovies.count
-                            libraryHeader(title: isSearching ? "Results" : "All \(kindTitle)",
-                                          count: gridCount, showPills: !isSearching,
+                            libraryHeader(title: isSearching ? "Results" : libraryTitle,
+                                          count: gridCount, showPills: !isSearching && !collectionActive,
                                           onTitleTap: {
                                               // Phone (Logan 2026-09-05): the title scrolls the
                                               // library to the top of the page, rail and all.
@@ -2378,11 +2563,11 @@ struct MoviesView: View {
     }
 
     /// Letters that have at least one title in the library grid (cached).
-    private var railLetters: Set<String> { derived.railLetters }
+    private var railLetters: Set<String> { collectionActive ? [] : derived.railLetters }
 
     /// Grid row id of the first title in this letter's bucket (cached).
     private func firstGridID(for letter: String) -> String? {
-        derived.firstGridID[letter]
+        collectionActive ? nil : derived.firstGridID[letter]
     }
 
     private var sectionSpacing: CGFloat {
