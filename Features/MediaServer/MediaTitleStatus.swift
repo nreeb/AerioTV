@@ -1,7 +1,43 @@
 import SwiftUI
 
-/// Under a playlist title's buttons: Plex's own copy to play, or a way to request one when it has
-/// none. Draws nothing with neither connected.
+/// Plex's play button for a playlist title, drawn beside the playlist's own so the two sit level:
+/// the movie, or for a show its next episode. Draws nothing when Plex does not have the title.
+struct PlexSourceButton<Content: View>: View {
+    let isMovie: Bool
+    let title: String
+    let year: Int?
+    let tmdbId: String?
+    /// The caller draws the button, so it matches the playlist button next to it.
+    @ViewBuilder let button: (String, @escaping () -> Void) -> Content
+    @ObservedObject private var m = MediaServerManager.shared
+    @State private var next: ServerItem?
+    @State private var playing: PlexPlayTarget?
+
+    private var copy: ServerItem? { m.plexCopy(isMovie: isMovie, title: title, year: year, tmdbId: tmdbId) }
+
+    var body: some View {
+        Group {
+            if let copy, isMovie {
+                let resume = copy.viewOffsetMs > 0 && copy.viewCount == 0
+                button(resume ? "Resume from Plex" : "Play from Plex") {
+                    playing = PlexPlayTarget(item: copy, startMs: copy.viewOffsetMs)
+                }
+            } else if copy != nil, let next {
+                button("\(next.viewOffsetMs > 0 ? "Resume" : "Play") S\(next.season ?? 0) E\(next.episode ?? 0) from Plex") {
+                    playing = PlexPlayTarget(item: next, startMs: next.viewOffsetMs)
+                }
+            }
+        }
+        .task(id: "\(title)|\(copy?.ratingKey ?? "")|\(playing == nil)") {
+            await m.loadLibraryIfNeeded()
+            if !isMovie, let copy, playing == nil { next = PlexNextEpisode.pick(await m.episodes(of: copy))?.item }
+        }
+        .fullScreenCover(item: $playing) { PlexPlayerView(target: $0) }
+    }
+}
+
+/// Under a playlist title's buttons: a show's Plex episodes, or a way to request a title Plex lacks.
+/// Draws nothing with neither connected.
 struct MediaTitleStatus: View {
     let isMovie: Bool
     let title: String
@@ -10,7 +46,6 @@ struct MediaTitleStatus: View {
     @ObservedObject private var m = MediaServerManager.shared
     @State private var requestable: SeerrTitle?
     @State private var showing: SeerrTitle?
-    @State private var playing: PlexPlayTarget?
     @State private var episodes: ServerItem?
 
     private var copy: ServerItem? { m.plexCopy(isMovie: isMovie, title: title, year: year, tmdbId: tmdbId) }
@@ -23,12 +58,9 @@ struct MediaTitleStatus: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            if let copy {
-                Button(!isMovie ? "Episodes on Plex"
-                       : (copy.viewOffsetMs > 0 && copy.viewCount == 0 ? "Resume from Plex" : "Watch from Plex")) {
-                    if isMovie { playing = PlexPlayTarget(item: copy, startMs: copy.viewOffsetMs) } else { episodes = copy }
-                }
-                .buttonStyle(.bordered)
+            if let copy, !isMovie {
+                Button("Episodes on Plex") { episodes = copy }
+                    .buttonStyle(.bordered)
             }
             if let watchedLine {
                 Label(watchedLine, systemImage: "checkmark.circle")
@@ -43,7 +75,6 @@ struct MediaTitleStatus: View {
         .task(id: "\(title)|\(tmdbId ?? "")|\(m.libraryLoaded)") { await load() }
         .sheet(item: $showing) { title in NavigationStack { SeerrTitleView(title: title) } }
         .sheet(item: $episodes) { item in NavigationStack { PlexDetailView(item: item) } }
-        .fullScreenCover(item: $playing) { PlexPlayerView(target: $0) }
     }
 
     private func load() async {
