@@ -1317,6 +1317,16 @@ do {
 
 // MARK: - Saved server copies never hold the TMDB key (hardening 2026-11-13)
 
+// A profile's Plex token is never in a saved copy.
+do {
+    let bucket = obj(#"{"categories":{"mediaServers":{"data":{"plexAccount":{"token":"secret","changedAt":5}}}}}"#)
+    var kept: [String: String] = [:]
+    let stored = DsyncPlexSecret.redact(bucket) { kept[$0] = $1 }
+    check(!DsyncJSONEncoder.encode(stored).contains("secret"), "the saved copy holds no token")
+    eq(DsyncJSONEncoder.encode(DsyncPlexSecret.restore(stored) { kept[$0] }), DsyncJSONEncoder.encode(bucket), "the token comes back")
+    check(!DsyncJSONEncoder.encode(DsyncPlexSecret.restore(stored) { _ in nil }).contains("plexAccount"), "no token here: left out")
+}
+
 do {
     let key = "tmdb-test-key-1"
     let dg = DsyncSecretCache.digest(key)
