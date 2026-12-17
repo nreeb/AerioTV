@@ -76,6 +76,22 @@ eq(PlexAccess.route(relay), .relay, "relay route")
 check(PlexAccess.awayFromHomeNote(serverHasPass: true, accountHasPass: false).contains("included"), "note: server pass")
 check(PlexAccess.awayFromHomeNote(serverHasPass: false, accountHasPass: false).contains("needs a Plex Pass"), "note: neither")
 
+// MARK: For You (BadgeKindTest, BrandTest, RecentArrivalsTest)
+
+eq(BadgeKind.of("Request"), .request, "badge: request")
+eq(BadgeKind.of("Partly Available"), .available, "badge: partly available")
+eq(BadgeKind.of("New Season"), .available, "badge: new")
+eq(BadgeKind.of("42%"), .downloading, "badge: percent")
+eq(Brand.named(" netflix ", movies: false)?.id, 213, "network by name")
+check(Brand.named("Netflix", movies: true) == nil, "a network is not a studio")
+func added(_ key: String, _ at: Int64, show: String? = nil, season: Int? = nil, episode: Int? = nil) -> ServerItem {
+    ServerItem(ratingKey: key, type: show == nil ? .movie : .episode, title: key, year: nil, thumb: nil, summary: nil,
+               partKey: nil, season: season, episode: episode, addedAt: at, showKey: show)
+}
+let arrived = RecentArrivals.of([added("m", 90), added("e1", 100, show: "s", season: 2, episode: 1), added("e2", 80, show: "s", season: 2, episode: 2), added("old", -3_000_000)], nowSec: 200, max: 10)
+eq(arrived.map(\.ratingKey), ["s", "m"], "one entry per title, newest first, old left out")
+eq(arrived.map(\.label), ["New Season", "New"], "arrival labels")
+
 // MARK: PlexPlayback (PlexPlaybackTest)
 
 eq(PlexPlayback.fixFor(cannotPlayHere: true, httpStatus: 0, route: .local, alreadyTranscoding: false), .useTranscode, "decoder failure transcodes")

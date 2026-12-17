@@ -95,6 +95,11 @@ struct PlexClient: Sendable {
         await page(link, token, "/library/sections/\(enc(libraryKey))/recentlyAdded?includeGuids=1&X-Plex-Container-Start=0&X-Plex-Container-Size=30")?.items
     }
 
+    /// The episodes added to a show library, newest first.
+    func recentEpisodes(_ link: PlexLink, token: String, libraryKey: String) async -> [ServerItem]? {
+        await page(link, token, "/library/sections/\(enc(libraryKey))/all?type=4&sort=addedAt:desc&X-Plex-Container-Start=0&X-Plex-Container-Size=200")?.items
+    }
+
     /// One movie or episode, with the file to play.
     func item(_ link: PlexLink, token: String, ratingKey: String) async -> ServerItem? {
         await page(link, token, "/library/metadata/\(enc(ratingKey))?includeGuids=1")?.items.first

@@ -43,6 +43,7 @@ struct PlexBrowseView: View {
                     }
                     .padding(.horizontal, msEdge)
                 }
+                RequestSearchRow(kind: kind, query: query)
                 if m.libraryLoaded && library.isEmpty {
                     Text("Nothing from Plex is shown here. Check which libraries are chosen in Settings, Media Server.")
                         .foregroundStyle(.secondary)

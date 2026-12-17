@@ -57,6 +57,11 @@ struct SeerrClient: Sendable {
         return await read("/search?query=\(q)&page=\(page)", session)
     }
 
+    /// The most popular titles from a studio or network.
+    func byBrand(_ brand: Brand, session: String, page: Int = 1) async -> SeerrPage? {
+        await read("/discover/\(brand.isStudio ? "movies/studio" : "tv/network")/\(brand.id)?page=\(page)", session)
+    }
+
     func detail(tmdbId: Int, isMovie: Bool, session: String) async -> SeerrDetail? {
         let path = isMovie ? "/movie/\(tmdbId)" : "/tv/\(tmdbId)"
         guard let r = await send("GET", path, session: session), (200...299).contains(r.status) else { return nil }

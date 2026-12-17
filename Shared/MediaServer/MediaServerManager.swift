@@ -660,6 +660,34 @@ final class MediaServerManager: ObservableObject {
         return page?.items ?? []
     }
 
+    /// Up to five pages from a studio or network.
+    func titles(of brand: Brand) async -> [SeerrTitle] {
+        var all: [SeerrTitle] = []
+        for number in 1...5 {
+            let page: SeerrPage? = await seerr { c, s in await c.byBrand(brand, session: s, page: number) }
+            guard let page else { break }
+            all += page.items.filter { $0.isMovie == brand.isStudio }
+            if number >= page.totalPages { break }
+        }
+        var seen = Set<Int>()
+        return all.filter { seen.insert($0.tmdbId).inserted }
+    }
+
+    /// What the server added in the last month, as the movie or show to open.
+    func newArrivals(movies: Bool) async -> [(item: ServerItem, label: String)] {
+        guard plexConnected, let server = await session(), let libraries = await server.libraries() else { return [] }
+        let wanted = server.libraryKeys.map { Set($0) }
+        var added: [ServerItem] = []
+        for lib in libraries where lib.type == (movies ? .movie : .show) && (wanted == nil || wanted!.contains(lib.key)) {
+            added += (movies ? await server.recentlyAdded(libraryKey: lib.key) : await server.recentEpisodes(libraryKey: lib.key)) ?? []
+        }
+        let now = Int64(Date().timeIntervalSince1970)
+        let library = movies ? plexMovies : plexShows
+        return RecentArrivals.of(added, nowSec: now, max: 20).compactMap { arrival in
+            library.first { $0.ratingKey == arrival.ratingKey }.map { ($0, arrival.label) }
+        }
+    }
+
     func detail(tmdbId: Int, isMovie: Bool) async -> SeerrDetail? {
         await seerr { c, s in await c.detail(tmdbId: tmdbId, isMovie: isMovie, session: s) }
     }

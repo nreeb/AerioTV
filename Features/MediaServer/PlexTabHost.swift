@@ -1,31 +1,64 @@
 import SwiftUI
 
-/// Wraps the Movies or TV Shows tab. With Plex connected it adds a "Plex" page beside the
-/// playlist's own catalog; with no playlist content it shows Plex alone. With Plex not connected
-/// it is the playlist content and nothing else, so the tab is exactly what it was.
+/// Wraps the Movies or TV Shows tab. With Plex or a request server connected it has two views,
+/// For You and Search and Library. With neither it is the playlist content and nothing else, so
+/// the tab is exactly what it was.
 struct PlexTabHost<Playlist: View>: View {
     let kind: PlexKind
     /// Whether the active playlist has anything for this tab.
     let playlistHasContent: Bool
+    /// The switchers hide while a title page covers the tab.
+    var detailPushed: Bool = false
     @ViewBuilder var playlist: () -> Playlist
     @ObservedObject private var m = MediaServerManager.shared
+    @State private var view = MediaSubTab.forYou
     @State private var page = 0
+    @State private var query = ""
 
     var body: some View {
-        if !m.plexConnected {
+        if !m.anyConnected {
             playlist()
-        } else if !playlistHasContent {
-            PlexBrowseView(kind: kind)
         } else {
             VStack(spacing: 0) {
-                Picker("Source", selection: $page) {
-                    Text("Playlist").tag(0)
-                    Text("Plex").tag(1)
+                if !detailPushed {
+                    Picker("View", selection: $view) {
+                        ForEach(MediaSubTab.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    .padding(.horizontal, msEdge)
+                    .padding(.vertical, 6)
                 }
-                .pickerStyle(.segmented)
-                .padding(.horizontal, msEdge)
-                .padding(.vertical, 6)
+                if view == .forYou { MediaForYouView(kind: kind) } else { library }
+            }
+        }
+    }
+
+    @ViewBuilder private var library: some View {
+        if m.plexConnected && playlistHasContent {
+            VStack(spacing: 0) {
+                if !detailPushed {
+                    Picker("Source", selection: $page) {
+                        Text("Playlist").tag(0)
+                        Text("Plex").tag(1)
+                    }
+                    .pickerStyle(.segmented)
+                    .padding(.horizontal, msEdge)
+                    .padding(.vertical, 6)
+                }
                 if page == 0 { playlist() } else { PlexBrowseView(kind: kind) }
+            }
+        } else if m.plexConnected {
+            PlexBrowseView(kind: kind)
+        } else if playlistHasContent {
+            playlist()
+        } else {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    TextField(kind == .movies ? "Search Movies" : "Search TV Shows", text: $query)
+                        .padding(.horizontal, msEdge)
+                    RequestSearchRow(kind: kind, query: query)
+                }
+                .padding(.vertical, 12)
             }
         }
     }
