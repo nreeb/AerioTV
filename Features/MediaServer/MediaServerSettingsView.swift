@@ -139,7 +139,7 @@ struct MediaServerSettingsView: View {
         }
     }
 
-    private func toggle(_ lib: PlexLibrary, on: Bool) {
+    private func toggle(_ lib: ServerLibrary, on: Bool) {
         var keys = Set(m.config.plexLibraries ?? m.availableLibraries.map(\.key))
         if on { keys.insert(lib.key) } else { keys.remove(lib.key) }
         // Everything chosen is stored as "all", so a library added later shows up by itself.

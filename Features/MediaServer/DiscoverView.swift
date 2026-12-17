@@ -9,7 +9,7 @@ struct DiscoverView: View {
     @State private var results: [SeerrTitle] = []
     @State private var searching = false
     @State private var selected: SeerrTitle?
-    @State private var plexSelected: PlexItem?
+    @State private var plexSelected: ServerItem?
 
     private var rows: [DiscoverRow] { segment == 0 ? m.discoverMovies : m.discoverShows }
 
@@ -124,7 +124,7 @@ struct SeerrTitleView: View {
     @State private var playing: PlexPlayTarget?
 
     private var current: SeerrTitle { detail?.title ?? title }
-    private var plexHit: PlexItem? { m.plexItem(tmdbId: title.tmdbId, isMovie: title.isMovie) }
+    private var plexHit: ServerItem? { m.plexItem(tmdbId: title.tmdbId, isMovie: title.isMovie) }
 
     var body: some View {
         ScrollView {

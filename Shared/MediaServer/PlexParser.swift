@@ -36,27 +36,27 @@ enum PlexParser {
     /// Whether the server's owner has a Plex Pass, from the server's root document.
     static func serverHasPass(_ body: String) -> Bool { container(body)?.flag("myPlexSubscription") == true }
 
-    static func libraries(_ body: String) -> [PlexLibrary] {
+    static func libraries(_ body: String) -> [ServerLibrary] {
         (container(body)?.objects("Directory") ?? []).compactMap { d in
-            let type: PlexLibraryType
+            let type: ServerLibraryType
             switch d.str("type") {
             case "movie": type = .movie
             case "show": type = .show
             default: return nil
             }
             guard let key = d.str("key") else { return nil }
-            return PlexLibrary(key: key, title: d.str("title") ?? "Library", type: type)
+            return ServerLibrary(key: key, title: d.str("title") ?? "Library", type: type)
         }
     }
 
-    static func page(_ body: String) -> PlexPage? {
+    static func page(_ body: String) -> ServerPage? {
         guard let c = container(body) else { return nil }
         let items = c.objects("Metadata").compactMap(item)
-        return PlexPage(items: items, totalSize: c.int("totalSize") ?? c.int("size") ?? items.count)
+        return ServerPage(items: items, totalSize: c.int("totalSize") ?? c.int("size") ?? items.count)
     }
 
-    private static func item(_ o: [String: Any]) -> PlexItem? {
-        guard let type = PlexItemType(rawValue: o.str("type") ?? ""),
+    private static func item(_ o: [String: Any]) -> ServerItem? {
+        guard let type = ServerItemType(rawValue: o.str("type") ?? ""),
               let ratingKey = o.str("ratingKey"), let title = o.str("title") else { return nil }
         var part: String?
         outer: for m in o.objects("Media") {
@@ -69,7 +69,7 @@ enum PlexParser {
             if let id = g.str("id"), id.hasPrefix("tmdb://") { tmdb = String(id.dropFirst("tmdb://".count)); break }
         }
         let episode = type == .episode
-        return PlexItem(
+        return ServerItem(
             ratingKey: ratingKey, type: type, title: title, year: o.int("year"), thumb: o.str("thumb"),
             summary: o.str("summary"), partKey: part,
             season: episode ? o.int("parentIndex") : nil, episode: episode ? o.int("index") : nil,

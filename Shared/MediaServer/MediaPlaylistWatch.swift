@@ -57,7 +57,7 @@ final class MediaPlaylistWatch {
         return Int(title[r].dropFirst().dropLast())
     }
 
-    private func link(id: String, title: String, year: Int?, tmdb: String?, in server: [PlexItem]) -> String? {
+    private func link(id: String, title: String, year: Int?, tmdb: String?, in server: [ServerItem]) -> String? {
         let mine = MatchTitle(id: id, tmdbId: (tmdb?.isEmpty ?? true) ? nil : tmdb, cleanTitle: Self.clean(title), year: year)
         let theirs = server.map { MatchTitle(id: $0.ratingKey, tmdbId: $0.tmdbId, cleanTitle: LibraryTitle.clean($0.title), year: $0.year) }
         return TitleMatcher.match(server: theirs, playlist: [mine]).links[id]
@@ -83,7 +83,7 @@ final class MediaPlaylistWatch {
         Task { [weak self] in
             guard let self else { return }
             let theirs = await self.manager.episodes(of: show)
-            var byNumber: [String: [PlexItem]] = [:]
+            var byNumber: [String: [ServerItem]] = [:]
             for e in theirs { byNumber["\(e.season ?? -1)|\(e.episode ?? -1)", default: []].append(e) }
             for ref in refs {
                 guard let match = byNumber["\(ref.season)|\(ref.episode)"], match.count == 1, let m = match.first else { continue }

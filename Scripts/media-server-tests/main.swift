@@ -88,8 +88,8 @@ if case .explain(let text)? = PlexPlayback.fixFor(cannotPlayHere: false, httpSta
     check(text.contains("Check that this account"), "401 at home")
 } else { check(false, "401 should explain even when transcoding") }
 
-func ep(_ s: Int, _ e: Int, offset: Int64 = 0, views: Int = 0, seen: Int64 = 0) -> PlexItem {
-    PlexItem(ratingKey: "e\(s)\(e)", type: .episode, title: "E", year: nil, thumb: nil, summary: nil, partKey: nil,
+func ep(_ s: Int, _ e: Int, offset: Int64 = 0, views: Int = 0, seen: Int64 = 0) -> ServerItem {
+    ServerItem(ratingKey: "e\(s)\(e)", type: .episode, title: "E", year: nil, thumb: nil, summary: nil, partKey: nil,
              season: s, episode: e, viewOffsetMs: offset, viewCount: views, lastViewedAt: seen)
 }
 check(PlexNextEpisode.pick([]) == nil, "no episodes")

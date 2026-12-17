@@ -9,6 +9,7 @@ SRC=../../Shared/MediaServer
 NET=../../Networking/MediaServer
 xcrun swiftc -swift-version 6 -O -o "$OUT/media_server_tests" \
     main.swift \
+    "$SRC/ServerModels.swift" \
     "$SRC/PlexModels.swift" \
     "$SRC/PlexParser.swift" \
     "$SRC/PlexPlaybackRules.swift" \
