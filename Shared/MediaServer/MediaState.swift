@@ -160,13 +160,27 @@ enum PendingReports {
     }
 }
 
+/// The badge for where a title can be played from, the same wording on every screen.
+enum SourceBadge {
+    static let plex = "On Plex"
+    static let partPlex = "Partly on Plex"
+    static let playlist = "In Playlist"
+    static let both = "Plex + Playlist"
+
+    /// Nil when it can be played from neither.
+    static func of(onPlex: Bool, inPlaylist: Bool) -> String? {
+        if onPlex { return inPlaylist ? both : plex }
+        return inPlaylist ? playlist : nil
+    }
+}
+
 /// The note on a Discover poster: whether the title is already on the server or already asked for.
 /// A title that can simply be requested has no note, so the notes that are there stand out.
 enum DiscoverBadge {
     static func of(status: SeerrStatus, download: SeerrDownload?) -> String? {
         switch status {
-        case .available: return "Available"
-        case .partiallyAvailable: return "Partly Available"
+        case .available: return SourceBadge.plex
+        case .partiallyAvailable: return SourceBadge.partPlex
         case .pending: return "Requested"
         case .processing: return download != nil ? "Downloading" : "Requested"
         default: return nil

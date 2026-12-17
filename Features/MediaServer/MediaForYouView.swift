@@ -22,6 +22,16 @@ struct PlaylistLookup {
         PlaylistLookup(store: store, open: { item in close(); open(item) })
     }
 
+    /// The playlist's copy of a media server title, looked for the same way.
+    @MainActor func copy(of item: ServerItem) async -> VODDisplayItem? {
+        let kind: VODItemType = item.type == .show ? .series : .movie
+        if let id = item.tmdbId, !id.isEmpty, let hit = await store.itemsByTMDBID(kind: kind, tmdbIDs: [id])[id] { return hit }
+        let key = VODCatalogStore.normalized(item.title)
+        guard let hit = await store.itemsByNormalizedTitle(kind: kind, titles: [key], requireNoTMDBID: false)[key] else { return nil }
+        if let mine = Int(hit.releaseYear), let theirs = item.year, mine != theirs { return nil }
+        return hit
+    }
+
     /// The playlist's copies, by TMDB id, then by name when the years do not differ.
     @MainActor func copies(of titles: [SeerrTitle], movies: Bool) async -> [Int: VODDisplayItem] {
         guard !titles.isEmpty else { return [:] }
@@ -99,9 +109,9 @@ struct MediaForYouRows: View {
             suggestionRow
             if m.discoverLoading || m.libraryLoading { ProgressView().frame(maxWidth: .infinity) }
         }
-        .task { await load() }
+        .task(id: VODStore.shared.catalogRevision) { await load() }
         .sheet(item: $selected) { title in NavigationStack { SeerrTitleView(title: title, playlist: playlist) } }
-        .sheet(item: $detail) { item in NavigationStack { PlexDetailView(item: item) } }
+        .sheet(item: $detail) { item in NavigationStack { PlexDetailView(item: item, playlist: playlist?.closing { detail = nil }) } }
         .sheet(item: $brand) { brand in NavigationStack { BrandTitlesView(brand: brand, playlist: playlist) } }
         .fullScreenCover(item: $playing) { PlexPlayerView(target: $0) }
     }
@@ -204,8 +214,10 @@ struct SeerrCard: View {
     var body: some View {
         let onServer = m.plexItem(tmdbId: title.tmdbId, isMovie: title.isMovie) != nil
         let available = title.status == .available || title.status == .partiallyAvailable
-        let badge = onServer ? "In Plex"
-            : (inPlaylist && !available ? "In Playlist" : (DiscoverBadge.of(status: title.status, download: title.download) ?? "Request"))
+        // Partly there stays partly there, unless the playlist is another place to look.
+        let partly = title.status == .partiallyAvailable && !inPlaylist
+        let badge = (partly ? SourceBadge.partPlex : SourceBadge.of(onPlex: onServer || available, inPlaylist: inPlaylist))
+            ?? DiscoverBadge.of(status: title.status, download: title.download) ?? "Request"
         Button(action: open) {
             MSPosterCard(imageURL: m.posterURL(tmdbPath: title.posterPath), title: title.title,
                          subtitle: title.year.map(String.init), note: badge)
@@ -271,7 +283,7 @@ struct BrandTitlesView: View {
         .sheet(item: $selected) { title in
             NavigationStack { SeerrTitleView(title: title, playlist: playlist?.closing { dismiss() }) }
         }
-        .sheet(item: $onServer) { item in NavigationStack { PlexDetailView(item: item) } }
+        .sheet(item: $onServer) { item in NavigationStack { PlexDetailView(item: item, playlist: playlist?.closing { dismiss() }) } }
     }
 }
 

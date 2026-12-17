@@ -298,8 +298,11 @@ eq(many.count, 50, "limit")
 
 // MARK: DiscoverBadge (DiscoverBadgeTest)
 
-eq(DiscoverBadge.of(status: .available, download: nil), "Available", "badge available")
-eq(DiscoverBadge.of(status: .partiallyAvailable, download: nil), "Partly Available", "badge partly")
+eq(DiscoverBadge.of(status: .available, download: nil), "On Plex", "badge available")
+eq(SourceBadge.of(onPlex: true, inPlaylist: true), "Plex + Playlist", "badge: both places")
+eq(SourceBadge.of(onPlex: false, inPlaylist: true), "In Playlist", "badge: playlist only")
+eq(BadgeKind.of("Plex + Playlist"), .available, "badge: both is available")
+eq(DiscoverBadge.of(status: .partiallyAvailable, download: nil), "Partly on Plex", "badge partly")
 eq(DiscoverBadge.of(status: .pending, download: nil), "Requested", "badge requested")
 eq(DiscoverBadge.of(status: .processing, download: nil), "Requested", "badge processing, none yet")
 eq(DiscoverBadge.of(status: .processing, download: SeerrDownload(sizeBytes: 10, leftBytes: 5)), "Downloading", "badge downloading")
