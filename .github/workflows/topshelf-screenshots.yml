@@ -55,6 +55,7 @@ jobs:
       - name: Screenshot before and after
         run: |
           mkdir -p shots
+          cp Scripts/ci/TopShelfShotTests.swift AerioTVUITests/AerioTVUITests.swift
           # Signed ad hoc so the app and the Top Shelf extension share the keychain group.
           build() {
             xcodebuild -workspace Aerio.xcworkspace -scheme Aerio_tvOS -configuration Debug \
@@ -75,8 +76,13 @@ jobs:
             sleep 30
             xcrun simctl io "$UDID" screenshot "shots/$LABEL-app.png" || true
             xcrun simctl terminate "$UDID" "$BID" || true
-            sleep 30
-            xcrun simctl io "$UDID" screenshot "shots/$LABEL-home.png" || true
+            TEST_RUNNER_SHOT_DIR="$PWD/shots" TEST_RUNNER_SHOT_LABEL="$LABEL" \
+              xcodebuild -workspace Aerio.xcworkspace -scheme Aerio_tvOS -configuration Debug \
+              -destination "id=$UDID" -derivedDataPath build ARCHS=arm64 \
+              CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= \
+              -skipPackagePluginValidation -skipMacroValidation -parallel-testing-enabled NO \
+              -only-testing:AerioTVUITests/TopShelfShotTests/testTopShelf test > "test-$LABEL.log" 2>&1 \
+              || { grep -E "error:|failed" "test-$LABEL.log" | sort -u | head -30; tail -n 20 "test-$LABEL.log"; }
             echo "================ $LABEL: app ================"
             grep -E "TopShelf" "app-$LABEL.log" | cut -c1-200 | head -20
             echo "================ $LABEL: extension ================"
