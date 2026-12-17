@@ -402,6 +402,8 @@ struct MoviesView: View {
     /// TMDB movie ids tagged for the active collection; nil until fetched
     /// (empty = no key, or TMDB had nothing: title/group matching only).
     @State private var collectionIDs: Set<String>? = nil
+    /// The collection those ids belong to.
+    @State private var collectionIDsFor: SeasonalCollection? = nil
     @State private var recommendedItems: [VODDisplayItem] = []
     @AppStorage("moviesSortOrder") private var movieSortRaw = MoviesSortOrder.titleAZ.rawValue
     @AppStorage("seriesSortOrder") private var seriesSortRaw = MoviesSortOrder.titleAZ.rawValue
@@ -651,7 +653,9 @@ struct MoviesView: View {
             .task(id: activeCollection) {
                 // TMDB's keyword-tagged movies for the collection. Its own
                 // task so the library sweep's republish cannot cancel the walk.
-                collectionIDs = nil
+                // Run again on the way back from a title, where the list on screen has to stay.
+                if collectionIDsFor != activeCollection { collectionIDs = nil }
+                collectionIDsFor = activeCollection
                 guard let c = activeCollection, kind == .movie else { return }
                 guard TMDBPosters.isEnabled, let key = TMDBPosters.apiKey else {
                     collectionIDs = []

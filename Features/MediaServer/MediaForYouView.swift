@@ -136,6 +136,12 @@ struct MediaForYouRows: View {
         .sheet(item: $selected) { title in NavigationStack { SeerrTitleView(title: title, playlist: playlist) } }
         .sheet(item: $detail) { item in NavigationStack { PlexDetailView(item: item, playlist: playlist?.closing { detail = nil }) } }
         .sheet(item: $brand) { brand in NavigationStack { BrandTitlesView(brand: brand, playlist: playlist) } }
+        // Back from a title opened out of a studio or network: show that one again.
+        .onAppear {
+            guard let back = MediaBrandReturn.pending, Brand.of(movies: movies).contains(where: { $0.id == back.id }) else { return }
+            MediaBrandReturn.pending = nil
+            brand = back
+        }
         .fullScreenCover(item: $playing) { PlexPlayerView(target: $0) }
     }
 
@@ -250,6 +256,11 @@ struct SeerrCard: View {
 }
 
 /// The most popular titles from one studio or network, with a sort.
+/// The studio or network to show again once the title opened from it is closed.
+@MainActor enum MediaBrandReturn {
+    static var pending: Brand?
+}
+
 struct BrandTitlesView: View {
     let brand: Brand
     var playlist: PlaylistLookup? = nil
@@ -281,6 +292,8 @@ struct BrandTitlesView: View {
                     ForEach(sorted) { title in
                         SeerrCard(title: title, inPlaylist: copies[title.tmdbId] != nil) {
                             if let copy = copies[title.tmdbId], let playlist {
+                                // The playlist's page opens under this sheet, so it has to close.
+                                MediaBrandReturn.pending = brand
                                 dismiss()
                                 playlist.open(copy)
                             } else if let hit = m.plexItem(tmdbId: title.tmdbId, isMovie: title.isMovie) {
