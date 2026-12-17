@@ -563,6 +563,11 @@ struct AerioApp: App {
             // window above every alert and sheet (LaunchLockWindow).
             ProfileManager.shared.armLaunchGate()
             LaunchLockWindow.shared.install()
+            #if DEBUG
+            // CI guide screenshots: seeds a test playlist when launched with
+            // `-uiTestM3U <url>`. Compiled out of Release builds.
+            UITestFixture.seedIfRequested(container: self.sharedModelContainer)
+            #endif
         } catch {
             fatalError("Could not initialize ModelContainer: \(error)")
         }
@@ -2529,3 +2534,58 @@ enum RewindExitSweep {
         RewindDiskGovernor.shared.purgeAllForExit(reason: reason)
     }
 }
+
+#if DEBUG
+/// CI guide-screenshot support. DEBUG builds only (never in a Release build).
+/// Launch with `-uiTestM3U <m3u url>` and optionally `-uiTestEPG <xmltv url>` and
+/// the app starts with that one M3U playlist already added, so a simulator run can
+/// show the guide without driving the onboarding screens.
+enum UITestFixture {
+    private static func argument(_ name: String) -> String? {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: name), i + 1 < args.count else { return nil }
+        return args[i + 1]
+    }
+
+    /// `-uiTestXtream <base url>`: an Xtream Codes server (the CI fake from
+    /// Scripts/ci/vod-fixture-server.py) plus watch history and a watchlist
+    /// by the fixture's stable ids, so the Movies / TV Shows tabs have
+    /// Recommended for You and Collections to show.
+    private static func seedXtream(_ base: String, container: ModelContainer) {
+        let context = ModelContext(container)
+        let existing = (try? context.fetch(FetchDescriptor<ServerConnection>())) ?? []
+        if existing.contains(where: { $0.baseURL == base }) { return }
+        for s in existing { s.isActive = false }
+        let server = ServerConnection(name: "Test VOD", type: .xtreamCodes, baseURL: base,
+                                      username: "test", password: "test", isActive: true)
+        server.isVerified = true
+        server.lastConnected = Date()
+        context.insert(server)
+        let sid = server.id.uuidString
+        for (n, id) in ["1", "2", "3"].enumerated() {
+            context.insert(WatchProgress(vodID: id, title: "Watched \(id)", positionMs: 7_000_000, durationMs: 7_200_000,
+                                         vodType: "movie", updatedAt: Date().addingTimeInterval(Double(-n) * 3600),
+                                         isFinished: true, serverID: sid))
+        }
+        for id in ["13", "14"] {
+            context.insert(WatchlistEntry(vodID: id, title: "Listed \(id)", vodType: "movie", serverID: sid))
+        }
+        try? context.save()
+    }
+
+    static func seedIfRequested(container: ModelContainer) {
+        if let xtream = argument("-uiTestXtream") { seedXtream(xtream, container: container); return }
+        guard let m3u = argument("-uiTestM3U") else { return }
+        let context = ModelContext(container)
+        let existing = (try? context.fetch(FetchDescriptor<ServerConnection>())) ?? []
+        if existing.contains(where: { $0.baseURL == m3u }) { return }
+        for s in existing { s.isActive = false }
+        let server = ServerConnection(name: "Test Guide", type: .m3uPlaylist, baseURL: m3u,
+                                      epgURL: argument("-uiTestEPG") ?? "", isActive: true)
+        server.isVerified = true
+        server.lastConnected = Date()
+        context.insert(server)
+        try? context.save()
+    }
+}
+#endif

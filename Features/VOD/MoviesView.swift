@@ -641,6 +641,15 @@ struct MoviesView: View {
             // iPhone Duo vertical bar: the bar stays on to carry the actions.
             .aerioPhoneNavigationBarHidden()
             #endif
+            .task {
+                #if DEBUG
+                // CI screenshots: `-uiTestCollection christmas` opens that collection.
+                if kind == .movie, activeCollection == nil,
+                   let raw = UserDefaults.standard.string(forKey: "uiTestCollection") {
+                    activeCollection = SeasonalCollection(rawValue: raw)
+                }
+                #endif
+            }
             .task(id: activeCollection) {
                 // TMDB's keyword-tagged movies for the collection. Its own
                 // task so the library sweep's republish cannot cancel the walk.
