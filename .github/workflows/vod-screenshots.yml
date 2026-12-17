@@ -8,7 +8,7 @@ name: VOD screenshots
 
 on:
   push:
-    branches: ['ci/screenshots-**']
+    branches: ['ci/screenshots-hold-**']
   workflow_dispatch:
 
 permissions:
