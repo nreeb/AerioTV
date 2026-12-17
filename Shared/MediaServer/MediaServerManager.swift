@@ -161,7 +161,7 @@ final class MediaServerManager: ObservableObject {
         readyBoard = defaults.data(forKey: scoped(Self.boardKey))
             .flatMap { try? JSONDecoder().decode(ReadyBoard.self, from: $0) } ?? ReadyBoard()
         dismissedKeys = Set(readyBoard.dismissed)
-        seerrSession = KeychainHelper.load(key: scoped(MediaServerSecretKey.seerrSession))
+        seerrSession = testToken.map { _ in "connect.sid=test" } ?? KeychainHelper.load(key: scoped(MediaServerSecretKey.seerrSession))
         seerrSignedIn = seerrSession != nil
     }
 
@@ -190,8 +190,9 @@ final class MediaServerManager: ObservableObject {
     var route: ServerRoute? { link.map { PlexAccess.route($0.connection) } }
     var plexSignedIn: Bool { plexAccountToken != nil }
 
-    private var plexAccountToken: String? { KeychainHelper.load(key: scoped(MediaServerSecretKey.plexAccount)) }
-    var plexServerToken: String? { KeychainHelper.load(key: scoped(MediaServerSecretKey.plexServer)) }
+    private var plexAccountToken: String? { testToken ?? KeychainHelper.load(key: scoped(MediaServerSecretKey.plexAccount)) }
+    private var testToken: String? { UserDefaults.standard.string(forKey: "uiTestMedia") == nil ? nil : "test" }
+    var plexServerToken: String? { testToken ?? KeychainHelper.load(key: scoped(MediaServerSecretKey.plexServer)) }
 
     var clientId: String {
         if let id = defaults.string(forKey: Self.clientKey) { return id }

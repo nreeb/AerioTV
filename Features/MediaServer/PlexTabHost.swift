@@ -11,7 +11,7 @@ struct PlexTabHost<Playlist: View>: View {
     var detailPushed: Bool = false
     @ViewBuilder var playlist: () -> Playlist
     @ObservedObject private var m = MediaServerManager.shared
-    @State private var view = MediaSubTab.forYou
+    @State private var view = UserDefaults.standard.string(forKey: "uiTestSubTab") == "library" ? MediaSubTab.library : .forYou
     @State private var page = 0
     @State private var query = ""
 
