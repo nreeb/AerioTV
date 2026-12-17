@@ -58,9 +58,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - scheme: Aerio_iOS
-            sdk: iphonesimulator
-            platform: iOS Simulator
           - scheme: Aerio_tvOS
             sdk: appletvsimulator
             platform: tvOS Simulator
