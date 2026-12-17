@@ -529,7 +529,9 @@ struct MoviesView: View {
 
     /// For You's badges, on the grid while it shows search results or a filter.
     private func searchBadge(_ item: VODDisplayItem) -> String? {
-        isSearching || collectionActive ? MediaServerManager.shared.libraryBadge(item) : nil
+        // A download shows on any page of the grid.
+        MediaServerManager.shared.downloadTag(item)
+            ?? (isSearching || collectionActive ? MediaServerManager.shared.libraryBadge(item) : nil)
     }
 
     /// Search hits before the provider filter (drives the provider pills).

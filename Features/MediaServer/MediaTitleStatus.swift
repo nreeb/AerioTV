@@ -62,6 +62,12 @@ struct MediaTitleStatus: View {
                 Button("Episodes on Plex") { episodes = copy }
                     .buttonStyle(.bordered)
             }
+            // A line rather than a button: there is nothing to press while it comes down.
+            if copy == nil, let tag = m.downloadTag(isMovie: isMovie, title: title, year: year, tmdbId: tmdbId.flatMap(Int.init)) {
+                Text(tag.replacingOccurrences(of: "Downloading", with: "Downloading to Plex"))
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
             if let watchedLine {
                 Label(watchedLine, systemImage: "checkmark.circle")
                     .font(.callout)
@@ -102,6 +108,24 @@ extension MediaServerManager {
         guard named.count == 1, let hit = named.first else { return nil }
         if let tmdbId, !tmdbId.isEmpty, let theirs = hit.tmdbId, theirs != tmdbId { return nil }
         return hit
+    }
+
+    /// "Downloading 31%" while a title this person asked for is on its way. Matched by TMDB id when the
+    /// card has one, else by name and year.
+    func downloadTag(isMovie: Bool, title: String, year: Int?, tmdbId: Int? = nil) -> String? {
+        let name = LibraryTitle.clean(title)
+        let match = openRequests.first { request in
+            guard request.state == .downloading, request.title.isMovie == isMovie else { return false }
+            if let tmdbId { return request.title.tmdbId == tmdbId }
+            return year != nil && request.title.year == year && LibraryTitle.clean(request.title.title) == name
+        }
+        guard let match else { return nil }
+        return match.percent.map { "Downloading \($0)%" } ?? "Downloading"
+    }
+
+    func downloadTag(_ item: VODDisplayItem) -> String? {
+        downloadTag(isMovie: item.type == .movie, title: VODDisplayItem.strippingTrailingYears(item.name),
+                    year: Int(item.releaseYear))
     }
 
     /// The For You badge for a playlist card in search results and filters. Nil with no server set up.
