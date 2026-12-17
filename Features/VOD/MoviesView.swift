@@ -1428,6 +1428,7 @@ struct MoviesView: View {
     private var showsDecks: Bool { mediaSubTab != .library }
     private var showsServerRows: Bool { mediaSubTab == .forYou && !collectionActive && !isSearching }
     private var mediaKind: PlexKind { kind == .series ? .shows : .movies }
+    private var playlistLookup: PlaylistLookup { PlaylistLookup(store: vodStore, open: { navPath.append($0) }) }
 
     /// The library grid: visible movies, genre-filtered, sorted (cached).
     private var libraryMovies: VODWindowList {
@@ -1663,10 +1664,10 @@ struct MoviesView: View {
             })
         }
         if showsServerRows {
-            rows.append(PhoneRow(id: "mediaserver") { AnyView(MediaForYouRows(kind: mediaKind)) })
+            rows.append(PhoneRow(id: "mediaserver") { AnyView(MediaForYouRows(kind: mediaKind, playlist: playlistLookup)) })
         }
         if collectionActive, let c = activeCollection, MediaServerManager.shared.seerrConnected {
-            rows.append(PhoneRow(id: "requestcollection") { AnyView(CollectionRequestRow(collection: c)) })
+            rows.append(PhoneRow(id: "requestcollection") { AnyView(CollectionRequestRow(collection: c, playlist: playlistLookup)) })
         }
         return rows
     }
@@ -1765,7 +1766,7 @@ struct MoviesView: View {
         var rows: [PhoneRow] = []
         if MediaServerManager.shared.seerrConnected && !searchText.isEmpty {
             rows.append(PhoneRow(id: "requestable") {
-                AnyView(RequestSearchRow(kind: kind == .series ? .shows : .movies, query: searchText))
+                AnyView(RequestSearchRow(kind: mediaKind, query: searchText, playlist: playlistLookup))
             })
         }
         if let who = personMatchName {
@@ -2023,11 +2024,11 @@ struct MoviesView: View {
                             // feeds the hero's fallback page.
 
                             if showsServerRows {
-                                MediaForYouRows(kind: mediaKind)
+                                MediaForYouRows(kind: mediaKind, playlist: playlistLookup)
                                     .padding(.leading, contentLeadingInset)
                             }
                             if collectionActive, let c = activeCollection, MediaServerManager.shared.seerrConnected {
-                                CollectionRequestRow(collection: c)
+                                CollectionRequestRow(collection: c, playlist: playlistLookup)
                                     .padding(.leading, contentLeadingInset)
                             }
                             if showsLibrary {
@@ -2061,7 +2062,7 @@ struct MoviesView: View {
                                 providerPills
                                     .padding(.leading, contentLeadingInset)
                                 if MediaServerManager.shared.seerrConnected {
-                                    RequestSearchRow(kind: kind == .series ? .shows : .movies, query: searchText)
+                                    RequestSearchRow(kind: mediaKind, query: searchText, playlist: playlistLookup)
                                         .padding(.leading, contentLeadingInset)
                                 }
                                 if isSearchingLibrary {

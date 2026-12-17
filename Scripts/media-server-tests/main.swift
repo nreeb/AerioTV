@@ -82,6 +82,7 @@ eq(BadgeKind.of("Request"), .request, "badge: request")
 eq(BadgeKind.of("Partly Available"), .available, "badge: partly available")
 eq(BadgeKind.of("New Season"), .available, "badge: new")
 eq(BadgeKind.of("42%"), .downloading, "badge: percent")
+eq(BadgeKind.of("In Playlist"), .playlist, "badge: in playlist")
 eq(Brand.named(" netflix ", movies: false)?.id, 213, "network by name")
 check(Brand.named("Netflix", movies: true) == nil, "a network is not a studio")
 func added(_ key: String, _ at: Int64, show: String? = nil, season: Int? = nil, episode: Int? = nil) -> ServerItem {

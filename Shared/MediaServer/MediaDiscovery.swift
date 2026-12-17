@@ -5,11 +5,12 @@ import Foundation
 
 /// Which color a status badge on a poster takes, from the words on it.
 enum BadgeKind: Sendable, Equatable {
-    case request, requested, downloading, available, other
+    case request, requested, downloading, available, playlist, other
 
     static func of(_ note: String) -> BadgeKind {
         if note == "Request" { return .request }
         if note == "Requested" { return .requested }
+        if note == "In Playlist" { return .playlist }
         if note.hasPrefix("Downloading") || note.hasSuffix("%") { return .downloading }
         if note.hasSuffix("Available") || note == "Ready" || note.hasPrefix("New") { return .available }
         return .other
