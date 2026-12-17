@@ -61,6 +61,9 @@ jobs:
           - scheme: Aerio_iOS
             sdk: iphonesimulator
             platform: iOS Simulator
+          - scheme: Aerio_tvOS
+            sdk: appletvsimulator
+            platform: tvOS Simulator
     steps:
       - *checkout
       - *xcode
