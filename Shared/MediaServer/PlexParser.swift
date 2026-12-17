@@ -49,6 +49,17 @@ enum PlexParser {
         }
     }
 
+    static func intro(_ body: String) -> IntroMarker? {
+        for item in container(body)?.objects("Metadata") ?? [] {
+            for marker in item.objects("Marker") where marker.str("type") == "intro" {
+                if let start = marker.int64("startTimeOffset"), let end = marker.int64("endTimeOffset"), end > start {
+                    return IntroMarker(startMs: start, endMs: end)
+                }
+            }
+        }
+        return nil
+    }
+
     static func page(_ body: String) -> ServerPage? {
         guard let c = container(body) else { return nil }
         let items = c.objects("Metadata").compactMap(item)

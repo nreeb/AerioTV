@@ -92,6 +92,27 @@ let arrived = RecentArrivals.of([added("m", 90), added("e1", 100, show: "s", sea
 eq(arrived.map(\.ratingKey), ["s", "m"], "one entry per title, newest first, old left out")
 eq(arrived.map(\.label), ["New Season", "New"], "arrival labels")
 
+// MARK: Quality steps (QualityStepsTest)
+
+func stallAt(_ watch: inout StallWatch, _ second: Int64) -> Bool {
+    _ = watch.tick(nowMs: second * 1000 - 1000, buffering: false, wantsToPlay: true)
+    let dropped = watch.tick(nowMs: second * 1000, buffering: true, wantsToPlay: true)
+    _ = watch.tick(nowMs: second * 1000 + 2000, buffering: false, wantsToPlay: true)
+    return dropped
+}
+var watch = StallWatch()
+check(!stallAt(&watch, 20), "first stall")
+check(!stallAt(&watch, 40), "second stall")
+check(stallAt(&watch, 60), "the third stall in two minutes drops a step")
+var long = StallWatch()
+_ = long.tick(nowMs: 0, buffering: false, wantsToPlay: true)
+check(!long.tick(nowMs: 30_000, buffering: true, wantsToPlay: false), "paused is not a stall")
+long.reset(nowMs: 40_000)
+check(!long.tick(nowMs: 41_000, buffering: true, wantsToPlay: true), "settling after a seek")
+check(long.tick(nowMs: 60_000, buffering: true, wantsToPlay: true), "one long stall drops a step")
+eq(Quality.below(.original)?.maxKbps, 8_000, "first step down")
+check(Quality.below(Quality.all.last!) == nil, "no step below the lowest")
+
 // MARK: PlexPlayback (PlexPlaybackTest)
 
 eq(PlexPlayback.fixFor(cannotPlayHere: true, httpStatus: 0, route: .local, alreadyTranscoding: false), .useTranscode, "decoder failure transcodes")
