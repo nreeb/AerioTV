@@ -4369,6 +4369,12 @@ do {
     expectEq(P.releaseOnTick(ahead: 3, target: 7.223, ratio: 0.6, held: 3, timeout: 25), .feedStarved, "gate: starved hold released at 3 s")
     expectEq(P.releaseOnTick(ahead: 3, target: 7.223, ratio: nil, held: 10, timeout: 25), nil, "gate: unmeasured rate keeps holding")
     expectEq(P.releaseOnTick(ahead: 3, target: 7.223, ratio: 1.0, held: 25, timeout: 25), .timeout, "gate: hard timeout")
+    // A feed that stopped outright keeps its last closure-to-closure rate.
+    expectEq(P.liveRatio(1.02, silence: 88), 0, "gate: a silent feed is not healthy")
+    expectEq(P.liveRatio(1.02, silence: 10), 1.02, "gate: a burst gap keeps the rate")
+    expectEq(P.liveRatio(1.02, silence: 15), 1.02, "gate: the limit itself keeps the rate")
+    expectEq(P.liveRatio(nil, silence: nil), nil, "gate: unmeasured stays unmeasured")
+    expectEq(P.shouldArm(ahead: 1, target: 7, ratio: P.liveRatio(1.02, silence: 20), repeat: true), .skipSlowFeed(ratio: 0), "gate: no hold on a silent feed")
     expect(P.wantsToPlay(playerRunning: false, gateHolding: true, audioOnlyHolding: false), "gate: wants to play during gate hold")
     expect(P.wantsToPlay(playerRunning: false, gateHolding: false, audioOnlyHolding: true), "gate: wants to play during audio-only hold")
     expect(!P.wantsToPlay(playerRunning: false, gateHolding: false, audioOnlyHolding: false), "gate: paused with no hold")

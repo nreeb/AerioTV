@@ -18,6 +18,20 @@ enum ResumeGatePolicy {
     /// How long a running hold may sit on a starved feed before letting go.
     static let starvedReleaseAfter: TimeInterval = 3
 
+    /// Seconds without a closed segment after which the feed is gone, not
+    /// bursting. Above the 3 to 10 s gaps a bursty feed shows.
+    static let silenceMax: TimeInterval = 15
+
+    /// The rate the gate should act on. FeedRateWindow measures closure to
+    /// closure, so a feed that stops outright keeps its last healthy rate
+    /// forever; the silence running now is the only thing that shows it
+    /// (Android, 2026-12-15: a dead feed read 1.02 and the hold kept
+    /// re-arming on a frozen picture).
+    static func liveRatio(_ ratio: Double?, silence: TimeInterval?) -> Double? {
+        if let silence, silence > silenceMax { return 0 }
+        return ratio
+    }
+
     /// Switch window settle: it closes this long after the new source's
     /// first rendered frame. Android has no first-frame close (its window
     /// is a fixed 30 s re-armed by each switch); this matches its 5 s

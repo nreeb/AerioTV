@@ -535,6 +535,13 @@ final class FeedRateWindow: @unchecked Sendable {
         return media / span
     }
 
+    /// Wall seconds since the last closure; nil before the first one and
+    /// after a reset.
+    func secondsSinceLastClosure(_ now: Date = Date()) -> TimeInterval? {
+        lock.lock(); defer { lock.unlock() }
+        return lastWall.map { now.timeIntervalSince($0) }
+    }
+
     /// Worst "extra" wall time beyond the media length in the window.
     func worstGap() -> Double {
         lock.lock(); defer { lock.unlock() }
