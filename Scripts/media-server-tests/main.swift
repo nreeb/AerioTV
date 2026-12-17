@@ -372,8 +372,10 @@ let m1 = TitleMatcher.match(
     server: [mt("p1", "100", "dune", 2021), mt("p2", "100", "dune", 2021), mt("p3", nil, "heat", 1995), mt("p4", "300", "solo", 2018)],
     playlist: [mt("a", "100", "dune", 2021), mt("b", nil, "heat", 1995), mt("c", nil, "heat", 1995), mt("d", nil, "none", 2000)])
 eq(m1.links["a"], "p1", "tmdb match, same film in two libraries is one")
-check(m1.links["b"] == nil && m1.links["c"] == nil, "two playlist rows for one title stay apart")
-eq(m1.serverOnly, ["p3", "p4"], "server-only titles")
+check(m1.links["b"] == "p3" && m1.links["c"] == "p3", "every playlist copy of a name is linked")
+eq(m1.serverOnly, ["p4"], "server-only titles")
+check(TitleMatcher.match(server: [mt("p1", "10", "dune", 2021)], playlist: [mt("a", nil, "dune", 2021), mt("b", "11", "dune", 2021)]).links.isEmpty, "a name shared by another film is not linked")
+eq(TitleMatcher.match(server: [mt("p1", nil, "dune", 2021)], playlist: [mt("a", "10", "dune", 2021)]).links["a"], "p1", "a server item with no id takes a row that has one")
 let m2 = TitleMatcher.match(server: [mt("p3", nil, "heat", 1995)], playlist: [mt("b", nil, "heat", 1995)])
 eq(m2.links["b"], "p3", "title and year when unique")
 let m3 = TitleMatcher.match(server: [mt("p3", nil, "heat", 1995), mt("p5", nil, "heat", 1995)], playlist: [mt("b", nil, "heat", 1995)])

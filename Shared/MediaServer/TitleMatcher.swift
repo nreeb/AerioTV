@@ -30,15 +30,21 @@ enum TitleMatcher {
             guard let id = row.tmdbId, let hit = byTmdb[id] else { continue }
             links[row.id] = hit.id
         }
-        // Title and year only for playlist rows without an id, and only one row to one item.
+        // Title and year, and only one server item. Every playlist copy of that name is linked to it,
+        // unless the rows' ids show the name covers more than one film. A row with its own id is held
+        // to a server item that carries none: a different id is a different film.
         struct Name: Hashable { let title: String; let year: Int }
         var serverByName: [Name: [MatchTitle]] = [:]
         for t in unique { if let y = t.year, !t.cleanTitle.isEmpty { serverByName[Name(title: t.cleanTitle, year: y), default: []].append(t) } }
         var rowsByName: [Name: [MatchTitle]] = [:]
-        for r in playlist where r.tmdbId == nil { if let y = r.year { rowsByName[Name(title: r.cleanTitle, year: y), default: []].append(r) } }
+        for r in playlist { if let y = r.year { rowsByName[Name(title: r.cleanTitle, year: y), default: []].append(r) } }
         for (name, rows) in rowsByName {
-            guard let item = serverByName[name], item.count == 1, rows.count == 1 else { continue }
-            links[rows[0].id] = item[0].id
+            guard let candidates = serverByName[name], candidates.count == 1 else { continue }
+            let item = candidates[0]
+            let rowIds = Set(rows.compactMap(\.tmdbId))
+            let oneFilm = item.tmdbId.map { id in rowIds.allSatisfy { $0 == id } } ?? (rowIds.count <= 1)
+            guard oneFilm else { continue }
+            for row in rows where links[row.id] == nil { links[row.id] = item.id }
         }
         let linked = Set(links.values)
         return MatchResult(links: links, serverOnly: unique.map(\.id).filter { !linked.contains($0) })

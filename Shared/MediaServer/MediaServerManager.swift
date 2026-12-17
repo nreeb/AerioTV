@@ -376,8 +376,17 @@ final class MediaServerManager: ObservableObject {
         await reloadLibrary()
     }
 
+    private var libraryReadAt = Date.distantPast
+
+    /// Read the libraries again when the last answer is a minute old.
+    func reloadLibraryIfStale() async {
+        guard Date().timeIntervalSince(libraryReadAt) >= 60 else { return }
+        await reloadLibrary()
+    }
+
     func reloadLibrary() async {
         guard plexConnected, !libraryLoading else { return }
+        libraryReadAt = Date()
         libraryLoading = true
         defer { libraryLoading = false }
         guard let server = await session() else { return }
@@ -386,10 +395,11 @@ final class MediaServerManager: ObservableObject {
         let wanted: Set<String>? = config.plexLibraries.map { Set($0) }
         var movies: [ServerItem] = []
         var shows: [ServerItem] = []
+        var complete = true
         for lib in libs where wanted == nil || wanted!.contains(lib.key) {
             var start = 0
             while true {
-                guard let page = await server.libraryPage(lib.key, start: start, size: 200) else { break }
+                guard let page = await server.libraryPage(lib.key, start: start, size: 200) else { complete = false; break }
                 if lib.type == .movie {
                     movies += page.items.filter { $0.type == .movie }
                 } else {
@@ -399,6 +409,8 @@ final class MediaServerManager: ObservableObject {
                 if start >= page.totalSize || page.items.isEmpty { break }
             }
         }
+        // A read that broke off must not replace a whole one.
+        if libraryLoaded && !complete { return }
         plexMovies = movies
         plexShows = shows
         libraryLoaded = true

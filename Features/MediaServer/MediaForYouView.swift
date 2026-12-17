@@ -26,10 +26,21 @@ struct PlaylistLookup {
     @MainActor func copy(of item: ServerItem) async -> VODDisplayItem? {
         let kind: VODItemType = item.type == .show ? .series : .movie
         if let id = item.tmdbId, !id.isEmpty, let hit = await store.itemsByTMDBID(kind: kind, tmdbIDs: [id])[id] { return hit }
-        let key = VODCatalogStore.normalized(item.title)
-        guard let hit = await store.itemsByNormalizedTitle(kind: kind, titles: [key], requireNoTMDBID: false)[key] else { return nil }
-        if let mine = Int(hit.releaseYear), let theirs = item.year, mine != theirs { return nil }
-        return hit
+        let name = VODCatalogStore.normalized(item.title)
+        let rows = await store.allByNormalizedTitle(kind: kind, titles: [name])[name] ?? []
+        return Self.byName(tmdbId: item.tmdbId, name: name, year: item.year, rows: rows)
+    }
+
+    /// The name and year lookup, by the same rules as the match.
+    private static func byName(tmdbId: String?, name: String, year: Int?, rows: [VODDisplayItem]) -> VODDisplayItem? {
+        let theirs = rows.map { row -> MatchTitle in
+            let id = row.type == .movie ? row.movie?.tmdbID : row.series?.tmdbID
+            return MatchTitle(id: row.id, tmdbId: (id?.isEmpty ?? true) ? nil : id, cleanTitle: name,
+                              year: Int(row.releaseYear))
+        }
+        let wanted = MatchTitle(id: "", tmdbId: (tmdbId?.isEmpty ?? true) ? nil : tmdbId, cleanTitle: name, year: year)
+        let links = TitleMatcher.match(server: [wanted], playlist: theirs).links
+        return rows.first { links[$0.id] != nil }
     }
 
     /// The playlist's copies, by TMDB id, then by name when the years do not differ.
@@ -37,15 +48,16 @@ struct PlaylistLookup {
         guard !titles.isEmpty else { return [:] }
         let kind: VODItemType = movies ? .movie : .series
         let byID = await store.itemsByTMDBID(kind: kind, tmdbIDs: titles.map { String($0.tmdbId) })
-        let byName = await store.itemsByNormalizedTitle(
-            kind: kind, titles: titles.map { VODCatalogStore.normalized($0.title) }, requireNoTMDBID: false)
+        let byName = await store.allByNormalizedTitle(
+            kind: kind, titles: titles.map { VODCatalogStore.normalized($0.title) })
         var out: [Int: VODDisplayItem] = [:]
         for title in titles {
             if let hit = byID[String(title.tmdbId)] {
                 out[title.tmdbId] = hit
-            } else if let hit = byName[VODCatalogStore.normalized(title.title)] {
-                if let mine = Int(hit.releaseYear), let theirs = title.year, mine != theirs { continue }
-                out[title.tmdbId] = hit
+            } else {
+                let name = VODCatalogStore.normalized(title.title)
+                out[title.tmdbId] = Self.byName(tmdbId: String(title.tmdbId), name: name, year: title.year,
+                                                rows: byName[name] ?? [])
             }
         }
         return out
@@ -107,7 +119,7 @@ struct MediaForYouRows: View {
             ForEach(requests.filter { $0.state != .ready }, id: \.title.key) { r in requestCard(r) }
         }
             suggestionRow
-            if m.discoverLoading || m.libraryLoading { ProgressView().frame(maxWidth: .infinity) }
+            if m.discoverLoading || (m.libraryLoading && !m.libraryLoaded) { ProgressView().frame(maxWidth: .infinity) }
         }
         .task(id: VODStore.shared.catalogRevision) { await load() }
         .sheet(item: $selected) { title in NavigationStack { SeerrTitleView(title: title, playlist: playlist) } }

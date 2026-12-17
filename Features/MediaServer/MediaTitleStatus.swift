@@ -65,7 +65,12 @@ extension MediaServerManager {
         if let tmdbId, !tmdbId.isEmpty, let hit = library.first(where: { $0.tmdbId == tmdbId }) { return hit }
         let clean = LibraryTitle.clean(title)
         // A name alone must also agree on the year.
-        return library.first { year != nil && $0.year == year && LibraryTitle.clean($0.title) == clean }
+        guard year != nil else { return nil }
+        let named = library.filter { $0.year == year && LibraryTitle.clean($0.title) == clean }
+        // One film under that name, and not one that says it is another.
+        guard named.count == 1, let hit = named.first else { return nil }
+        if let tmdbId, !tmdbId.isEmpty, let theirs = hit.tmdbId, theirs != tmdbId { return nil }
+        return hit
     }
 
     /// The For You badge for a playlist card in search results and filters. Nil with no server set up.

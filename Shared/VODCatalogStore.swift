@@ -870,6 +870,26 @@ final class VODCatalogStore: @unchecked Sendable {
         }
     }
 
+    /// Every title under each name, so a caller can tell when one name covers two films.
+    func allByNormalizedTitle(playlistKey: String, kind: VODItemType,
+                              titles: [String]) async -> [String: [VODDisplayItem]] {
+        guard !titles.isEmpty else { return [:] }
+        return await offMain { [weak self] in
+            guard let self, self.ensureOpen() != nil else { return [:] }
+            var out: [String: [VODDisplayItem]] = [:]
+            for chunk in stride(from: 0, to: titles.count, by: Self.maxBind) {
+                let slice = Array(titles[chunk..<min(chunk + Self.maxBind, titles.count)])
+                let sql = "SELECT normTitle, payload FROM vod_title WHERE playlistKey = ? AND kind = ?"
+                    + " AND normTitle IN (\(Self.placeholders(slice.count)))"
+                self.query(sql, [.text(playlistKey), .text(self.kindCode(kind))] + slice.map { Bound.text($0) }) { stmt in
+                    guard let key = self.text(stmt, 0), let item = self.decodeRow(stmt, 1) else { return }
+                    out[key, default: []].append(item)
+                }
+            }
+            return out
+        }
+    }
+
     /// Titles by the DVR art matcher's cleaned title.
     func itemsByCleanTitle(playlistKey: String, kind: VODItemType, cleanTitle: String, limit: Int = 5) async -> [VODDisplayItem] {
         await offMain { [weak self] in
