@@ -13,13 +13,7 @@ struct MediaTitleStatus: View {
     @State private var playing: PlexPlayTarget?
     @State private var episodes: ServerItem?
 
-    private var copy: ServerItem? {
-        let library = isMovie ? m.plexMovies : m.plexShows
-        if let tmdbId, !tmdbId.isEmpty, let hit = library.first(where: { $0.tmdbId == tmdbId }) { return hit }
-        let clean = LibraryTitle.clean(title)
-        // A name alone must also agree on the year.
-        return library.first { LibraryTitle.clean($0.title) == clean && year != nil && $0.year == year }
-    }
+    private var copy: ServerItem? { m.plexCopy(isMovie: isMovie, title: title, year: year, tmdbId: tmdbId) }
 
     private var watchedLine: String? {
         guard let copy, isMovie else { return nil }
@@ -60,5 +54,25 @@ struct MediaTitleStatus: View {
         guard let id, let detail = await m.detail(tmdbId: id, isMovie: isMovie) else { return }
         let status = detail.title.status
         if status == .unknown || status == .deleted { requestable = detail.title }
+    }
+}
+
+extension MediaServerManager {
+    /// The media server's copy of a playlist title, by TMDB id, else by name and year.
+    func plexCopy(isMovie: Bool, title: String, year: Int?, tmdbId: String?) -> ServerItem? {
+        let library = isMovie ? plexMovies : plexShows
+        if let tmdbId, !tmdbId.isEmpty, let hit = library.first(where: { $0.tmdbId == tmdbId }) { return hit }
+        let clean = LibraryTitle.clean(title)
+        // A name alone must also agree on the year.
+        return library.first { year != nil && $0.year == year && LibraryTitle.clean($0.title) == clean }
+    }
+
+    /// The For You badge for a playlist card in search results and filters. Nil with no server set up.
+    func libraryBadge(_ item: VODDisplayItem) -> String? {
+        guard seerrConnected || !plexMovies.isEmpty || !plexShows.isEmpty else { return nil }
+        let isMovie = item.type == .movie
+        let copy = plexCopy(isMovie: isMovie, title: VODDisplayItem.strippingTrailingYears(item.name),
+                            year: Int(item.releaseYear), tmdbId: isMovie ? item.movie?.tmdbID : item.series?.tmdbID)
+        return copy == nil ? "In Playlist" : "In Plex"
     }
 }

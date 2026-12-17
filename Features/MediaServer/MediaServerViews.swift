@@ -87,6 +87,23 @@ private func msBadgeColors(_ kind: BadgeKind) -> (fill: Color, ink: Color) {
     }
 }
 
+/// The colored pill over a poster's corner.
+struct MSBadge: View {
+    let note: String
+
+    var body: some View {
+        let colors = msBadgeColors(BadgeKind.of(note))
+        Text(note)
+            .font(.caption2.weight(.bold))
+            .lineLimit(1)
+            .foregroundStyle(colors.ink)
+            .padding(.horizontal, 7).padding(.vertical, 3)
+            .background(colors.fill, in: Capsule())
+            .shadow(radius: 3)
+            .padding(6)
+    }
+}
+
 /// A poster with a title under it, an optional note over the corner and an optional progress bar.
 struct MSPosterCard: View {
     let imageURL: URL?
@@ -102,17 +119,7 @@ struct MSPosterCard: View {
                 .frame(width: msPosterWidth, height: msPosterHeight)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 .overlay(alignment: .topTrailing) {
-                    if let note {
-                        let colors = msBadgeColors(BadgeKind.of(note))
-                        Text(note)
-                            .font(.caption2.weight(.bold))
-                            .lineLimit(1)
-                            .foregroundStyle(colors.ink)
-                            .padding(.horizontal, 7).padding(.vertical, 3)
-                            .background(colors.fill, in: Capsule())
-                            .shadow(radius: 3)
-                            .padding(6)
-                    }
+                    if let note { MSBadge(note: note) }
                 }
                 .overlay(alignment: .bottom) {
                     if let progress, progress > 0 {

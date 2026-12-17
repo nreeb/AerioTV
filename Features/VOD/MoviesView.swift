@@ -525,6 +525,11 @@ struct MoviesView: View {
 
     private var isSearching: Bool { !searchText.isEmpty }
 
+    /// For You's badges, on the grid while it shows search results or a filter.
+    private func searchBadge(_ item: VODDisplayItem) -> String? {
+        isSearching || collectionActive ? MediaServerManager.shared.libraryBadge(item) : nil
+    }
+
     /// Search hits before the provider filter (drives the provider pills).
     /// Title matches (local + server), plus local rows whose cast or
     /// director text contains the query, plus the TMDB person's films
@@ -1715,7 +1720,7 @@ struct MoviesView: View {
                     let item = isSearching ? filteredMovies[index] : libraryMovies[index]
                     return AnyView(
                         NavigationLink(value: item) {
-                            VODPosterCard(item: item, headers: dispatcharrHeaders)
+                            VODPosterCard(item: item, headers: dispatcharrHeaders, badge: searchBadge(item))
                         }
                         .buttonStyle(.plain)
                         .contextMenu { watchlistMenuButton(item) }
@@ -3107,7 +3112,7 @@ struct MoviesView: View {
             ForEach(items.startIndex..<items.endIndex, id: \.self) { index in
                 let item = items[index]
                 NavigationLink(value: item) {
-                    VODPosterCard(item: item, headers: dispatcharrHeaders)
+                    VODPosterCard(item: item, headers: dispatcharrHeaders, badge: searchBadge(item))
                 }
                 #if os(tvOS)
                 .buttonStyle(MoviesPosterFocusStyle())
@@ -3204,6 +3209,8 @@ struct VODPosterCard: View {
     @Environment(\.aerioTextScale) private var textScale
     let item: VODDisplayItem
     var headers: [String: String] = [:]
+    /// Where the title can be watched from, shown in search results and filters.
+    var badge: String? = nil
     /// TMDB art first when the cache has it (key set), provider poster
     /// otherwise. The card observes the cache so art lands as the
     /// background pass resolves titles.
@@ -3251,6 +3258,9 @@ struct VODPosterCard: View {
                     .stroke(isFocused ? Color.accentPrimary : .clear, lineWidth: 2.5)
             )
             #endif
+            .overlay(alignment: .topTrailing) {
+                if let badge { MSBadge(note: badge) }
+            }
             .overlay(alignment: .bottomTrailing) {
                 if !cardRating.isEmpty {
                     #if os(tvOS)
