@@ -395,6 +395,8 @@ struct MoviesView: View {
     // Seasonal Collections (Movies only) and Recommended for You.
     /// The holiday filter across the whole library; nil = off.
     @State private var activeCollection: SeasonalCollection? = nil
+    /// For You or Search and Library; nil with no media server, where the page has it all.
+    @Environment(\.mediaSubTab) private var mediaSubTab
     /// The collection's ids in display order; nil while building.
     @State private var collectionList: VODWindowList? = nil
     /// TMDB movie ids tagged for the active collection; nil until fetched
@@ -1419,8 +1421,13 @@ struct MoviesView: View {
         }
     }
 
-    private var showsRecommended: Bool { !recommendedItems.isEmpty && !isSearching }
-    private var showsCollections: Bool { kind == .movie && !isSearching }
+    private var showsRecommended: Bool { !recommendedItems.isEmpty && !isSearching && mediaSubTab != .library }
+    private var showsCollections: Bool { kind == .movie && !isSearching && (mediaSubTab != .library || collectionActive) }
+    /// A search or a chosen collection needs the grid, whichever view is up.
+    private var showsLibrary: Bool { mediaSubTab != .forYou || collectionActive || isSearching }
+    private var showsDecks: Bool { mediaSubTab != .library }
+    private var showsServerRows: Bool { mediaSubTab == .forYou && !collectionActive && !isSearching }
+    private var mediaKind: PlexKind { kind == .series ? .shows : .movies }
 
     /// The library grid: visible movies, genre-filtered, sorted (cached).
     private var libraryMovies: VODWindowList {
@@ -1655,6 +1662,12 @@ struct MoviesView: View {
                 })
             })
         }
+        if showsServerRows {
+            rows.append(PhoneRow(id: "mediaserver") { AnyView(MediaForYouRows(kind: mediaKind)) })
+        }
+        if collectionActive, let c = activeCollection, MediaServerManager.shared.seerrConnected {
+            rows.append(PhoneRow(id: "requestcollection") { AnyView(CollectionRequestRow(collection: c)) })
+        }
         return rows
     }
     #endif
@@ -1670,7 +1683,7 @@ struct MoviesView: View {
                 hiddenGroupsBanner
             }
             PhoneMediaPage(
-                decks: [
+                decks: !showsDecks ? [] : [
                     PhoneDeck(title: "Continue Watching", cards: heroPages.map { page in
                         PhoneDeckCard(id: page.id) { AnyView(phoneHero(page, inWatchlistDeck: false)) }
                     }),
@@ -1679,6 +1692,7 @@ struct MoviesView: View {
                     }),
                 ],
                 rows: phoneExtraRows,
+                showsLibrary: showsLibrary,
                 headerTitle: isSearching ? "Results" : libraryTitle,
                 headerCount: gridCount,
                 headerIsUpdating: !isSearching && isUpdatingLibrary,
@@ -1869,7 +1883,7 @@ struct MoviesView: View {
                             // Continue Watching IS the hero: one page per title
                             // in progress (Logan 2026-09-03), so the separate
                             // poster row is gone from this tab.
-                            let pages = heroPages
+                            let pages = showsDecks ? heroPages : []
                             if !pages.isEmpty {
                                 // Section header above the hero (Logan
                                 // 2026-09-11), styled and inset exactly like
@@ -1952,7 +1966,7 @@ struct MoviesView: View {
                                 }
                             }
 
-                            let watchlist = watchlistItems
+                            let watchlist = showsDecks ? watchlistItems : []
                             if !watchlist.isEmpty {
                                 #if os(iOS)
                                 if UIDevice.current.userInterfaceIdiom == .phone {
@@ -2008,6 +2022,15 @@ struct MoviesView: View {
                             // is the one shelf under the hero. recentlyAdded still
                             // feeds the hero's fallback page.
 
+                            if showsServerRows {
+                                MediaForYouRows(kind: mediaKind)
+                                    .padding(.leading, contentLeadingInset)
+                            }
+                            if collectionActive, let c = activeCollection, MediaServerManager.shared.seerrConnected {
+                                CollectionRequestRow(collection: c)
+                                    .padding(.leading, contentLeadingInset)
+                            }
+                            if showsLibrary {
                             let gridCount = isSearching ? filteredMovies.count : libraryMovies.count
                             libraryHeader(title: isSearching ? "Results" : libraryTitle,
                                           count: gridCount, showPills: !isSearching && !collectionActive,
@@ -2074,6 +2097,7 @@ struct MoviesView: View {
                                     .padding(.horizontal, 18)
                                     .padding(.leading, contentLeadingInset)
                                     .padding(.bottom, 24)
+                            }
                             }
                         }
                     }

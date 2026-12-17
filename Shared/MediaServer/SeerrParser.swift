@@ -21,6 +21,14 @@ enum SeerrParser {
     }
 
     /// The signed-in user's id, from the "who am I" answer.
+    static func keywordId(_ body: String, name: String) -> Int? {
+        guard let data = body.data(using: .utf8),
+              let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let results = root["results"] as? [[String: Any]] else { return nil }
+        let hit = results.first { ($0["name"] as? String)?.caseInsensitiveCompare(name) == .orderedSame }
+        return (hit?["id"] as? NSNumber)?.intValue
+    }
+
     static func userId(_ body: String) -> Int? { object(body)?.int("id") }
 
     static func requests(_ body: String, now: Date = Date()) -> [SeerrRequestItem]? {

@@ -738,6 +738,28 @@ final class MediaServerManager: ObservableObject {
         return all.filter { seen.insert($0.tmdbId).inserted }
     }
 
+    /// What people who watched the same things went on to, leaving out what is already there.
+    func suggestions(movies: Bool) async -> [SeerrTitle] {
+        guard seerrConnected else { return [] }
+        let library = movies ? plexMovies : plexShows
+        let watched = library.filter { $0.viewCount > 0 || $0.viewOffsetMs > 0 }
+            .sorted { $0.lastViewedAt > $1.lastViewedAt }
+        var lists: [[SeerrTitle]] = []
+        for id in watched.compactMap({ $0.tmdbId.flatMap(Int.init) }).prefix(5) {
+            let page: SeerrPage? = await seerr { c, s in await c.recommendations(tmdbId: id, isMovie: movies, session: s) }
+            if let page { lists.append(page.items.filter { $0.isMovie == movies }) }
+        }
+        let owned = Set(library.compactMap { $0.tmdbId.flatMap(Int.init) })
+        return Suggestions.rank(lists, owned: owned, max: 20)
+    }
+
+    /// Movies tagged with `keyword`.
+    func titles(keyword: String) async -> [SeerrTitle] {
+        guard seerrConnected, let id: Int = await seerr({ c, s in await c.keywordId(keyword, session: s) }) else { return [] }
+        let page: SeerrPage? = await seerr { c, s in await c.movies(keywordId: id, session: s) }
+        return page?.items ?? []
+    }
+
     /// What the server added in the last month, as the movie or show to open.
     func newArrivals(movies: Bool) async -> [(item: ServerItem, label: String)] {
         guard plexConnected, let server = await session(), let libraries = await server.libraries() else { return [] }

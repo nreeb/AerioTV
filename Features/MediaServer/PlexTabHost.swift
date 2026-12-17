@@ -28,7 +28,15 @@ struct PlexTabHost<Playlist: View>: View {
                     .padding(.horizontal, msEdge)
                     .padding(.vertical, 6)
                 }
-                if view == .forYou { MediaForYouView(kind: kind) } else { library }
+                if view == .library {
+                    library
+                } else if playlistHasContent {
+                    // The playlist's page carries For You: its Continue Watching, Watchlist,
+                    // Recommended and Collections, with the server rows under them.
+                    playlist().environment(\.mediaSubTab, .forYou)
+                } else {
+                    MediaForYouView(kind: kind)
+                }
             }
         }
     }
@@ -45,12 +53,12 @@ struct PlexTabHost<Playlist: View>: View {
                     .padding(.horizontal, msEdge)
                     .padding(.vertical, 6)
                 }
-                if page == 0 { playlist() } else { PlexBrowseView(kind: kind) }
+                if page == 0 { playlist().environment(\.mediaSubTab, .library) } else { PlexBrowseView(kind: kind) }
             }
         } else if m.plexConnected {
             PlexBrowseView(kind: kind)
         } else if playlistHasContent {
-            playlist()
+            playlist().environment(\.mediaSubTab, .library)
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {

@@ -73,3 +73,28 @@ enum RecentArrivals {
         }
     }
 }
+
+/// Which request server titles to suggest, and in what order.
+enum Suggestions {
+    /// One list from several, best first: a title named by more of the lists ranks higher, then the
+    /// earlier it was named. Blocked titles and those already owned are left out.
+    static func rank(_ lists: [[SeerrTitle]], owned: Set<Int>, max: Int) -> [SeerrTitle] {
+        var order: [Int] = []
+        var count: [Int: Int] = [:]
+        var first: [Int: SeerrTitle] = [:]
+        // Across the lists a place at a time, so one long list does not fill the row.
+        for place in 0..<(lists.map(\.count).max() ?? 0) {
+            for list in lists where place < list.count {
+                let title = list[place]
+                if owned.contains(title.tmdbId) || title.status == .blocklisted { continue }
+                if first[title.tmdbId] == nil { first[title.tmdbId] = title; order.append(title.tmdbId) }
+                count[title.tmdbId, default: 0] += 1
+            }
+        }
+        let sorted = order.enumerated().sorted { a, b in
+            let ca = count[a.element] ?? 0, cb = count[b.element] ?? 0
+            return ca != cb ? ca > cb : a.offset < b.offset
+        }
+        return sorted.prefix(max).compactMap { first[$0.element] }
+    }
+}

@@ -57,6 +57,23 @@ struct SeerrClient: Sendable {
         return await read("/search?query=\(q)&page=\(page)", session)
     }
 
+    func recommendations(tmdbId: Int, isMovie: Bool, session: String) async -> SeerrPage? {
+        await read("/\(isMovie ? "movie" : "tv")/\(tmdbId)/recommendations", session)
+    }
+
+    /// The server's id for the keyword called exactly `name`, or nil.
+    func keywordId(_ name: String, session: String) async -> Int? {
+        var allowed = CharacterSet.alphanumerics
+        allowed.insert(charactersIn: "-._~")
+        let q = name.addingPercentEncoding(withAllowedCharacters: allowed) ?? name
+        guard let r = await send("GET", "/search/keyword?query=\(q)", session: session), (200...299).contains(r.status) else { return nil }
+        return SeerrParser.keywordId(r.body, name: name)
+    }
+
+    func movies(keywordId: Int, session: String) async -> SeerrPage? {
+        await read("/discover/movies?keywords=\(keywordId)", session)
+    }
+
     /// The most popular titles from a studio or network.
     func byBrand(_ brand: Brand, session: String, page: Int = 1) async -> SeerrPage? {
         await read("/discover/\(brand.isStudio ? "movies/studio" : "tv/network")/\(brand.id)?page=\(page)", session)
