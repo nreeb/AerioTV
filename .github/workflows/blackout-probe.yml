@@ -73,14 +73,17 @@ jobs:
             NAME=$1
             python3 -u Scripts/ci/fake-dispatcharr.py "$NAME" > "server-$NAME.log" 2>&1 &
             SERVER=$!
+            # Don't launch the app until the stand-in answers.
+            curl -s -o /dev/null --retry 60 --retry-delay 2 --retry-connrefused --max-time 120 http://127.0.0.1:8080/ready
+            echo "$NAME: stand-in ready at $(date -u +%H:%M:%S)"
             xcrun simctl uninstall "$UDID" "$BID" 2>/dev/null || true
             xcrun simctl install "$UDID" "$APP"
             xcrun simctl launch --console-pty "$UDID" "$BID" \
               -AerioBlackoutProbeURL http://127.0.0.1:8080 -autoDetectBlackouts YES \
               -whatsNew.permanentlyDisabled YES > "app-$NAME.log" 2>&1 &
-            for t in 1 2 3 4 5 6 7 8 9 10; do
+            for t in 01 02 03 04 05 06 07 08 09 10 11 12; do
               sleep 10
-              xcrun simctl io "$UDID" screenshot "shots/$NAME-$(printf %02d $t)0s.png" >/dev/null 2>&1 || true
+              xcrun simctl io "$UDID" screenshot "shots/$NAME-${t}0s.png" >/dev/null 2>&1 || true
             done
             xcrun simctl terminate "$UDID" "$BID" || true
             kill $SERVER
@@ -96,6 +99,7 @@ jobs:
           run allout
           run moving
           echo "================ results ================"
+          expect moving "\[BLACKOUT\] moving picture, left alone" "the moving picture was looked at"
           expect found "\[BLACKOUT\] auto-detected" "the slate is detected"
           expect found "\[BLACKOUT\] playing feed 3 after skipping 2" "it lands on the moving feed"
           expect allout "\[BLACKOUT\] every feed is blacked out" "all slates are reported"
