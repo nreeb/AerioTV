@@ -32,7 +32,7 @@ struct PlaylistLookup {
     }
 
     /// The name and year lookup, by the same rules as the match.
-    private static func byName(tmdbId: String?, name: String, year: Int?, rows: [VODDisplayItem]) -> VODDisplayItem? {
+    static func byName(tmdbId: String?, name: String, year: Int?, rows: [VODDisplayItem]) -> VODDisplayItem? {
         let theirs = rows.map { row -> MatchTitle in
             let id = row.type == .movie ? row.movie?.tmdbID : row.series?.tmdbID
             return MatchTitle(id: row.id, tmdbId: (id?.isEmpty ?? true) ? nil : id, cleanTitle: name,
@@ -305,16 +305,25 @@ struct RequestSearchRow: View {
     let kind: PlexKind
     let query: String
     var playlist: PlaylistLookup? = nil
+    /// The playlist results on screen. Their server can return titles the stored catalog lacks.
+    var shown: [VODDisplayItem] = []
     @ObservedObject private var m = MediaServerManager.shared
     @State private var results: [SeerrTitle] = []
     @State private var selected: SeerrTitle?
 
     var body: some View {
-        MSRow(title: "Not in Your Library", isEmpty: results.isEmpty) {
-            ForEach(results) { title in SeerrCard(title: title) { selected = title } }
+        let missing = results.filter { !isShown($0) }
+        MSRow(title: "Not in Your Library", isEmpty: missing.isEmpty) {
+            ForEach(missing) { title in SeerrCard(title: title) { selected = title } }
         }
         .task(id: query) { await search() }
         .sheet(item: $selected) { title in NavigationStack { SeerrTitleView(title: title) } }
+    }
+
+    private func isShown(_ title: SeerrTitle) -> Bool {
+        let name = VODCatalogStore.normalized(title.title)
+        let rows = shown.filter { VODCatalogStore.normalized($0.name) == name }
+        return PlaylistLookup.byName(tmdbId: String(title.tmdbId), name: name, year: title.year, rows: rows) != nil
     }
 
     private func search() async {
