@@ -113,6 +113,12 @@ check(long.tick(nowMs: 60_000, buffering: true, wantsToPlay: true), "one long st
 eq(Quality.below(.original)?.maxKbps, 8_000, "first step down")
 check(Quality.below(Quality.all.last!) == nil, "no step below the lowest")
 
+// MARK: MediaScope (MediaScopeTest)
+
+eq(MediaScope.suffix(perProfile: false, token: "p1"), "", "shared sign-in")
+eq(MediaScope.suffix(perProfile: true, token: ""), "", "the default profile keeps its keys")
+eq(MediaScope.suffix(perProfile: true, token: "p1"), "@prof:p1", "a profile's own keys")
+
 // MARK: PlexPlayback (PlexPlaybackTest)
 
 eq(PlexPlayback.fixFor(cannotPlayHere: true, httpStatus: 0, route: .local, alreadyTranscoding: false), .useTranscode, "decoder failure transcodes")

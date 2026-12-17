@@ -5,7 +5,7 @@ import Foundation
 /// newer position on the server is where it resumes. Only the default profile is reported: the
 /// server account is one person's. Nothing here runs unless Plex is connected.
 @MainActor
-final class MediaPlaylistWatch {
+final class MediaPlaylistWatch: ObservableObject {
     static let shared = MediaPlaylistWatch()
 
     private struct Target {
@@ -20,6 +20,7 @@ final class MediaPlaylistWatch {
         let positionMs: Int64
         let durationMs: Int64
         let atSec: Int64
+        var watched = false
     }
 
     struct EpisodeRef {
@@ -35,17 +36,12 @@ final class MediaPlaylistWatch {
     private var manager: MediaServerManager { MediaServerManager.shared }
     private var movieLinks: [String: String] = [:]
     private var unknown = Set<String>()
-    private var episodes: [String: Seen] = [:]
+    @Published private var episodes: [String: Seen] = [:]
     private var targets: [String: Target] = [:]
     private var stopTasks: [String: Task<Void, Never>] = [:]
 
     private var enabled: Bool {
-        manager.plexConnected && manager.config.playlistWatch && isDefaultProfile
-    }
-
-    private var isDefaultProfile: Bool {
-        guard let pid = DsyncLocal.activeDispatcharrPlaylist()?.id.uuidString else { return true }
-        return ProfileManager.shared.activeProfile(pid)?.isDefault ?? true
+        manager.plexConnected && manager.config.playlistWatch && manager.reportsForCurrentProfile
     }
 
     // MARK: Linking a playlist title to the server's copy
@@ -88,10 +84,13 @@ final class MediaPlaylistWatch {
             for ref in refs {
                 guard let match = byNumber["\(ref.season)|\(ref.episode)"], match.count == 1, let m = match.first else { continue }
                 self.episodes[ref.videoId] = Seen(ratingKey: m.ratingKey, positionMs: m.viewOffsetMs,
-                                                  durationMs: m.durationMs, atSec: m.lastViewedAt)
+                                                  durationMs: m.durationMs, atSec: m.lastViewedAt, watched: m.viewCount > 0)
             }
         }
     }
+
+    /// Whether the server says this account has watched the playlist episode.
+    func serverWatched(_ videoId: String) -> Bool { episodes[videoId]?.watched ?? false }
 
     // MARK: Resume
 

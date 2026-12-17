@@ -256,6 +256,7 @@ struct VODDetailView: View {
     private var allEpisodeProgress: [WatchProgress]
     @Environment(\.dismiss) private var dismiss
 
+    @ObservedObject private var playlistWatch = MediaPlaylistWatch.shared
     @State private var fullMovie: VODMovie?
     @State private var fullSeries: VODSeries?
     /// TMDB poster fallback when the provider gave this VOD item no
@@ -753,6 +754,7 @@ struct VODDetailView: View {
                     .frame(maxWidth: 760, alignment: .leading)
             }
             tvActionRow
+            mediaTitleStatus
         }
         .padding(40)
         .frame(maxWidth: 960, alignment: .leading)
@@ -1368,6 +1370,9 @@ struct VODDetailView: View {
                         playButton(url: versionedMovieURL(movie) ?? movie.streamURL,
                                    title: movie.name)
                     }
+                    #if os(iOS)
+                    mediaTitleStatus
+                    #endif
                 }
             }
             .padding(16)
@@ -1737,6 +1742,13 @@ struct VODDetailView: View {
     }
 
     // MARK: - Helpers
+
+    /// What Plex says about its copy of this title, or a Request button when it has none.
+    private var mediaTitleStatus: some View {
+        MediaTitleStatus(isMovie: item.type == .movie, title: VODDisplayItem.strippingTrailingYears(item.name),
+                         year: Int(item.releaseYear),
+                         tmdbId: item.type == .movie ? (fullMovie ?? item.movie)?.tmdbID : (fullSeries ?? item.series)?.tmdbID)
+    }
 
     private func playButton(url: URL?, title: String) -> some View {
         TVPlayButton(isResolvingURL: isResolvingURL,
@@ -2832,6 +2844,7 @@ extension EnvironmentValues {
 /// Episode card for the series page: 16:9 still with the episode number,
 /// a progress bar and a watched check, title and duration underneath.
 private struct TVEpisodeCard: View {
+    @ObservedObject private var playlistWatch = MediaPlaylistWatch.shared
     /// Re-renders on a live theme change (sync apply, profile switch); the Color tokens read ThemeManager.shared directly.
     @ObservedObject private var themeLive = ThemeManager.shared
     let episode: VODEpisode
@@ -2871,7 +2884,7 @@ private struct TVEpisodeCard: View {
                 }
                 .frame(width: 360, height: 203)
                 .overlay(alignment: .topTrailing) {
-                    if progress?.isFinished == true {
+                    if progress?.isFinished == true || MediaPlaylistWatch.shared.serverWatched(episode.id) {
                         Image(systemName: "checkmark.circle.fill")
                             .scaledFont(.system(size: 24, weight: .semibold))
                             .foregroundColor(.accentPrimary)

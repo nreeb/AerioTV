@@ -11,6 +11,7 @@ struct MediaServerSettingsView: View {
 
     var body: some View {
         List {
+            profilesSection
             plexSection
             if m.plexConnected { seerrSection }
             if m.plexConnected && !m.availableLibraries.isEmpty { librariesSection }
@@ -29,6 +30,17 @@ struct MediaServerSettingsView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("This also disconnects the request server on this device.")
+        }
+    }
+
+    // MARK: Profiles
+
+    @ViewBuilder private var profilesSection: some View {
+        Section {
+            Toggle("Separate Plex account for each profile", isOn: Binding(get: { m.perProfile }, set: { m.setPerProfile($0) }))
+            if m.perProfile && m.plexSignedIn {
+                Button("Apply to All Profiles") { m.applyToAllProfiles() }
+            }
         }
     }
 

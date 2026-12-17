@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import SwiftUI
 import UIKit
@@ -86,29 +87,93 @@ final class MediaServerManager: ObservableObject {
     private static let boardKey = "mediaServer.board.v1"
     private static let clientKey = "mediaServer.clientId.v1"
     private static let indexKey = "mediaServer.onserver.v1"
+    private static let perProfileKey = "mediaServer.perProfile.v1"
+
+    /// The key suffix for whoever is using the app now.
+    private var scope = ""
+    private var profileWatch: AnyCancellable?
+    @Published private(set) var perProfile = UserDefaults.standard.bool(forKey: "mediaServer.perProfile.v1")
+
+    private func scoped(_ key: String) -> String { key + scope }
+
+    private var activeProfileToken: String {
+        guard let pid = DsyncLocal.activeDispatcharrPlaylist()?.id.uuidString,
+              let profile = ProfileManager.shared.activeProfile(pid), !profile.isDefault else { return "" }
+        return profile.id
+    }
+
+    /// Whether the signed-in account is this profile's own, so its watching may be reported to it.
+    var reportsForCurrentProfile: Bool { perProfile || activeProfileToken.isEmpty }
+
+    func setPerProfile(_ on: Bool) {
+        perProfile = on
+        defaults.set(on, forKey: Self.perProfileKey)
+        rescope()
+    }
+
+    /// Reads the sign-in belonging to whoever is using the app now.
+    private func rescope() {
+        let next = MediaScope.suffix(perProfile: perProfile, token: activeProfileToken)
+        guard next != scope else { return }
+        cancelPlexSignIn()
+        scope = next
+        loadStored()
+        link = nil
+        serversToPick = []
+        continueEntries = []
+        plexMovies = []
+        plexShows = []
+        recentlyAdded = []
+        availableLibraries = []
+        libraryLoaded = false
+        tmdbOnServer = [:]
+        discoverMovies = []
+        discoverShows = []
+        openRequests = []
+        Task { await loadLibraryIfNeeded() }
+    }
+
+    /// Gives every profile the sign-in in use now.
+    func applyToAllProfiles() {
+        guard perProfile, let pid = DsyncLocal.activeDispatcharrPlaylist()?.id.uuidString else { return }
+        let secrets = [MediaServerSecretKey.plexAccount, MediaServerSecretKey.plexServer, MediaServerSecretKey.seerrSession]
+        let data = try? JSONEncoder().encode(config)
+        let suffixes = ProfileManager.shared.profiles(pid).map {
+            MediaScope.suffix(perProfile: true, token: $0.isDefault ? "" : $0.id)
+        }
+        for suffix in suffixes where suffix != scope {
+            defaults.set(data, forKey: Self.configKey + suffix)
+            for key in secrets {
+                if let value = KeychainHelper.load(key: scoped(key)) { _ = KeychainHelper.save(value, for: key + suffix) }
+                else { _ = KeychainHelper.delete(key + suffix) }
+            }
+        }
+        message = "Every profile now uses this account."
+    }
+
+    private func loadStored() {
+        config = defaults.data(forKey: scoped(Self.configKey))
+            .flatMap { try? JSONDecoder().decode(MediaServerConfig.self, from: $0) } ?? MediaServerConfig()
+        let saved = defaults.data(forKey: scoped(Self.hiddenKey)).flatMap { try? JSONDecoder().decode(HiddenState.self, from: $0) }
+        hidden = saved?.hidden ?? [:]
+        hiddenOrder = saved?.order ?? []
+        pending = PendingReports.decode(defaults.string(forKey: scoped(Self.pendingKey)))
+        readyBoard = defaults.data(forKey: scoped(Self.boardKey))
+            .flatMap { try? JSONDecoder().decode(ReadyBoard.self, from: $0) } ?? ReadyBoard()
+        dismissedKeys = Set(readyBoard.dismissed)
+        seerrSession = KeychainHelper.load(key: scoped(MediaServerSecretKey.seerrSession))
+        seerrSignedIn = seerrSession != nil
+    }
 
     init() {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
         transport = URLSessionMediaTransport(userAgent: "AerioTV/\(version)")
-        if let data = UserDefaults.standard.data(forKey: Self.configKey),
-           let saved = try? JSONDecoder().decode(MediaServerConfig.self, from: data) {
-            config = saved
-        } else {
-            config = MediaServerConfig()
-        }
-        if let data = UserDefaults.standard.data(forKey: Self.hiddenKey),
-           let saved = try? JSONDecoder().decode(HiddenState.self, from: data) {
-            hidden = saved.hidden
-            hiddenOrder = saved.order
-        }
-        pending = PendingReports.decode(UserDefaults.standard.string(forKey: Self.pendingKey))
-        if let data = UserDefaults.standard.data(forKey: Self.boardKey),
-           let saved = try? JSONDecoder().decode(ReadyBoard.self, from: data) {
-            readyBoard = saved
-            dismissedKeys = Set(saved.dismissed)
-        }
-        seerrSession = KeychainHelper.load(key: MediaServerSecretKey.seerrSession)
-        seerrSignedIn = seerrSession != nil
+        config = MediaServerConfig()
+        scope = MediaScope.suffix(perProfile: perProfile, token: activeProfileToken)
+        loadStored()
+        // The published value is read after it has changed, hence the hop.
+        profileWatch = ProfileManager.shared.$activeProfileIds.receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in MainActor.assumeIsolated { self?.rescope() } }
     }
 
     private struct HiddenState: Codable {
@@ -125,8 +190,8 @@ final class MediaServerManager: ObservableObject {
     var route: ServerRoute? { link.map { PlexAccess.route($0.connection) } }
     var plexSignedIn: Bool { plexAccountToken != nil }
 
-    private var plexAccountToken: String? { KeychainHelper.load(key: MediaServerSecretKey.plexAccount) }
-    var plexServerToken: String? { KeychainHelper.load(key: MediaServerSecretKey.plexServer) }
+    private var plexAccountToken: String? { KeychainHelper.load(key: scoped(MediaServerSecretKey.plexAccount)) }
+    var plexServerToken: String? { KeychainHelper.load(key: scoped(MediaServerSecretKey.plexServer)) }
 
     var clientId: String {
         if let id = defaults.string(forKey: Self.clientKey) { return id }
@@ -138,16 +203,16 @@ final class MediaServerManager: ObservableObject {
     var plexClient: PlexClient { PlexClient(transport: transport, clientId: clientId) }
 
     private func save() {
-        if let data = try? JSONEncoder().encode(config) { defaults.set(data, forKey: Self.configKey) }
+        if let data = try? JSONEncoder().encode(config) { defaults.set(data, forKey: scoped(Self.configKey)) }
     }
     private func saveHidden() {
-        if let data = try? JSONEncoder().encode(HiddenState(hidden: hidden, order: hiddenOrder)) { defaults.set(data, forKey: Self.hiddenKey) }
+        if let data = try? JSONEncoder().encode(HiddenState(hidden: hidden, order: hiddenOrder)) { defaults.set(data, forKey: scoped(Self.hiddenKey)) }
     }
-    private func savePending() { defaults.set(PendingReports.encode(pending), forKey: Self.pendingKey) }
+    private func savePending() { defaults.set(PendingReports.encode(pending), forKey: scoped(Self.pendingKey)) }
     private func saveBoard() {
         var b = readyBoard
         b.dismissed = Array(Set(b.dismissed).union(dismissedKeys))
-        if let data = try? JSONEncoder().encode(b) { defaults.set(data, forKey: Self.boardKey) }
+        if let data = try? JSONEncoder().encode(b) { defaults.set(data, forKey: scoped(Self.boardKey)) }
     }
 
     func update(_ change: (inout MediaServerConfig) -> Void) {
@@ -196,7 +261,7 @@ final class MediaServerManager: ObservableObject {
     }
 
     private func finishSignIn(token: String) async {
-        _ = KeychainHelper.save(token, for: MediaServerSecretKey.plexAccount)
+        _ = KeychainHelper.save(token, for: scoped(MediaServerSecretKey.plexAccount))
         let account = await plexClient.account(token: token)
         update {
             $0.plexAccountName = account?.name ?? "Plex"
@@ -218,7 +283,7 @@ final class MediaServerManager: ObservableObject {
 
     func chooseServer(_ server: PlexServer) async {
         serversToPick = []
-        _ = KeychainHelper.save(server.accessToken, for: MediaServerSecretKey.plexServer)
+        _ = KeychainHelper.save(server.accessToken, for: scoped(MediaServerSecretKey.plexServer))
         let stamp = now()
         update {
             $0.plexServerId = server.id
@@ -240,8 +305,8 @@ final class MediaServerManager: ObservableObject {
     func signOutPlex() {
         cancelPlexSignIn()
         disconnectSeerr(record: false)
-        _ = KeychainHelper.delete(MediaServerSecretKey.plexAccount)
-        _ = KeychainHelper.delete(MediaServerSecretKey.plexServer)
+        _ = KeychainHelper.delete(scoped(MediaServerSecretKey.plexAccount))
+        _ = KeychainHelper.delete(scoped(MediaServerSecretKey.plexServer))
         let stamp = now()
         update {
             let seerrChanged = $0.seerrChangedAt
@@ -277,7 +342,7 @@ final class MediaServerManager: ObservableObject {
         libraryLoaded = false
         availableLibraries = []
         tmdbOnServer = [:]
-        defaults.removeObject(forKey: Self.indexKey)
+        defaults.removeObject(forKey: scoped(Self.indexKey))
     }
 
     private func currentServer() -> PlexServer? {
@@ -509,7 +574,7 @@ final class MediaServerManager: ObservableObject {
     /// What the server had when it was last read, kept so a check made while the app is closed
     /// still knows what arrived since.
     private func persistIndex() {
-        if let data = try? JSONEncoder().encode(tmdbOnServer) { defaults.set(data, forKey: Self.indexKey) }
+        if let data = try? JSONEncoder().encode(tmdbOnServer) { defaults.set(data, forKey: scoped(Self.indexKey)) }
     }
 
     /// A check made while the app is closed: the newest additions are read and added to what was
@@ -518,7 +583,7 @@ final class MediaServerManager: ObservableObject {
         guard seerrConnected else { return }
         if plexConnected {
             if tmdbOnServer.isEmpty,
-               let data = defaults.data(forKey: Self.indexKey),
+               let data = defaults.data(forKey: scoped(Self.indexKey)),
                let saved = try? JSONDecoder().decode([String: Int64].self, from: data) { tmdbOnServer = saved }
             if availableLibraries.isEmpty, let server = await session() {
                 availableLibraries = await server.libraries() ?? []
@@ -563,7 +628,7 @@ final class MediaServerManager: ObservableObject {
         switch result {
         case .ok(let session):
             seerrSession = session
-            _ = KeychainHelper.save(session, for: MediaServerSecretKey.seerrSession)
+            _ = KeychainHelper.save(session, for: scoped(MediaServerSecretKey.seerrSession))
             let stamp = now()
             update { $0.seerrURL = baseURL; $0.seerrHomeURL = homeURL; $0.seerrChangedAt = stamp }
             seerrSignedIn = true
@@ -581,7 +646,7 @@ final class MediaServerManager: ObservableObject {
     }
 
     func disconnectSeerr(record: Bool = true) {
-        _ = KeychainHelper.delete(MediaServerSecretKey.seerrSession)
+        _ = KeychainHelper.delete(scoped(MediaServerSecretKey.seerrSession))
         seerrSession = nil
         seerrSignedIn = false
         let stamp = now()
@@ -623,7 +688,7 @@ final class MediaServerManager: ObservableObject {
         guard let token = plexAccountToken else { return nil }
         if case .ok(let session) = await client.signIn(plexToken: token) {
             seerrSession = session
-            _ = KeychainHelper.save(session, for: MediaServerSecretKey.seerrSession)
+            _ = KeychainHelper.save(session, for: scoped(MediaServerSecretKey.seerrSession))
             return session
         }
         return nil
@@ -777,19 +842,19 @@ final class MediaServerManager: ObservableObject {
     func sharedDocument() -> SharedSetup.Doc { MediaSharedStore.current() }
 
     private func recordPlex() {
-        guard !applyingShared, let id = config.plexServerId else { return }
+        guard !applyingShared, scope.isEmpty, let id = config.plexServerId else { return }
         let value = SharedSetup.Plex(serverId: id, serverName: config.plexServerName ?? "",
                                      libraries: config.plexLibraries.map { Set($0) })
         MediaSharedStore.record(part: SharedSetup.plex, value: SharedSetup.plexEntry(value, changedAt: now()))
     }
 
     private func recordSeerr() {
-        guard !applyingShared, let url = config.seerrURL else { return }
+        guard !applyingShared, scope.isEmpty, let url = config.seerrURL else { return }
         MediaSharedStore.record(part: SharedSetup.seerr, value: SharedSetup.seerrEntry(url: url, changedAt: now()))
     }
 
     private func recordRemoved(_ parts: [String]) {
-        guard !applyingShared else { return }
+        guard !applyingShared, scope.isEmpty else { return }
         for part in parts { MediaSharedStore.record(part: part, value: SharedSetup.removedEntry(changedAt: now())) }
     }
 
@@ -813,6 +878,7 @@ final class MediaServerManager: ObservableObject {
 
     /// After signing in to Plex here: take up what was waiting for it.
     func applyWaitingSetup() async {
+        guard scope.isEmpty else { return }
         let doc = MediaSharedStore.stored()
         let parts = Set([SharedSetup.plex, SharedSetup.seerr]).filter { !SharedSetup.isRemoved(doc, part: $0) }
         if !parts.isEmpty { await applyShared(doc, parts: parts) }
@@ -857,8 +923,8 @@ final class MediaServerManager: ObservableObject {
 
     private func signOutPlexQuietly() {
         disconnectSeerr(record: false)
-        _ = KeychainHelper.delete(MediaServerSecretKey.plexAccount)
-        _ = KeychainHelper.delete(MediaServerSecretKey.plexServer)
+        _ = KeychainHelper.delete(scoped(MediaServerSecretKey.plexAccount))
+        _ = KeychainHelper.delete(scoped(MediaServerSecretKey.plexServer))
         update {
             let notify = $0.notifyReady
             let watch = $0.playlistWatch
