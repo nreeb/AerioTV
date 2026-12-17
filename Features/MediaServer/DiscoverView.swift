@@ -11,6 +11,7 @@ struct SeerrTitleView: View {
     @State private var note: String?
     @State private var busy = false
     @State private var playing: PlexPlayTarget?
+    @State private var episodes: ServerItem?
 
     private var current: SeerrTitle { detail?.title ?? title }
     private var plexHit: ServerItem? { m.plexItem(tmdbId: title.tmdbId, isMovie: title.isMovie) }
@@ -48,6 +49,7 @@ struct SeerrTitleView: View {
             copy = await playlist?.copies(of: [title], movies: title.isMovie)[title.tmdbId]
             detail = await m.detail(tmdbId: title.tmdbId, isMovie: title.isMovie)
         }
+        .sheet(item: $episodes) { item in NavigationStack { PlexDetailView(item: item) } }
         .fullScreenCover(item: $playing) { PlexPlayerView(target: $0) }
     }
 
@@ -59,7 +61,9 @@ struct SeerrTitleView: View {
         switch action {
         case .play(let more):
             if let hit = plexHit {
-                Button("Watch from Plex") { playing = PlexPlayTarget(item: hit, startMs: hit.viewOffsetMs) }
+                Button(title.isMovie ? "Watch from Plex" : "Episodes on Plex") {
+                    if title.isMovie { playing = PlexPlayTarget(item: hit, startMs: hit.viewOffsetMs) } else { episodes = hit }
+                }
                     .buttonStyle(.borderedProminent)
             }
             if more { requestButton(title.isMovie ? "Request" : "Request Missing Seasons", seasons: missingSeasons) }

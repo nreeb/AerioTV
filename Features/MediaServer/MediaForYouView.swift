@@ -22,14 +22,13 @@ struct PlaylistLookup {
         PlaylistLookup(store: store, open: { item in close(); open(item) })
     }
 
-    /// The playlist's copies, by TMDB id. A name alone counts only for a title with no id, and only
-    /// when the years do not differ.
+    /// The playlist's copies, by TMDB id, then by name when the years do not differ.
     @MainActor func copies(of titles: [SeerrTitle], movies: Bool) async -> [Int: VODDisplayItem] {
         guard !titles.isEmpty else { return [:] }
         let kind: VODItemType = movies ? .movie : .series
         let byID = await store.itemsByTMDBID(kind: kind, tmdbIDs: titles.map { String($0.tmdbId) })
         let byName = await store.itemsByNormalizedTitle(
-            kind: kind, titles: titles.map { VODCatalogStore.normalized($0.title) }, requireNoTMDBID: true)
+            kind: kind, titles: titles.map { VODCatalogStore.normalized($0.title) }, requireNoTMDBID: false)
         var out: [Int: VODDisplayItem] = [:]
         for title in titles {
             if let hit = byID[String(title.tmdbId)] {
@@ -120,6 +119,7 @@ struct MediaForYouRows: View {
         arrivals = await m.newArrivals(movies: movies)
         suggestions = await m.suggestions(movies: movies)
         let shown = (movies ? m.discoverMovies : m.discoverShows).flatMap(\.items) + suggestions
+            + requests.filter { $0.title.isMovie == movies }.map(seerrTitle)
         copies = await playlist?.copies(of: shown, movies: movies) ?? [:]
     }
 
@@ -159,13 +159,29 @@ struct MediaForYouRows: View {
     }
 
     private func card(_ title: SeerrTitle) -> some View {
-        SeerrCard(title: title, inPlaylist: copies[title.tmdbId] != nil) { selected = title }
+        SeerrCard(title: title, inPlaylist: copies[title.tmdbId] != nil) { open(title) }
+    }
+
+    /// What the library has opens the same page a search result does; only what it lacks opens
+    /// the request page.
+    private func open(_ title: SeerrTitle) {
+        if let copy = copies[title.tmdbId], let playlist {
+            playlist.open(copy)
+        } else if let hit = m.plexItem(tmdbId: title.tmdbId, isMovie: title.isMovie) {
+            detail = hit
+        } else {
+            selected = title
+        }
+    }
+
+    private func seerrTitle(_ r: OpenRequest) -> SeerrTitle {
+        SeerrTitle(tmdbId: r.title.tmdbId, isMovie: r.title.isMovie, title: r.title.title, year: r.title.year,
+                   posterPath: r.title.posterPath, overview: nil, status: .unknown, download: nil)
     }
 
     private func requestCard(_ r: OpenRequest) -> some View {
         Button {
-            selected = SeerrTitle(tmdbId: r.title.tmdbId, isMovie: r.title.isMovie, title: r.title.title, year: r.title.year,
-                                  posterPath: r.title.posterPath, overview: nil, status: .unknown, download: nil)
+            open(seerrTitle(r))
         } label: {
             MSPosterCard(imageURL: m.posterURL(tmdbPath: r.title.posterPath), title: r.title.title, note: MSRequestCopy.label(r))
         }
@@ -209,6 +225,7 @@ struct BrandTitlesView: View {
     @State private var loading = true
     @State private var sort = "Popular"
     @State private var selected: SeerrTitle?
+    @State private var onServer: ServerItem?
 
     private var sorted: [SeerrTitle] {
         switch sort {
@@ -227,7 +244,16 @@ struct BrandTitlesView: View {
                 .pickerStyle(.segmented)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: msPosterWidth), spacing: msRowSpacing, alignment: .top)], spacing: msRowSpacing) {
                     ForEach(sorted) { title in
-                        SeerrCard(title: title, inPlaylist: copies[title.tmdbId] != nil) { selected = title }
+                        SeerrCard(title: title, inPlaylist: copies[title.tmdbId] != nil) {
+                            if let copy = copies[title.tmdbId], let playlist {
+                                dismiss()
+                                playlist.open(copy)
+                            } else if let hit = m.plexItem(tmdbId: title.tmdbId, isMovie: title.isMovie) {
+                                onServer = hit
+                            } else {
+                                selected = title
+                            }
+                        }
                     }
                 }
                 if loading { ProgressView().frame(maxWidth: .infinity) }
@@ -245,6 +271,7 @@ struct BrandTitlesView: View {
         .sheet(item: $selected) { title in
             NavigationStack { SeerrTitleView(title: title, playlist: playlist?.closing { dismiss() }) }
         }
+        .sheet(item: $onServer) { item in NavigationStack { PlexDetailView(item: item) } }
     }
 }
 
