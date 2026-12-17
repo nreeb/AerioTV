@@ -1771,7 +1771,7 @@ struct MoviesView: View {
         var rows: [PhoneRow] = []
         if MediaServerManager.shared.seerrConnected && !searchText.isEmpty {
             rows.append(PhoneRow(id: "requestable") {
-                AnyView(RequestSearchRow(kind: mediaKind, query: searchText, playlist: playlistLookup))
+                AnyView(RequestSearchRow(kind: mediaKind, query: searchText, playlist: playlistLookup, shown: searchResults))
             })
         }
         if let who = personMatchName {
@@ -2067,7 +2067,7 @@ struct MoviesView: View {
                                 providerPills
                                     .padding(.leading, contentLeadingInset)
                                 if MediaServerManager.shared.seerrConnected {
-                                    RequestSearchRow(kind: mediaKind, query: searchText, playlist: playlistLookup)
+                                    RequestSearchRow(kind: mediaKind, query: searchText, playlist: playlistLookup, shown: searchResults)
                                         .padding(.leading, contentLeadingInset)
                                 }
                                 if isSearchingLibrary {
