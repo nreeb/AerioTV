@@ -13,9 +13,20 @@ enum MediaSubTab: String, CaseIterable {
 
 /// The playlist's side of a request server title: the request server does not know what the
 /// playlist has, so without this such a title would still say "Request".
+/// The playlist title whose page should start playing: "Play from Playlist" pressed on another page.
+@MainActor enum MediaAutoPlay {
+    static var pendingID: String?
+}
+
 struct PlaylistLookup {
     let store: VODStore
     let open: (VODDisplayItem) -> Void
+
+    /// Opens the title's page and starts it.
+    @MainActor func play(_ item: VODDisplayItem) {
+        MediaAutoPlay.pendingID = item.id
+        open(item)
+    }
 
     /// For a title page opened from a sheet, which has to close too before the copy can show.
     func closing(_ close: @escaping () -> Void) -> PlaylistLookup {

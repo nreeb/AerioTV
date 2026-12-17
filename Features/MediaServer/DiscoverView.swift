@@ -12,6 +12,7 @@ struct SeerrTitleView: View {
     @State private var busy = false
     @State private var playing: PlexPlayTarget?
     @State private var episodes: ServerItem?
+    @State private var startsEpisode = false
 
     private var current: SeerrTitle { detail?.title ?? title }
     private var plexHit: ServerItem? { m.plexItem(tmdbId: title.tmdbId, isMovie: title.isMovie) }
@@ -30,12 +31,43 @@ struct SeerrTitleView: View {
                     }
                 }
                 // Every place this can be watched from, then what can be asked for.
-                if let copy {
-                    Button("Watch from Playlist") {
-                        dismiss()
-                        playlist?.open(copy)
+                HStack(spacing: 12) {
+                    if let copy {
+                        Button("Play from Playlist") {
+                            dismiss()
+                            playlist?.play(copy)
+                        }
+                        .buttonStyle(.borderedProminent)
                     }
-                    .buttonStyle(.borderedProminent)
+                    if case .play = action, let hit = plexHit {
+                        Button(!title.isMovie ? "Play from Plex"
+                               : (hit.viewOffsetMs > 0 && hit.viewCount == 0 ? "Resume from Plex" : "Play from Plex")) {
+                            if title.isMovie {
+                                playing = PlexPlayTarget(item: hit, startMs: hit.viewOffsetMs)
+                            } else {
+                                startsEpisode = true
+                                episodes = hit
+                            }
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
+                }
+                if !title.isMovie {
+                    HStack(spacing: 12) {
+                        if let copy {
+                            Button("Episodes in Playlist") {
+                                dismiss()
+                                playlist?.open(copy)
+                            }
+                        }
+                        if case .play = action, let hit = plexHit {
+                            Button("Episodes on Plex") {
+                                startsEpisode = false
+                                episodes = hit
+                            }
+                        }
+                    }
+                    .buttonStyle(.bordered)
                 }
                 actionArea
                 if let line = nextLine { Text(line).font(.callout).foregroundStyle(.secondary) }
@@ -49,7 +81,7 @@ struct SeerrTitleView: View {
             copy = await playlist?.copies(of: [title], movies: title.isMovie)[title.tmdbId]
             detail = await m.detail(tmdbId: title.tmdbId, isMovie: title.isMovie)
         }
-        .sheet(item: $episodes) { item in NavigationStack { PlexDetailView(item: item, playlist: playlist?.closing { episodes = nil; dismiss() }) } }
+        .sheet(item: $episodes) { item in NavigationStack { PlexDetailView(item: item, playlist: playlist?.closing { episodes = nil; dismiss() }, autoPlay: startsEpisode) } }
         .fullScreenCover(item: $playing) { PlexPlayerView(target: $0) }
     }
 
@@ -60,13 +92,6 @@ struct SeerrTitleView: View {
     @ViewBuilder private var actionArea: some View {
         switch action {
         case .play(let more):
-            if let hit = plexHit {
-                Button(!title.isMovie ? "Episodes on Plex"
-                       : (hit.viewOffsetMs > 0 && hit.viewCount == 0 ? "Resume from Plex" : "Watch from Plex")) {
-                    if title.isMovie { playing = PlexPlayTarget(item: hit, startMs: hit.viewOffsetMs) } else { episodes = hit }
-                }
-                    .buttonStyle(.borderedProminent)
-            }
             if more { requestButton(title.isMovie ? "Request" : "Request Missing Seasons", seasons: missingSeasons) }
         case .request:
             if !title.isMovie, let d = detail, !d.seasons.contains(where: { $0.requestable }) {

@@ -259,14 +259,70 @@ struct VODDetailView: View {
     @ObservedObject private var playlistWatch = MediaPlaylistWatch.shared
     @ObservedObject private var mediaServer = MediaServerManager.shared
 
-    /// A play button names the playlist when Plex has the title too.
-    private func playLabel(_ plain: String) -> String {
-        let onPlex = mediaServer.plexCopy(isMovie: item.type == .movie,
-                                          title: VODDisplayItem.strippingTrailingYears(item.name),
-                                          year: Int(item.releaseYear),
-                                          tmdbId: item.type == .movie ? (fullMovie ?? item.movie)?.tmdbID : (fullSeries ?? item.series)?.tmdbID) != nil
-        return onPlex ? "\(plain) from Playlist" : plain
+    /// A play button always says where it plays from.
+    private func playLabel(_ plain: String) -> String { "\(plain) from Playlist" }
+
+    /// The episode the primary button plays: the newest unfinished
+    /// progress row of this series; if the newest row is finished, the
+    /// episode after it; else the first episode. `resuming` says whether a
+    /// saved position applies.
+    private var tvSeriesTarget: (episode: VODEpisode, resuming: Bool, label: String)? {
+        guard let series = fullSeries else { return nil }
+        let ordered = series.seasons
+            .sorted { $0.seasonNumber < $1.seasonNumber }
+            .flatMap { $0.episodes.sorted { $0.episodeNumber < $1.episodeNumber } }
+        guard !ordered.isEmpty else { return nil }
+        let rows = allEpisodeProgress.filter { $0.seriesID == item.id }
+            .sorted { $0.updatedAt > $1.updatedAt }
+        if let newest = rows.first, let idx = ordered.firstIndex(where: { $0.id == newest.vodID }) {
+            if !newest.isFinished {
+                let ep = ordered[idx]
+                return (ep, true, "Resume S\(ep.seasonNumber) E\(ep.episodeNumber)")
+            }
+            if idx + 1 < ordered.count {
+                let ep = ordered[idx + 1]
+                return (ep, false, "Play S\(ep.seasonNumber) E\(ep.episodeNumber)")
+            }
+        }
+        let ep = ordered[0]
+        return (ep, false, "Play S\(ep.seasonNumber) E\(ep.episodeNumber)")
     }
+
+    private func plexButton<Content: View>(@ViewBuilder _ button: @escaping (String, @escaping () -> Void) -> Content) -> some View {
+        PlexSourceButton(isMovie: item.type == .movie, title: VODDisplayItem.strippingTrailingYears(item.name),
+                         year: Int(item.releaseYear),
+                         tmdbId: item.type == .movie ? (fullMovie ?? item.movie)?.tmdbID : (fullSeries ?? item.series)?.tmdbID,
+                         button: button)
+    }
+
+    /// Starts this page's title when "Play from Playlist" was pressed on another page.
+    private func autoPlayIfAsked() async {
+        guard MediaAutoPlay.pendingID == item.id else { return }
+        MediaAutoPlay.pendingID = nil
+        if item.type == .movie {
+            guard let movie = fullMovie ?? item.movie,
+                  let url = versionedMovieURL(movie) ?? movie.streamURL else { return }
+            await resolveAndLaunch(url: url, title: VODDisplayItem.strippingTrailingYears(movie.name))
+        } else if let target = tvSeriesTarget {
+            playEpisode(target.episode)
+        }
+    }
+
+    #if os(iOS)
+    /// Phone and iPad: the playlist's button and Plex's, side by side under the hero.
+    private var phonePlayRow: some View {
+        HStack(spacing: 12) {
+            if item.type == .movie, let movie = fullMovie ?? item.movie {
+                playButton(url: versionedMovieURL(movie) ?? movie.streamURL, title: movie.name)
+            } else if item.type == .series, let target = tvSeriesTarget {
+                TVPlayButton(isResolvingURL: false, label: playLabel(target.label)) { playEpisode(target.episode) }
+            }
+            plexButton { label, action in TVPlayButton(isResolvingURL: false, label: label, action: action) }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+    }
+    #endif
     @State private var fullMovie: VODMovie?
     @State private var fullSeries: VODSeries?
     /// TMDB poster fallback when the provider gave this VOD item no
@@ -368,6 +424,9 @@ struct VODDetailView: View {
                         #endif
                     } else {
                         heroSection
+                        #if os(iOS)
+                        phonePlayRow
+                        #endif
                         infoSection
                     }
                     castCrewSection
@@ -483,6 +542,7 @@ struct VODDetailView: View {
         .task {
             await loadDetail()
             noteMediaServerOpened()
+            await autoPlayIfAsked()
             await loadVersionProviders()
             // Provider-info has settled once loadDetail() returns (the
             // task is sequential), satisfying the backfill's settled gate.
@@ -812,32 +872,6 @@ struct VODDetailView: View {
 
     // MARK: Series: resume target + season/episode strip
 
-    /// The episode the primary button plays: the newest unfinished
-    /// progress row of this series; if the newest row is finished, the
-    /// episode after it; else the first episode. `resuming` says whether a
-    /// saved position applies.
-    private var tvSeriesTarget: (episode: VODEpisode, resuming: Bool, label: String)? {
-        guard let series = fullSeries else { return nil }
-        let ordered = series.seasons
-            .sorted { $0.seasonNumber < $1.seasonNumber }
-            .flatMap { $0.episodes.sorted { $0.episodeNumber < $1.episodeNumber } }
-        guard !ordered.isEmpty else { return nil }
-        let rows = allEpisodeProgress.filter { $0.seriesID == item.id }
-            .sorted { $0.updatedAt > $1.updatedAt }
-        if let newest = rows.first, let idx = ordered.firstIndex(where: { $0.id == newest.vodID }) {
-            if !newest.isFinished {
-                let ep = ordered[idx]
-                return (ep, true, "Resume S\(ep.seasonNumber) E\(ep.episodeNumber)")
-            }
-            if idx + 1 < ordered.count {
-                let ep = ordered[idx + 1]
-                return (ep, false, "Play S\(ep.seasonNumber) E\(ep.episodeNumber)")
-            }
-        }
-        let ep = ordered[0]
-        return (ep, false, "Play S\(ep.seasonNumber) E\(ep.episodeNumber)")
-    }
-
     private var tvSeriesActionRow: some View {
         HStack(spacing: 12) {
             let target = tvSeriesTarget
@@ -850,6 +884,9 @@ struct VODDetailView: View {
             }
             .focused($playFocused)
             .prefersDefaultFocus(true, in: detailFocusNS)
+            plexButton { label, action in
+                MoviesHeroButton(title: label, systemImage: "play.fill", isPrimary: true, action: action)
+            }
             if let target, target.resuming {
                 MoviesHeroButton(title: "Play from Beginning", systemImage: "arrow.counterclockwise", isPrimary: false) {
                     playEpisode(target.episode, fromStart: true)
@@ -1054,6 +1091,9 @@ struct VODDetailView: View {
             }
             .focused($playFocused)
             .prefersDefaultFocus(true, in: detailFocusNS)
+            plexButton { label, action in
+                MoviesHeroButton(title: label, systemImage: "play.fill", isPrimary: true, action: action)
+            }
             if resume > 0 {
                 MoviesHeroButton(title: "Play from Beginning", systemImage: "arrow.counterclockwise", isPrimary: false) {
                     guard let url, let movie, !isResolvingURL else { return }
@@ -1376,10 +1416,12 @@ struct VODDetailView: View {
                         }
                     }
 
+                    #if os(tvOS)
                     if item.type == .movie, let movie = fullMovie ?? item.movie {
                         playButton(url: versionedMovieURL(movie) ?? movie.streamURL,
                                    title: movie.name)
                     }
+                    #endif
                     #if os(iOS)
                     mediaTitleStatus
                     #endif

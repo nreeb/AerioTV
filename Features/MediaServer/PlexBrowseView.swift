@@ -125,6 +125,9 @@ struct PlexDetailView: View {
     @State var item: ServerItem
     /// Given where the playlist can be opened from, so its copy is offered too.
     var playlist: PlaylistLookup? = nil
+    /// Set when "Play from Plex" was pressed for a show on another page.
+    var autoPlay = false
+    @State private var autoPlayed = false
     @State private var playlistCopy: VODDisplayItem?
     @ObservedObject private var m = MediaServerManager.shared
     @Environment(\.dismiss) private var dismiss
@@ -172,12 +175,36 @@ struct PlexDetailView: View {
 
     @ViewBuilder private var actions: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if isShow {
-                if let n = next {
-                    Button("\(n.viewOffsetMs > 0 ? "Resume" : "Play") S\(n.season ?? 0) E\(n.episode ?? 0) from Plex") {
-                        playing = PlexPlayTarget(item: n, startMs: n.viewOffsetMs)
+            // Every place this plays from, level with each other: the playlist first.
+            HStack(spacing: 12) {
+                if let copy = playlistCopy {
+                    Button("Play from Playlist") {
+                        dismiss()
+                        playlist?.play(copy)
                     }
                     .buttonStyle(.borderedProminent)
+                }
+                if isShow {
+                    if let n = next {
+                        Button("\(n.viewOffsetMs > 0 ? "Resume" : "Play") S\(n.season ?? 0) E\(n.episode ?? 0) from Plex") {
+                            playing = PlexPlayTarget(item: n, startMs: n.viewOffsetMs)
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
+                } else {
+                    let resume = item.viewOffsetMs > 0 && !WatchRules.isWatched(positionMs: item.viewOffsetMs, durationMs: item.durationMs)
+                    Button(resume ? "Resume from Plex" : "Play from Plex") {
+                        playing = PlexPlayTarget(item: item, startMs: resume ? item.viewOffsetMs : 0)
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+            }
+            if isShow {
+                if let copy = playlistCopy {
+                    Button("Episodes in Playlist") {
+                        dismiss()
+                        playlist?.open(copy)
+                    }
                 }
                 if m.isInContinue(show: item.ratingKey) {
                     Button("Remove from Continue Watching", role: .destructive) {
@@ -186,25 +213,13 @@ struct PlexDetailView: View {
                 }
             } else {
                 if item.viewOffsetMs > 0 && !WatchRules.isWatched(positionMs: item.viewOffsetMs, durationMs: item.durationMs) {
-                    Button("Resume from Plex") { playing = PlexPlayTarget(item: item, startMs: item.viewOffsetMs) }
-                        .buttonStyle(.borderedProminent)
                     Button("Play from Beginning") { playing = PlexPlayTarget(item: item, startMs: 0) }
-                } else {
-                    Button("Watch from Plex") { playing = PlexPlayTarget(item: item, startMs: 0) }
-                        .buttonStyle(.borderedProminent)
                 }
                 if m.isInContinue(movie: item.ratingKey) {
                     Button("Remove from Continue Watching", role: .destructive) {
                         m.hideFromContinue(movie: item.ratingKey, lastViewedAt: item.lastViewedAt)
                     }
                 }
-            }
-            if let copy = playlistCopy {
-                Button("Watch from Playlist") {
-                    dismiss()
-                    playlist?.open(copy)
-                }
-                .buttonStyle(.bordered)
             }
             if let d = seerrDetail, isShow, d.seasons.contains(where: { $0.requestable }) {
                 Button("Request Missing Seasons") { Task { await requestMore(d) } }
@@ -249,6 +264,10 @@ struct PlexDetailView: View {
             item = merged
         }
         if isShow { episodes = await m.episodes(of: item) }
+        if autoPlay, !autoPlayed, let n = next {
+            autoPlayed = true
+            playing = PlexPlayTarget(item: n, startMs: n.viewOffsetMs)
+        }
         if m.seerrConnected, let id = item.tmdbId.flatMap(Int.init) {
             seerrDetail = await m.detail(tmdbId: id, isMovie: !isShow)
         }
