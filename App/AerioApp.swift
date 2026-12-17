@@ -1387,6 +1387,7 @@ struct AppEntryView: View {
                         streamURLs: [probeURL]
                     ),
                     userAgent: nil,
+                    useRemux: probeURL.pathExtension == "ts",
                     overrideURL: probeURL
                 )
             } else if splashFinished {

@@ -1,0 +1,86 @@
+name: Feed probe
+
+# FORK-ONLY. Plays a bursty-then-dead live feed in the Apple TV simulator and
+# prints what the player did, with the silence guard and then without it.
+
+on:
+  push:
+    branches: ['ci/probe-**']
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: xcode-27
+    timeout-minutes: 75
+    steps:
+      - name: Check out
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64)
+          git -c credential.helper= -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" \
+            clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git log --oneline -1
+          while security delete-internet-password -s github.com >/dev/null 2>&1; do :; done
+      - name: Pick Xcode
+        run: |
+          CHOSEN=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$CHOSEN/Contents/Developer"
+          xcodebuild -version
+      - name: Make the test stream
+        run: |
+          command -v ffmpeg >/dev/null || brew install ffmpeg
+          ffmpeg -hide_banner -loglevel error \
+            -f lavfi -i testsrc2=size=1280x720:rate=30 -f lavfi -i sine=frequency=440:sample_rate=48000 \
+            -t 220 -c:v libx264 -preset veryfast -profile:v main -pix_fmt yuv420p \
+            -g 60 -keyint_min 60 -sc_threshold 0 -b:v 2M -minrate 2M -maxrate 2M -bufsize 2M \
+            -x264-params nal-hrd=cbr -c:a aac -b:a 128k -ac 2 -muxrate 2600k -f mpegts feed.ts
+          ls -l feed.ts
+      - name: Install pods
+        run: pod install
+      - name: Boot an Apple TV simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys
+          d=json.load(sys.stdin)["devices"]
+          print(next(x["udid"] for r,v in sorted(d.items(), reverse=True) if "tvOS" in r for x in v))')
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+      - name: Probe with and without the guard
+        run: |
+          build() {
+            xcodebuild -workspace Aerio.xcworkspace -scheme Aerio_tvOS -configuration Debug \
+              -sdk appletvsimulator -destination "generic/platform=tvOS Simulator" \
+              -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=arm64 \
+              -skipPackagePluginValidation -skipMacroValidation build > build.log 2>&1
+            if ! grep -q "BUILD SUCCEEDED" build.log; then grep "error:" build.log | sort -u | head -30; exit 1; fi
+          }
+          probe() {
+            LABEL=$1
+            python3 -u Scripts/ci/fake-live-feed.py feed.ts 325000 > "feed-$LABEL.log" 2>&1 &
+            SERVER=$!
+            APP=$(find build/Build/Products -maxdepth 2 -name "*.app" ! -name "*TopShelf*" | head -1)
+            BID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
+            xcrun simctl uninstall "$UDID" "$BID" 2>/dev/null || true
+            xcrun simctl install "$UDID" "$APP"
+            xcrun simctl launch --console-pty "$UDID" "$BID" \
+              -AerioFadeProbeURL http://127.0.0.1:8080/feed.ts -whatsNew.permanentlyDisabled YES 2>&1 \
+              | perl -MPOSIX -ne '$|=1; print strftime("%H:%M:%S ", gmtime), $_' > "app-$LABEL.log" &
+            sleep 175
+            xcrun simctl io "$UDID" screenshot "$LABEL.png" || true
+            xcrun simctl terminate "$UDID" "$BID" || true
+            kill $SERVER
+            echo "================ $LABEL: feed server ================"
+            cat "feed-$LABEL.log"
+            echo "================ $LABEL: player (app log $(wc -l < "app-$LABEL.log") lines) ================"
+            grep -E "\[AVP-NUDGE\]|\[AVP-HOLDBACK\]|\[AVP-HLS\]|\[TS-REMUX\]|\[AVP-STALL\]|[Ss]tall|reconnect" "app-$LABEL.log" \
+              | grep -vE "holding [0-9]+ s until" | cut -c1-220 | head -150
+            echo "holding ticks: $(grep -cE 'holding [0-9]+ s until' "app-$LABEL.log")"
+          }
+          build
+          probe with-guard
+          git -c core.autocrlf=false apply -R Scripts/ci/guard.patch
+          build
+          probe without-guard
