@@ -8,7 +8,7 @@ on:
     branches: ['ci/probe-**']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   probe:
@@ -59,14 +59,15 @@ jobs:
           }
           probe() {
             LABEL=$1
-            python3 -u Scripts/ci/fake-live-feed.py feed.ts 325000 > "feed-$LABEL.log" 2>&1 &
+            PORT=$2
+            python3 -u Scripts/ci/fake-live-feed.py feed.ts 325000 "$PORT" > "feed-$LABEL.log" 2>&1 &
             SERVER=$!
             APP=$(find build/Build/Products -maxdepth 2 -name "*.app" ! -name "*TopShelf*" | head -1)
             BID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
             xcrun simctl uninstall "$UDID" "$BID" 2>/dev/null || true
             xcrun simctl install "$UDID" "$APP"
             xcrun simctl launch --console-pty "$UDID" "$BID" \
-              -AerioFadeProbeURL http://127.0.0.1:8080/feed.ts -whatsNew.permanentlyDisabled YES 2>&1 \
+              -AerioFadeProbeURL "http://127.0.0.1:$PORT/feed.ts" -whatsNew.permanentlyDisabled YES 2>&1 \
               | perl -MPOSIX -ne '$|=1; print strftime("%H:%M:%S ", gmtime), $_' > "app-$LABEL.log" &
             sleep 175
             xcrun simctl io "$UDID" screenshot "$LABEL.png" || true
@@ -80,7 +81,23 @@ jobs:
             echo "holding ticks: $(grep -cE 'holding [0-9]+ s until' "app-$LABEL.log")"
           }
           build
-          probe with-guard
+          probe with-guard 8080
           git -c core.autocrlf=false apply -R Scripts/ci/guard.patch
           build
-          probe without-guard
+          probe without-guard 8081
+      - name: Publish logs to a branch of this repository
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -rf /tmp/pub && mkdir /tmp/pub
+          cp app-*.log feed-*.log *.png /tmp/pub/ 2>/dev/null || true
+          cd /tmp/pub
+          git init -q -b probe
+          git config user.name "feed-probe"
+          git config user.email "feed-probe@users.noreply.github.com"
+          git add .
+          git commit -q -m "Feed probe logs (run ${GITHUB_RUN_ID})"
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64)
+          git -c credential.helper= -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" \
+            push -f "https://github.com/${GITHUB_REPOSITORY}.git" "probe:ci-probe-logs"

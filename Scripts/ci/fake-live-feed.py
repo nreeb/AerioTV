@@ -17,6 +17,7 @@ RATE = int(sys.argv[2])
 PORT = int(sys.argv[3]) if len(sys.argv) > 3 else 8080
 
 PREFILL = 6.0
+SMOOTH_FOR = 30.0  # real-time delivery first, so the player is up and playing
 DEAD_AT = 100.0
 GAPS = [9, 4, 10, 6, 8, 3, 10, 7, 5, 9]
 started = None
@@ -25,6 +26,9 @@ started = None
 def bursts():
     """Seconds after start at which data is released."""
     t, i = 0.0, 0
+    while t < SMOOTH_FOR:
+        t += 0.5
+        yield t
     while True:
         t += GAPS[i % len(GAPS)]
         i += 1
@@ -69,7 +73,8 @@ class Feed(BaseHTTPRequestHandler):
                 time.sleep(max(0, started + at - time.time()))
                 end = offset(at)
                 self.wfile.write(DATA[sent:end])
-                self.say(f"burst {(end - sent) / RATE:.1f}s of media")
+                if at > SMOOTH_FOR:
+                    self.say(f"burst {(end - sent) / RATE:.1f}s of media")
                 sent = end
             time.sleep(max(0, started + DEAD_AT - time.time()))
             self.say("feed is now dead")
