@@ -41,6 +41,15 @@ enum MediaServerCopy {
 }
 
 /// Keychain names. Each is one secret; the account token and the per-server token differ.
+/// Whose media server sign-in is in use. Off, every AerioTV profile shares the default profile's.
+/// On, each other profile has its own, under its own keys; the default profile keeps the keys it
+/// always had, so turning this on moves nothing. Ported from the Android app (core/media/MediaScope.kt).
+enum MediaScope {
+    static func suffix(perProfile: Bool, token: String) -> String {
+        perProfile && !token.isEmpty ? "@prof:\(token)" : ""
+    }
+}
+
 enum MediaServerSecretKey {
     static let plexAccount = "mediaserver.plex.account"
     static let plexServer = "mediaserver.plex.server"
