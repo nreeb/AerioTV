@@ -144,6 +144,10 @@ struct MediaServerSettingsView: View {
                     get: { m.config.plexLibraries.map { $0.contains(lib.key) } ?? true },
                     set: { on in toggle(lib, on: on) }))
             }
+            // Playing a playlist title Plex also has reports the watching to Plex.
+            Toggle("Update Plex from playlist playback", isOn: Binding(
+                get: { m.config.playlistWatch },
+                set: { on in m.update { $0.playlistWatch = on } }))
         } header: {
             Text("Libraries")
         } footer: {
