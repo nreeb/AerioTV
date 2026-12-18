@@ -672,6 +672,8 @@ final class VODCatalogStore: @unchecked Sendable {
     func buildLibrary(_ q: VODCatalogQuery) async -> VODWindowList {
         let stop = ScanStop()
         let list = await withTaskCancellationHandler { await offMain { [weak self] () -> VODWindowList in
+            // A scan queued behind others is skipped once its page is gone.
+            guard !stop.stopped else { return VODWindowList.empty }
             guard let self, self.ensureOpen() != nil else { return VODWindowList.empty }
             let k = self.kindCode(q.kind)
             var sql = "SELECT id, bucket FROM vod_title WHERE playlistKey = ? AND kind = ?"
@@ -710,10 +712,12 @@ final class VODCatalogStore: @unchecked Sendable {
                 let b = self.text(stmt, 1)?.utf8.first ?? UInt8(ascii: "#")
                 buckets.append(b)
             }
+            // A stopped scan holds a partial list; nobody is waiting for it.
+            if stop.stopped { return VODWindowList.empty }
             return VODWindowList(store: self, rowIDs: ids, buckets: buckets)
         } } onCancel: { stop.stop() }
         // Warm the first screens so the first frame never reads on main.
-        if !list.isEmpty { await offMain { [weak self] in self?.loadWindow(rowIDs: list.rowIDs, around: 0) } }
+        if !list.isEmpty, !stop.stopped { await offMain { [weak self] in self?.loadWindow(rowIDs: list.rowIDs, around: 0) } }
         return list
     }
 
