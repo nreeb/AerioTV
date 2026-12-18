@@ -98,6 +98,11 @@ struct PlexBrowseView: View {
                     Button(entry.playLabel) {
                         playing = PlexPlayTarget(item: entry.item, startMs: entry.item.viewOffsetMs)
                     }
+                    if entry.item.viewOffsetMs > 0 {
+                        Button(ContinueLabels.fromBeginning(server: true, named: true)) {
+                            playing = PlexPlayTarget(item: entry.item, startMs: 0)
+                        }
+                    }
                     Button("Details") { detail = entry.isShow ? showItem(for: entry) : entry.item }
                     Button("Remove from Continue Watching", role: .destructive) { m.hideFromContinue(entry) }
                 }

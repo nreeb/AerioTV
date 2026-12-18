@@ -187,7 +187,7 @@ struct MoviesView: View {
     private func enrichArt() {
         guard hasLoadedLibrary, let key = vodStore.catalogKey else { return }
         TMDBArtCache.shared.enrichCatalog(playlistKey: key, isMovie: kind == .movie,
-                                          priority: heroPages.map(\.item))
+                                          priority: heroPages.filter { !$0.plexOnly }.map(\.item))
     }
     /// Tell the sweep whether this tab is really in front of the user.
     private func reportScreenPresence() {
@@ -918,6 +918,14 @@ struct MoviesView: View {
                 )
                 .onDisappear { isPlaying = false }
             }
+            .fullScreenCover(item: $plexPlaying) { PlexPlayerView(target: $0) }
+            .sheet(item: $plexDetail) { item in
+                NavigationStack { PlexDetailView(item: item, playlist: playlistLookup.closing { plexDetail = nil }) }
+            }
+            .onReceive(MediaServerManager.shared.$continueEntries) { entries in
+                guard entries != plexContinue else { return }
+                plexContinue = entries
+            }
             // Leaving this tab, or entering the fullscreen player, cancels
             // and closes search (Logan 2026-09-16).
             .onDismissSearch {
@@ -1316,32 +1324,79 @@ struct MoviesView: View {
     /// True when the hero carries at least one WatchProgress row. With the
     /// library fallback page gone this is true whenever a hero exists.
     private var heroIsContinueWatching: Bool {
-        heroPages.contains { $0.progress != nil }
+        heroPages.contains { $0.hasProgress }
     }
 
     private var heroPagesKey: String {
         let progress = movieProgress.prefix(12).map { "\($0.vodID)|\($0.positionMs)" }.joined(separator: ",")
-        return "\(progress)#\(libraryCount)#\(recentlyAdded.first?.id ?? "")#\(effectiveHiddenGroups.count)#\(hiddenKeys.count)#\(showingHiddenOnly)#\(isLoadingLibrary)"
+        let plex = plexContinue.map { "\($0.id)|\($0.item.viewOffsetMs)" }.joined(separator: ",")
+        return "\(progress)#\(plex)#\(libraryCount)#\(recentlyAdded.first?.id ?? "")#\(effectiveHiddenGroups.count)#\(hiddenKeys.count)#\(showingHiddenOnly)#\(isLoadingLibrary)"
     }
 
     @State private var heroPagesTask: Task<Void, Never>?
+
+    /// The Plex server's partly watched titles (On Deck), for this tab's Continue Watching.
+    @State private var plexContinue: [PlexContinueEntry] = []
+    /// A Plex title started from Continue Watching.
+    @State private var plexPlaying: PlexPlayTarget?
+    /// A Plex title's page opened from Continue Watching.
+    @State private var plexDetail: ServerItem?
 
     private func refreshHeroPages() {
         heroPagesTask?.cancel()
         let progress = Array(movieProgress.prefix(12))
         let wanted = Array(Set(progress.compactMap(heroKey)))
         let k = kind
+        let plexHere = plexContinue.filter { k == .series ? $0.isShow : !$0.isShow }
+        let lookup = playlistLookup
         heroPagesTask = Task { @MainActor in
             // One indexed read for the dozen resume rows, instead of a linear
             // walk of the whole library on every body pass.
             let byID = wanted.isEmpty ? [:] : await vodStore.items(kind: k, ids: wanted)
             guard !Task.isCancelled else { return }
-            applyHeroPages(progress: progress, byID: byID)
+            // Each Plex title's playlist copy, so a title both have shows once, as the playlist's.
+            var copies: [String: VODDisplayItem] = [:]
+            for entry in plexHere {
+                if let copy = await lookup.copy(of: plexTitle(of: entry)) { copies[entry.id] = copy }
+                guard !Task.isCancelled else { return }
+            }
+            applyHeroPages(progress: progress, byID: byID,
+                           plex: plexHere.map { (entry: $0, copy: copies[$0.id]) })
         }
     }
 
-    private func applyHeroPages(progress: [WatchProgress], byID: [String: VODDisplayItem]) {
-        let resumes: [MoviesHeroPage] = progress.compactMap { p in
+    /// The server's own title for an entry: the movie, or the show an episode belongs to.
+    private func plexTitle(of entry: PlexContinueEntry) -> ServerItem {
+        guard entry.isShow else { return entry.item }
+        let key = entry.item.showKey ?? entry.item.ratingKey
+        return MediaServerManager.shared.plexShows.first { $0.ratingKey == key }
+            ?? ServerItem(ratingKey: key, type: .show, title: entry.title, year: nil, thumb: entry.thumb,
+                          summary: nil, partKey: nil, season: nil, episode: nil)
+    }
+
+    /// A stand-in for a title only Plex has, so it can sit with the playlist's pages.
+    private func plexStandIn(_ entry: PlexContinueEntry) -> VODDisplayItem {
+        let title = plexTitle(of: entry)
+        let poster = MediaServerManager.shared.plexPoster(entry.thumb, width: 600)
+        let year = title.year.map(String.init) ?? ""
+        let id = "plex:" + entry.id
+        if entry.isShow {
+            return VODDisplayItem(series: VODSeries(
+                id: id, name: title.title, posterURL: poster, backdropURL: nil,
+                rating: "", plot: title.summary ?? "", genre: "", releaseDate: year,
+                cast: "", director: "", categoryID: "", categoryName: "",
+                serverID: MoviesHeroPage.plexStandIn, seasons: [], episodeCount: 0))
+        }
+        return VODDisplayItem(movie: VODMovie(
+            id: id, name: title.title, posterURL: poster, backdropURL: nil,
+            rating: "", plot: title.summary ?? "", genre: "", releaseDate: year, duration: "",
+            cast: "", director: "", imdbID: "", categoryID: "", categoryName: "",
+            streamURL: nil, containerExtension: "", serverID: MoviesHeroPage.plexStandIn))
+    }
+
+    private func applyHeroPages(progress: [WatchProgress], byID: [String: VODDisplayItem],
+                                plex: [(entry: PlexContinueEntry, copy: VODDisplayItem?)] = []) {
+        let local: [MoviesHeroPage] = progress.compactMap { p in
             guard let key = heroKey(p) else { return nil }
             // Series rows have no synthetic fallback: the episode row does
             // not carry the show's name or art.
@@ -1350,6 +1405,25 @@ struct MoviesView: View {
             guard let item, !hiddenTitles.isHidden(item) else { return nil }
             return MoviesHeroPage(item: item, progress: p)
         }
+        // Plex's partly watched titles join (Android ServerContinue.choose): a title this app
+        // already lists keeps this app's progress, one also in the playlist shows as the
+        // playlist's title, and one only Plex has is a stand-in that plays through Plex. A show
+        // is one page, its newest episode.
+        var listed = Set(local.map(\.item.id))
+        var fromPlex: [MoviesHeroPage] = []
+        for (entry, copy) in plex {
+            if let copy {
+                guard !listed.contains(copy.id), !hiddenTitles.isHidden(copy) else { continue }
+                listed.insert(copy.id)
+                fromPlex.append(MoviesHeroPage(item: copy, progress: nil, plex: entry))
+            } else {
+                let item = plexStandIn(entry)
+                guard listed.insert(item.id).inserted else { continue }
+                fromPlex.append(MoviesHeroPage(item: item, progress: nil, plex: entry,
+                                               artHeaders: MediaServerManager.shared.plexImageHeaders))
+            }
+        }
+        let resumes = Array((local + fromPlex).prefix(12))
         if !resumes.isEmpty {
             heroPages = resumes.map { applyBackdrop($0) }
             fetchHeroBackdrops(for: resumes)
@@ -1743,11 +1817,51 @@ struct MoviesView: View {
     /// Hero primary action: resume when there is progress, else play.
     private func heroPrimary(_ page: MoviesHeroPage) {
         let item = page.item
+        if page.progress == nil, let entry = page.plex {
+            if page.playsOnPlex {
+                plexPlaying = PlexPlayTarget(item: entry.item, startMs: entry.item.viewOffsetMs)
+            } else {
+                // The playlist's copy, from wherever was watched last.
+                let here = WatchProgressManager.getResumePosition(vodID: item.id, serverID: item.serverID.uuidString)
+                playMovie(item, resumePositionMs: here ?? Int32(clamping: entry.item.viewOffsetMs))
+            }
+            return
+        }
         if let p = page.progress {
             resumeFromContinueWatching(p)
         } else {
             playMovie(item, resumePositionMs: WatchProgressManager.getResumePosition(
                 vodID: item.id, serverID: item.serverID.uuidString) ?? 0)
+        }
+    }
+
+    /// "Play from Beginning" on a Continue Watching page: starts at 0 and keeps the row.
+    private func heroFromStart(_ page: MoviesHeroPage) {
+        if page.progress == nil, let entry = page.plex, page.playsOnPlex {
+            plexPlaying = PlexPlayTarget(item: entry.item, startMs: 0)
+        } else if kind == .series, let p = page.progress {
+            resumeFromContinueWatching(p, startAt: 0)
+        } else {
+            playMovie(page.item, resumePositionMs: 0)
+        }
+    }
+
+    /// Details: the playlist's page, or Plex's for a title only Plex has.
+    private func heroDetails(_ page: MoviesHeroPage) {
+        if page.plexOnly, let entry = page.plex {
+            plexDetail = plexTitle(of: entry)
+        } else {
+            navPath.append(page.item)
+        }
+    }
+
+    /// "Remove from Continue Watching": this app's row, and Plex's entry on this device.
+    private func heroRemove(_ page: MoviesHeroPage) {
+        if let p = page.progress {
+            WatchProgressManager.delete(vodID: p.vodID, serverID: p.serverID)
+        }
+        if let entry = page.plex {
+            MediaServerManager.shared.hideFromContinue(entry)
         }
     }
 
@@ -1946,22 +2060,14 @@ struct MoviesView: View {
             item: page.item,
             progress: page.progress,
             backdropOverride: page.backdropOverride,
-            headers: dispatcharrHeaders,
+            headers: page.artHeaders ?? dispatcharrHeaders,
+            plex: page.plex,
             onPrimary: { heroPrimary(page) },
-            onPlayFromStart: {
-                if kind == .series, let p = page.progress {
-                    resumeFromContinueWatching(p, startAt: 0)
-                } else {
-                    playMovie(page.item, resumePositionMs: 0)
-                }
-            },
-            onDetails: { navPath.append(page.item) },
-            onRemove: (!inWatchlistDeck && page.progress != nil) ? {
-                guard let p = page.progress else { return }
-                WatchProgressManager.delete(vodID: p.vodID, serverID: p.serverID)
-            } : nil,
+            onPlayFromStart: { heroFromStart(page) },
+            onDetails: { heroDetails(page) },
+            onRemove: (!inWatchlistDeck && page.hasProgress) ? { heroRemove(page) } : nil,
             isOnWatchlist: inWatchlistDeck ? true : saved,
-            onToggleWatchlist: { WatchlistManager.toggle(page.item) },
+            onToggleWatchlist: page.plexOnly ? nil : { WatchlistManager.toggle(page.item) },
             primaryFocusID: page.id
         )
     }
@@ -2089,6 +2195,15 @@ struct MoviesView: View {
                             // in progress (Logan 2026-09-03), so the separate
                             // poster row is gone from this tab.
                             let pages = showsDecks ? heroPages : []
+                            #if os(tvOS)
+                            // TV: a poster shelf like the Watchlist (Android TV parity, 2026-12-15):
+                            // one banner per title took a whole screen. A click opens Details; a
+                            // long press offers Resume, Play from Beginning and Remove.
+                            if !pages.isEmpty {
+                                continueShelf(pages)
+                                    .padding(.leading, contentLeadingInset)
+                            }
+                            #else
                             if !pages.isEmpty {
                                 // Section header above the hero (Logan
                                 // 2026-09-11), styled and inset exactly like
@@ -2147,29 +2262,21 @@ struct MoviesView: View {
                                         #endif
                                     },
                                     onPrimary: { heroPrimary($0) },
-                                    onPlayFromStart: { page in
-                                        if kind == .series, let p = page.progress {
-                                            resumeFromContinueWatching(p, startAt: 0)
-                                        } else {
-                                            playMovie(page.item, resumePositionMs: 0)
-                                        }
-                                    },
-                                    onDetails: { navPath.append($0.item) },
-                                    onRemove: { page in
-                                        guard let p = page.progress else { return }
-                                        WatchProgressManager.delete(vodID: p.vodID, serverID: p.serverID)
-                                    },
+                                    onPlayFromStart: { heroFromStart($0) },
+                                    onDetails: { heroDetails($0) },
+                                    onRemove: { heroRemove($0) },
                                     isOnWatchlist: { page in
                                         watchlistEntries.contains { $0.vodID == page.item.id
                                             && ($0.serverID == nil || $0.serverID == page.item.serverID.uuidString) }
                                     },
-                                    onToggleWatchlist: { page in WatchlistManager.toggle(page.item) }
+                                    onToggleWatchlist: { page in if !page.plexOnly { WatchlistManager.toggle(page.item) } }
                                 )
                                 #if os(tvOS)
                                 .focusSection()
                                 #endif
                                 }
                             }
+                            #endif
 
                             let watchlist = showsDecks ? watchlistItems : []
                             if !watchlist.isEmpty {
@@ -3293,6 +3400,70 @@ struct MoviesView: View {
         #endif
     }
 
+    #if os(tvOS)
+    /// Continue Watching on TV: posters with how far in, opening Details on a click. Every play
+    /// action says where it plays from once a server is set up (Android PlayLabels).
+    private func continueShelf(_ pages: [MoviesHeroPage]) -> some View {
+        let named = mediaSubTab != nil
+        return VStack(alignment: .leading, spacing: shelfTitleSpacing) {
+            Text("Continue Watching")
+                .scaledFont(.headlineSmall)
+                .foregroundColor(.textPrimary)
+                .padding(.horizontal, 16)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: shelfCardSpacing) {
+                    ForEach(pages) { page in
+                        Button { heroDetails(page) } label: {
+                            VODPosterCard(item: page.item, headers: page.artHeaders ?? dispatcharrHeaders,
+                                          progress: continueFraction(page))
+                                .frame(width: shelfCardWidth)
+                        }
+                        .buttonStyle(MoviesPosterFocusStyle())
+                        .contextMenu { continueMenu(page, named: named) }
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 20)
+            }
+        }
+        .focusSection()
+    }
+    #endif
+
+    /// How far into a Continue Watching page: this app's row, else the server's place.
+    private func continueFraction(_ page: MoviesHeroPage) -> Double {
+        if let p = page.progress, p.durationMs > 0 { return min(1, Double(p.positionMs) / Double(p.durationMs)) }
+        if page.progress == nil, let e = page.plex { return e.progress }
+        return 0
+    }
+
+    /// A Continue Watching page's long press: Details, Resume, Play from Beginning, the
+    /// Watchlist and Remove.
+    @ViewBuilder
+    private func continueMenu(_ page: MoviesHeroPage, named: Bool) -> some View {
+        Button { heroDetails(page) } label: { Label("Details", systemImage: "info.circle") }
+        Button { heroPrimary(page) } label: {
+            Label(ContinueLabels.play(server: page.playsOnPlex, resuming: page.hasProgress, named: named),
+                  systemImage: "play.fill")
+        }
+        if page.hasProgress {
+            Button { heroFromStart(page) } label: {
+                Label(ContinueLabels.fromBeginning(server: page.playsOnPlex, named: named), systemImage: "gobackward")
+            }
+        }
+        if !page.plexOnly {
+            let saved = watchlistEntries.contains { $0.vodID == page.item.id
+                && ($0.serverID == nil || $0.serverID == page.item.serverID.uuidString) }
+            Button { WatchlistManager.toggle(page.item) } label: {
+                Label(saved ? "Remove from Watchlist" : "Add to Watchlist",
+                      systemImage: saved ? "bookmark.slash" : "bookmark")
+            }
+        }
+        Button(role: .destructive) { heroRemove(page) } label: {
+            Label("Remove from Continue Watching", systemImage: "trash")
+        }
+    }
+
     private var shelfTitleSpacing: CGFloat {
         #if os(tvOS)
         return 8
@@ -3432,6 +3603,8 @@ struct VODPosterCard: View {
     var headers: [String: String] = [:]
     /// Where the title can be watched from, shown in search results and filters.
     var badge: String? = nil
+    /// Continue Watching: how far in, drawn as a bar along the poster's foot (no rating then).
+    var progress: Double? = nil
     /// TMDB art first when the cache has it (key set), provider poster
     /// otherwise. The card observes the cache so art lands as the
     /// background pass resolves titles.
@@ -3472,6 +3645,22 @@ struct VODPosterCard: View {
             .aspectRatio(2/3, contentMode: .fit)
             .frame(maxWidth: .infinity)
             #endif
+            .overlay(alignment: .bottom) {
+                if let progress, progress > 0 {
+                    GeometryReader { g in
+                        ZStack(alignment: .leading) {
+                            Rectangle().fill(Color.black.opacity(0.6))
+                            Rectangle().fill(Color.accentPrimary)
+                                .frame(width: g.size.width * min(1, progress))
+                        }
+                    }
+                    #if os(tvOS)
+                    .frame(height: 6)
+                    #else
+                    .frame(height: 3)
+                    #endif
+                }
+            }
             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             #if os(tvOS)
             .overlay(
@@ -3483,7 +3672,7 @@ struct VODPosterCard: View {
                 if let badge { MSBadge(note: badge) }
             }
             .overlay(alignment: .bottomTrailing) {
-                if !cardRating.isEmpty {
+                if progress == nil, !cardRating.isEmpty {
                     #if os(tvOS)
                     // Readable from the couch (Logan 2026-09-05).
                     Text(cardRating)
@@ -3574,7 +3763,20 @@ struct MoviesHeroPage: Identifiable {
     let progress: WatchProgress?
     /// TMDB landscape art fetched by the owner when the row has none.
     var backdropOverride: URL? = nil
+    /// A title the Plex server has partly watched (Android ServerContinue). `item` is then the
+    /// playlist's copy when there is one, else a stand-in for the server's own title.
+    var plex: PlexContinueEntry? = nil
+    /// Image headers for a stand-in's server art; nil uses the playlist's.
+    var artHeaders: [String: String]? = nil
     var id: String { item.id }
+    /// Whether the page is part way through, here or on the server.
+    var hasProgress: Bool { progress != nil || plex != nil }
+    /// The server's title with no playlist copy.
+    var plexOnly: Bool { plex != nil && item.serverID == MoviesHeroPage.plexStandIn }
+    /// Plays through Plex: a title only Plex has, and a show's episode, which is Plex's own.
+    var playsOnPlex: Bool { plex != nil && (plexOnly || plex?.isShow == true) }
+    /// The serverID carried by stand-ins for the server's own titles.
+    static let plexStandIn = UUID(uuidString: "00000000-0000-0000-0000-00000000F1E7")!
 }
 
 /// Paged hero: one full-width MoviesHero per Continue Watching title. On
@@ -3720,11 +3922,12 @@ struct MoviesHeroCarousel: View {
                 item: page.item,
                 progress: page.progress,
                 backdropOverride: page.backdropOverride,
-                headers: headers,
+                headers: page.artHeaders ?? headers,
+                plex: page.plex,
                 onPrimary: { onPrimary(page) },
                 onPlayFromStart: { onPlayFromStart(page) },
                 onDetails: { onDetails(page) },
-                onRemove: page.progress != nil ? { onRemove(page) } : nil,
+                onRemove: page.hasProgress ? { onRemove(page) } : nil,
                 isOnWatchlist: isOnWatchlist?(page) ?? false,
                 onToggleWatchlist: onToggleWatchlist.map { toggle in { toggle(page) } },
                 primaryFocusID: page.id
@@ -3739,11 +3942,12 @@ struct MoviesHeroCarousel: View {
             item: page.item,
             progress: page.progress,
             backdropOverride: page.backdropOverride,
-            headers: headers,
+            headers: page.artHeaders ?? headers,
+            plex: page.plex,
             onPrimary: { onPrimary(page) },
             onPlayFromStart: { onPlayFromStart(page) },
             onDetails: { onDetails(page) },
-            onRemove: page.progress != nil ? { onRemove(page) } : nil,
+            onRemove: page.hasProgress ? { onRemove(page) } : nil,
             isOnWatchlist: isOnWatchlist?(page) ?? false,
             onToggleWatchlist: onToggleWatchlist.map { toggle in { toggle(page) } },
             primaryFocusID: page.id
@@ -3864,6 +4068,8 @@ struct MoviesHero: View {
     let progress: WatchProgress?
     var backdropOverride: URL? = nil
     var headers: [String: String] = [:]
+    /// The Plex server's place in the title, for a page without a progress row of its own.
+    var plex: PlexContinueEntry? = nil
     /// TMDB synopsis first when cached (Logan 2026-09-04: the provider's
     /// plot arrived in Polish), provider plot otherwise.
     @ObservedObject private var art = TMDBArtCache.shared
@@ -3898,6 +4104,8 @@ struct MoviesHero: View {
         // Episode rows lead with where the viewer is in the show.
         if let p = progress, p.seasonNumber > 0 {
             parts.append("S\(p.seasonNumber) E\(p.episodeNumber)")
+        } else if progress == nil, let e = plex, e.isShow, let season = e.item.season, let episode = e.item.episode {
+            parts.append("S\(season) E\(episode)")
         }
         let d = item.durationText
         if !d.isEmpty { parts.append(d) }
@@ -3906,16 +4114,25 @@ struct MoviesHero: View {
         return parts
     }
 
+    /// Position and length in ms: this app's row first, the server's otherwise.
+    private var place: (position: Int64, duration: Int64)? {
+        if let p = progress { return (Int64(p.positionMs), Int64(p.durationMs)) }
+        if let e = plex { return (e.item.viewOffsetMs, e.item.durationMs) }
+        return nil
+    }
+
+    private var hasProgress: Bool { progress != nil || plex != nil }
+
     private var remainingLabel: String? {
-        guard let p = progress, p.durationMs > 0 else { return nil }
-        let leftMin = max(0, Int((p.durationMs - p.positionMs) / 60_000))
+        guard let p = place, p.duration > 0 else { return nil }
+        let leftMin = max(0, Int((p.duration - p.position) / 60_000))
         if leftMin >= 60 { return "\(leftMin / 60) h \(leftMin % 60) min left" }
         return "\(leftMin) min left"
     }
 
     private var fraction: Double {
-        guard let p = progress, p.durationMs > 0 else { return 0 }
-        return Double(p.positionMs) / Double(p.durationMs)
+        guard let p = place, p.duration > 0 else { return 0 }
+        return Double(p.position) / Double(p.duration)
     }
 
     /// TMDB art first when a key is set, then the provider's (Logan
@@ -4140,7 +4357,7 @@ struct MoviesHero: View {
         HStack(spacing: 12) {
             primaryButton
             #if os(tvOS)
-            if progress != nil {
+            if hasProgress {
                 heroFocusable(MoviesHeroButton(title: "Play from Beginning", systemImage: "gobackward",
                                                isPrimary: false, action: onPlayFromStart), role: "start")
             }
@@ -4153,7 +4370,7 @@ struct MoviesHero: View {
                                                isPrimary: false, action: { showOptions = true }), role: "options")
             }
             #else
-            if progress != nil {
+            if hasProgress {
                 MoviesHeroButton(title: "", systemImage: "gobackward",
                                  isPrimary: false, action: onPlayFromStart)
             }
@@ -4197,7 +4414,7 @@ struct MoviesHero: View {
     @ViewBuilder
     private var primaryButton: some View {
         heroFocusable(MoviesHeroButton(
-            title: progress != nil ? "Resume" : "Play",
+            title: hasProgress ? "Resume" : "Play",
             systemImage: "play.fill", isPrimary: true, action: onPrimary), role: "primary")
     }
 

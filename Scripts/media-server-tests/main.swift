@@ -614,6 +614,12 @@ eq(PlaySourceLabel.resume(server: "Plex", positionMs: 5_000), "Resume from Plex"
 eq(PlaySourceLabel.resume(server: "Plex", positionMs: 0), "Play from Plex", "continue: an unstarted title plays from Plex")
 eq(PlaySourceLabel.resume(server: "Plex", positionMs: 5_000, season: 1, episode: 2), "Resume S1 E2 from Plex", "continue: an episode names itself and the server")
 eq(PlaySourceLabel.resume(server: "Plex", positionMs: 0, season: 2, episode: 1), "Play S2 E1 from Plex", "continue: the next episode plays from Plex")
+eq(ContinueLabels.play(server: true, resuming: true, named: true), "Resume from Plex", "continue: a Plex entry names Plex")
+eq(ContinueLabels.play(server: false, resuming: true, named: true), "Resume from Playlist", "continue: a playlist entry names the playlist with a server set up")
+eq(ContinueLabels.play(server: false, resuming: false, named: false), "Play", "continue: without a server there is nothing to name")
+eq(ContinueLabels.fromBeginning(server: true, named: true), "Play from Beginning on Plex", "continue: start over on Plex")
+eq(ContinueLabels.fromBeginning(server: false, named: true), "Play from Beginning in Playlist", "continue: start over in the playlist")
+eq(ContinueLabels.fromBeginning(server: false, named: false), "Play from Beginning", "continue: start over, unnamed")
 
 let newerStamp = CollectionCacheKey.stamp(playlistKey: "p", kind: "m", count: 133_444, newest: 901)
 check(CollectionCacheKey.isCurrent(builtA, stamp: speedStamp), "a built list from this catalog is kept")

@@ -96,7 +96,7 @@ struct MediaForYouView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView { MediaForYouRows(kind: kind).padding(.vertical, 12) }
+            ScrollView { MediaForYouRows(kind: kind, showsContinue: true).padding(.vertical, 12) }
                 .overlay(alignment: .top) { MSReadyBanner() }
         }
     }
@@ -107,6 +107,9 @@ struct MediaForYouView: View {
 struct MediaForYouRows: View {
     let kind: PlexKind
     var playlist: PlaylistLookup? = nil
+    /// Plex's own Continue Watching row, only where there is no playlist page: there Plex's
+    /// titles join the playlist's Continue Watching, one card per title.
+    var showsContinue = false
     @State private var copies: [Int: VODDisplayItem] = [:]
     @ObservedObject private var m = MediaServerManager.shared
     @State private var selected: SeerrTitle?
@@ -124,7 +127,7 @@ struct MediaForYouRows: View {
         // A child's profile sees no request prompts: none of the request server's rows.
         let asks = m.mayRequest
         LazyVStack(alignment: .leading, spacing: 22) {
-        continueRow
+        if showsContinue { continueRow }
         MSRow(title: "Ready to Watch", isEmpty: !asks || !requests.contains { $0.state == .ready }) {
             ForEach(requests.filter { $0.state == .ready }, id: \.title.key) { r in requestCard(r) }
         }
@@ -201,6 +204,11 @@ struct MediaForYouRows: View {
                     // Every play action names where it plays from.
                     Button(entry.playLabel) {
                         playing = PlexPlayTarget(item: entry.item, startMs: entry.item.viewOffsetMs)
+                    }
+                    if entry.item.viewOffsetMs > 0 {
+                        Button(ContinueLabels.fromBeginning(server: true, named: true)) {
+                            playing = PlexPlayTarget(item: entry.item, startMs: 0)
+                        }
                     }
                     Button("Remove from Continue Watching", role: .destructive) { m.hideFromContinue(entry) }
                 }
