@@ -476,5 +476,20 @@ let afterDoc = SharedSetup.merge(beforeDoc, [SharedSetup.plex: SharedSetup.plexE
 eq(MediaSharedStore.changedParts(before: beforeDoc, after: afterDoc), Set([SharedSetup.plex]), "only the changed part is reported")
 store.removePersistentDomain(forName: storeSuite)
 
+// MARK: Plex watchlist (PlexWatchlistTest)
+let wlBody = #"{"MediaContainer":{"Metadata":[{"ratingKey":"abc1","type":"movie","title":"Heat","year":1995,"Guid":[{"id":"imdb://tt0113277"},{"id":"tmdb://949"}]},{"ratingKey":"abc2","type":"show","title":"Severance","year":2022,"Guid":[{"id":"tmdb://95396"}]},{"ratingKey":"abc3","type":"episode","title":"Not a title"},{"type":"movie","title":"No key"}]}}"#
+let wl = PlexParser.watchlist(wlBody)
+eq(wl.map(\.discoverKey), ["abc1", "abc2"], "watchlist keeps movies and shows")
+eq(wl[0].tmdbId, "949", "watchlist TMDB id")
+check(wl[0].isMovie && !wl[1].isMovie, "watchlist kinds")
+check(PlexParser.watchlist("nope").isEmpty, "watchlist: bad body")
+check(PlexParser.watchlist(#"{"MediaContainer":{}}"#).isEmpty, "watchlist: empty container")
+let nested = #"{"MediaContainer":{"SearchResults":[{"SearchResult":[{"Metadata":{"x":1}}]}],"Metadata":[{"ratingKey":"k","type":"movie","title":"Heat","year":1995}]}}"#
+eq(PlexParser.watchlist(nested).map(\.discoverKey), ["k"], "search results nested in groups are read")
+eq(PlexWatchMatch.pick(wl, title: "Anything", year: nil, isMovie: true, tmdbId: "949")?.discoverKey, "abc1", "match by TMDB id")
+eq(PlexWatchMatch.pick(wl, title: "HEAT", year: 1995, isMovie: true, tmdbId: nil)?.discoverKey, "abc1", "match by name and year")
+check(PlexWatchMatch.pick(wl, title: "Heat", year: 2001, isMovie: true, tmdbId: nil) == nil, "a different year is not a match")
+check(PlexWatchMatch.pick(wl, title: "Heat", year: 1995, isMovie: false, tmdbId: nil) == nil, "a movie is not a show")
+
 print("\(checks) checks, \(failures) failures")
 if failures == 0 { print("ALL TESTS PASSED") } else { exit(1) }

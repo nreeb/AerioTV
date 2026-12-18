@@ -66,3 +66,25 @@ enum PlexAccess {
         }
     }
 }
+
+/// One title on the account's Plex watchlist. `discoverKey` is the id Plex's catalog uses for it
+/// (not the id a server uses), which is what adding and removing take.
+struct PlexWatch: Sendable, Equatable {
+    let discoverKey: String
+    let isMovie: Bool
+    let title: String
+    let year: Int?
+    let tmdbId: String?
+}
+
+/// Picks the catalog entry that is the same title as one the app holds.
+enum PlexWatchMatch {
+    static func pick(_ results: [PlexWatch], title: String, year: Int?, isMovie: Bool, tmdbId: String?) -> PlexWatch? {
+        let kind = results.filter { $0.isMovie == isMovie }
+        if let tmdbId, let hit = kind.first(where: { $0.tmdbId == tmdbId }) { return hit }
+        let name = norm(title)
+        return kind.first { norm($0.title) == name && ($0.year == nil || year == nil || $0.year == year) }
+    }
+
+    private static func norm(_ s: String) -> String { String(s.lowercased().filter { $0.isLetter || $0.isNumber }) }
+}

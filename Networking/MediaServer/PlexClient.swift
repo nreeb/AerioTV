@@ -4,6 +4,8 @@ import Foundation
 struct PlexEndpoints: Sendable {
     var account = "https://plex.tv"
     var resources = "https://clients.plex.tv"
+    /// Plex's own catalog, where the account's watchlist lives.
+    var discover = "https://discover.provider.plex.tv"
 }
 
 /// A connection that answered, and what the server says about itself.
@@ -145,6 +147,23 @@ struct PlexClient: Sendable {
     /// token goes in `playbackHeaders`.
     func posterURL(_ link: PlexLink, thumb: String, width: Int) -> URL? {
         URL(string: "\(link.connection.uri)/photo/:/transcode?width=\(width)&height=\(width * 3 / 2)&minSize=1&url=\(enc(thumb))")
+    }
+
+    /// The account's watchlist, or nil when Plex could not be reached.
+    func watchlist(token: String) async -> [PlexWatch]? {
+        await ok("GET", "\(endpoints.discover)/library/sections/watchlist/all?includeGuids=1&X-Plex-Container-Start=0&X-Plex-Container-Size=500", token: token)
+            .map(PlexParser.watchlist)
+    }
+
+    /// Titles in Plex's catalog that match `query`, for finding the id a title is watchlisted by.
+    func catalogSearch(token: String, query: String) async -> [PlexWatch]? {
+        await ok("GET", "\(endpoints.discover)/library/search?query=\(enc(query))&limit=12&searchTypes=movies,tv&includeGuids=1", token: token)
+            .map(PlexParser.watchlist)
+    }
+
+    func setWatchlisted(token: String, discoverKey: String, on: Bool) async -> Bool {
+        let action = on ? "addToWatchlist" : "removeFromWatchlist"
+        return await ok("PUT", "\(endpoints.discover)/actions/\(action)?ratingKey=\(enc(discoverKey))", token: token) != nil
     }
 
     func playbackHeaders(token: String) -> [String: String] {

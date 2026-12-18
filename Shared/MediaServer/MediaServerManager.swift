@@ -49,6 +49,9 @@ final class MediaServerManager: ObservableObject {
     @Published private(set) var plexMovies: [ServerItem] = []
     @Published private(set) var plexShows: [ServerItem] = []
     @Published private(set) var libraryLoaded = false
+    /// Titles on the account's Plex watchlist; empty when this profile is not signed in.
+    @Published private(set) var plexWatch: [PlexWatch] = []
+    private var plexWatchLoaded = false
     @Published private(set) var libraryLoading = false
     @Published private(set) var availableLibraries: [ServerLibrary] = []
     @Published private(set) var continueEntries: [PlexContinueEntry] = []
@@ -226,6 +229,61 @@ final class MediaServerManager: ObservableObject {
         let id = UUID().uuidString
         defaults.set(id, forKey: Self.clientKey)
         return id
+    }
+
+    // MARK: Plex watchlist
+
+    func refreshPlexWatchlist() async {
+        guard let token = plexAccountToken else { plexWatch = []; plexWatchLoaded = false; return }
+        if let list = await plexClient.watchlist(token: token) { plexWatch = list; plexWatchLoaded = true }
+    }
+
+    /// Puts a title on (or takes it off) the Plex watchlist. Quiet when not signed in or Plex says no.
+    func setPlexWatchlisted(_ on: Bool, title: String, year: Int?, isMovie: Bool, key: String? = nil) async {
+        guard let token = plexAccountToken else { return }
+        let client = plexClient
+        let found: PlexWatch
+        if let key {
+            found = PlexWatch(discoverKey: key, isMovie: isMovie, title: title, year: year, tmdbId: nil)
+        } else if let hit = await client.catalogSearch(token: token, query: title)
+                    .flatMap({ PlexWatchMatch.pick($0, title: title, year: year, isMovie: isMovie, tmdbId: nil) }) {
+            found = hit
+        } else { return }
+        guard await client.setWatchlisted(token: token, discoverKey: found.discoverKey, on: on) else { return }
+        plexWatch = plexWatch.filter { $0.discoverKey != found.discoverKey } + (on ? [found] : [])
+    }
+
+    private struct Adopted: Codable, Equatable { var tmdb: String; var vodID: String; var serverID: String }
+
+    private var adoptedKey: String {
+        "mediaServer.watchlistAdopted.v1" + MediaScope.suffix(perProfile: true, token: activeProfileToken)
+    }
+
+    private func adopted() -> [Adopted] {
+        defaults.data(forKey: adoptedKey).flatMap { try? JSONDecoder().decode([Adopted].self, from: $0) } ?? []
+    }
+
+    /// Brings the Plex watchlist into the app's own Watchlist. A title is matched by TMDB id only, so a
+    /// look-alike name never lands there; one the playlist and the server both have is listed once.
+    /// A title that came from Plex and has since left it is dropped again.
+    func adoptPlexWatchlist(kind: VODItemType, lookup: ([String]) async -> [String: VODDisplayItem]) async {
+        let isMovie = kind != .series
+        let wanted = plexWatch.filter { $0.isMovie == isMovie }.compactMap(\.tmdbId)
+        var mine = adopted()
+        let hits = wanted.isEmpty ? [:] : await lookup(wanted)
+        for (tmdb, item) in hits where !WatchlistManager.contains(item) && !WatchlistManager.isRemoved(item) {
+            WatchlistManager.adopt(item)
+            mine.append(Adopted(tmdb: tmdb, vodID: item.id, serverID: item.serverID.uuidString))
+        }
+        let held = Set(plexWatch.compactMap(\.tmdbId))
+        // Only once Plex has answered: a list not fetched yet must not look like an emptied one.
+        if plexWatchLoaded {
+            for a in mine where !held.contains(a.tmdb) {
+                WatchlistManager.remove(vodID: a.vodID, serverID: a.serverID, alsoPlex: false)
+            }
+        }
+        if plexWatchLoaded { mine.removeAll { !held.contains($0.tmdb) } }
+        if let data = try? JSONEncoder().encode(mine) { defaults.set(data, forKey: adoptedKey) }
     }
 
     var plexClient: PlexClient { PlexClient(transport: transport, clientId: clientId) }

@@ -750,6 +750,9 @@ struct MoviesView: View {
             .onChange(of: hasLoadedLibrary) { _, loaded in if loaded { enrichArt() } }
             .onChange(of: TMDBArtCache.shared.version) { _, _ in heroPages = heroPages.map { applyBackdrop($0) } }
             .onChange(of: watchlistKey) { _, _ in refreshWatchlistItems() }
+            .task { await MediaServerManager.shared.refreshPlexWatchlist() }
+            .onReceive(MediaServerManager.shared.$plexWatch) { _ in adoptPlexWatchlist() }
+            .onChange(of: libraryCount) { _, _ in adoptPlexWatchlist() }
             .onChange(of: dispatcharrHeadersKey) { _, _ in refreshDispatcharrHeaders() }
             .onAppear {
                 hiddenGroups = HiddenGroupsStore.load(forKey: hiddenGroupsKey)
@@ -1479,6 +1482,17 @@ struct MoviesView: View {
     }
 
     @State private var watchlistTask: Task<Void, Never>?
+
+    /// Titles on the Plex watchlist that this library holds join the Watchlist.
+    private func adoptPlexWatchlist() {
+        let k = kind
+        let store = vodStore
+        Task { @MainActor in
+            await MediaServerManager.shared.adoptPlexWatchlist(kind: k) { ids in
+                await store.itemsByTMDBID(kind: k, tmdbIDs: ids)
+            }
+        }
+    }
 
     private func refreshWatchlistItems() {
         watchlistTask?.cancel()
