@@ -631,5 +631,23 @@ check(SweepLaneMark.isCancellation(WrappedNetwork(inner: URLError(.cancelled))) 
 check(!SweepLaneMark.isCancellation(WrappedNetwork(inner: URLError(.notConnectedToInternet))) { ($0 as? WrappedNetwork)?.inner },
       "a wrapped network failure is a failure")
 
+// MARK: Browse tile art (Android BrowseArtParseTest parity)
+
+func artJSON(_ text: String) -> Data { Data(text.utf8) }
+eq(BrowseArtParse.key(Brand(id: 2, label: "Disney", isStudio: true)), "brand:studio:2", "art key: a studio")
+eq(BrowseArtParse.key(Brand(id: 2, label: "ABC", isStudio: false)), "brand:network:2", "art key: a network with the same id is another tile")
+eq(BrowseArtParse.collectionKey("christmas"), "collection:christmas", "art key: a collection")
+eq(BrowseArtParse.logoURL(artJSON(#"{"id":2,"logo_path":"/wdrCwmRnLFJhEoH8GSfymY85KHT.png","name":"Disney"}"#)),
+   "https://image.tmdb.org/t/p/w300/wdrCwmRnLFJhEoH8GSfymY85KHT.png", "logo: w300 from logo_path")
+eq(BrowseArtParse.logoURL(artJSON(#"{"id":2,"logo_path":null}"#)), nil, "logo: none when TMDB has none")
+eq(BrowseArtParse.logoURL(artJSON("not json")), nil, "logo: a broken answer is a miss")
+let keywordAnswer = artJSON(#"{"results":[{"id":5,"name":"easter island"},{"id":207317,"name":"Christmas"},{"id":9,"name":"christmas eve"}]}"#)
+eq(BrowseArtParse.keywordID(keywordAnswer, name: "christmas"), 207317, "keyword: the exact name, any case")
+eq(BrowseArtParse.keywordID(keywordAnswer, name: "easter"), nil, "keyword: a near name is not a match")
+eq(BrowseArtParse.keywordID(artJSON(#"{"results":[]}"#), name: "christmas"), nil, "keyword: none found")
+eq(BrowseArtParse.backdropURL(artJSON(#"{"results":[{"id":1,"backdrop_path":null},{"id":2,"backdrop_path":"/a.jpg"},{"id":3,"backdrop_path":"/b.jpg"}]}"#)),
+   "https://image.tmdb.org/t/p/w780/a.jpg", "backdrop: the first movie that has one, w780")
+eq(BrowseArtParse.backdropURL(artJSON(#"{"results":[{"id":1}]}"#)), nil, "backdrop: none when no movie has one")
+
 print("\(checks) checks, \(failures) failures")
 if failures == 0 { print("ALL TESTS PASSED") } else { exit(1) }

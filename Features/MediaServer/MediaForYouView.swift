@@ -424,7 +424,8 @@ struct MediaBrowseView: View {
                     section(BrowseCopy.collections) {
                         let month = Calendar.current.component(.month, from: Date())
                         ForEach(SeasonalCollection.ordered(month: month)) { c in
-                            tile(title: c.label, symbol: c.emoji, note: c.months.contains(month) ? BrowseCopy.thisSeason : nil) {
+                            tile(title: c.label, symbol: c.emoji, note: c.months.contains(month) ? BrowseCopy.thisSeason : nil,
+                                 art: .collection(c)) {
                                 onCollection(c)
                             }
                         }
@@ -434,7 +435,7 @@ struct MediaBrowseView: View {
                 if m.mayRequest {
                     section(BrowseCopy.brandsTitle(movies: movies)) {
                         ForEach(Brand.of(movies: movies)) { b in
-                            tile(title: b.label, symbol: nil, note: nil) { brand = b }
+                            tile(title: b.label, symbol: nil, note: nil, art: .brand(b)) { brand = b }
                         }
                     }
                 }
@@ -469,21 +470,13 @@ struct MediaBrowseView: View {
         }
     }
 
-    private func tile(title: String, symbol: String?, note: String?, action: @escaping () -> Void) -> some View {
+    private func tile(title: String, symbol: String?, note: String?, art: BrowseArtSubject?,
+                      action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 6) {
-                if let symbol { Text(symbol).font(.largeTitle) }
-                Text(title).font(.headline).lineLimit(2).multilineTextAlignment(.leading)
-                if let note {
-                    Text(note)
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(DetailBadgeRow.hue(SourceBadge.playlist))
-                }
-            }
-            .frame(maxWidth: .infinity, minHeight: 84, alignment: .bottomLeading)
-            .padding(14)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.primary.opacity(0.08)))
+            BrowseTileFace(title: title, symbol: symbol, note: note, art: art)
         }
+        // A logo hides the name on the tile; the button still says it.
+        .accessibilityLabel(note.map { "\(title), \($0)" } ?? title)
         #if os(tvOS)
         .buttonStyle(.card)
         #else

@@ -8,7 +8,13 @@ struct MediaViewSwitcher: View {
     @Binding var selected: MediaSubTab
     var season: SeasonalCollection?
     var seasonOn: Bool = false
+    /// Bumped when the holiday is picked from its Browse tile, so on tvOS the remote lands on its
+    /// lit chip, the one that clears it.
+    var focusSeason: Int = 0
     var onSeason: (SeasonalCollection) -> Void
+    #if os(tvOS)
+    @FocusState private var seasonFocused: Bool
+    #endif
 
     var body: some View {
         HStack(spacing: tabSpacing) {
@@ -27,6 +33,16 @@ struct MediaViewSwitcher: View {
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(seasonOn ? .isSelected : [])
                 .accessibilityHint(seasonOn ? "Clears this collection" : "Opens Library with this collection")
+                #if os(tvOS)
+                .focused($seasonFocused)
+                .onChange(of: focusSeason) { _, _ in
+                    // After Library has replaced Browse and the focus engine has settled.
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(300))
+                        seasonFocused = true
+                    }
+                }
+                #endif
             }
         }
     }

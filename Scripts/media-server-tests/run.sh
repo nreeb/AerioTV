@@ -21,6 +21,7 @@ xcrun swiftc -swift-version 6 -O -o "$OUT/media_server_tests" \
     "$SRC/MediaSetupStep.swift" \
     "$SRC/CollectionSpeed.swift" \
     "$SRC/SweepLaneMark.swift" \
+    "$SRC/BrowseArt.swift" \
     "$SRC/MediaState.swift" \
     "$SRC/RequestRules.swift" \
     "$SRC/MediaGates.swift" \

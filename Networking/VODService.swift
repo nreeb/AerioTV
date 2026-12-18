@@ -2691,3 +2691,42 @@ extension TMDBService {
         return ids
     }
 }
+
+// MARK: - Browse tile art (studio and network logos, collection backdrops)
+
+extension TMDBService {
+    /// One GET with the user's key as its credential (bearer or api_key, as makeRequest picks).
+    /// Nil on any failure. Nothing here logs the request, which carries the key.
+    private static func browseArtData(_ path: String, _ query: [URLQueryItem] = [], apiKey: String) async -> Data? {
+        guard let req = makeRequest(path: path, queryItems: query, key: apiKey),
+              let (data, resp) = try? await session.data(for: req),
+              let http = resp as? HTTPURLResponse, http.statusCode == 200 else { return nil }
+        return data
+    }
+
+    /// A studio's (/company) or network's (/network) logo at w300, or nil.
+    static func browseLogoURL(brandID: Int, isStudio: Bool, apiKey: String) async -> String? {
+        guard let data = await browseArtData("/\(isStudio ? "company" : "network")/\(brandID)", apiKey: apiKey) else { return nil }
+        return BrowseArtParse.logoURL(data)
+    }
+
+    /// The w780 backdrop of the most popular movie tagged with any of `keywords`, each resolved by
+    /// exact name, or nil.
+    static func browseBackdropURL(keywords: [String], apiKey: String) async -> String? {
+        var ids: [Int] = []
+        for name in keywords {
+            guard !Task.isCancelled else { return nil }
+            guard let data = await browseArtData("/search/keyword", [URLQueryItem(name: "query", value: name)], apiKey: apiKey),
+                  let id = BrowseArtParse.keywordID(data, name: name) else { continue }
+            ids.append(id)
+        }
+        guard !ids.isEmpty, let data = await browseArtData("/discover/movie", [
+            // URLComponents sends the "|" as %7C: any of the keywords.
+            URLQueryItem(name: "with_keywords", value: ids.map(String.init).joined(separator: "|")),
+            URLQueryItem(name: "include_adult", value: "false"),
+            URLQueryItem(name: "sort_by", value: "popularity.desc"),
+            URLQueryItem(name: "page", value: "1"),
+        ], apiKey: apiKey) else { return nil }
+        return BrowseArtParse.backdropURL(data)
+    }
+}

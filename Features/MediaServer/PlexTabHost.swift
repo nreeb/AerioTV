@@ -16,6 +16,8 @@ struct PlexTabHost<Playlist: View>: View {
     @State private var view = MediaSubTab.forYou
     @State private var page = 0
     @State private var query = ""
+    /// Counts holiday picks from Browse, so the views row can put the remote on its chip.
+    @State private var seasonFocus = 0
 
     @State private var signingIn = false
 
@@ -61,13 +63,14 @@ struct PlexTabHost<Playlist: View>: View {
         } else {
             VStack(spacing: 0) {
                 if !detailPushed {
-                    MediaViewSwitcher(selected: $view, season: seasonal, seasonOn: seasonOn, onSeason: toggleSeason)
+                    MediaViewSwitcher(selected: $view, season: seasonal, seasonOn: seasonOn, focusSeason: seasonFocus,
+                                      onSeason: toggleSeason)
                         .padding(.horizontal, msEdge)
                         .padding(.vertical, 6)
                 }
                 if view == .browse {
                     MediaBrowseView(kind: kind, showCollections: playlistHasContent,
-                                    onCollection: pickCollection,
+                                    onCollection: pickFromBrowse,
                                     playlist: playlistHasContent ? PlaylistLookup(store: VODStore.shared, open: openOnLibrary) : nil)
                 } else if view == .library {
                     library
@@ -105,6 +108,13 @@ struct PlexTabHost<Playlist: View>: View {
         MediaBrowsePick.shared.collection = c
         page = 0
         view = .library
+    }
+
+    /// The holiday in season picked from its tile: its chip in the views row is lit and clears
+    /// it, so the remote goes there rather than to a second chip over the grid.
+    private func pickFromBrowse(_ c: SeasonalCollection) {
+        pickCollection(c)
+        if c == seasonal { seasonFocus += 1 }
     }
 
     /// A playlist title picked from a studio or network opens on the library's page.

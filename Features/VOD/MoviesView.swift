@@ -1532,9 +1532,11 @@ struct MoviesView: View {
         activeCollection = (activeCollection == c) ? nil : c
     }
 
-    /// "Christmas 48 ×": the picked collection, cleared with one press.
+    /// "Christmas 48 ×": the picked collection, cleared with one press. Just the name until the
+    /// titles are counted. None for the holiday in season: its lit chip in the views row clears
+    /// it, and the header already shows its name and count.
     @ViewBuilder private var collectionChip: some View {
-        if let c = activeCollection {
+        if let c = activeCollection, c != inSeasonCollection {
             Button {
                 collectionList = nil
                 activeCollection = nil
@@ -1567,6 +1569,13 @@ struct MoviesView: View {
     private var showsCollections: Bool { kind == .movie && !isSearching && mediaSubTab == nil }
     /// The picked collection's chip and its status, in the library.
     private var showsCollectionChip: Bool { collectionActive && mediaSubTab != nil }
+    /// The holiday the views row offers as its shortcut (PlexTabHost.seasonal), which lights while
+    /// it filters Library; only on the Library view, where that chip can clear it.
+    private var inSeasonCollection: SeasonalCollection? {
+        guard kind == .movie, mediaSubTab == .library else { return nil }
+        let month = Calendar.current.component(.month, from: Date())
+        return SeasonalCollection.ordered(month: month).first { $0.months.contains(month) }
+    }
     /// Browse by, beside Sort and Manage Groups: holiday collections (Movies) and the request
     /// server's studios or networks.
     private var canBrowseBy: Bool { kind == .movie || MediaServerManager.shared.mayRequest }
@@ -1920,7 +1929,8 @@ struct MoviesView: View {
                 } : nil,
                 railLetters: railLetters,
                 railTarget: { letter in firstGridID(for: letter) },
-                footer: TMDBPosters.isEnabled
+                // Under titles only, not under a spinner or an empty grid.
+                footer: TMDBPosters.isEnabled && gridCount > 0
                     ? { AnyView(TMDBAttributionView(style: .long)) }
                     : nil,
                 owningTab: kind == .series ? .tvShows : .movies,
@@ -2293,7 +2303,7 @@ struct MoviesView: View {
                             // rides under the library grid as well as on the
                             // detail page. Appended only: no focus or scroll
                             // behavior changes.
-                            if TMDBPosters.isEnabled {
+                            if TMDBPosters.isEnabled && gridCount > 0 {
                                 TMDBAttributionView(style: .long)
                                     .padding(.horizontal, 18)
                                     .padding(.leading, contentLeadingInset)
@@ -2879,8 +2889,9 @@ struct MoviesView: View {
                 }
             }
             .focused($searchCircleFocused)
-            // A picked collection shares the search's place, so the X clears it too.
-            if isSearching || activeCollection != nil {
+            // Only with typed words: a picked collection clears from its own chip, or the
+            // holiday in season from its lit chip in the views row.
+            if !searchText.trimmingCharacters(in: .whitespaces).isEmpty {
                 // Cancel: one press clears the query (it took reopening the
                 // field and deleting the text, Logan 2026-09-04).
                 TVNavActionCircle(systemImage: "xmark", label: "Clear Search") {
