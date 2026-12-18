@@ -70,6 +70,15 @@ struct SeerrClient: Sendable {
         return SeerrParser.keywordId(r.body, name: name)
     }
 
+    /// The id of the studio called exactly `name`, or nil.
+    func companyId(_ name: String, session: String) async -> Int? {
+        var allowed = CharacterSet.alphanumerics
+        allowed.insert(charactersIn: "-._~")
+        let q = name.addingPercentEncoding(withAllowedCharacters: allowed) ?? name
+        guard let r = await send("GET", "/search/company?query=\(q)", session: session), (200...299).contains(r.status) else { return nil }
+        return SeerrParser.keywordId(r.body, name: name)
+    }
+
     func movies(keywordId: Int, session: String) async -> SeerrPage? {
         await read("/discover/movies?keywords=\(keywordId)", session)
     }

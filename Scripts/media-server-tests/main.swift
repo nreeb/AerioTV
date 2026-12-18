@@ -653,5 +653,53 @@ eq(BrowseArtParse.drawsWhite(key: "brand:studio:174"), false, "Warner Bros. logo
 eq(BrowseArtParse.drawsWhite(key: "brand:network:174"), true, "AMC logo is drawn white")
 eq(BrowseArtParse.drawsWhite(key: "brand:network:2"), false, "ABC logo keeps its colors")
 
+
+// MARK: Merging request server titles into a list (SuggestionsTest, RequestableResultsTest)
+
+func mergedList(_ library: [String], _ others: [String]) -> [String] {
+    let order = Suggestions.mergePlaces(libraryCount: library.count, othersCount: others.count) { l, o in
+        library[l] == others[o] ? 0 : (library[l] < others[o] ? -1 : 1)
+    }
+    return (0..<order.count).map { i -> String in
+        switch order.place(i) {
+        case .library(let at): return library[at]
+        case .other(let at): return others[at]
+        }
+    }
+}
+eq(mergedList(["b", "d", "f"], ["a", "c", "e", "g"]), ["a", "b", "c", "d", "e", "f", "g"], "merge puts each added title in its place")
+let tieOrder = Suggestions.mergePlaces(libraryCount: 2, othersCount: 1) { l, _ in l == 0 ? 0 : 1 }
+eq(tieOrder.place(0), .library(0), "merge keeps the library first on a tie")
+eq(tieOrder.place(1), .other(0), "merge puts the tie after it")
+eq(mergedList([], ["x"]), ["x"], "merge with no library")
+eq(mergedList(["x"], []), ["x"], "merge with nothing added")
+var mergeReads = 0
+let bigOrder = Suggestions.mergePlaces(libraryCount: 2600, othersCount: 3) { l, o in
+    mergeReads += 1
+    let value = l * 2, added = [1, 2001, 5001][o]
+    return value == added ? 0 : (value < added ? -1 : 1)
+}
+check(mergeReads <= 3 * 13, "merge reads the library only at its search points (\(mergeReads))")
+eq(bigOrder.place(1), .other(0), "merge: first added title")
+eq(bigOrder.place(1002), .other(1), "merge: second added title")
+eq(bigOrder.place(2503), .other(2), "merge: last added title")
+eq(bigOrder.place(2602), .library(2599), "merge: the library's last title")
+eq(bigOrder.count, 2603, "merge: size")
+eq(Suggestions.alternate([1, 3, 5], [2, 4]), [1, 2, 3, 4, 5], "alternate takes the lists in turn")
+eq(Suggestions.alternate([Int](), [7]), [7], "alternate with an empty library")
+
+let facts = { (k: String, y: Int?, r: Double?) in MediaSortFacts(sortKey: k, year: y, rating: r, addedAt: nil) }
+check(MediaSortFacts.compare(facts("alpha", nil, nil), facts("beta", nil, nil), sortRaw: "titleAZ") < 0, "sort: A to Z")
+check(MediaSortFacts.compare(facts("alpha", nil, nil), facts("beta", nil, nil), sortRaw: "titleZA") > 0, "sort: Z to A")
+check(MediaSortFacts.compare(facts("b", 2020, nil), facts("a", nil, nil), sortRaw: "yearNewest") < 0, "sort: an unknown year goes last")
+check(MediaSortFacts.compare(facts("b", 2001, nil), facts("a", 2020, nil), sortRaw: "yearOldest") < 0, "sort: oldest first")
+check(MediaSortFacts.compare(facts("b", nil, 7.5), facts("a", nil, nil), sortRaw: "ratingHigh") < 0, "sort: rated before unrated")
+eq(MediaSortFacts.compare(facts("a", 2000, 5), facts("a", 2000, 5), sortRaw: "ratingHigh"), 0, "sort: same facts tie")
+
+eq(RequestableResults.kept(owned: [("heat", 1995)], found: [("heat", 1995), ("heat", 2013), ("ronin", 1998)]), [1, 2],
+   "requestable: the same title and year is already there")
+eq(RequestableResults.kept(owned: [("heat", 1995)], found: [("heat", nil)]), [], "requestable: no year counts by name")
+eq(RequestableResults.kept(owned: [], found: [("heat", nil)]), [0], "requestable: nothing owned keeps all")
+
 print("\(checks) checks, \(failures) failures")
 if failures == 0 { print("ALL TESTS PASSED") } else { exit(1) }

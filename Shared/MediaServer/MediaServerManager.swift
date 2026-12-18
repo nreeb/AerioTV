@@ -896,6 +896,29 @@ final class MediaServerManager: ObservableObject {
         return page?.items ?? []
     }
 
+    /// Movies tagged with each of `keywords`, one list per keyword; a keyword the server does not
+    /// know adds nothing.
+    func tagged(keywords: [String]) async -> [[SeerrTitle]] {
+        guard mayRequest else { return [] }
+        var lists: [[SeerrTitle]] = []
+        for word in keywords {
+            guard let id: Int = await seerr({ c, s in await c.keywordId(word, session: s) }) else { continue }
+            let page: SeerrPage? = await seerr { c, s in await c.movies(keywordId: id, session: s) }
+            lists.append((page?.items ?? []).filter(\.isMovie))
+        }
+        return lists
+    }
+
+    /// The studio or network a search names: a built-in one, or for movies any studio the
+    /// request server knows by that exact name.
+    func brandNamed(_ query: String, movies: Bool) async -> Brand? {
+        let name = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard mayRequest, name.count >= 3 else { return nil }
+        if let known = Brand.named(name, movies: movies) { return known }
+        guard movies, let id: Int = await seerr({ c, s in await c.companyId(name, session: s) }) else { return nil }
+        return Brand(id: id, label: name, isStudio: true)
+    }
+
     /// What the server added in the last month, as the movie or show to open.
     func newArrivals(movies: Bool) async -> [(item: ServerItem, label: String)] {
         guard plexConnected, let server = await session(), let libraries = await server.libraries() else { return [] }

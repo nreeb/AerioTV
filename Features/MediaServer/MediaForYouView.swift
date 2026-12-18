@@ -379,29 +379,6 @@ struct RequestSearchRow: View {
     }
 }
 
-/// A holiday collection's titles that are not in the library, so they can be requested.
-struct CollectionRequestRow: View {
-    let collection: SeasonalCollection
-    var playlist: PlaylistLookup? = nil
-    @ObservedObject private var m = MediaServerManager.shared
-    @State private var titles: [SeerrTitle] = []
-    @State private var selected: SeerrTitle?
-
-    var body: some View {
-        MSRow(title: "Not in Your Library", isEmpty: titles.isEmpty || !m.mayRequest) {
-            ForEach(titles) { title in SeerrCard(title: title) { selected = title } }
-        }
-        .task(id: collection) {
-            titles = []
-            guard m.mayRequest else { return }
-            let found = await m.titles(keyword: collection.rawValue == "valentines" ? "valentine's day" : collection.rawValue)
-            let mine = await playlist?.copies(of: found, movies: true) ?? [:]
-            titles = found.filter { mine[$0.tmdbId] == nil && m.plexItem(tmdbId: $0.tmdbId, isMovie: true) == nil }
-        }
-        .sheet(item: $selected) { title in NavigationStack { SeerrTitleView(title: title) } }
-    }
-}
-
 /// Browse: holiday collections (Movies, from the playlist's library), then the request server's
 /// studios or networks, as tiles. A collection opens in Library as a filter; a studio
 /// or network opens its titles.

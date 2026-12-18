@@ -412,6 +412,18 @@ struct MoviesView: View {
     @State private var collectionIDs: Set<String>? = nil
     /// The collection those ids belong to.
     @State private var collectionIDsFor: SeasonalCollection? = nil
+    /// The request server's titles for the collection: the playlist's copies it knows only by
+    /// name, then up to 40 to request, as grid cards.
+    @State private var collectionOthers: (collection: SeasonalCollection, items: [VODDisplayItem])?
+    /// TMDB ids of the request server's titles for the collection that the playlist has by id:
+    /// they join the build, so they sit in the library's part of it.
+    @State private var collectionTagged: (collection: SeasonalCollection, ids: Set<String>)?
+    /// The collection with the request server's titles in their sorted places; until it lands
+    /// the library's part shows alone.
+    @State private var collectionMerged: MediaGridList?
+    /// A request card picked in the grid: its request page, or the media server's page.
+    @State private var requestPage: SeerrTitle?
+    @State private var requestServerPage: ServerItem?
     @State private var recommendedItems: [VODDisplayItem] = []
     @AppStorage("moviesSortOrder") private var movieSortRaw = MoviesSortOrder.titleAZ.rawValue
     @AppStorage("seriesSortOrder") private var seriesSortRaw = MoviesSortOrder.titleAZ.rawValue
@@ -537,6 +549,7 @@ struct MoviesView: View {
 
     /// For You's badges, on the grid while it shows search results or a filter.
     private func searchBadge(_ item: VODDisplayItem) -> String? {
+        if RequestCards.isCard(item) { return RequestCards.title(of: item).map(RequestCards.note) }
         // A download shows on any page of the grid.
         MediaServerManager.shared.downloadTag(item)
             ?? (isSearching || collectionActive ? MediaServerManager.shared.libraryBadge(item) : nil)
@@ -688,7 +701,7 @@ struct MoviesView: View {
                 collectionBuilding = true
                 let count = libraryCount
                 let list = await vodStore.collectionLibrary(
-                    kind: kind, collection: c, tmdbIDs: ids,
+                    kind: kind, collection: c, tmdbIDs: ids.isEmpty ? ids : ids.union(taggedIDs(for: c)),
                     hiddenGroups: effectiveHiddenGroups, hiddenTitleKeys: hiddenKeys,
                     sortRaw: sortOrderRaw)
                 guard !Task.isCancelled else { return }
@@ -699,6 +712,23 @@ struct MoviesView: View {
             }
             .onChange(of: libraryCount) { _, count in
                 if !collectionBuilding, collectionList != nil, collectionBuiltCount != count { collectionRebuild += 1 }
+            }
+            .task(id: collectionOthersKey) { await loadCollectionOthers() }
+            .task(id: collectionMergeKey) {
+                // The merge reads the windowed list, each read a possible database query: off the
+                // main thread. The collection shows without the request server's titles until then.
+                guard let list = collectionList, let c = activeCollection,
+                      let extras = collectionOthers, extras.collection == c, !extras.items.isEmpty else {
+                    collectionMerged = nil
+                    return
+                }
+                let sort = sortOrderRaw
+                let items = extras.items
+                let merged = await Task.detached(priority: .userInitiated) {
+                    MediaGridList.merged(list, others: items, sortRaw: sort)
+                }.value
+                guard !Task.isCancelled else { return }
+                collectionMerged = merged
             }
             .task(id: recommendedKey) {
                 guard isSelected, libraryCount > 0 else { return }
@@ -861,6 +891,12 @@ struct MoviesView: View {
                     MediaBrowsePick.shared.openItem = nil
                     navPath.append(item)
                 }
+            }
+            .sheet(item: $requestPage) { title in
+                NavigationStack { SeerrTitleView(title: title, playlist: playlistLookup.closing { requestPage = nil }) }
+            }
+            .sheet(item: $requestServerPage) { item in
+                NavigationStack { PlexDetailView(item: item, playlist: playlistLookup.closing { requestServerPage = nil }) }
             }
             .sheet(item: $browseBrand) { b in
                 NavigationStack { BrandTitlesView(brand: b, playlist: playlistLookup) }
@@ -1457,8 +1493,49 @@ struct MoviesView: View {
         }
     }
 
+    /// The request server's titles for `c` that the playlist has by id.
+    private func taggedIDs(for c: SeasonalCollection) -> Set<String> {
+        collectionTagged?.collection == c ? collectionTagged?.ids ?? [] : []
+    }
+
+    private var collectionOthersKey: String {
+        "\(activeCollection?.rawValue ?? "")|\(MediaServerManager.shared.mayRequest)|\(hiddenKeys.count)"
+    }
+
+    private var collectionMergeKey: String {
+        let list = collectionList.map { String(describing: ObjectIdentifier($0)) } ?? "-"
+        let extras = collectionOthers.map { "\($0.collection.rawValue)#\($0.items.count)" } ?? "-"
+        return "\(list)|\(extras)|\(sortOrderRaw)"
+    }
+
+    /// The holiday's titles the request server has, mixed into the collection's order rather than
+    /// after it: copies the playlist has by id join the build, copies it has only by name are
+    /// added, and up to 40 of the rest (ranked across the holiday's keywords) can be requested.
+    private func loadCollectionOthers() async {
+        let m = MediaServerManager.shared
+        guard let c = activeCollection, kind == .movie, m.mayRequest else {
+            collectionOthers = nil
+            collectionTagged = nil
+            return
+        }
+        if collectionOthers?.collection != c { collectionOthers = nil }
+        let lists = await m.tagged(keywords: c.tmdbKeywords)
+        guard !Task.isCancelled else { return }
+        let all = lists.flatMap { $0 }
+        let byID = await vodStore.itemsByTMDBID(kind: .movie, tmdbIDs: all.map { String($0.tmdbId) })
+        let copies = await playlistLookup.copies(of: all, movies: true)
+        guard !Task.isCancelled else { return }
+        let others = Suggestions.rank(lists, owned: Set(copies.keys), max: 40)
+        var seen = Set<String>()
+        let byName = copies.filter { byID[String($0.key)] == nil }.map(\.value)
+            .filter { seen.insert($0.id).inserted && !hiddenTitles.isHidden($0) }
+        collectionTagged = (c, Set(copies.keys.filter { byID[String($0)] != nil }.map(String.init)))
+        collectionOthers = (c, byName + RequestCards.cards(others))
+    }
+
     private var collectionKey: String {
         "\(activeCollection?.rawValue ?? "")|\(collectionIDs.map { String($0.count) } ?? "-")"
+            + "|\(activeCollection.map { taggedIDs(for: $0).count } ?? 0)"
             + "|\(sortOrderRaw)|\(hiddenKeys.count)|\(effectiveHiddenGroups.count)|\(collectionRebuild)"
     }
 
@@ -1542,7 +1619,7 @@ struct MoviesView: View {
                 activeCollection = nil
             } label: {
                 HStack(spacing: 6) {
-                    Text("\(c.emoji) " + BrowseCopy.chip(c.label, count: collectionList?.count))
+                    Text("\(c.emoji) " + BrowseCopy.chip(c.label, count: collectionList == nil ? nil : gridList.count))
                     Image(systemName: "xmark")
                 }
                 .font(.callout.weight(.semibold))
@@ -1617,6 +1694,50 @@ struct MoviesView: View {
     /// The library grid: visible movies, genre-filtered, sorted (cached).
     private var libraryMovies: VODWindowList {
         collectionActive ? (collectionList ?? .empty) : derived.library
+    }
+
+    /// What the grid shows: search results, a collection with the request server's titles in
+    /// their places, or the library.
+    private var gridList: MediaGridList {
+        if isSearching { return MediaGridList(filteredMovies) }
+        if collectionActive {
+            let list = collectionList ?? .empty
+            if let merged = collectionMerged, merged.base === list { return merged }
+            return MediaGridList(list)
+        }
+        return MediaGridList(derived.library)
+    }
+
+    /// A request card opens its request page, or the media server's page when it is there.
+    private func openCard(_ item: VODDisplayItem) {
+        guard let title = RequestCards.title(of: item) else { return }
+        if let hit = MediaServerManager.shared.plexItem(tmdbId: title.tmdbId, isMovie: title.isMovie) {
+            requestServerPage = hit
+        } else {
+            requestPage = title
+        }
+    }
+
+    /// A grid poster: a playlist title opens its page, a request card its request page.
+    @ViewBuilder private func gridPoster(_ item: VODDisplayItem) -> some View {
+        if RequestCards.isCard(item) {
+            Button { openCard(item) } label: {
+                VODPosterCard(item: item, headers: dispatcharrHeaders, badge: searchBadge(item))
+            }
+        } else {
+            NavigationLink(value: item) {
+                VODPosterCard(item: item, headers: dispatcharrHeaders, badge: searchBadge(item))
+            }
+        }
+    }
+
+    /// The long-press menu of a grid poster.
+    @ViewBuilder private func gridMenu(_ item: VODDisplayItem) -> some View {
+        if RequestCards.isCard(item) {
+            Button { openCard(item) } label: { Label("Details", systemImage: "info.circle") }
+        } else {
+            watchlistMenuButton(item)
+        }
     }
 
     /// A holiday collection is filtering the grid (Movies tab, not searching).
@@ -1869,9 +1990,6 @@ struct MoviesView: View {
         if showsServerRows {
             rows.append(PhoneRow(id: "mediaserver") { AnyView(MediaForYouRows(kind: mediaKind, playlist: playlistLookup)) })
         }
-        if collectionActive, let c = activeCollection, MediaServerManager.shared.mayRequest {
-            rows.append(PhoneRow(id: "requestcollection") { AnyView(CollectionRequestRow(collection: c, playlist: playlistLookup)) })
-        }
         return rows
     }
     #endif
@@ -1880,7 +1998,8 @@ struct MoviesView: View {
     /// Phone: the shared media page (Logan 2026-09-09, one template for
     /// Movies, TV Shows and DVR). This view only supplies data and cards.
     private var phoneContent: some View {
-        let gridCount = isSearching ? filteredMovies.count : libraryMovies.count
+        let grid = gridList
+        let gridCount = grid.count
         let watchlistPages = watchlistItems.map { MoviesHeroPage(item: $0, progress: nil) }
         return VStack(spacing: 0) {
             if !hiddenGroups.isEmpty && searchText.isEmpty {
@@ -1915,13 +2034,11 @@ struct MoviesView: View {
                 selectedPill: $selectedGenre,
                 itemCount: gridCount,
                 cell: { index in
-                    let item = isSearching ? filteredMovies[index] : libraryMovies[index]
+                    let item = grid[index]
                     return AnyView(
-                        NavigationLink(value: item) {
-                            VODPosterCard(item: item, headers: dispatcharrHeaders, badge: searchBadge(item))
-                        }
+                        gridPoster(item)
                         .buttonStyle(.plain)
-                        .contextMenu { watchlistMenuButton(item) }
+                        .contextMenu { gridMenu(item) }
                     )
                 },
                 emptyView: isSearching && !isSearchingLibrary ? {
@@ -2237,12 +2354,9 @@ struct MoviesView: View {
                                 MediaForYouRows(kind: mediaKind, playlist: playlistLookup)
                                     .padding(.leading, contentLeadingInset)
                             }
-                            if collectionActive, let c = activeCollection, MediaServerManager.shared.mayRequest {
-                                CollectionRequestRow(collection: c, playlist: playlistLookup)
-                                    .padding(.leading, contentLeadingInset)
-                            }
                             if showsLibrary {
-                            let gridCount = isSearching ? filteredMovies.count : libraryMovies.count
+                            let grid = gridList
+                            let gridCount = grid.count
                             libraryHeader(title: isSearching ? "Results" : libraryTitle,
                                           count: gridCount, showPills: !isSearching && !collectionActive,
                                           onTitleTap: {
@@ -2286,13 +2400,7 @@ struct MoviesView: View {
                                     .padding(.leading, contentLeadingInset)
                                 }
                             }
-                            Group {
-                                if isSearching {
-                                    railCatcherAndGrid(filteredMovies)
-                                } else {
-                                    railCatcherAndGrid(libraryMovies)
-                                }
-                            }
+                            railCatcherAndGrid(grid)
                                 .background(GeometryReader { g in
                                     Color.clear.preference(
                                         key: GridTopKey.self,
@@ -2605,13 +2713,13 @@ struct MoviesView: View {
                                 // the focus engine, and a first-row fallback
                                 // is always built. Never a membership scan:
                                 // that would read the whole catalog.
-                                let count = isSearching ? filteredMovies.count : libraryMovies.count
-                                if count == 0 {
+                                let grid = gridList
+                                if grid.isEmpty {
                                     heroFocusRequest = true
                                 } else if let last = lastGridFocus {
                                     gridFocus = last
                                 } else {
-                                    gridFocus = isSearching ? filteredMovies[0].id : libraryMovies[0].id
+                                    gridFocus = grid[0].id
                                 }
                                 #endif
                             },
@@ -3332,16 +3440,14 @@ struct MoviesView: View {
         LazyVGrid(columns: columns, spacing: gridRowSpacing) {
             ForEach(items.startIndex..<items.endIndex, id: \.self) { index in
                 let item = items[index]
-                NavigationLink(value: item) {
-                    VODPosterCard(item: item, headers: dispatcharrHeaders, badge: searchBadge(item))
-                }
+                gridPoster(item)
                 #if os(tvOS)
                 .buttonStyle(MoviesPosterFocusStyle())
                 .focused($gridFocus, equals: item.id)
                 #else
                 .buttonStyle(.plain)
                 #endif
-                .contextMenu { watchlistMenuButton(item) }
+                .contextMenu { gridMenu(item) }
                 .id(VODWindowList.anchorID(index))
                 .background(GeometryReader { g in
                     Color.clear.onAppear {
