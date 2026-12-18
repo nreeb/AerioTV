@@ -174,6 +174,35 @@ enum SourceBadge {
     }
 }
 
+/// The words a title page uses for the media server and a request, the same on every page.
+/// Only Plex exists today. With several servers, a request is a plain "Request" and each server
+/// gets its own play button.
+enum DetailCopy {
+    static let server = "Plex"
+    static let request = "Request"
+    /// The ask when the playlist already plays it: have it on the server too.
+    static let getOnServer = "Get on \(server)"
+
+    /// "42 min left" or "1h 5m left" on a part-watched title; nil when the length is unknown.
+    static func timeLeft(positionMs: Int64, durationMs: Int64) -> String? {
+        guard durationMs > 0, positionMs > 0, positionMs < durationMs else { return nil }
+        let minutes = max(1, (durationMs - positionMs + 59_999) / 60_000)
+        return minutes >= 60 ? "\(minutes / 60)h \(minutes % 60)m left" : "\(minutes) min left"
+    }
+
+    /// Where it plays from, or "Not on Plex yet" when neither has it.
+    static func sourceBadge(onServer: Bool, inPlaylist: Bool, partly: Bool = false) -> String {
+        if partly && !inPlaylist { return SourceBadge.partPlex }
+        return SourceBadge.of(onPlex: onServer, inPlaylist: inPlaylist) ?? "Not on \(server) yet"
+    }
+
+    /// A play button's label with the time left on a resume.
+    static func withTimeLeft(_ label: String, positionMs: Int64, durationMs: Int64) -> String {
+        guard let left = timeLeft(positionMs: positionMs, durationMs: durationMs) else { return label }
+        return "\(label) · \(left)"
+    }
+}
+
 /// The note on a Discover poster: whether the title is already on the server or already asked for.
 /// A title that can simply be requested has no note, so the notes that are there stand out.
 enum DiscoverBadge {

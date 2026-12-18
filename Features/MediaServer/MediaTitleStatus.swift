@@ -19,7 +19,8 @@ struct PlexSourceButton<Content: View>: View {
         Group {
             if let copy, isMovie {
                 let resume = copy.viewOffsetMs > 0 && copy.viewCount == 0
-                button(resume ? "Resume from Plex" : "Play from Plex") {
+                button(resume ? DetailCopy.withTimeLeft("Resume from Plex", positionMs: copy.viewOffsetMs, durationMs: copy.durationMs)
+                              : "Play from Plex") {
                     playing = PlexPlayTarget(item: copy, startMs: copy.viewOffsetMs)
                 }
             } else if copy != nil, let next {
@@ -74,7 +75,8 @@ struct MediaTitleStatus: View {
                     .foregroundStyle(.secondary)
             }
             if let requestable {
-                Button("Request") { showing = requestable }
+                // The playlist already plays it, so the ask is to have it on Plex too.
+                Button(DetailCopy.getOnServer) { showing = requestable }
                     .buttonStyle(.bordered)
             }
         }
@@ -92,6 +94,72 @@ struct MediaTitleStatus: View {
         guard let id, let detail = await m.detail(tmdbId: id, isMovie: isMovie) else { return }
         let status = detail.title.status
         if status == .unknown || status == .deleted { requestable = detail.title }
+    }
+}
+
+/// A playlist title page's badges: where it plays from, then a download on its way. The same names
+/// and colors as the posters. Draws nothing with no media server or request server set up.
+struct PlaylistTitleBadges: View {
+    let isMovie: Bool
+    let title: String
+    let year: Int?
+    let tmdbId: String?
+    @ObservedObject private var m = MediaServerManager.shared
+
+    var body: some View {
+        if m.seerrConnected || !m.plexMovies.isEmpty || !m.plexShows.isEmpty {
+            let copy = m.plexCopy(isMovie: isMovie, title: title, year: year, tmdbId: tmdbId)
+            let source = DetailCopy.sourceBadge(onServer: copy != nil, inPlaylist: true)
+            let status = copy == nil ? m.downloadTag(isMovie: isMovie, title: title, year: year, tmdbId: tmdbId.flatMap(Int.init)) : nil
+            DetailBadgeRow(badges: [source] + (status.map { [$0] } ?? []))
+        }
+    }
+}
+
+/// Pills in the poster badge colors: a faint fill of the hue behind ink at full strength.
+struct DetailBadgeRow: View {
+    let badges: [String]
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(badges, id: \.self) { text in
+                let hue = Self.hue(text)
+                Text(text)
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(hue)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(hue.opacity(0.2), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            }
+        }
+    }
+
+    static func hue(_ text: String) -> Color {
+        func rgb(_ v: UInt32) -> Color {
+            Color(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
+        }
+        if text == "Request" || text.hasPrefix("Not on") { return rgb(0x8CC4FF) }
+        if text == "Requested" { return rgb(0xFFC24D) }
+        if text.hasPrefix("Downloading") { return rgb(0xC4B0FF) }
+        if text == SourceBadge.playlist { return rgb(0x5FE0D9) }
+        if text.contains("Plex") { return rgb(0x5BE39A) }
+        return .secondary
+    }
+}
+
+/// Add to or take off the Watchlist from a title's own page. The caller draws the button so it
+/// matches the ones beside it; the label follows the list.
+struct TitleWatchlistButton<Content: View>: View {
+    let item: VODDisplayItem
+    @ViewBuilder let button: (String, String, @escaping () -> Void) -> Content
+    @State private var on = false
+
+    var body: some View {
+        button(on ? "On Watchlist" : "Watchlist", on ? "bookmark.fill" : "bookmark") {
+            WatchlistManager.toggle(item)
+            on = WatchlistManager.contains(item)
+        }
+        .onAppear { on = WatchlistManager.contains(item) }
     }
 }
 

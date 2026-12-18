@@ -310,6 +310,7 @@ struct VODDetailView: View {
 
     #if os(iOS)
     /// Phone and iPad: the playlist's button and Plex's, side by side under the hero.
+    @ViewBuilder
     private var phonePlayRow: some View {
         HStack(spacing: 12) {
             if item.type == .movie, let movie = fullMovie ?? item.movie {
@@ -318,6 +319,16 @@ struct VODDetailView: View {
                 TVPlayButton(isResolvingURL: false, label: playLabel(target.label)) { playEpisode(target.episode) }
             }
             plexButton { label, action in TVPlayButton(isResolvingURL: false, label: label, action: action) }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        HStack(spacing: 12) {
+            titleBadges
+            Spacer(minLength: 0)
+            TitleWatchlistButton(item: item) { label, icon, action in
+                Button(action: action) { Label(label, systemImage: icon) }
+                    .buttonStyle(.bordered)
+            }
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
@@ -815,6 +826,7 @@ struct VODDetailView: View {
                 .foregroundColor(.textPrimary)
                 .lineLimit(2)
             tvMetaLine
+            titleBadges
             let plot = mergedPlot
             if !plot.isEmpty {
                 Text(plot)
@@ -887,8 +899,11 @@ struct VODDetailView: View {
             plexButton { label, action in
                 MoviesHeroButton(title: label, systemImage: "play.fill", isPrimary: true, action: action)
             }
+            TitleWatchlistButton(item: item) { label, icon, action in
+                MoviesHeroButton(title: label, systemImage: icon, isPrimary: false, action: action)
+            }
             if let target, target.resuming {
-                MoviesHeroButton(title: "Play from Beginning", systemImage: "arrow.counterclockwise", isPrimary: false) {
+                MoviesHeroButton(title: "Start Over", systemImage: "arrow.counterclockwise", isPrimary: false) {
                     playEpisode(target.episode, fromStart: true)
                 }
             }
@@ -1094,8 +1109,11 @@ struct VODDetailView: View {
             plexButton { label, action in
                 MoviesHeroButton(title: label, systemImage: "play.fill", isPrimary: true, action: action)
             }
+            TitleWatchlistButton(item: item) { label, icon, action in
+                MoviesHeroButton(title: label, systemImage: icon, isPrimary: false, action: action)
+            }
             if resume > 0 {
-                MoviesHeroButton(title: "Play from Beginning", systemImage: "arrow.counterclockwise", isPrimary: false) {
+                MoviesHeroButton(title: "Start Over", systemImage: "arrow.counterclockwise", isPrimary: false) {
                     guard let url, let movie, !isResolvingURL else { return }
                     Task { await resolveAndLaunch(url: url, title: VODDisplayItem.strippingTrailingYears(movie.name),
                                                    fromStart: true) }
@@ -1794,6 +1812,13 @@ struct VODDetailView: View {
     }
 
     // MARK: - Helpers
+
+    /// Where this title plays from and how a request stands, under the title.
+    private var titleBadges: some View {
+        PlaylistTitleBadges(isMovie: item.type == .movie, title: VODDisplayItem.strippingTrailingYears(item.name),
+                            year: Int(item.releaseYear),
+                            tmdbId: item.type == .movie ? (fullMovie ?? item.movie)?.tmdbID : (fullSeries ?? item.series)?.tmdbID)
+    }
 
     /// What Plex says about its copy of this title, or a Request button when it has none.
     private var mediaTitleStatus: some View {
