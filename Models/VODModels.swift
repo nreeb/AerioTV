@@ -2055,3 +2055,5 @@ extension HiddenVODStore {
         }
     }
 }
+
+extension WatchProgress: ContinueWatchingRow {}
