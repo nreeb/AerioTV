@@ -74,8 +74,9 @@ struct MediaTitleStatus: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
-            if let requestable {
-                // The playlist already plays it, so the ask is to have it on Plex too.
+            if let requestable, m.mayRequest {
+                // The playlist already plays it, so the ask is to have it on Plex too. Never on a
+                // child's profile.
                 Button(DetailCopy.getOnServer) { showing = requestable }
                     .buttonStyle(.bordered)
             }
@@ -88,7 +89,7 @@ struct MediaTitleStatus: View {
     private func load() async {
         requestable = nil
         await m.loadLibraryIfNeeded()
-        guard m.seerrConnected, copy == nil else { return }
+        guard m.mayRequest, copy == nil else { return }
         var id = tmdbId.flatMap(Int.init)
         if id == nil { id = await m.findTmdbId(isMovie: isMovie, title: title, year: year) }
         guard let id, let detail = await m.detail(tmdbId: id, isMovie: isMovie) else { return }

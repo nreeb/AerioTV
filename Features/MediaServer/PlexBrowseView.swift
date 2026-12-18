@@ -12,13 +12,17 @@ struct PlexBrowseView: View {
     @State private var playing: PlexPlayTarget?
     @State private var detail: ServerItem?
     @State private var query = ""
+    /// The query once typing pauses, and the library sorted once per change of the library: the
+    /// grid used to sort the whole Plex library on every body pass, so on every keystroke.
+    @State private var settledQuery = ""
+    @State private var sorted: [ServerItem] = []
 
     private var library: [ServerItem] { kind == .movies ? m.plexMovies : m.plexShows }
     private var filtered: [ServerItem] {
-        let q = query.trimmingCharacters(in: .whitespaces)
-        let all = library.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
-        return q.isEmpty ? all : all.filter { $0.title.localizedCaseInsensitiveContains(q) }
+        let q = settledQuery.trimmingCharacters(in: .whitespaces)
+        return q.isEmpty ? sorted : sorted.filter { $0.title.localizedCaseInsensitiveContains(q) }
     }
+    private var libraryStamp: String { "\(library.count)|\(library.first?.ratingKey ?? "")|\(library.last?.ratingKey ?? "")" }
     private var continueHere: [PlexContinueEntry] {
         m.continueEntries.filter { kind == .movies ? !$0.isShow : $0.isShow }
     }
@@ -60,6 +64,16 @@ struct PlexBrowseView: View {
             await m.loadLibraryIfNeeded()
             await m.refreshRequests()
         }
+        .task(id: libraryStamp) {
+            let items = library
+            sorted = await Task.detached(priority: .userInitiated) {
+                items.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+            }.value
+        }
+        .task(id: query) {
+            if !query.isEmpty { try? await Task.sleep(for: .milliseconds(300)) }
+            if !Task.isCancelled { settledQuery = query }
+        }
         #if os(iOS)
         .refreshable { await m.reloadLibrary() }
         #endif
@@ -80,6 +94,10 @@ struct PlexBrowseView: View {
                 }
                 .buttonStyle(MSPosterButtonStyle())
                 .contextMenu {
+                    // Every play action names where it plays from.
+                    Button(entry.playLabel) {
+                        playing = PlexPlayTarget(item: entry.item, startMs: entry.item.viewOffsetMs)
+                    }
                     Button("Details") { detail = entry.isShow ? showItem(for: entry) : entry.item }
                     Button("Remove from Continue Watching", role: .destructive) { m.hideFromContinue(entry) }
                 }
@@ -88,7 +106,7 @@ struct PlexBrowseView: View {
     }
 
     @ViewBuilder private var requestsRow: some View {
-        MSRow(title: "My Requests", isEmpty: requests.isEmpty) {
+        MSRow(title: "My Requests", isEmpty: requests.isEmpty || !m.mayRequest) {
             ForEach(requests, id: \.title.key) { r in
                 let hit = m.plexItem(tmdbId: r.title.tmdbId, isMovie: r.title.isMovie)
                 Button {
@@ -221,7 +239,7 @@ struct PlexDetailView: View {
                     }
                 }
             }
-            if let d = seerrDetail, isShow, d.seasons.contains(where: { $0.requestable }) {
+            if m.mayRequest, let d = seerrDetail, isShow, d.seasons.contains(where: { $0.requestable }) {
                 Button("Request Missing Seasons") { Task { await requestMore(d) } }
             }
         }

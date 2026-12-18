@@ -90,6 +90,11 @@ struct SeerrTitleView: View {
     }
 
     @ViewBuilder private var actionArea: some View {
+        // A child's profile is never asked to request, wherever this page was opened from.
+        if m.mayRequest { requestArea }
+    }
+
+    @ViewBuilder private var requestArea: some View {
         switch action {
         case .play(let more):
             if more { requestButton(title.isMovie ? "Request" : "Request Missing Seasons", seasons: missingSeasons) }
@@ -139,7 +144,7 @@ struct SeerrTitleView: View {
                     Spacer()
                     if s.available { Text(SourceBadge.plex).foregroundStyle(.secondary) }
                     else if s.requested { Text("Requested").foregroundStyle(.secondary) }
-                    else {
+                    else if m.mayRequest {
                         Button("Request") {
                             Task {
                                 let r = await m.request(tmdbId: title.tmdbId, isMovie: false, seasons: [s.number])

@@ -308,7 +308,6 @@ eq(BrowseCopy.chip("Christmas", count: 48), "Christmas 48", "browse chip with a 
 eq(BrowseCopy.chip("Christmas", count: nil), "Christmas", "browse chip while counting")
 eq(BrowseCopy.brandsTitle(movies: true), "Studios", "browse brands: movies")
 eq(BrowseCopy.brandsTitle(movies: false), "Networks", "browse brands: shows")
-eq(BrowseCopy.viewTabs, ["For You", "Library", "Browse"], "view tabs: three, Library not Search and Library")
 eq(BrowseCopy.seasonShortcut(emoji: "🎄", label: "Christmas"), "🎄 Christmas →", "holiday shortcut chip")
 
 // MARK: Collection speed (CollectionCacheTest, LibraryBadges)
@@ -580,6 +579,54 @@ eq(SweepLaneMark.of("Kids", done: [], setAside: []), .walking, "an untouched gro
 check(SweepLaneMark.setAside.skipsOnResume && SweepLaneMark.done.skipsOnResume && !SweepLaneMark.walking.skipsOnResume,
       "a resumed refresh skips done and set-aside groups only")
 check(SweepLaneMark.setAside.keepsTitles && !SweepLaneMark.done.keepsTitles, "only a set-aside group keeps its titles past cleanup")
+
+// MARK: Review fixes (Android RequestGateTest, RequestPollingTest, SeasonShortcutTest parity)
+
+check(RequestAccess.allowed(requestServer: true, isChild: false), "requests: request server set up, adult profile")
+check(!RequestAccess.allowed(requestServer: true, isChild: true), "requests: a child never sees a request prompt")
+check(!RequestAccess.allowed(requestServer: false, isChild: false), "requests: nothing without a request server")
+
+func openReq(_ id: Int, _ state: RequestState) -> OpenRequest {
+    OpenRequest(title: RequestedTitle(tmdbId: id, isMovie: true, title: "T\(id)"), state: state)
+}
+let notYetKey = requestKey(tmdbId: 1, isMovie: true)
+var pollCounts: [String: Int] = [:]
+for _ in 0..<3 { pollCounts = RequestPolling.count(pollCounts, requests: [openReq(1, .notOnServerYet), openReq(2, .downloading)]) }
+eq(pollCounts, [notYetKey: 3], "polling: each check counts a title still not on the server, nothing else")
+eq(RequestPolling.count(pollCounts, requests: [openReq(1, .downloading)]), [:], "polling: a title that moved on starts over")
+let waitingKeys: Set<String> = [notYetKey, requestKey(tmdbId: 2, isMovie: true)]
+eq(RequestPolling.polled(waiting: waitingKeys, counts: pollCounts), waitingKeys, "polling: under the bound both are still checked")
+eq(RequestPolling.polled(waiting: waitingKeys, counts: [notYetKey: RequestPolling.maxNotOnServerChecks]),
+   [requestKey(tmdbId: 2, isMovie: true)], "polling: a title checked enough times is left alone")
+check(RequestPolling.mayRun(playing: false) && !RequestPolling.mayRun(playing: true), "background work waits while something plays")
+let oldBoard = try! JSONDecoder().decode(ReadyBoard.self, from: Data(#"{"waiting":["movie:1"],"ready":[],"dismissed":[]}"#.utf8))
+eq(oldBoard.notOnServerChecks, nil, "a board saved before the check counts still reads")
+
+eq(SeasonShortcut.shows(season: "christmas", active: nil), "christmas", "holiday shortcut shows with no filter")
+eq(SeasonShortcut.shows(season: "christmas", active: "christmas"), nil, "holiday shortcut steps aside while its collection is the filter")
+eq(SeasonShortcut.shows(season: "christmas", active: "halloween"), "christmas", "holiday shortcut stays beside another collection")
+eq(SeasonShortcut.shows(season: String?.none, active: nil), nil, "no holiday in season, no shortcut")
+
+eq(PlaySourceLabel.resume(server: "Plex", positionMs: 5_000), "Resume from Plex", "continue: a part watched movie resumes from Plex")
+eq(PlaySourceLabel.resume(server: "Plex", positionMs: 0), "Play from Plex", "continue: an unstarted title plays from Plex")
+eq(PlaySourceLabel.resume(server: "Plex", positionMs: 5_000, season: 1, episode: 2), "Resume S1 E2 from Plex", "continue: an episode names itself and the server")
+eq(PlaySourceLabel.resume(server: "Plex", positionMs: 0, season: 2, episode: 1), "Play S2 E1 from Plex", "continue: the next episode plays from Plex")
+
+let newerStamp = CollectionCacheKey.stamp(playlistKey: "p", kind: "m", count: 133_444, newest: 901)
+check(CollectionCacheKey.isCurrent(builtA, stamp: speedStamp), "a built list from this catalog is kept")
+check(!CollectionCacheKey.isCurrent(builtA, stamp: newerStamp), "a built list from before an import is dropped")
+check(CollectionCacheKey.isCurrent(CollectionCacheKey.titleMatch(stamp: speedStamp, words: ["xmas"]), stamp: speedStamp), "a title match from this catalog is kept")
+check(!CollectionCacheKey.isCurrent(CollectionCacheKey.titleMatch(stamp: CollectionCacheKey.stamp(playlistKey: "p", kind: "m", count: 133_443, newest: 9000), words: ["xmas"]), stamp: speedStamp),
+      "a stamp that only starts like this one is another catalog")
+
+struct WrappedNetwork: Error { let inner: Error }
+check(SweepLaneMark.isCancellation(CancellationError()), "a cancelled task is a cancellation")
+check(SweepLaneMark.isCancellation(URLError(.cancelled)), "a cancelled request is a cancellation")
+check(!SweepLaneMark.isCancellation(URLError(.timedOut)), "a timeout is a failure, not a cancellation")
+check(SweepLaneMark.isCancellation(WrappedNetwork(inner: URLError(.cancelled))) { ($0 as? WrappedNetwork)?.inner },
+      "a cancellation wrapped in the app's network error is still one")
+check(!SweepLaneMark.isCancellation(WrappedNetwork(inner: URLError(.notConnectedToInternet))) { ($0 as? WrappedNetwork)?.inner },
+      "a wrapped network failure is a failure")
 
 print("\(checks) checks, \(failures) failures")
 if failures == 0 { print("ALL TESTS PASSED") } else { exit(1) }

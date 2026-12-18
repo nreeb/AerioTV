@@ -14,6 +14,13 @@ enum CollectionCacheKey {
         "title|\(stamp)|" + words.map { $0.lowercased() }.sorted().joined(separator: ",")
     }
 
+    /// Whether `key` (a built list or a title match) was made from the catalog as `stamp` says it
+    /// is now. One that was not can never be read again, so it is dropped rather than kept until
+    /// the cap: each holds an id per title, about a megabyte on a 133,000 movie catalog.
+    static func isCurrent(_ key: String, stamp: String) -> Bool {
+        key.hasPrefix("built|\(stamp)|") || key.hasPrefix("title|\(stamp)|")
+    }
+
     /// A whole built list: every input that changes which titles show or their order.
     static func built(stamp: String, sortRaw: String, tmdbIDs: Set<String>, strongWords: [String],
                       categoryWords: [String], hiddenGroups: Set<String>, hiddenTitleKeys: Set<String>) -> String {

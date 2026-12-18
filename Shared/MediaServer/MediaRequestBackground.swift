@@ -42,7 +42,8 @@ enum MediaRequestBackground {
     @MainActor static func update() {
         #if os(iOS)
         let manager = MediaServerManager.shared
-        let wanted = manager.seerrConnected && manager.config.notifyReady && !manager.readyBoard.waiting.isEmpty
+        // A title the media server never shows stops being checked after a bounded number of tries.
+        let wanted = manager.seerrConnected && manager.config.notifyReady && !manager.pollWaiting.isEmpty
         if wanted {
             let request = BGAppRefreshTaskRequest(identifier: identifier)
             request.earliestBeginDate = Date(timeIntervalSinceNow: 15 * 60)

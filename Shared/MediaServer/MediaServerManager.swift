@@ -111,6 +111,8 @@ final class MediaServerManager: ObservableObject {
     /// The key suffix for whoever is using the app now.
     private var scope = ""
     private var profileWatch: AnyCancellable?
+    /// Moves on every profile switch, so views that gate on the profile (mayRequest) redraw.
+    @Published private(set) var profileSwitches = 0
     @Published private(set) var perProfile = UserDefaults.standard.bool(forKey: "mediaServer.perProfile.v1")
 
     private func scoped(_ key: String) -> String { key + scope }
@@ -197,7 +199,7 @@ final class MediaServerManager: ObservableObject {
         loadStored()
         // The published value is read after it has changed, hence the hop.
         profileWatch = ProfileManager.shared.$activeProfileIds.receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in MainActor.assumeIsolated { self?.rescope() } }
+            .sink { [weak self] _ in MainActor.assumeIsolated { self?.rescope(); self?.profileSwitches += 1 } }
     }
 
     private struct HiddenState: Codable {
@@ -225,9 +227,7 @@ final class MediaServerManager: ObservableObject {
         // The default profile, which sets the household up, keeps its sign-in under the plain name.
         let household = SharedSetup.plexOf(MediaSharedStore.stored()) != nil
             || KeychainHelper.load(key: MediaServerSecretKey.plexAccount) != nil
-        let isChild = DsyncLocal.activeDispatcharrPlaylist()
-            .map { ProfileManager.shared.activeRole($0.id.uuidString) == .child } ?? false
-        return SharedSetup.asksForPlex(household: household, signedIn: plexSignedIn, isChild: isChild,
+        return SharedSetup.asksForPlex(household: household, signedIn: plexSignedIn, isChild: isChildProfile,
                                        dismissed: defaults.bool(forKey: promptKey))
     }
 
@@ -461,7 +461,10 @@ final class MediaServerManager: ObservableObject {
     func ensureLink() async -> PlexLink? {
         if let link { return link }
         guard let server = currentServer() else { return nil }
+        let profile = scope
         let found = await plexClient.connect(server)
+        // Another profile took over while Plex answered: its server is not this one.
+        guard scope == profile else { return nil }
         link = found
         return found
     }
@@ -484,12 +487,13 @@ final class MediaServerManager: ObservableObject {
 
     /// Read the libraries again when the last answer is a minute old.
     func reloadLibraryIfStale() async {
-        guard Date().timeIntervalSince(libraryReadAt) >= 60 else { return }
+        guard Date().timeIntervalSince(libraryReadAt) >= 60, mayWorkInBackground else { return }
         await reloadLibrary()
     }
 
     func reloadLibrary() async {
         guard plexConnected, !libraryLoading else { return }
+        let profile = scope
         libraryReadAt = Date()
         libraryLoading = true
         defer { libraryLoading = false }
@@ -513,6 +517,12 @@ final class MediaServerManager: ObservableObject {
                 if start >= page.totalSize || page.items.isEmpty { break }
             }
         }
+        // The profile changed while Plex answered: this list is the other profile's, and one
+        // without Plex must never show it. Read again for the profile in use now.
+        guard scope == profile else {
+            Task { await self.loadLibraryIfNeeded() }
+            return
+        }
         // A read that broke off must not replace a whole one.
         if libraryLoaded && !complete { return }
         plexMovies = movies
@@ -525,7 +535,8 @@ final class MediaServerManager: ObservableObject {
     }
 
     func refreshContinue() async {
-        guard plexConnected, let server = await session(), let onDeck = await server.onDeck() else { return }
+        let profile = scope
+        guard plexConnected, let server = await session(), let onDeck = await server.onDeck(), scope == profile else { return }
         var entries: [String: PlexContinueEntry] = [:]
         func add(_ item: ServerItem) {
             let entry = PlexContinueEntry(item: item)
@@ -542,12 +553,14 @@ final class MediaServerManager: ObservableObject {
     }
 
     func refreshRecentlyAdded() async {
+        let profile = scope
         guard plexConnected, let server = await session() else { return }
         let keys: Set<String>? = config.plexLibraries.map { Set($0) }
         var all: [ServerItem] = []
         for lib in availableLibraries where keys == nil || keys!.contains(lib.key) {
             all += await server.recentlyAdded(libraryKey: lib.key) ?? []
         }
+        guard scope == profile else { return }
         recentlyAdded = all
     }
 
@@ -697,7 +710,8 @@ final class MediaServerManager: ObservableObject {
     /// A check made while the app is closed: the newest additions are read and added to what was
     /// known, then the requests are looked at again. Never the whole library.
     func checkRequestsInBackground() async {
-        guard seerrConnected else { return }
+        // Audio or picture in picture can be playing while the app is in the background.
+        guard seerrConnected, mayWorkInBackground else { return }
         if plexConnected {
             if tmdbOnServer.isEmpty,
                let data = defaults.data(forKey: scoped(Self.indexKey)),
@@ -818,11 +832,16 @@ final class MediaServerManager: ObservableObject {
     // MARK: Discover
 
     func refreshDiscover() async {
-        guard seerrConnected, !discoverLoading else { return }
+        // A child's profile sees no request server rows, so none are read for it.
+        guard mayRequest, !discoverLoading else { return }
         discoverLoading = true
         defer { discoverLoading = false }
-        discoverMovies = await discoverRows([("Trending Movies", .trending), ("Popular Movies", .popularMovies), ("Upcoming Movies", .upcomingMovies)], movies: true)
-        discoverShows = await discoverRows([("Trending TV Shows", .trending), ("Popular TV Shows", .popularShows), ("Upcoming TV Shows", .upcomingShows)], movies: false)
+        let profile = scope
+        let movieRows = await discoverRows([("Trending Movies", .trending), ("Popular Movies", .popularMovies), ("Upcoming Movies", .upcomingMovies)], movies: true)
+        let showRows = await discoverRows([("Trending TV Shows", .trending), ("Popular TV Shows", .popularShows), ("Upcoming TV Shows", .upcomingShows)], movies: false)
+        guard scope == profile else { return }
+        discoverMovies = movieRows
+        discoverShows = showRows
     }
 
     private func discoverRows(_ spec: [(String, SeerrList)], movies: Bool) async -> [DiscoverRow] {
@@ -857,7 +876,7 @@ final class MediaServerManager: ObservableObject {
 
     /// What people who watched the same things went on to, leaving out what is already there.
     func suggestions(movies: Bool) async -> [SeerrTitle] {
-        guard seerrConnected else { return [] }
+        guard mayRequest else { return [] }
         let library = movies ? plexMovies : plexShows
         let watched = library.filter { $0.viewCount > 0 || $0.viewOffsetMs > 0 }
             .sorted { $0.lastViewedAt > $1.lastViewedAt }
@@ -906,6 +925,7 @@ final class MediaServerManager: ObservableObject {
     }
 
     func request(tmdbId: Int, isMovie: Bool, seasons: [Int]?) async -> SeerrRequestResult {
+        guard mayRequest else { return .failed }
         let result: SeerrRequestResult? = await seerr { c, s in await c.request(tmdbId: tmdbId, isMovie: isMovie, seasons: seasons, session: s) }
         if result == .sent { Task { await refreshRequests(force: true) } }
         return result ?? .failed
@@ -918,6 +938,7 @@ final class MediaServerManager: ObservableObject {
         guard seerrConnected else { return }
         if !force, let t = requestsCheckedAt, Date().timeIntervalSince(t) < 20 { return }
         requestsCheckedAt = Date()
+        let profile = scope
         let fetched: [SeerrRequestItem]? = await seerr { c, s in await c.myRequests(session: s) }
         guard let items = fetched else { return }
         var open: [OpenRequest] = []
@@ -928,8 +949,11 @@ final class MediaServerManager: ObservableObject {
                                            onServer: tmdbOnServer[key] != nil, seasonsDone: item.seasonsDone)
             open.append(OpenRequest(title: title, state: state, percent: item.download?.percent, finishesAt: item.download?.finishesAt))
         }
+        // Another profile took over while the request server answered.
+        guard scope == profile else { return }
         let result = RequestRules.update(board: readyBoard, requests: open, playedAtMs: tmdbOnServer, nowMs: nowMs())
         var board = result.board
+        board.notOnServerChecks = RequestPolling.count(readyBoard.notOnServerChecks ?? [:], requests: open)
         board.dismissed = Array(Set(board.dismissed).union(dismissedKeys).prefix(200))
         readyBoard = board
         dismissedKeys = Set(board.dismissed)
@@ -972,7 +996,8 @@ final class MediaServerManager: ObservableObject {
             await sendPending()
             if libraryLoaded { await refreshContinue() }
         }
-        if seerrConnected && (!readyBoard.waiting.isEmpty || openRequests.isEmpty) { await refreshRequests() }
+        guard seerrConnected, mayWorkInBackground else { return }
+        if !pollWaiting.isEmpty || openRequests.isEmpty { await refreshRequests() }
     }
 
     // MARK: Shared setup (Dispatcharr Sync `mediaServers` category)

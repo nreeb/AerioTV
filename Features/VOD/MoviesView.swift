@@ -860,6 +860,8 @@ struct MoviesView: View {
             .onChange(of: navPath) { _, path in
                 isDetailPushed = !path.isEmpty
             }
+            .modifier(ReportsLibraryCollection(active: activeCollection,
+                                               enabled: kind == .movie && mediaSubTab == .library))
             .onChange(of: popRequested) { _, pop in
                 if pop && !navPath.isEmpty {
                     navPath.removeLast()
@@ -1412,7 +1414,7 @@ struct MoviesView: View {
         let keys = hiddenKeys
         let sort = sortOrderRaw
         while !Task.isCancelled {
-            while !CollectionWarmup.mayBuild(playing: ProfileManager.shared.isPlaying()) {
+            while !CollectionWarmup.mayBuild(playing: MediaServerManager.playbackActive) {
                 try? await Task.sleep(for: CollectionWarmup.waitInterval)
                 if Task.isCancelled { return }
             }
@@ -1431,7 +1433,7 @@ struct MoviesView: View {
                 group.addTask {
                     while !Task.isCancelled {
                         try? await Task.sleep(for: CollectionWarmup.pollInterval)
-                        if await MainActor.run(body: { ProfileManager.shared.isPlaying() }) { return false }
+                        if await MainActor.run(body: { MediaServerManager.playbackActive }) { return false }
                     }
                     return false
                 }
@@ -1559,16 +1561,16 @@ struct MoviesView: View {
     private var showsCollectionChip: Bool { collectionActive && mediaSubTab != nil }
     /// Browse by, beside Sort and Manage Groups: holiday collections (Movies) and the request
     /// server's studios or networks.
-    private var canBrowseBy: Bool { kind == .movie || MediaServerManager.shared.seerrConnected }
+    private var canBrowseBy: Bool { kind == .movie || MediaServerManager.shared.mayRequest }
 
     /// The picks, grouped in a menu; a plain list in the tvOS dialog, which shows buttons only.
     @ViewBuilder private func browseByChoices(grouped: Bool) -> some View {
         if grouped {
             if kind == .movie { Section(BrowseCopy.collections) { collectionChoices } }
-            if MediaServerManager.shared.seerrConnected { Section(BrowseCopy.brandsTitle(movies: kind == .movie)) { brandChoices } }
+            if MediaServerManager.shared.mayRequest { Section(BrowseCopy.brandsTitle(movies: kind == .movie)) { brandChoices } }
         } else {
             if kind == .movie { collectionChoices }
-            if MediaServerManager.shared.seerrConnected { brandChoices }
+            if MediaServerManager.shared.mayRequest { brandChoices }
         }
     }
 
@@ -1850,7 +1852,7 @@ struct MoviesView: View {
         if showsServerRows {
             rows.append(PhoneRow(id: "mediaserver") { AnyView(MediaForYouRows(kind: mediaKind, playlist: playlistLookup)) })
         }
-        if collectionActive, let c = activeCollection, MediaServerManager.shared.seerrConnected {
+        if collectionActive, let c = activeCollection, MediaServerManager.shared.mayRequest {
             rows.append(PhoneRow(id: "requestcollection") { AnyView(CollectionRequestRow(collection: c, playlist: playlistLookup)) })
         }
         return rows
@@ -1948,7 +1950,7 @@ struct MoviesView: View {
 
     private var phoneSearchExtras: [PhoneRow] {
         var rows: [PhoneRow] = []
-        if MediaServerManager.shared.seerrConnected && !searchText.isEmpty {
+        if MediaServerManager.shared.mayRequest && !searchText.isEmpty {
             rows.append(PhoneRow(id: "requestable") {
                 AnyView(RequestSearchRow(kind: mediaKind, query: searchText, playlist: playlistLookup, shown: searchResults))
             })
@@ -2217,7 +2219,7 @@ struct MoviesView: View {
                                 MediaForYouRows(kind: mediaKind, playlist: playlistLookup)
                                     .padding(.leading, contentLeadingInset)
                             }
-                            if collectionActive, let c = activeCollection, MediaServerManager.shared.seerrConnected {
+                            if collectionActive, let c = activeCollection, MediaServerManager.shared.mayRequest {
                                 CollectionRequestRow(collection: c, playlist: playlistLookup)
                                     .padding(.leading, contentLeadingInset)
                             }
@@ -2251,7 +2253,7 @@ struct MoviesView: View {
                                 }
                                 providerPills
                                     .padding(.leading, contentLeadingInset)
-                                if MediaServerManager.shared.seerrConnected {
+                                if MediaServerManager.shared.mayRequest {
                                     RequestSearchRow(kind: mediaKind, query: searchText, playlist: playlistLookup, shown: searchResults)
                                         .padding(.leading, contentLeadingInset)
                                 }

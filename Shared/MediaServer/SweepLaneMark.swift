@@ -44,4 +44,16 @@ enum SweepLaneMark: Equatable, Sendable {
 
     /// The refresh's cleanup keeps this lane's stored titles.
     var keepsTitles: Bool { self == .setAside }
+
+    /// A page or category read that was cancelled (a profile switch, the refresh being replaced)
+    /// rather than one that failed. It is not a failure: the group is not set aside and no error is
+    /// shown or logged as one. `unwrap` opens an app error that carries the network's own.
+    static func isCancellation(_ error: Error, unwrap: (Error) -> Error? = { _ in nil }) -> Bool {
+        if error is CancellationError { return true }
+        if let url = error as? URLError, url.code == .cancelled { return true }
+        let ns = error as NSError
+        if ns.domain == NSURLErrorDomain && ns.code == NSURLErrorCancelled { return true }
+        guard let inner = unwrap(error) else { return false }
+        return isCancellation(inner, unwrap: unwrap)
+    }
 }

@@ -19,6 +19,9 @@ enum MediaSubTab: String, CaseIterable {
     static let shared = MediaBrowsePick()
     @Published var collection: SeasonalCollection?
     @Published var openItem: VODDisplayItem?
+    /// The collection filtering the Movies library now, so the holiday shortcut beside the views
+    /// can step aside while its own chip is showing.
+    @Published var activeCollection: SeasonalCollection?
 }
 
 /// The playlist's side of a request server title: the request server does not know what the
@@ -116,14 +119,18 @@ struct MediaForYouRows: View {
     private var continueHere: [PlexContinueEntry] { m.continueEntries.filter { movies ? !$0.isShow : $0.isShow } }
 
     var body: some View {
+        // A child's profile sees no request prompts: none of the request server's rows.
+        let asks = m.mayRequest
         LazyVStack(alignment: .leading, spacing: 22) {
         continueRow
-        MSRow(title: "Ready to Watch", isEmpty: !requests.contains { $0.state == .ready }) {
+        MSRow(title: "Ready to Watch", isEmpty: !asks || !requests.contains { $0.state == .ready }) {
             ForEach(requests.filter { $0.state == .ready }, id: \.title.key) { r in requestCard(r) }
         }
-        ForEach(movies ? m.discoverMovies : m.discoverShows) { row in
-            MSRow(title: row.title, isEmpty: row.items.isEmpty) {
-                ForEach(row.items) { title in card(title) }
+        if asks {
+            ForEach(movies ? m.discoverMovies : m.discoverShows) { row in
+                MSRow(title: row.title, isEmpty: row.items.isEmpty) {
+                    ForEach(row.items) { title in card(title) }
+                }
             }
         }
         // Studios and networks moved to Browse, beside For You.
@@ -136,13 +143,13 @@ struct MediaForYouRows: View {
                 .buttonStyle(MSPosterButtonStyle())
             }
         }
-        MSRow(title: "My Requests", isEmpty: !requests.contains { $0.state != .ready }) {
+        MSRow(title: "My Requests", isEmpty: !asks || !requests.contains { $0.state != .ready }) {
             ForEach(requests.filter { $0.state != .ready }, id: \.title.key) { r in requestCard(r) }
         }
-            suggestionRow
+            if asks { suggestionRow }
             if m.discoverLoading || (m.libraryLoading && !m.libraryLoaded) { ProgressView().frame(maxWidth: .infinity) }
         }
-        .task(id: VODStore.shared.catalogRevision) { await load() }
+        .task(id: "\(VODStore.shared.catalogRevision)|\(m.profileSwitches)") { await load() }
         .sheet(item: $selected) { title in NavigationStack { SeerrTitleView(title: title, playlist: playlist) } }
         .sheet(item: $detail) { item in NavigationStack { PlexDetailView(item: item, playlist: playlist?.closing { detail = nil }) } }
         .sheet(item: $brand) { brand in NavigationStack { BrandTitlesView(brand: brand, playlist: playlist) } }
@@ -162,6 +169,12 @@ struct MediaForYouRows: View {
     }
 
     private func load(force: Bool = false) async {
+        // A catalog change while something plays (the tab stays mounted under the player) waits
+        // until playback ends: these reads must never compete with it.
+        while !force && MediaServerManager.playbackActive {
+            try? await Task.sleep(for: .seconds(2))
+            if Task.isCancelled { return }
+        }
         if force { await m.reloadLibrary() } else { await m.loadLibraryIfNeeded() }
         await m.refreshDiscover()
         await m.refreshRequests(force: force)
@@ -183,6 +196,10 @@ struct MediaForYouRows: View {
                 }
                 .buttonStyle(MSPosterButtonStyle())
                 .contextMenu {
+                    // Every play action names where it plays from.
+                    Button(entry.playLabel) {
+                        playing = PlexPlayTarget(item: entry.item, startMs: entry.item.viewOffsetMs)
+                    }
                     Button("Remove from Continue Watching", role: .destructive) { m.hideFromContinue(entry) }
                 }
             }
@@ -330,7 +347,7 @@ struct RequestSearchRow: View {
     @State private var selected: SeerrTitle?
 
     var body: some View {
-        let missing = results.filter { !isShown($0) }
+        let missing = m.mayRequest ? results.filter { !isShown($0) } : []
         MSRow(title: "Not in Your Library", isEmpty: missing.isEmpty) {
             ForEach(missing) { title in SeerrCard(title: title) { selected = title } }
         }
@@ -346,7 +363,7 @@ struct RequestSearchRow: View {
 
     private func search() async {
         let q = query.trimmingCharacters(in: .whitespaces)
-        guard m.seerrConnected, q.count >= 2 else { results = []; return }
+        guard m.mayRequest, q.count >= 2 else { results = []; return }
         // Wait for a pause in typing.
         try? await Task.sleep(nanoseconds: 400_000_000)
         if Task.isCancelled { return }
@@ -369,11 +386,12 @@ struct CollectionRequestRow: View {
     @State private var selected: SeerrTitle?
 
     var body: some View {
-        MSRow(title: "Not in Your Library", isEmpty: titles.isEmpty) {
+        MSRow(title: "Not in Your Library", isEmpty: titles.isEmpty || !m.mayRequest) {
             ForEach(titles) { title in SeerrCard(title: title) { selected = title } }
         }
         .task(id: collection) {
             titles = []
+            guard m.mayRequest else { return }
             let found = await m.titles(keyword: collection.rawValue == "valentines" ? "valentine's day" : collection.rawValue)
             let mine = await playlist?.copies(of: found, movies: true) ?? [:]
             titles = found.filter { mine[$0.tmdbId] == nil && m.plexItem(tmdbId: $0.tmdbId, isMovie: true) == nil }
@@ -410,15 +428,17 @@ struct MediaBrowseView: View {
                         }
                     }
                 }
-                if m.seerrConnected {
+                // Studios and networks are the request server's, so a child's profile has none.
+                if m.mayRequest {
                     section(BrowseCopy.brandsTitle(movies: movies)) {
                         ForEach(Brand.of(movies: movies)) { b in
                             tile(title: b.label, symbol: nil, note: nil) { brand = b }
                         }
                     }
                 }
-                if !(showCollections && movies) && !m.seerrConnected {
-                    Text("Nothing to browse yet. Connect a request server for studios and networks.")
+                if !(showCollections && movies) && !m.mayRequest {
+                    Text(m.isChildProfile ? "Nothing to browse yet."
+                         : "Nothing to browse yet. Connect a request server for studios and networks.")
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, msEdge)
                 }
@@ -428,7 +448,7 @@ struct MediaBrowseView: View {
         .sheet(item: $brand) { b in NavigationStack { BrandTitlesView(brand: b, playlist: playlist) } }
         // Back from a title opened out of a studio or network: show that one again.
         .onAppear {
-            guard let back = MediaBrandReturn.pending, Brand.of(movies: movies).contains(where: { $0.id == back.id }) else { return }
+            guard m.mayRequest, let back = MediaBrandReturn.pending, Brand.of(movies: movies).contains(where: { $0.id == back.id }) else { return }
             MediaBrandReturn.pending = nil
             brand = back
         }

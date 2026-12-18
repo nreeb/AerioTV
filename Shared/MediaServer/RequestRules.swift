@@ -30,6 +30,9 @@ struct ReadyBoard: Sendable, Equatable, Codable {
     var ready: [RequestedTitle] = []
     /// Oldest first, so the oldest drop first.
     var dismissed: [String] = []
+    /// How many checks found each title still "not on server yet" (RequestPolling). Optional so a
+    /// board saved before it existed still reads.
+    var notOnServerChecks: [String: Int]? = nil
 }
 
 /// Decides what a request is doing and which titles have just arrived.

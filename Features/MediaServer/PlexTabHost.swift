@@ -12,6 +12,7 @@ struct PlexTabHost<Playlist: View>: View {
     var detailPushed: Bool = false
     @ViewBuilder var playlist: () -> Playlist
     @ObservedObject private var m = MediaServerManager.shared
+    @ObservedObject private var pick = MediaBrowsePick.shared
     @State private var view = MediaSubTab.forYou
     @State private var page = 0
     @State private var query = ""
@@ -60,7 +61,7 @@ struct PlexTabHost<Playlist: View>: View {
         } else {
             VStack(spacing: 0) {
                 if !detailPushed {
-                    MediaViewSwitcher(selected: $view, season: seasonal, onSeason: pickCollection)
+                    MediaViewSwitcher(selected: $view, season: shortcut, onSeason: pickCollection)
                         .padding(.horizontal, msEdge)
                         .padding(.vertical, 6)
                 }
@@ -87,6 +88,12 @@ struct PlexTabHost<Playlist: View>: View {
         guard kind == .movies, playlistHasContent else { return nil }
         let month = Calendar.current.component(.month, from: Date())
         return SeasonalCollection.ordered(month: month).first { $0.months.contains(month) }
+    }
+
+    /// The holiday shortcut, left out while that collection is the library's filter: its chip,
+    /// with its x, is the one control for it then.
+    private var shortcut: SeasonalCollection? {
+        SeasonShortcut.shows(season: seasonal, active: view == .library ? pick.activeCollection : nil)
     }
 
     /// A collection filters the playlist's library, so it opens there.
@@ -143,15 +150,17 @@ private struct KeepMatchesCurrent: ViewModifier {
         content.task(id: scenePhase) {
             guard scenePhase == .active else { return }
             while !Task.isCancelled {
-                // Its own task: leaving the tab must not cut a read in half.
+                // Its own task: leaving the tab must not cut a read in half. Skipped while
+                // something plays: the tab stays mounted under the player, and a library refresh
+                // or a catalog check must never compete with playback.
                 let known = servers
-                Task {
+                if MediaServerManager.shared.mayWorkInBackground { Task {
                     await MediaServerManager.shared.reloadLibraryIfStale()
                     await VODStore.shared.checkForNewTitles(servers: known)
                     // Keeps the percent on the posters moving while something is coming down.
                     let media = MediaServerManager.shared
                     if media.openRequests.contains(where: { $0.state == .downloading }) { await media.refreshRequests() }
-                }
+                } }
                 try? await Task.sleep(for: .seconds(60))
             }
         }

@@ -57,7 +57,8 @@ final class VODCatalogStore: @unchecked Sendable {
     private let decoder = JSONDecoder()
 
     /// Built holiday collections and their title-word matches, keyed by CollectionCacheKey (which
-    /// carries the catalog's size and newest row, so an import misses). Memory only.
+    /// carries the catalog's size and newest row, so an import misses). Memory only, and only for
+    /// the catalog as it is now: an entry from before an import is dropped when the next is stored.
     private let collectionCacheLock = NSLock()
     private var builtCollections: [String: (ids: [Int64], buckets: [UInt8])] = [:]
     private var titleMatches: [String: [Int64]] = [:]
@@ -67,8 +68,9 @@ final class VODCatalogStore: @unchecked Sendable {
         return builtCollections[key]
     }
 
-    private func storeBuilt(_ key: String, _ value: (ids: [Int64], buckets: [UInt8])) {
+    private func storeBuilt(_ key: String, stamp: String, _ value: (ids: [Int64], buckets: [UInt8])) {
         collectionCacheLock.lock(); defer { collectionCacheLock.unlock() }
+        builtCollections = builtCollections.filter { CollectionCacheKey.isCurrent($0.key, stamp: stamp) }
         if builtCollections.count > 16 { builtCollections.removeAll() }
         builtCollections[key] = value
     }
@@ -78,8 +80,9 @@ final class VODCatalogStore: @unchecked Sendable {
         return titleMatches[key]
     }
 
-    private func storeTitleMatch(_ key: String, _ ids: [Int64]) {
+    private func storeTitleMatch(_ key: String, stamp: String, _ ids: [Int64]) {
         collectionCacheLock.lock(); defer { collectionCacheLock.unlock() }
+        titleMatches = titleMatches.filter { CollectionCacheKey.isCurrent($0.key, stamp: stamp) }
         if titleMatches.count > 16 { titleMatches.removeAll() }
         titleMatches[key] = ids
     }
@@ -749,7 +752,7 @@ final class VODCatalogStore: @unchecked Sendable {
                     strongWords: words, stamp: stamp,
                     tmdbIDs: tmdbIDs, hiddenGroups: hiddenGroups, hiddenTitleKeys: hiddenTitleKeys,
                     sortRaw: sortRaw, stop: stop)
-                if !stop.stopped { self.storeBuilt(key, (list.rowIDs, list.buckets)) }
+                if !stop.stopped { self.storeBuilt(key, stamp: stamp, (list.rowIDs, list.buckets)) }
                 return list
             }
             var sql = "SELECT id, bucket, title, category, tmdbId FROM vod_title WHERE playlistKey = ? AND kind = ?"
@@ -868,7 +871,7 @@ final class VODCatalogStore: @unchecked Sendable {
                 found.append(sqlite3_column_int64(stmt, 0))
             }
             for id in found where seen.insert(id).inserted { matched.append(id); byTitle += 1 }
-            if !stop.stopped { storeTitleMatch(titleKey, found) }
+            if !stop.stopped { storeTitleMatch(titleKey, stamp: stamp, found) }
         }
         var byGroup = 0
         let cats = categoryWords.map { $0.lowercased() }

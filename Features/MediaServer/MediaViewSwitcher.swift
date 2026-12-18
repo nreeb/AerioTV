@@ -66,3 +66,17 @@ struct MediaViewSwitcher: View {
     private var chipPadding: CGFloat { 12 }
     #endif
 }
+
+/// Tells the views row which collection filters the Movies library, so the holiday shortcut steps
+/// aside while that collection's own chip is showing. Only the Library page's Movies list reports.
+struct ReportsLibraryCollection: ViewModifier {
+    let active: SeasonalCollection?
+    let enabled: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: active) { _, c in if enabled { MediaBrowsePick.shared.activeCollection = c } }
+            .onAppear { if enabled { MediaBrowsePick.shared.activeCollection = active } }
+            .onDisappear { if enabled { MediaBrowsePick.shared.activeCollection = nil } }
+    }
+}

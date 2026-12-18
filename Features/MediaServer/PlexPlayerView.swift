@@ -13,6 +13,10 @@ struct PlexPlayTarget: Identifiable, Equatable {
 /// if Plex refuses, it says why in plain words.
 @MainActor
 final class PlexPlaybackController: ObservableObject {
+    /// True while a Plex title is open in the player. The app's own player state does not see it,
+    /// so background work checks this too (MediaServerManager.playbackActive).
+    private(set) static var isPlaying = false
+
     let player = AVPlayer()
     @Published private(set) var failure: String?
     @Published private(set) var starting = true
@@ -43,6 +47,8 @@ final class PlexPlaybackController: ObservableObject {
     }
 
     func start() async {
+        guard !stopped else { return }
+        Self.isPlaying = true
         // The list may not carry the file; the title's own record does.
         if item.partKey == nil, let full = await MediaServerManager.shared.fullItem(item.ratingKey) { item = full }
         resumeMs = startMs
@@ -184,6 +190,7 @@ final class PlexPlaybackController: ObservableObject {
     func stop() {
         guard !stopped else { return }
         stopped = true
+        Self.isPlaying = false
         ticker?.cancel()
         ticker = nil
         let item = self.item, pos = positionMs, dur = durationMs, wasPlaying = !starting || failure == nil

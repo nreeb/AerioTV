@@ -1090,6 +1090,11 @@ final class VODStore: ObservableObject {
             let apiCats: [DispatcharrVODCategory]
             do {
                 apiCats = try await api.getVODCategories()
+            } catch let error where Task.isCancelled || vodSweepCancelled(error) {
+                // A profile switch or a newer refresh cancelled it: not a failure, nothing to show.
+                debugLog("🎬 VODStore.loadMovies: categories fetch cancelled; keeping existing \(moviesCount)-item library")
+                isLoadingMovies = false
+                return
             } catch {
                 debugLog("🎬 VODStore.loadMovies: categories fetch FAILED (\(error.localizedDescription)); keeping existing \(moviesCount)-item library")
                 moviesError = "Could not reach the server"
@@ -1224,6 +1229,16 @@ final class VODStore: ObservableObject {
                             // locally too. Stop with every position kept, so
                             // the next sweep resumes here (Android 289112b4).
                             debugLog("🎬 [VOD-CAT] sweep kind=movies stopped: \(gate == .keyRejected ? "key rejected" : "rate-limited"); positions kept")
+                            await catalog.saveLanes(playlistKey: identity, kind: .movie,
+                                                    generation: plan.generation,
+                                                    nextPage: nextPage, done: finished,
+                                                    setAside: Set(failedCategories))
+                            isLoadingMovies = false
+                            return
+                        } catch let error where vodSweepCancelled(error) {
+                            // Cancelled, not failed: the group is not set aside, its position is
+                            // kept, and the next refresh resumes it.
+                            debugLog("[VOD-CAT] sweep kind=movie cancelled at \(cat.name) p=\(page); positions kept")
                             await catalog.saveLanes(playlistKey: identity, kind: .movie,
                                                     generation: plan.generation,
                                                     nextPage: nextPage, done: finished,
@@ -1457,6 +1472,11 @@ final class VODStore: ObservableObject {
             let apiCats: [DispatcharrVODCategory]
             do {
                 apiCats = try await api.getVODCategories()
+            } catch let error where Task.isCancelled || vodSweepCancelled(error) {
+                // A profile switch or a newer refresh cancelled it: not a failure, nothing to show.
+                debugLog("📺 VODStore.loadSeries: categories fetch cancelled; keeping existing \(seriesCount)-item library")
+                isLoadingSeries = false
+                return
             } catch {
                 debugLog("📺 VODStore.loadSeries: categories fetch FAILED (\(error.localizedDescription)); keeping existing \(seriesCount)-item library")
                 seriesError = "Could not reach the server"
@@ -1566,6 +1586,16 @@ final class VODStore: ObservableObject {
                             // locally too. Stop with every position kept, so
                             // the next sweep resumes here (Android 289112b4).
                             debugLog("📺 [VOD-CAT] sweep kind=series stopped: \(gate == .keyRejected ? "key rejected" : "rate-limited"); positions kept")
+                            await catalog.saveLanes(playlistKey: identity, kind: .series,
+                                                    generation: plan.generation,
+                                                    nextPage: nextPage, done: finished,
+                                                    setAside: Set(failedCategories))
+                            isLoadingSeries = false
+                            return
+                        } catch let error where vodSweepCancelled(error) {
+                            // Cancelled, not failed: the group is not set aside, its position is
+                            // kept, and the next refresh resumes it.
+                            debugLog("[VOD-CAT] sweep kind=series cancelled at \(cat.name) p=\(page); positions kept")
                             await catalog.saveLanes(playlistKey: identity, kind: .series,
                                                     generation: plan.generation,
                                                     nextPage: nextPage, done: finished,
@@ -12421,4 +12451,13 @@ private struct InitialLoadingCoverMarker: UIViewRepresentable {
         return v
     }
     func updateUIView(_ uiView: UIView, context: Context) {}
+}
+
+/// A catalog read that was cancelled rather than failed, also when the app's network error
+/// wraps the cancellation (SweepLaneMark.isCancellation).
+func vodSweepCancelled(_ error: Error) -> Bool {
+    SweepLaneMark.isCancellation(error) { e in
+        if case .networkError(let inner)? = e as? APIError { return inner }
+        return nil
+    }
 }
