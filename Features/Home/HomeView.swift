@@ -5937,6 +5937,7 @@ struct MainTabView: View {
                 refreshGuideIfStale(reason: "foreground")
                 return
             }
+            await ViewingState.awaitViewingOver("resume playlist refresh")
             debugLog("[REFRESH] resume: last refresh \(ageText) > interval \(intervalMins); refreshing")
             await channelStore.refreshChannelsQuietly(servers: servers)
             // The guide keeps its own freshness rule.
@@ -6055,7 +6056,12 @@ struct MainTabView: View {
         debugLog("🔄 Guide refresh (\(reason)): EPG stale (>\(Int(staleAfter / 60))m old), forcing channels + guide refresh")
         let servers = allServers
         let ctx = modelContext
-        Task { await channelStore.forceRefresh(servers: servers, modelContext: ctx, userInitiated: false) }
+        Task {
+            // Low-memory Apple TV: the stored guide stays on screen while
+            // anything plays (Android e927bd4c).
+            await ViewingState.awaitViewingOver("stale guide refresh (\(reason))")
+            await channelStore.forceRefresh(servers: servers, modelContext: ctx, userInitiated: false)
+        }
     }
 
     /// Looks for a stray Setting Up cover a few times after its state went
