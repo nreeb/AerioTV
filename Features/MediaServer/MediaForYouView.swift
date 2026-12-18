@@ -5,10 +5,20 @@ extension EnvironmentValues {
     @Entry var mediaSubTab: MediaSubTab? = nil
 }
 
-/// The two views of the Movies and TV Shows tabs.
+/// The views of the Movies and TV Shows tabs. Browse holds the collections, studios and
+/// networks, which used to sit in the For You scroll where they were hard to find.
 enum MediaSubTab: String, CaseIterable {
     case forYou = "For You"
     case library = "Search and Library"
+    case browse = "Browse"
+}
+
+/// A pick made outside the playlist's page (Browse, the seasonal pill) for that page to act on:
+/// a collection filters its library, a title opens on it.
+@MainActor final class MediaBrowsePick: ObservableObject {
+    static let shared = MediaBrowsePick()
+    @Published var collection: SeasonalCollection?
+    @Published var openItem: VODDisplayItem?
 }
 
 /// The playlist's side of a request server title: the request server does not know what the
@@ -116,7 +126,7 @@ struct MediaForYouRows: View {
                 ForEach(row.items) { title in card(title) }
             }
         }
-        brandRow
+        // Studios and networks moved to Browse, beside For You.
         MSRow(title: "New in Your Library", isEmpty: arrivals.isEmpty) {
             ForEach(arrivals, id: \.item.ratingKey) { arrival in
                 Button { detail = arrival.item } label: {
@@ -174,24 +184,6 @@ struct MediaForYouRows: View {
                 .buttonStyle(MSPosterButtonStyle())
                 .contextMenu {
                     Button("Remove from Continue Watching", role: .destructive) { m.hideFromContinue(entry) }
-                }
-            }
-        }
-    }
-
-    @ViewBuilder private var brandRow: some View {
-        if m.seerrConnected {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(movies ? "Studios" : "Networks")
-                    .font(.title3.weight(.semibold))
-                    .padding(.horizontal, msEdge)
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 10) {
-                        ForEach(Brand.of(movies: movies)) { b in Button(b.label) { brand = b } }
-                    }
-                    .buttonStyle(.bordered)
-                    .padding(.horizontal, msEdge)
-                    .padding(.vertical, 8)
                 }
             }
         }
@@ -387,5 +379,93 @@ struct CollectionRequestRow: View {
             titles = found.filter { mine[$0.tmdbId] == nil && m.plexItem(tmdbId: $0.tmdbId, isMovie: true) == nil }
         }
         .sheet(item: $selected) { title in NavigationStack { SeerrTitleView(title: title) } }
+    }
+}
+
+/// Browse: holiday collections (Movies, from the playlist's library), then the request server's
+/// studios or networks, as tiles. A collection opens in Search and Library as a filter; a studio
+/// or network opens its titles.
+struct MediaBrowseView: View {
+    let kind: PlexKind
+    /// Whether the playlist has a library the collections can filter.
+    let showCollections: Bool
+    let onCollection: (SeasonalCollection) -> Void
+    var playlist: PlaylistLookup? = nil
+    @ObservedObject private var m = MediaServerManager.shared
+    @State private var brand: Brand?
+
+    private var movies: Bool { kind == .movies }
+    private let columns = [GridItem(.adaptive(minimum: msPosterWidth * 1.4), spacing: msRowSpacing, alignment: .top)]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                if showCollections && movies {
+                    section(BrowseCopy.collections) {
+                        let month = Calendar.current.component(.month, from: Date())
+                        ForEach(SeasonalCollection.ordered(month: month)) { c in
+                            tile(title: c.label, symbol: c.emoji, note: c.months.contains(month) ? BrowseCopy.thisSeason : nil) {
+                                onCollection(c)
+                            }
+                        }
+                    }
+                }
+                if m.seerrConnected {
+                    section(BrowseCopy.brandsTitle(movies: movies)) {
+                        ForEach(Brand.of(movies: movies)) { b in
+                            tile(title: b.label, symbol: nil, note: nil) { brand = b }
+                        }
+                    }
+                }
+                if !(showCollections && movies) && !m.seerrConnected {
+                    Text("Nothing to browse yet. Connect a request server for studios and networks.")
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, msEdge)
+                }
+            }
+            .padding(.vertical, 12)
+        }
+        .sheet(item: $brand) { b in NavigationStack { BrandTitlesView(brand: b, playlist: playlist) } }
+        // Back from a title opened out of a studio or network: show that one again.
+        .onAppear {
+            guard let back = MediaBrandReturn.pending, Brand.of(movies: movies).contains(where: { $0.id == back.id }) else { return }
+            MediaBrandReturn.pending = nil
+            brand = back
+        }
+    }
+
+    private func section<Content: View>(_ title: String, @ViewBuilder _ content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title)
+                .font(.title3.weight(.semibold))
+                .padding(.horizontal, msEdge)
+            LazyVGrid(columns: columns, alignment: .leading, spacing: msRowSpacing) { content() }
+                .padding(.horizontal, msEdge)
+            #if os(tvOS)
+                .focusSection()
+            #endif
+        }
+    }
+
+    private func tile(title: String, symbol: String?, note: String?, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 6) {
+                if let symbol { Text(symbol).font(.largeTitle) }
+                Text(title).font(.headline).lineLimit(2).multilineTextAlignment(.leading)
+                if let note {
+                    Text(note)
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(DetailBadgeRow.hue(SourceBadge.playlist))
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 84, alignment: .bottomLeading)
+            .padding(14)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.primary.opacity(0.08)))
+        }
+        #if os(tvOS)
+        .buttonStyle(.card)
+        #else
+        .buttonStyle(.plain)
+        #endif
     }
 }

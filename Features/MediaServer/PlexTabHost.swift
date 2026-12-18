@@ -60,14 +60,25 @@ struct PlexTabHost<Playlist: View>: View {
         } else {
             VStack(spacing: 0) {
                 if !detailPushed {
-                    Picker("View", selection: $view) {
-                        ForEach(MediaSubTab.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    HStack(spacing: 12) {
+                        Picker("View", selection: $view) {
+                            ForEach(MediaSubTab.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                        // The holiday in season, one press from the top.
+                        if let c = seasonal {
+                            Button("\(c.emoji) \(c.label)") { pickCollection(c) }
+                                .buttonStyle(.bordered)
+                        }
                     }
-                    .pickerStyle(.segmented)
                     .padding(.horizontal, msEdge)
                     .padding(.vertical, 6)
                 }
-                if view == .library {
+                if view == .browse {
+                    MediaBrowseView(kind: kind, showCollections: playlistHasContent,
+                                    onCollection: pickCollection,
+                                    playlist: playlistHasContent ? PlaylistLookup(store: VODStore.shared, open: openOnLibrary) : nil)
+                } else if view == .library {
                     library
                 } else if playlistHasContent {
                     // The playlist's page carries For You: its Continue Watching, Watchlist,
@@ -78,6 +89,28 @@ struct PlexTabHost<Playlist: View>: View {
                 }
             }
         }
+    }
+
+    /// The collection in season this month, for the pill beside the views; Movies only, and only
+    /// with a playlist library for it to filter.
+    private var seasonal: SeasonalCollection? {
+        guard kind == .movies, playlistHasContent else { return nil }
+        let month = Calendar.current.component(.month, from: Date())
+        return SeasonalCollection.ordered(month: month).first { $0.months.contains(month) }
+    }
+
+    /// A collection filters the playlist's library, so it opens there.
+    private func pickCollection(_ c: SeasonalCollection) {
+        MediaBrowsePick.shared.collection = c
+        page = 0
+        view = .library
+    }
+
+    /// A playlist title picked from a studio or network opens on the library's page.
+    private func openOnLibrary(_ item: VODDisplayItem) {
+        MediaBrowsePick.shared.openItem = item
+        page = 0
+        view = .library
     }
 
     @ViewBuilder private var library: some View {

@@ -2581,16 +2581,39 @@ extension TMDBService {
 
     /// Successful lookups only, keyed by the sorted keyword list. A failed or
     /// cancelled walk is never stored, so it retries next time.
+    /// Kept in memory and on disk for a week. Walking TMDB for a holiday's tags takes about
+    /// 15 s on a TV (up to 80 pages), and an in-memory copy paid that on every launch.
     private final class KeywordCache: @unchecked Sendable {
         private let lock = NSLock()
         private var storage: [String: Set<String>] = [:]
+        static let maxAge: TimeInterval = 7 * 24 * 60 * 60
+
+        private func file(_ key: String) -> URL {
+            let dir = AppCacheDirectory.url.appendingPathComponent("tmdb-keywords", isDirectory: true)
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            let safe = String(key.unicodeScalars.map { CharacterSet.alphanumerics.contains($0) ? Character($0) : "_" })
+            return dir.appendingPathComponent(String(safe.prefix(120)) + ".txt")
+        }
+
         func get(_ key: String) -> Set<String>? {
             lock.lock(); defer { lock.unlock() }
-            return storage[key]
+            if let hit = storage[key] { return hit }
+            let url = file(key)
+            guard let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
+                  let modified = attrs[.modificationDate] as? Date,
+                  Date().timeIntervalSince(modified) < Self.maxAge,
+                  let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+            let ids = Set(text.split(separator: "\n").map(String.init).filter { !$0.isEmpty })
+            guard !ids.isEmpty else { return nil }
+            storage[key] = ids
+            return ids
         }
+
         func set(_ key: String, _ value: Set<String>) {
             lock.lock(); defer { lock.unlock() }
             storage[key] = value
+            guard !value.isEmpty else { return }
+            try? value.sorted().joined(separator: "\n").write(to: file(key), atomically: true, encoding: .utf8)
         }
     }
     private static let keywordCache = KeywordCache()

@@ -99,3 +99,14 @@ enum Suggestions {
         return sorted.prefix(max).compactMap { first[$0.element] }
     }
 }
+
+/// The Browse view's words, the same in every AerioTV app.
+enum BrowseCopy {
+    static let view = "Browse"
+    static let browseBy = "Browse by"
+    static let thisSeason = "This season"
+    static let collections = "Collections"
+    static func brandsTitle(movies: Bool) -> String { movies ? "Studios" : "Networks" }
+    /// "Christmas 48" on the chip of a picked collection; the label alone while it is still counting.
+    static func chip(_ label: String, count: Int?) -> String { count.map { "\(label) \($0)" } ?? label }
+}

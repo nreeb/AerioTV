@@ -395,6 +395,9 @@ struct MoviesView: View {
     // Seasonal Collections (Movies only) and Recommended for You.
     /// The holiday filter across the whole library; nil = off.
     @State private var activeCollection: SeasonalCollection? = nil
+    /// A studio or network picked from Browse by, showing its titles.
+    @State private var browseBrand: Brand?
+    @State private var showBrowseBy = false
     /// A collection build in flight, the catalog count it was built at, and a bump that asks for
     /// one more build once it is done.
     @State private var collectionBuilding = false
@@ -832,6 +835,27 @@ struct MoviesView: View {
             .onChange(of: personMatches.count) { _, _ in refreshSearchHits() }
             .onChange(of: sortOrderRaw) { _, _ in if isSearching { refreshSearchHits() } }
             .task(id: activeServerIDString) { await loadProviderNames() }
+            // Browse and the seasonal pill pick outside this page: a collection filters the
+            // library here, a title opens here.
+            .onReceive(MediaBrowsePick.shared.$collection) { picked in
+                guard let picked, kind == .movie, mediaSubTab != .forYou else { return }
+                DispatchQueue.main.async {
+                    MediaBrowsePick.shared.collection = nil
+                    collectionList = nil
+                    selectedGenre = nil
+                    activeCollection = picked
+                }
+            }
+            .onReceive(MediaBrowsePick.shared.$openItem) { item in
+                guard let item, mediaSubTab != .forYou, item.type == kind else { return }
+                DispatchQueue.main.async {
+                    MediaBrowsePick.shared.openItem = nil
+                    navPath.append(item)
+                }
+            }
+            .sheet(item: $browseBrand) { b in
+                NavigationStack { BrandTitlesView(brand: b, playlist: playlistLookup) }
+            }
             .onChange(of: navPath) { _, path in
                 isDetailPushed = !path.isEmpty
             }
@@ -1443,6 +1467,25 @@ struct MoviesView: View {
         activeCollection = (activeCollection == c) ? nil : c
     }
 
+    /// "Christmas 48 ×": the picked collection, cleared with one press.
+    @ViewBuilder private var collectionChip: some View {
+        if let c = activeCollection {
+            Button {
+                collectionList = nil
+                activeCollection = nil
+            } label: {
+                HStack(spacing: 6) {
+                    Text("\(c.emoji) " + BrowseCopy.chip(c.label, count: collectionList?.count))
+                    Image(systemName: "xmark")
+                }
+                .font(.callout.weight(.semibold))
+            }
+            .buttonStyle(.bordered)
+            .accessibilityLabel("Clear \(c.label)")
+            .padding(.horizontal, 16)
+        }
+    }
+
     /// Under the pills while a collection is active: building, or empty.
     @ViewBuilder private var collectionStatusView: some View {
         if collectionActive, let c = activeCollection, collectionList == nil || collectionList?.isEmpty == true {
@@ -1454,7 +1497,42 @@ struct MoviesView: View {
     }
 
     private var showsRecommended: Bool { !recommendedItems.isEmpty && !isSearching && mediaSubTab != .library }
-    private var showsCollections: Bool { kind == .movie && !isSearching && (mediaSubTab != .library || collectionActive) }
+    /// The Collections row only where there are no views (no media or request server); with them,
+    /// collections live in Browse and a pick shows as a chip in the library.
+    private var showsCollections: Bool { kind == .movie && !isSearching && mediaSubTab == nil }
+    /// The picked collection's chip and its status, in the library.
+    private var showsCollectionChip: Bool { collectionActive && mediaSubTab != nil }
+    /// Browse by, beside Sort and Manage Groups: holiday collections (Movies) and the request
+    /// server's studios or networks.
+    private var canBrowseBy: Bool { kind == .movie || MediaServerManager.shared.seerrConnected }
+
+    /// The picks, grouped in a menu; a plain list in the tvOS dialog, which shows buttons only.
+    @ViewBuilder private func browseByChoices(grouped: Bool) -> some View {
+        if grouped {
+            if kind == .movie { Section(BrowseCopy.collections) { collectionChoices } }
+            if MediaServerManager.shared.seerrConnected { Section(BrowseCopy.brandsTitle(movies: kind == .movie)) { brandChoices } }
+        } else {
+            if kind == .movie { collectionChoices }
+            if MediaServerManager.shared.seerrConnected { brandChoices }
+        }
+    }
+
+    @ViewBuilder private var collectionChoices: some View {
+        ForEach(SeasonalCollection.ordered()) { c in
+            Button(activeCollection == c ? "\(c.emoji) \(c.label)  \u{2713}" : "\(c.emoji) \(c.label)") {
+                collectionList = nil
+                selectedGenre = nil
+                activeCollection = c
+            }
+        }
+    }
+
+    @ViewBuilder private var brandChoices: some View {
+        ForEach(Brand.of(movies: kind == .movie)) { b in
+            Button(b.label) { browseBrand = b }
+        }
+    }
+
     /// A search or a chosen collection needs the grid, whichever view is up.
     private var showsLibrary: Bool { mediaSubTab != .forYou || collectionActive || isSearching }
     private var showsDecks: Bool { mediaSubTab != .library }
@@ -1702,6 +1780,14 @@ struct MoviesView: View {
             rows.append(PhoneRow(id: "collections") {
                 AnyView(VStack(alignment: .leading, spacing: 8) {
                     collectionsRow
+                    collectionStatusView
+                })
+            })
+        }
+        if showsCollectionChip {
+            rows.append(PhoneRow(id: "collectionchip") {
+                AnyView(VStack(alignment: .leading, spacing: 8) {
+                    collectionChip
                     collectionStatusView
                 })
             })
@@ -2058,6 +2144,12 @@ struct MoviesView: View {
                             }
                             if showsCollections {
                                 collectionsRow
+                                    .padding(.leading, contentLeadingInset)
+                                collectionStatusView
+                                    .padding(.leading, contentLeadingInset)
+                            }
+                            if showsCollectionChip {
+                                collectionChip
                                     .padding(.leading, contentLeadingInset)
                                 collectionStatusView
                                     .padding(.leading, contentLeadingInset)
@@ -2738,6 +2830,16 @@ struct MoviesView: View {
                               isSelected: !hiddenGroups.isEmpty || !disabledProviders.isEmpty) {
                 showFilterMenu = true
             }
+            if canBrowseBy {
+                TVNavActionCircle(systemImage: "square.grid.2x2", label: BrowseCopy.browseBy,
+                                  isSelected: activeCollection != nil) {
+                    showBrowseBy = true
+                }
+            }
+        }
+        .confirmationDialog(BrowseCopy.browseBy, isPresented: $showBrowseBy, titleVisibility: .visible) {
+            browseByChoices(grouped: false)
+            Button("Cancel", role: .cancel) {}
         }
         // Native tvOS action list, same surface as the multiview tile menus.
         .confirmationDialog("Sort \(kindTitle)", isPresented: $showSortMenu, titleVisibility: .visible) {
@@ -2897,6 +2999,10 @@ struct MoviesView: View {
             .accessibilityLabel("Sort")
             Button { showManageGroups = true } label: { iOSCircle("line.3.horizontal.decrease") }
                 .accessibilityLabel("Manage Groups")
+            if canBrowseBy {
+                Menu { browseByChoices(grouped: true) } label: { iOSCircle("square.grid.2x2") }
+                    .accessibilityLabel(BrowseCopy.browseBy)
+            }
         }
     }
 

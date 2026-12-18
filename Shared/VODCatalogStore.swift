@@ -686,11 +686,15 @@ final class VODCatalogStore: @unchecked Sendable {
         let stop = ScanStop()
         let list = await withTaskCancellationHandler { await offMain { [weak self] () -> VODWindowList in
             guard let self, self.ensureOpen() != nil else { return VODWindowList.empty }
-            if !tmdbIDs.isEmpty, let list = self.indexedCollection(
-                playlistKey: playlistKey, kind: kind, categoryWords: categoryWords, strongWords: strongWords,
-                tmdbIDs: tmdbIDs, hiddenGroups: hiddenGroups, hiddenTitleKeys: hiddenTitleKeys,
-                sortRaw: sortRaw, stop: stop) {
-                return list
+            // Without TMDB tags every title word counts, as the scan below did; with them only
+            // the unambiguous ones. Both go through the indexes; the scan stays only as a
+            // fallback for an empty word list.
+            if !tmdbIDs.isEmpty || !titleWords.isEmpty || !categoryWords.isEmpty {
+                return self.indexedCollection(
+                    playlistKey: playlistKey, kind: kind, categoryWords: categoryWords,
+                    strongWords: tmdbIDs.isEmpty ? titleWords : strongWords,
+                    tmdbIDs: tmdbIDs, hiddenGroups: hiddenGroups, hiddenTitleKeys: hiddenTitleKeys,
+                    sortRaw: sortRaw, stop: stop)
             }
             var sql = "SELECT id, bucket, title, category, tmdbId FROM vod_title WHERE playlistKey = ? AND kind = ?"
             var args: [Bound] = [.text(playlistKey), .text(self.kindCode(kind))]
@@ -758,71 +762,138 @@ final class VODCatalogStore: @unchecked Sendable {
         return list
     }
 
-    /// The collection through the tmdbId index: the tagged ids, plus titles whose group or name
-    /// holds one of the collection's words, then one sorted read of just those rows. Reading the
-    /// whole movie table took long enough on a TV that the next catalog update restarted it before
-    /// it finished. Nil when the matches are too many for one query; the caller then scans.
+    /// The collection through indexes only, never a read of every row: each row also carries
+    /// the title's full details, and reading 130,000 of them took minutes on a TV (measured
+    /// on Android, the same catalog design).
+    /// - tagged ids through the tmdbId index, in chunks, any number of them
+    /// - strong title words through the cleanTitle index, which holds only cleaned titles
+    /// - group words against the distinct group names (the category index), then those groups
+    /// Then the matched rows by primary key, sorted here in `orderClause`'s order.
     private func indexedCollection(playlistKey: String, kind: VODItemType, categoryWords: [String],
                                    strongWords: [String], tmdbIDs: Set<String>, hiddenGroups: Set<String>,
-                                   hiddenTitleKeys: Set<String>, sortRaw: String, stop: ScanStop) -> VODWindowList? {
+                                   hiddenTitleKeys: Set<String>, sortRaw: String, stop: ScanStop) -> VODWindowList {
+        let started = Date()
         let kindCode = self.kindCode(kind)
+        let base: [Bound] = [.text(playlistKey), .text(kindCode)]
         var matched: [Int64] = []
         var seen = Set<Int64>()
-        let ids = Array(tmdbIDs.filter { !$0.isEmpty })
-        var start = 0
-        while start < ids.count {
-            let chunk = Array(ids[start..<min(ids.count, start + Self.maxBind - 2)])
-            start += chunk.count
+        func chunks<T>(_ values: [T], _ size: Int) -> [[T]] {
+            stride(from: 0, to: values.count, by: size).map { Array(values[$0..<min(values.count, $0 + size)]) }
+        }
+        for chunk in chunks(Array(tmdbIDs.filter { !$0.isEmpty }), Self.maxBind - 2) {
+            if stop.stopped { break }
             let sql = "SELECT id FROM vod_title WHERE playlistKey = ? AND kind = ? AND tmdbId IN (\(Self.placeholders(chunk.count)))"
-            self.query(sql, [.text(playlistKey), .text(kindCode)] + chunk.map { Bound.text($0) }, stop: stop) { stmt in
+            self.query(sql, base + chunk.map { Bound.text($0) }, stop: stop) { stmt in
                 let id = sqlite3_column_int64(stmt, 0)
                 if seen.insert(id).inserted { matched.append(id) }
             }
         }
+        let byTMDB = matched.count
         func escape(_ w: String) -> String {
             w.replacingOccurrences(of: "\\", with: "\\\\")
                 .replacingOccurrences(of: "%", with: "\\%")
                 .replacingOccurrences(of: "_", with: "\\_")
         }
-        var clauses: [String] = []
-        var likeArgs: [Bound] = []
-        for w in categoryWords { clauses.append("category LIKE ? ESCAPE '\\'"); likeArgs.append(.text("%" + escape(w) + "%")) }
-        for w in strongWords { clauses.append("title LIKE ? ESCAPE '\\'"); likeArgs.append(.text("%" + escape(w) + "%")) }
-        if !clauses.isEmpty {
-            let strongRegex = SeasonalCollection.wordRegex(strongWords)
-            let cats = categoryWords.map { $0.lowercased() }
-            let sql = "SELECT id, title, category FROM vod_title WHERE playlistKey = ? AND kind = ? AND ("
-                + clauses.joined(separator: " OR ") + ")"
-            self.query(sql, [.text(playlistKey), .text(kindCode)] + likeArgs, stop: stop) { stmt in
+        var byTitle = 0
+        if let strongRegex = SeasonalCollection.wordRegex(strongWords), !stop.stopped {
+            let likes = strongWords.map { _ in "cleanTitle LIKE ? ESCAPE '\\'" }.joined(separator: " OR ")
+            let args = base + strongWords.map { Bound.text("%" + escape($0.lowercased()) + "%") }
+            let hinted = "SELECT id, cleanTitle FROM vod_title INDEXED BY idx_vod_title_clean WHERE playlistKey = ? AND kind = ? AND (\(likes))"
+            let sql = self.canPrepare(hinted) ? hinted : hinted.replacingOccurrences(of: " INDEXED BY idx_vod_title_clean", with: "")
+            self.query(sql, args, stop: stop) { stmt in
                 let title = self.text(stmt, 1) ?? ""
-                let category = (self.text(stmt, 2) ?? "").lowercased()
-                let inCategory = !category.isEmpty && cats.contains { category.contains($0) }
-                let strong = strongRegex.map { $0.firstMatch(in: title, range: NSRange(title.startIndex..., in: title)) != nil } ?? false
+                guard strongRegex.firstMatch(in: title, range: NSRange(title.startIndex..., in: title)) != nil else { return }
                 let id = sqlite3_column_int64(stmt, 0)
-                if (inCategory || strong) && seen.insert(id).inserted { matched.append(id) }
+                if seen.insert(id).inserted { matched.append(id); byTitle += 1 }
             }
         }
-        let groups = Array(hiddenGroups)
-        guard matched.count + groups.count <= Self.maxBind else { return nil }
+        var byGroup = 0
+        let cats = categoryWords.map { $0.lowercased() }
+        if !cats.isEmpty, !stop.stopped {
+            var groups: [String] = []
+            let hinted = "SELECT DISTINCT category FROM vod_title INDEXED BY idx_vod_title_cat WHERE playlistKey = ? AND kind = ? AND category IS NOT NULL"
+            let sql = self.canPrepare(hinted) ? hinted : hinted.replacingOccurrences(of: " INDEXED BY idx_vod_title_cat", with: "")
+            self.query(sql, base, stop: stop) { stmt in
+                guard let name = self.text(stmt, 0) else { return }
+                let lower = name.lowercased()
+                if cats.contains(where: { lower.contains($0) }) { groups.append(name) }
+            }
+            for chunk in chunks(groups, Self.maxBind - 2) {
+                if stop.stopped { break }
+                let sql = "SELECT id FROM vod_title WHERE playlistKey = ? AND kind = ? AND category IN (\(Self.placeholders(chunk.count)))"
+                self.query(sql, base + chunk.map { Bound.text($0) }, stop: stop) { stmt in
+                    let id = sqlite3_column_int64(stmt, 0)
+                    if seen.insert(id).inserted { matched.append(id); byGroup += 1 }
+                }
+            }
+        }
         let prefix = (kind == .series ? "series" : "movie") + "|"
         let hiddenIDs = Set(hiddenTitleKeys.filter { $0.hasPrefix(prefix) }.map { String($0.dropFirst(prefix.count)) })
-        var rowIDs: [Int64] = []
-        var buckets: [UInt8] = []
-        if !matched.isEmpty {
-            var sql = "SELECT id, bucket, itemKey FROM vod_title WHERE id IN (\(Self.placeholders(matched.count)))"
-            var args: [Bound] = matched.map { Bound.int($0) }
-            if !groups.isEmpty {
-                sql += " AND (category IS NULL OR category NOT IN (\(Self.placeholders(groups.count))))"
-                args += groups.map { Bound.text($0) }
-            }
-            sql += " ORDER BY " + Self.orderClause(sortRaw)
-            self.query(sql, args, stop: stop) { stmt in
+        var rows: [CollectionRow] = []
+        rows.reserveCapacity(matched.count)
+        for chunk in chunks(matched, Self.maxBind) {
+            if stop.stopped { break }
+            let sql = "SELECT id, bucket, itemKey, category, sortKey, year, ratingValue, addedAt FROM vod_title WHERE id IN (\(Self.placeholders(chunk.count)))"
+            self.query(sql, chunk.map { Bound.int($0) }, stop: stop) { stmt in
                 if let key = self.text(stmt, 2), hiddenIDs.contains(key) { return }
-                rowIDs.append(sqlite3_column_int64(stmt, 0))
-                buckets.append(self.text(stmt, 1)?.utf8.first ?? UInt8(ascii: "#"))
+                if let group = self.text(stmt, 3), hiddenGroups.contains(group) { return }
+                rows.append(CollectionRow(
+                    id: sqlite3_column_int64(stmt, 0),
+                    bucket: self.text(stmt, 1)?.utf8.first ?? UInt8(ascii: "#"),
+                    sortKey: self.text(stmt, 4) ?? "",
+                    year: sqlite3_column_type(stmt, 5) == SQLITE_NULL ? nil : Int(sqlite3_column_int64(stmt, 5)),
+                    rating: sqlite3_column_type(stmt, 6) == SQLITE_NULL ? nil : sqlite3_column_double(stmt, 6),
+                    addedAt: sqlite3_column_type(stmt, 7) == SQLITE_NULL ? nil : sqlite3_column_double(stmt, 7)))
             }
         }
-        return VODWindowList(store: self, rowIDs: rowIDs, buckets: buckets)
+        rows.sort(by: Self.collectionOrder(sortRaw))
+        debugLog("[VOD-CAT] collection built: \(rows.count) shown; found tmdb=\(byTMDB) title=\(byTitle) group=\(byGroup) in \(Int(Date().timeIntervalSince(started) * 1000)) ms")
+        return VODWindowList(store: self, rowIDs: rows.map(\.id), buckets: rows.map(\.bucket))
+    }
+
+    private struct CollectionRow {
+        let id: Int64
+        let bucket: UInt8
+        let sortKey: String
+        let year: Int?
+        let rating: Double?
+        let addedAt: Double?
+    }
+
+    /// `orderClause` for rows already read. Keys compare as bytes, like SQLite's BINARY collation.
+    private static func collectionOrder(_ sortRaw: String) -> (CollectionRow, CollectionRow) -> Bool {
+        func key(_ a: CollectionRow, _ b: CollectionRow) -> Bool? {
+            a.sortKey == b.sortKey ? nil : a.sortKey.utf8.lexicographicallyPrecedes(b.sortKey.utf8)
+        }
+        func nilLast<T: Comparable>(_ a: T?, _ b: T?, descending: Bool) -> Bool? {
+            switch (a, b) {
+            case (nil, nil): return nil
+            case (nil, _): return false
+            case (_, nil): return true
+            case let (x?, y?): return x == y ? nil : (descending ? x > y : x < y)
+            }
+        }
+        switch MoviesSortOrder(rawValue: sortRaw) ?? .titleAZ {
+        case .titleAZ: return { a, b in key(a, b) ?? (a.id < b.id) }
+        case .titleZA: return { a, b in key(a, b).map { !$0 } ?? (a.id < b.id) }
+        case .yearNewest: return { a, b in nilLast(a.year, b.year, descending: true) ?? key(a, b) ?? (a.id < b.id) }
+        case .yearOldest: return { a, b in nilLast(a.year, b.year, descending: false) ?? key(a, b) ?? (a.id < b.id) }
+        case .ratingHigh:
+            return { a, b in
+                let x = a.rating ?? -1, y = b.rating ?? -1
+                return x != y ? x > y : (key(a, b) ?? (a.id < b.id))
+            }
+        case .recentlyAdded: return { a, b in nilLast(a.addedAt, b.addedAt, descending: true) ?? key(a, b) ?? (a.id < b.id) }
+        }
+    }
+
+    /// Whether `sql` compiles here, so a query naming an index can fall back to plain.
+    private func canPrepare(_ sql: String) -> Bool {
+        guard let db else { return false }
+        var stmt: OpaquePointer?
+        let ok = sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK
+        sqlite3_finalize(stmt)
+        return ok
     }
 
     /// Best-rated titles in `categories`, rating first, newest as tiebreak.

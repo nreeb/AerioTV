@@ -302,6 +302,13 @@ eq(DiscoverBadge.of(status: .available, download: nil), "On Plex", "badge availa
 eq(SourceBadge.of(onPlex: true, inPlaylist: true), "Plex + Playlist", "badge: both places")
 eq(SourceBadge.of(onPlex: false, inPlaylist: true), "In Playlist", "badge: playlist only")
 
+// MARK: BrowseCopy
+
+eq(BrowseCopy.chip("Christmas", count: 48), "Christmas 48", "browse chip with a count")
+eq(BrowseCopy.chip("Christmas", count: nil), "Christmas", "browse chip while counting")
+eq(BrowseCopy.brandsTitle(movies: true), "Studios", "browse brands: movies")
+eq(BrowseCopy.brandsTitle(movies: false), "Networks", "browse brands: shows")
+
 // MARK: DetailCopy (DetailModelTest)
 
 eq(DetailCopy.timeLeft(positionMs: 60_000 * 86 + 1_000, durationMs: 60_000 * 128), "42 min left", "time left: minutes, rounded up")
