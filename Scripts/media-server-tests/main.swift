@@ -649,5 +649,9 @@ eq(BrowseArtParse.backdropURL(artJSON(#"{"results":[{"id":1,"backdrop_path":null
    "https://image.tmdb.org/t/p/w780/a.jpg", "backdrop: the first movie that has one, w780")
 eq(BrowseArtParse.backdropURL(artJSON(#"{"results":[{"id":1}]}"#)), nil, "backdrop: none when no movie has one")
 
+eq(BrowseArtParse.drawsWhite(key: "brand:studio:174"), false, "Warner Bros. logo keeps its colors")
+eq(BrowseArtParse.drawsWhite(key: "brand:network:174"), true, "AMC logo is drawn white")
+eq(BrowseArtParse.drawsWhite(key: "brand:network:2"), false, "ABC logo keeps its colors")
+
 print("\(checks) checks, \(failures) failures")
 if failures == 0 { print("ALL TESTS PASSED") } else { exit(1) }

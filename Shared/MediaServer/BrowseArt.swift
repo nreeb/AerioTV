@@ -13,6 +13,11 @@ enum BrowseArtParse {
     /// "collection:christmas".
     static func collectionKey(_ id: String) -> String { "collection:\(id)" }
 
+    /// Logos whose letters are cut out of a solid shape (the Warner Bros. shield, the ABC disc):
+    /// drawn in white they become a blank shape, so they keep their own colors.
+    static let solidLogoKeys: Set<String> = ["brand:studio:174", "brand:network:2"]
+    static func drawsWhite(key: String) -> Bool { !solidLogoKeys.contains(key) }
+
     private struct Logo: Decodable {
         let logoPath: String?
         enum CodingKeys: String, CodingKey { case logoPath = "logo_path" }

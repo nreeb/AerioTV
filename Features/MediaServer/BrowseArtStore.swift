@@ -101,7 +101,7 @@ struct BrowseTileFace: View {
                 }
                 if let logo {
                     Image(uiImage: logo)
-                        .renderingMode(.template)
+                        .renderingMode(BrowseArtParse.drawsWhite(key: art?.key ?? "") ? .template : .original)
                         .resizable()
                         .scaledToFit()
                         .foregroundStyle(.white)
