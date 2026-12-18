@@ -138,11 +138,39 @@ enum WatchlistManager {
         try? context.save()
         clearTombstone(syncKey(item.id, item.serverID.uuidString))
         SyncManager.shared.pushPreferences()
+        let isMovie = item.type != .series
+        let year = Int(item.releaseYear.prefix(4))
+        let name = item.name
+        Task { await MediaServerManager.shared.setPlexWatchlisted(true, title: name, year: year, isMovie: isMovie) }
     }
 
-    static func remove(vodID: String, serverID: String?) {
+    /// A title that came from the Plex watchlist: kept like any other, without telling Plex again.
+    static func adopt(_ item: VODDisplayItem) {
+        guard let context = modelContext,
+              entry(vodID: item.id, serverID: item.serverID.uuidString) == nil else { return }
+        context.insert(WatchlistEntry(
+            vodID: item.id, title: item.name, posterURL: item.posterURL?.absoluteString,
+            vodType: item.type == .series ? "series" : "movie",
+            serverID: item.serverID.uuidString, releaseYear: item.releaseYear, rating: item.rating))
+        try? context.save()
+        clearTombstone(syncKey(item.id, item.serverID.uuidString))
+        SyncManager.shared.pushPreferences()
+    }
+
+    /// Whether the person took this title off the list, so the Plex watchlist does not bring it back.
+    static func isRemoved(_ item: VODDisplayItem) -> Bool {
+        tombstones()[syncKey(item.id, item.serverID.uuidString)] != nil
+    }
+
+    static func remove(vodID: String, serverID: String?, alsoPlex: Bool = true) {
         guard let context = modelContext, let row = entry(vodID: vodID, serverID: serverID) else { return }
         let key = syncKey(row.vodID, row.serverID)
+        if alsoPlex {
+            let isMovie = row.vodType != "series"
+            let year = Int(row.releaseYear.prefix(4))
+            let name = row.title
+            Task { await MediaServerManager.shared.setPlexWatchlisted(false, title: name, year: year, isMovie: isMovie) }
+        }
         context.delete(row)
         try? context.save()
         addTombstone(key)

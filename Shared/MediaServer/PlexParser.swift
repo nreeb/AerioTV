@@ -60,6 +60,36 @@ enum PlexParser {
         return nil
     }
 
+    /// The watchlist and catalog search answers: every movie or show found, wherever the answer nests it.
+    static func watchlist(_ body: String) -> [PlexWatch] { metadata(parse(body)).compactMap(watch) }
+
+    private static func metadata(_ el: Any?) -> [[String: Any]] {
+        if let o = el as? [String: Any] {
+            return o.flatMap { key, value -> [[String: Any]] in
+                if key == "Metadata", let list = value as? [Any] { return list.compactMap { $0 as? [String: Any] } }
+                return metadata(value)
+            }
+        }
+        if let a = el as? [Any] { return a.flatMap { metadata($0) } }
+        return []
+    }
+
+    private static func watch(_ o: [String: Any]) -> PlexWatch? {
+        let isMovie: Bool
+        switch o.str("type") {
+        case "movie": isMovie = true
+        case "show": isMovie = false
+        default: return nil
+        }
+        guard let key = o.str("ratingKey") ?? o.str("guid").map({ String($0.split(separator: "/").last ?? "") }),
+              !key.isEmpty, let title = o.str("title") else { return nil }
+        var tmdb: String?
+        for g in o.objects("Guid") {
+            if let id = g.str("id"), id.hasPrefix("tmdb://") { tmdb = String(id.dropFirst("tmdb://".count)); break }
+        }
+        return PlexWatch(discoverKey: key, isMovie: isMovie, title: title, year: o.int("year"), tmdbId: tmdb)
+    }
+
     static func page(_ body: String) -> ServerPage? {
         guard let c = container(body) else { return nil }
         let items = c.objects("Metadata").compactMap(item)
