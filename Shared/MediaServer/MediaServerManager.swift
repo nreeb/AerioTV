@@ -460,7 +460,8 @@ final class MediaServerManager: ObservableObject {
         }
         // Partly watched movies come with the library; episodes come from On Deck.
         for m in plexMovies where m.viewOffsetMs > 0 && m.viewCount == 0 { add(m) }
-        for i in onDeck where i.viewOffsetMs > 0 { add(i) }
+        // On Deck also holds the next unwatched episode of a show being watched, so the show stays on the row.
+        for i in onDeck { add(i) }
         continueEntries = entries.values
             .filter { ContinueHide.visible(lastViewedAt: $0.item.lastViewedAt, hiddenAt: hidden[$0.id]) }
             .sorted { $0.item.lastViewedAt > $1.item.lastViewedAt }
