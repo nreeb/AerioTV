@@ -569,5 +569,17 @@ eq(await MediaRequestFinder(transport: finderFake).find(["http://a:5055", "http:
 eq(await MediaRequestFinder(transport: FakeTransport { _ in nil }).find(["http://a:5055"]), nil, "the finder finds nothing when nothing answers")
 check(finderFake.requests.allSatisfy { $0.timeout <= 3 }, "the finder uses short timeouts")
 
+// MARK: SweepLaneMark (Android SweepTimeoutsTest parity: a failed group is set aside, titles kept)
+eq(SweepLaneMark(code: 0), .walking, "lane code 0 is still walking")
+eq(SweepLaneMark(code: 1), .done, "lane code 1 is done")
+eq(SweepLaneMark(code: 2), .setAside, "lane code 2 is set aside")
+eq(SweepLaneMark.setAside.code, 2, "set aside is stored as 2")
+eq(SweepLaneMark.of("Comedy", done: ["Comedy"], setAside: ["Comedy"]), .setAside, "set aside wins over done")
+eq(SweepLaneMark.of("Drama", done: ["Drama"], setAside: []), .done, "a finished group is done")
+eq(SweepLaneMark.of("Kids", done: [], setAside: []), .walking, "an untouched group is walking")
+check(SweepLaneMark.setAside.skipsOnResume && SweepLaneMark.done.skipsOnResume && !SweepLaneMark.walking.skipsOnResume,
+      "a resumed refresh skips done and set-aside groups only")
+check(SweepLaneMark.setAside.keepsTitles && !SweepLaneMark.done.keepsTitles, "only a set-aside group keeps its titles past cleanup")
+
 print("\(checks) checks, \(failures) failures")
 if failures == 0 { print("ALL TESTS PASSED") } else { exit(1) }

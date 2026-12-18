@@ -20,6 +20,7 @@ xcrun swiftc -swift-version 6 -O -o "$OUT/media_server_tests" \
     "$SRC/SeerrAddress.swift" \
     "$SRC/MediaSetupStep.swift" \
     "$SRC/CollectionSpeed.swift" \
+    "$SRC/SweepLaneMark.swift" \
     "$SRC/MediaState.swift" \
     "$SRC/RequestRules.swift" \
     "$SRC/TitleMatcher.swift" \

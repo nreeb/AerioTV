@@ -411,21 +411,23 @@ final class VODCatalogStore: @unchecked Sendable {
                 remoteNewest = self.text(stmt, 4)
             }
             if isOpen, generation > 0 {
-                var saved: [String: (Int, Bool)] = [:]
+                var saved: [String: (Int, SweepLaneMark)] = [:]
                 self.query("SELECT lane, nextPage, done FROM vod_sweep_lane "
                            + "WHERE playlistKey = ? AND kind = ? AND generation = ?",
                            [.text(playlistKey), .text(k), .int(generation)]) { stmt in
                     guard let lane = self.text(stmt, 0) else { return }
-                    saved[lane] = (Int(sqlite3_column_int64(stmt, 1)), sqlite3_column_int(stmt, 2) != 0)
+                    saved[lane] = (Int(sqlite3_column_int64(stmt, 1)),
+                                   SweepLaneMark(code: Int(sqlite3_column_int(stmt, 2))))
                 }
                 for lane in saved.keys where !wanted.contains(lane) {
                     self.run("DELETE FROM vod_sweep_lane WHERE playlistKey = ? AND kind = ? AND lane = ?",
                              [.text(playlistKey), .text(k), .text(lane)])
                 }
                 for lane in lanes {
-                    let entry = saved[lane] ?? (1, false)
+                    let entry = saved[lane] ?? (1, SweepLaneMark.walking)
                     plan.nextPage[lane] = entry.0
-                    if entry.1 { plan.done.insert(lane) }
+                    if entry.1.skipsOnResume { plan.done.insert(lane) }
+                    if entry.1.keepsTitles { plan.setAside.insert(lane) }
                 }
                 plan.generation = generation
                 plan.resumed = !plan.done.isEmpty || plan.nextPage.values.contains { $0 > 1 }
@@ -452,7 +454,7 @@ final class VODCatalogStore: @unchecked Sendable {
     /// sweep calls this every few pages, exactly as the old position file was
     /// written, and it is now transactional with the rows it describes.
     func saveLanes(playlistKey: String, kind: VODItemType, generation: Int64,
-                   nextPage: [String: Int], done: Set<String>) async {
+                   nextPage: [String: Int], done: Set<String>, setAside: Set<String> = []) async {
         await offMain { [weak self] in
             guard let self, self.ensureOpen() != nil else { return }
             let k = self.kindCode(kind)
@@ -461,7 +463,8 @@ final class VODCatalogStore: @unchecked Sendable {
                 self.run("INSERT OR REPLACE INTO vod_sweep_lane (playlistKey, kind, lane, generation, nextPage, done) "
                          + "VALUES (?, ?, ?, ?, ?, ?)",
                          [.text(playlistKey), .text(k), .text(lane), .int(generation),
-                          .int(Int64(page)), .int(done.contains(lane) ? 1 : 0)])
+                          .int(Int64(page)),
+                          .int(Int64(SweepLaneMark.of(lane, done: done, setAside: setAside).code))])
             }
             self.run("COMMIT;")
         }

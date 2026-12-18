@@ -1135,6 +1135,8 @@ final class VODStore: ObservableObject {
             let lanes = enabledMovieCats
             let plan = await catalog.beginSweep(playlistKey: identity, kind: .movie,
                                                 lanes: lanes.map(\.name))
+            // Groups set aside earlier in this generation stay aside and keep their titles.
+            failedCategories.append(contentsOf: plan.setAside.sorted())
             var nextPage = plan.nextPage
             var finished = plan.done
             var total = moviesCount
@@ -1224,7 +1226,8 @@ final class VODStore: ObservableObject {
                             debugLog("🎬 [VOD-CAT] sweep kind=movies stopped: \(gate == .keyRejected ? "key rejected" : "rate-limited"); positions kept")
                             await catalog.saveLanes(playlistKey: identity, kind: .movie,
                                                     generation: plan.generation,
-                                                    nextPage: nextPage, done: finished)
+                                                    nextPage: nextPage, done: finished,
+                                                    setAside: Set(failedCategories))
                             isLoadingMovies = false
                             return
                         } catch let err as APIError {
@@ -1233,11 +1236,19 @@ final class VODStore: ObservableObject {
                             lastError = err
                             finished.insert(cat.name)
                             failedCategories.append(cat.name)
+                            // Saved at once as set aside, so an interrupted refresh resumes without it and still keeps its titles.
+                            await catalog.saveLanes(playlistKey: identity, kind: .movie, generation: plan.generation,
+                                                    nextPage: nextPage, done: finished, setAside: Set(failedCategories))
+                            debugLog("[VOD-CAT] lane=\(cat.name) kind=movie set aside for this refresh (titles kept)")
                             DebugLogger.shared.logError(err, context: "VODStore.loadMovies(\(server.name)) cat=\(cat.name) p=\(page)")
                             debugLog("🎬 [VOD-CAT] page kind=movies cat=\(cat.name) p=\(page) failed: \(err.localizedDescription)")
                         } catch {
                             finished.insert(cat.name)
                             failedCategories.append(cat.name)
+                            // Saved at once as set aside, so an interrupted refresh resumes without it and still keeps its titles.
+                            await catalog.saveLanes(playlistKey: identity, kind: .movie, generation: plan.generation,
+                                                    nextPage: nextPage, done: finished, setAside: Set(failedCategories))
+                            debugLog("[VOD-CAT] lane=\(cat.name) kind=movie set aside for this refresh (titles kept)")
                             DebugLogger.shared.log(
                                 "VODStore.loadMovies(\(server.name)) cat=\(cat.name) error: \(error.localizedDescription)",
                                 category: "Movies", level: .warning
@@ -1269,7 +1280,8 @@ final class VODStore: ObservableObject {
                             pagesSinceProgressSave = 0
                             await catalog.saveLanes(playlistKey: identity, kind: .movie,
                                                     generation: plan.generation,
-                                                    nextPage: nextPage, done: finished)
+                                                    nextPage: nextPage, done: finished,
+                                                    setAside: Set(failedCategories))
                         }
 
                         // Pacing. A sweep whose own screen is in front of the
@@ -1475,6 +1487,8 @@ final class VODStore: ObservableObject {
             let lanes = enabledSeriesCats
             let plan = await catalog.beginSweep(playlistKey: identity, kind: .series,
                                                 lanes: lanes.map(\.name))
+            // Groups set aside earlier in this generation stay aside and keep their titles.
+            failedCategories.append(contentsOf: plan.setAside.sorted())
             var nextPage = plan.nextPage
             var finished = plan.done
             var total = seriesCount
@@ -1554,18 +1568,27 @@ final class VODStore: ObservableObject {
                             debugLog("📺 [VOD-CAT] sweep kind=series stopped: \(gate == .keyRejected ? "key rejected" : "rate-limited"); positions kept")
                             await catalog.saveLanes(playlistKey: identity, kind: .series,
                                                     generation: plan.generation,
-                                                    nextPage: nextPage, done: finished)
+                                                    nextPage: nextPage, done: finished,
+                                                    setAside: Set(failedCategories))
                             isLoadingSeries = false
                             return
                         } catch let err as APIError {
                             lastError = err
                             finished.insert(cat.name)
                             failedCategories.append(cat.name)
+                            // Saved at once as set aside, so an interrupted refresh resumes without it and still keeps its titles.
+                            await catalog.saveLanes(playlistKey: identity, kind: .series, generation: plan.generation,
+                                                    nextPage: nextPage, done: finished, setAside: Set(failedCategories))
+                            debugLog("[VOD-CAT] lane=\(cat.name) kind=series set aside for this refresh (titles kept)")
                             DebugLogger.shared.logError(err, context: "VODStore.loadSeries(\(server.name)) cat=\(cat.name) p=\(page)")
                             debugLog("📺 [VOD-CAT] page kind=series cat=\(cat.name) p=\(page) failed: \(err.localizedDescription)")
                         } catch {
                             finished.insert(cat.name)
                             failedCategories.append(cat.name)
+                            // Saved at once as set aside, so an interrupted refresh resumes without it and still keeps its titles.
+                            await catalog.saveLanes(playlistKey: identity, kind: .series, generation: plan.generation,
+                                                    nextPage: nextPage, done: finished, setAside: Set(failedCategories))
+                            debugLog("[VOD-CAT] lane=\(cat.name) kind=series set aside for this refresh (titles kept)")
                             DebugLogger.shared.log(
                                 "VODStore.loadSeries(\(server.name)) cat=\(cat.name) error: \(error.localizedDescription)",
                                 category: "TVShows", level: .warning
@@ -1593,7 +1616,8 @@ final class VODStore: ObservableObject {
                             pagesSinceProgressSave = 0
                             await catalog.saveLanes(playlistKey: identity, kind: .series,
                                                     generation: plan.generation,
-                                                    nextPage: nextPage, done: finished)
+                                                    nextPage: nextPage, done: finished,
+                                                    setAside: Set(failedCategories))
                         }
 
                         // See loadMovies: unpaced while the TV Shows screen is
