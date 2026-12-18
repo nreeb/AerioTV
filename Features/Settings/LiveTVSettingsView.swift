@@ -33,6 +33,7 @@ struct LiveTVSettingsView: View {
     @KeyedAppStorage(LogoCorners.guideCellsKey) private var roundedProgramCells = LogoCorners.guideCellsDefault
     @KeyedAppStorage(LogoCorners.guideStyleKey) private var guideStyleRaw = LogoCorners.guideStyleDefault
     @KeyedAppStorage(LogoCorners.guideColorsKey) private var guideColorsRaw = LogoCorners.guideColorsDefault
+    @KeyedAppStorage(CatchupHistoryLimit.key)  private var catchupHistoryDays = 0
     /// Guide on-air cell "i" button: "off" (default), "current", "all".
     @AppStorage(GuideProgramInfoButton.key) private var programInfoButton = GuideProgramInfoButton.defaultValue
 
@@ -127,6 +128,13 @@ struct LiveTVSettingsView: View {
             #endif
         }
         .navigationTitle("Live TV")
+        .task {
+            guard let server = ChannelStore.shared.activeServer,
+                  let container = server.modelContext?.container,
+                  let storage = await GuideStorageSampler.sample(server: server, container: container) else { return }
+            recommendedHistoryDays = GuideStorage.recommendedCatchupDays(
+                storage, guideDays: GuideDayChoices.normalized(server.epgRetentionDays))
+        }
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #else
@@ -149,6 +157,28 @@ struct LiveTVSettingsView: View {
             let l = min(max(listScale, 0.85), 1.5)
             if l != listScale { listScale = l }
         }
+    }
+
+    @State private var recommendedHistoryDays: Int?
+
+    private var catchupHistoryPicker: some View {
+        SettingsChoicePicker(
+            "Catch-up History",
+            options: CatchupHistoryLimit.choices.map {
+                SettingsChoice($0, CatchupHistoryLimit.label($0) + ($0 == recommendedHistoryDays ? ", recommended" : ""),
+                               icon: "clock.arrow.circlepath")
+            },
+            selection: $catchupHistoryDays,
+            footer: "Past programs kept on this device. Older ones are removed.",
+            icon: "clock.arrow.circlepath",
+            onChange: { _ in
+                Task {
+                    guard let server = ChannelStore.shared.activeServer else { return }
+                    await GuideStore.shared.pruneBeyondCatchupReach(channels: ChannelStore.shared.channels,
+                                                                    serverID: server.id.uuidString)
+                }
+            }
+        )
     }
 
     // MARK: - iOS Body
@@ -252,6 +282,8 @@ struct LiveTVSettingsView: View {
                     icon: "paintpalette"
                 )
                 .listRowBackground(Color.cardBackground)
+                catchupHistoryPicker
+                    .listRowBackground(Color.cardBackground)
                 Toggle(isOn: $roundedProgramCells) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Rounded Program Cells")
@@ -711,6 +743,7 @@ struct LiveTVSettingsView: View {
                     footer: "Studio is a sleek dark palette for the guide, built from your app theme: a lifted channel column, soft cells, an accent-tinted airing program and a bright focus cell. Auto uses Studio with the Broadcast style and your app theme with Classic.",
                     icon: "paintpalette"
                 )
+                catchupHistoryPicker
                 TVSettingsToggleRow(
                     icon: "square.grid.3x3",
                     iconColor: .accentPrimary,
