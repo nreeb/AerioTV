@@ -79,7 +79,7 @@ final class VODWindowList: RandomAccessCollection, Equatable, @unchecked Sendabl
     /// Stable catalog row ids, in display order.
     let rowIDs: [Int64]
     /// ASCII rail bucket per row, parallel to `rowIDs`.
-    private let buckets: [UInt8]
+    let buckets: [UInt8]
     private weak var store: VODCatalogStore?
 
     init(store: VODCatalogStore?, rowIDs: [Int64], buckets: [UInt8]) {

@@ -56,6 +56,46 @@ final class VODCatalogStore: @unchecked Sendable {
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
 
+    /// Built holiday collections and their title-word matches, keyed by CollectionCacheKey (which
+    /// carries the catalog's size and newest row, so an import misses). Memory only.
+    private let collectionCacheLock = NSLock()
+    private var builtCollections: [String: (ids: [Int64], buckets: [UInt8])] = [:]
+    private var titleMatches: [String: [Int64]] = [:]
+
+    private func cachedBuilt(_ key: String) -> (ids: [Int64], buckets: [UInt8])? {
+        collectionCacheLock.lock(); defer { collectionCacheLock.unlock() }
+        return builtCollections[key]
+    }
+
+    private func storeBuilt(_ key: String, _ value: (ids: [Int64], buckets: [UInt8])) {
+        collectionCacheLock.lock(); defer { collectionCacheLock.unlock() }
+        if builtCollections.count > 16 { builtCollections.removeAll() }
+        builtCollections[key] = value
+    }
+
+    private func cachedTitleMatch(_ key: String) -> [Int64]? {
+        collectionCacheLock.lock(); defer { collectionCacheLock.unlock() }
+        return titleMatches[key]
+    }
+
+    private func storeTitleMatch(_ key: String, _ ids: [Int64]) {
+        collectionCacheLock.lock(); defer { collectionCacheLock.unlock() }
+        if titleMatches.count > 16 { titleMatches.removeAll() }
+        titleMatches[key] = ids
+    }
+
+    /// The catalog's size and newest row for [kind]: any import changes it.
+    private func catalogStamp(playlistKey: String, kind: VODItemType) -> String {
+        var count: Int64 = 0
+        var newest: Int64 = 0
+        query("SELECT COUNT(*), MAX(id) FROM vod_title WHERE playlistKey = ? AND kind = ?",
+              [.text(playlistKey), .text(kindCode(kind))]) { stmt in
+            count = sqlite3_column_int64(stmt, 0)
+            newest = sqlite3_column_int64(stmt, 1)
+        }
+        return CollectionCacheKey.stamp(playlistKey: playlistKey, kind: kindCode(kind), count: count, newest: newest)
+    }
+
     // MARK: - Open
 
     private var fileURL: URL { AppCacheDirectory.url.appendingPathComponent("vod-catalog.sqlite") }
@@ -690,11 +730,24 @@ final class VODCatalogStore: @unchecked Sendable {
             // the unambiguous ones. Both go through the indexes; the scan stays only as a
             // fallback for an empty word list.
             if !tmdbIDs.isEmpty || !titleWords.isEmpty || !categoryWords.isEmpty {
-                return self.indexedCollection(
+                let words = tmdbIDs.isEmpty ? titleWords : strongWords
+                // Kept until the catalog changes: the background warm-up builds the holiday in
+                // season, so pressing its chip reads this.
+                let stamp = self.catalogStamp(playlistKey: playlistKey, kind: kind)
+                let key = CollectionCacheKey.built(stamp: stamp, sortRaw: sortRaw, tmdbIDs: tmdbIDs, strongWords: words,
+                                                   categoryWords: categoryWords, hiddenGroups: hiddenGroups,
+                                                   hiddenTitleKeys: hiddenTitleKeys)
+                if let hit = self.cachedBuilt(key) {
+                    debugLog("[VOD-CAT] collection from cache: \(hit.ids.count)")
+                    return VODWindowList(store: self, rowIDs: hit.ids, buckets: hit.buckets)
+                }
+                let list = self.indexedCollection(
                     playlistKey: playlistKey, kind: kind, categoryWords: categoryWords,
-                    strongWords: tmdbIDs.isEmpty ? titleWords : strongWords,
+                    strongWords: words, stamp: stamp,
                     tmdbIDs: tmdbIDs, hiddenGroups: hiddenGroups, hiddenTitleKeys: hiddenTitleKeys,
                     sortRaw: sortRaw, stop: stop)
+                if !stop.stopped { self.storeBuilt(key, (list.rowIDs, list.buckets)) }
+                return list
             }
             var sql = "SELECT id, bucket, title, category, tmdbId FROM vod_title WHERE playlistKey = ? AND kind = ?"
             var args: [Bound] = [.text(playlistKey), .text(self.kindCode(kind))]
@@ -770,7 +823,7 @@ final class VODCatalogStore: @unchecked Sendable {
     /// - group words against the distinct group names (the category index), then those groups
     /// Then the matched rows by primary key, sorted here in `orderClause`'s order.
     private func indexedCollection(playlistKey: String, kind: VODItemType, categoryWords: [String],
-                                   strongWords: [String], tmdbIDs: Set<String>, hiddenGroups: Set<String>,
+                                   strongWords: [String], stamp: String, tmdbIDs: Set<String>, hiddenGroups: Set<String>,
                                    hiddenTitleKeys: Set<String>, sortRaw: String, stop: ScanStop) -> VODWindowList {
         let started = Date()
         let kindCode = self.kindCode(kind)
@@ -795,7 +848,13 @@ final class VODCatalogStore: @unchecked Sendable {
                 .replacingOccurrences(of: "_", with: "\\_")
         }
         var byTitle = 0
-        if let strongRegex = SeasonalCollection.wordRegex(strongWords), !stop.stopped {
+        // The slow step (4 to 5 s on a TV), kept on its own: it depends only on the catalog and
+        // the words, so a rebuild for a few more tagged titles skips it.
+        let titleKey = CollectionCacheKey.titleMatch(stamp: stamp, words: strongWords)
+        if let hit = cachedTitleMatch(titleKey) {
+            for id in hit where seen.insert(id).inserted { matched.append(id); byTitle += 1 }
+        } else if let strongRegex = SeasonalCollection.wordRegex(strongWords), !stop.stopped {
+            var found: [Int64] = []
             let likes = strongWords.map { _ in "cleanTitle LIKE ? ESCAPE '\\'" }.joined(separator: " OR ")
             let args = base + strongWords.map { Bound.text("%" + escape($0.lowercased()) + "%") }
             let hinted = "SELECT id, cleanTitle FROM vod_title INDEXED BY idx_vod_title_clean WHERE playlistKey = ? AND kind = ? AND (\(likes))"
@@ -803,9 +862,10 @@ final class VODCatalogStore: @unchecked Sendable {
             self.query(sql, args, stop: stop) { stmt in
                 let title = self.text(stmt, 1) ?? ""
                 guard strongRegex.firstMatch(in: title, range: NSRange(title.startIndex..., in: title)) != nil else { return }
-                let id = sqlite3_column_int64(stmt, 0)
-                if seen.insert(id).inserted { matched.append(id); byTitle += 1 }
+                found.append(sqlite3_column_int64(stmt, 0))
             }
+            for id in found where seen.insert(id).inserted { matched.append(id); byTitle += 1 }
+            if !stop.stopped { storeTitleMatch(titleKey, found) }
         }
         var byGroup = 0
         let cats = categoryWords.map { $0.lowercased() }

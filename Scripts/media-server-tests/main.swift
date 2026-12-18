@@ -308,6 +308,35 @@ eq(BrowseCopy.chip("Christmas", count: 48), "Christmas 48", "browse chip with a 
 eq(BrowseCopy.chip("Christmas", count: nil), "Christmas", "browse chip while counting")
 eq(BrowseCopy.brandsTitle(movies: true), "Studios", "browse brands: movies")
 eq(BrowseCopy.brandsTitle(movies: false), "Networks", "browse brands: shows")
+eq(BrowseCopy.viewTabs, ["For You", "Library", "Browse"], "view tabs: three, Library not Search and Library")
+eq(BrowseCopy.seasonShortcut(emoji: "🎄", label: "Christmas"), "🎄 Christmas →", "holiday shortcut chip")
+
+// MARK: Collection speed (CollectionCacheTest, LibraryBadges)
+
+let speedStamp = CollectionCacheKey.stamp(playlistKey: "p", kind: "m", count: 133_443, newest: 900)
+eq(CollectionCacheKey.titleMatch(stamp: speedStamp, words: ["Christmas", "xmas"]),
+   CollectionCacheKey.titleMatch(stamp: speedStamp, words: ["xmas", "christmas"]), "title match key ignores word order and case")
+check(CollectionCacheKey.titleMatch(stamp: speedStamp, words: ["xmas"])
+      != CollectionCacheKey.titleMatch(stamp: CollectionCacheKey.stamp(playlistKey: "p", kind: "m", count: 133_444, newest: 901), words: ["xmas"]),
+      "an import changes the title match key")
+let builtA = CollectionCacheKey.built(stamp: speedStamp, sortRaw: "az", tmdbIDs: ["1", "2"], strongWords: ["xmas"], categoryWords: [], hiddenGroups: [], hiddenTitleKeys: [])
+eq(builtA, CollectionCacheKey.built(stamp: speedStamp, sortRaw: "az", tmdbIDs: ["2", "1"], strongWords: ["xmas"], categoryWords: [], hiddenGroups: [], hiddenTitleKeys: []), "built key ignores id order")
+check(builtA != CollectionCacheKey.built(stamp: speedStamp, sortRaw: "az", tmdbIDs: ["1", "2", "3"], strongWords: ["xmas"], categoryWords: [], hiddenGroups: [], hiddenTitleKeys: []), "a tagged title changes the built key")
+check(builtA != CollectionCacheKey.built(stamp: speedStamp, sortRaw: "year", tmdbIDs: ["1", "2"], strongWords: ["xmas"], categoryWords: [], hiddenGroups: [], hiddenTitleKeys: []), "the sort changes the built key")
+check(CollectionWarmup.mayBuild(playing: false), "warm-up runs when nothing plays")
+check(!CollectionWarmup.mayBuild(playing: true), "warm-up never runs alongside playback")
+func plexItem(_ title: String, _ year: Int?, tmdb: String?) -> ServerItem {
+    ServerItem(ratingKey: title, type: .movie, title: title, year: year, thumb: nil, summary: nil,
+               partKey: nil, season: nil, episode: nil, tmdbId: tmdb)
+}
+let plexIndex = PlexCopyIndex(items: [plexItem("Elf", 2003, tmdb: "10719"), plexItem("Noelle", 2019, tmdb: nil),
+                                      plexItem("Twin", 2001, tmdb: nil), plexItem("Twin", 2001, tmdb: nil),
+                                      plexItem("Klaus", 2019, tmdb: "508965")], clean: { $0.lowercased() })
+eq(plexIndex.copy(tmdbId: "10719", cleanTitle: "whatever", year: nil)?.title, "Elf", "plex index: by TMDB id")
+eq(plexIndex.copy(tmdbId: nil, cleanTitle: "noelle", year: 2019)?.title, "Noelle", "plex index: by name and year")
+eq(plexIndex.copy(tmdbId: nil, cleanTitle: "noelle", year: nil)?.title, nil, "plex index: a name needs a year")
+eq(plexIndex.copy(tmdbId: nil, cleanTitle: "twin", year: 2001)?.title, nil, "plex index: a shared name is not a match")
+eq(plexIndex.copy(tmdbId: "1", cleanTitle: "klaus", year: 2019)?.title, nil, "plex index: a title whose id says it is another")
 
 // MARK: DetailCopy (DetailModelTest)
 

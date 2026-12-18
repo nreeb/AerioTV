@@ -403,7 +403,7 @@ struct MoviesView: View {
     @State private var collectionBuilding = false
     @State private var collectionBuiltCount = -1
     @State private var collectionRebuild = 0
-    /// For You or Search and Library; nil with no media server, where the page has it all.
+    /// For You or Library; nil with no media server, where the page has it all.
     @Environment(\.mediaSubTab) private var mediaSubTab
     /// The collection's ids in display order; nil while building.
     @State private var collectionList: VODWindowList? = nil
@@ -675,6 +675,7 @@ struct MoviesView: View {
                 guard !Task.isCancelled else { return }
                 collectionIDs = ids
             }
+            .task(id: collectionWarmupKey) { await warmSeasonalCollection() }
             .task(id: collectionKey) {
                 // The catalog count is not in the key: a build that restarted on every sweep
                 // update never finished on a TV, and the collection spun forever. A build runs
@@ -1390,6 +1391,60 @@ struct MoviesView: View {
             pills.insert(MoviesView.hiddenPillLabel, at: 0)
         }
         return pills
+    }
+
+    /// Re-runs the warm-up when what a build depends on moves, or a collection is picked or cleared.
+    private var collectionWarmupKey: String {
+        "\(activeCollection == nil)|\(libraryCount > 0)|\(sortOrderRaw)|\(hiddenKeys.count)|\(effectiveHiddenGroups.count)"
+    }
+
+    /// Builds the holiday in season in the background so its chip or tile opens at once (a cold
+    /// build took about 6 s on a TV with 133,000 movies; the store keeps the result until the
+    /// catalog changes). Any screen may be showing, but never alongside playback: it waits while
+    /// something plays and stops within half a second when playback starts, then tries again.
+    private func warmSeasonalCollection() async {
+        guard kind == .movie, activeCollection == nil, libraryCount > 0 else { return }
+        let month = Calendar.current.component(.month, from: Date())
+        guard let season = SeasonalCollection.ordered(month: month).first(where: { $0.months.contains(month) }) else { return }
+        try? await Task.sleep(for: CollectionWarmup.startDelay)
+        let store = vodStore
+        let hidden = effectiveHiddenGroups
+        let keys = hiddenKeys
+        let sort = sortOrderRaw
+        while !Task.isCancelled {
+            while !CollectionWarmup.mayBuild(playing: ProfileManager.shared.isPlaying()) {
+                try? await Task.sleep(for: CollectionWarmup.waitInterval)
+                if Task.isCancelled { return }
+            }
+            let ids: Set<String>
+            if TMDBPosters.isEnabled, let key = TMDBPosters.apiKey {
+                ids = await TMDBService.movieIDs(forKeywords: season.tmdbKeywords, apiKey: key)
+            } else {
+                ids = []
+            }
+            let finished = await withTaskGroup(of: Bool.self) { group in
+                group.addTask {
+                    _ = await store.collectionLibrary(kind: .movie, collection: season, tmdbIDs: ids,
+                                                      hiddenGroups: hidden, hiddenTitleKeys: keys, sortRaw: sort)
+                    return !Task.isCancelled
+                }
+                group.addTask {
+                    while !Task.isCancelled {
+                        try? await Task.sleep(for: CollectionWarmup.pollInterval)
+                        if await MainActor.run(body: { ProfileManager.shared.isPlaying() }) { return false }
+                    }
+                    return false
+                }
+                let first = await group.next() ?? false
+                group.cancelAll()
+                return first
+            }
+            if finished {
+                debugLog("[VOD-CAT] warmed \(season.rawValue)")
+                return
+            }
+            debugLog("[VOD-CAT] warm-up of \(season.rawValue) paused: playback started")
+        }
     }
 
     private var collectionKey: String {

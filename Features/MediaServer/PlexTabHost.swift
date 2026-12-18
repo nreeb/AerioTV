@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 /// Wraps the Movies or TV Shows tab. With Plex or a request server connected it has two views,
-/// For You and Search and Library. With neither it is the playlist content and nothing else, so
+/// For You, Library and Browse. With neither it is the playlist content and nothing else, so
 /// the tab is exactly what it was.
 struct PlexTabHost<Playlist: View>: View {
     let kind: PlexKind
@@ -60,19 +60,9 @@ struct PlexTabHost<Playlist: View>: View {
         } else {
             VStack(spacing: 0) {
                 if !detailPushed {
-                    HStack(spacing: 12) {
-                        Picker("View", selection: $view) {
-                            ForEach(MediaSubTab.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                        }
-                        .pickerStyle(.segmented)
-                        // The holiday in season, one press from the top.
-                        if let c = seasonal {
-                            Button("\(c.emoji) \(c.label)") { pickCollection(c) }
-                                .buttonStyle(.bordered)
-                        }
-                    }
-                    .padding(.horizontal, msEdge)
-                    .padding(.vertical, 6)
+                    MediaViewSwitcher(selected: $view, season: seasonal, onSeason: pickCollection)
+                        .padding(.horizontal, msEdge)
+                        .padding(.vertical, 6)
                 }
                 if view == .browse {
                     MediaBrowseView(kind: kind, showCollections: playlistHasContent,

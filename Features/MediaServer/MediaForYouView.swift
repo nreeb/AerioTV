@@ -9,7 +9,7 @@ extension EnvironmentValues {
 /// networks, which used to sit in the For You scroll where they were hard to find.
 enum MediaSubTab: String, CaseIterable {
     case forYou = "For You"
-    case library = "Search and Library"
+    case library = "Library"
     case browse = "Browse"
 }
 
@@ -383,7 +383,7 @@ struct CollectionRequestRow: View {
 }
 
 /// Browse: holiday collections (Movies, from the playlist's library), then the request server's
-/// studios or networks, as tiles. A collection opens in Search and Library as a filter; a studio
+/// studios or networks, as tiles. A collection opens in Library as a filter; a studio
 /// or network opens its titles.
 struct MediaBrowseView: View {
     let kind: PlexKind

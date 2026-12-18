@@ -103,6 +103,10 @@ enum Suggestions {
 /// The Browse view's words, the same in every AerioTV app.
 enum BrowseCopy {
     static let view = "Browse"
+    /// The views of the Movies and TV Shows tabs, as text tabs with an underline.
+    static let viewTabs = ["For You", "Library", "Browse"]
+    /// The holiday in season beside the tabs: a shortcut into Library, never a selected tab.
+    static func seasonShortcut(emoji: String, label: String) -> String { "\(emoji) \(label) →" }
     static let browseBy = "Browse by"
     static let thisSeason = "This season"
     static let collections = "Collections"

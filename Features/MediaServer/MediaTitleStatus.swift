@@ -200,8 +200,12 @@ extension MediaServerManager {
     func libraryBadge(_ item: VODDisplayItem) -> String? {
         guard seerrConnected || !plexMovies.isEmpty || !plexShows.isEmpty else { return nil }
         let isMovie = item.type == .movie
-        let copy = plexCopy(isMovie: isMovie, title: VODDisplayItem.strippingTrailingYears(item.name),
-                            year: Int(item.releaseYear), tmdbId: isMovie ? item.movie?.tmdbID : item.series?.tmdbID)
+        // Called for each card as the grid draws it; a 2,600-title collection used to scan the
+        // whole Plex library per card, so the lookup goes through an index built once.
+        let copy = plexCopyIndex(isMovie: isMovie).copy(
+            tmdbId: isMovie ? item.movie?.tmdbID : item.series?.tmdbID,
+            cleanTitle: LibraryTitle.clean(VODDisplayItem.strippingTrailingYears(item.name)),
+            year: Int(item.releaseYear))
         return SourceBadge.of(onPlex: copy != nil, inPlaylist: true)
     }
 }

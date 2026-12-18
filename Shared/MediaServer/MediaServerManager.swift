@@ -46,8 +46,24 @@ final class MediaServerManager: ObservableObject {
     /// Servers to pick from after signing in with more than one.
     @Published private(set) var serversToPick: [PlexServer] = []
     @Published private(set) var link: PlexLink?
-    @Published private(set) var plexMovies: [ServerItem] = []
-    @Published private(set) var plexShows: [ServerItem] = []
+    @Published private(set) var plexMovies: [ServerItem] = [] { didSet { movieCopyIndex = nil } }
+    @Published private(set) var plexShows: [ServerItem] = [] { didSet { showCopyIndex = nil } }
+    /// The two lists above indexed once, for badging a long list card by card (PlexCopyIndex).
+    private var movieCopyIndex: PlexCopyIndex?
+    private var showCopyIndex: PlexCopyIndex?
+
+    func plexCopyIndex(isMovie: Bool) -> PlexCopyIndex {
+        if isMovie {
+            if let index = movieCopyIndex { return index }
+            let index = PlexCopyIndex(items: plexMovies, clean: LibraryTitle.clean)
+            movieCopyIndex = index
+            return index
+        }
+        if let index = showCopyIndex { return index }
+        let index = PlexCopyIndex(items: plexShows, clean: LibraryTitle.clean)
+        showCopyIndex = index
+        return index
+    }
     @Published private(set) var libraryLoaded = false
     /// Titles on the account's Plex watchlist; empty when this profile is not signed in.
     @Published private(set) var plexWatch: [PlexWatch] = []
