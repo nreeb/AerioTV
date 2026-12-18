@@ -103,7 +103,9 @@ enum Suggestions {
 /// The Browse view's words, the same in every AerioTV app.
 enum BrowseCopy {
     /// The holiday in season beside the tabs: a shortcut into Library, never a selected tab.
-    static func seasonShortcut(emoji: String, label: String) -> String { "\(emoji) \(label) →" }
+    static func seasonShortcut(emoji: String, label: String, on: Bool = false) -> String {
+        "\(emoji) \(label) \(SeasonShortcut.mark(on: on))"
+    }
     static let browseBy = "Browse by"
     static let thisSeason = "This season"
     static let collections = "Collections"

@@ -309,6 +309,7 @@ eq(BrowseCopy.chip("Christmas", count: nil), "Christmas", "browse chip while cou
 eq(BrowseCopy.brandsTitle(movies: true), "Studios", "browse brands: movies")
 eq(BrowseCopy.brandsTitle(movies: false), "Networks", "browse brands: shows")
 eq(BrowseCopy.seasonShortcut(emoji: "🎄", label: "Christmas"), "🎄 Christmas →", "holiday shortcut chip")
+eq(BrowseCopy.seasonShortcut(emoji: "🎄", label: "Christmas", on: true), "🎄 Christmas ×", "holiday shortcut chip while on")
 
 // MARK: Collection speed (CollectionCacheTest, LibraryBadges)
 
@@ -602,10 +603,12 @@ check(RequestPolling.mayRun(playing: false) && !RequestPolling.mayRun(playing: t
 let oldBoard = try! JSONDecoder().decode(ReadyBoard.self, from: Data(#"{"waiting":["movie:1"],"ready":[],"dismissed":[]}"#.utf8))
 eq(oldBoard.notOnServerChecks, nil, "a board saved before the check counts still reads")
 
-eq(SeasonShortcut.shows(season: "christmas", active: nil), "christmas", "holiday shortcut shows with no filter")
-eq(SeasonShortcut.shows(season: "christmas", active: "christmas"), nil, "holiday shortcut steps aside while its collection is the filter")
-eq(SeasonShortcut.shows(season: "christmas", active: "halloween"), "christmas", "holiday shortcut stays beside another collection")
-eq(SeasonShortcut.shows(season: String?.none, active: nil), nil, "no holiday in season, no shortcut")
+eq(SeasonShortcut.isOn(season: "christmas", active: nil), false, "holiday shortcut is off with no filter")
+eq(SeasonShortcut.isOn(season: "christmas", active: "christmas"), true, "holiday shortcut is on while its collection is the filter")
+eq(SeasonShortcut.isOn(season: "christmas", active: "halloween"), false, "holiday shortcut is off beside another collection")
+eq(SeasonShortcut.isOn(season: String?.none, active: nil), false, "no holiday in season, never on")
+eq(SeasonShortcut.mark(on: false), "\u{2192}", "an off shortcut shows the arrow")
+eq(SeasonShortcut.mark(on: true), "\u{00D7}", "an on shortcut shows the cross that clears it")
 
 eq(PlaySourceLabel.resume(server: "Plex", positionMs: 5_000), "Resume from Plex", "continue: a part watched movie resumes from Plex")
 eq(PlaySourceLabel.resume(server: "Plex", positionMs: 0), "Play from Plex", "continue: an unstarted title plays from Plex")

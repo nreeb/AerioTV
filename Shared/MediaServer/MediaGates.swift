@@ -32,13 +32,16 @@ enum RequestPolling {
     static func mayRun(playing: Bool) -> Bool { !playing }
 }
 
-/// The holiday shortcut beside the views. While that collection is the active filter its chip
-/// (with its x) is already on screen, so a second control for the same thing is left out.
+/// The holiday shortcut beside the views is that holiday's switch: off it opens Library filtered
+/// to the holiday, on (the holiday is the filter) it fills in, shows a cross, and clears the
+/// filter. It stays on screen either way, so focus on tvOS is never left without a button.
 enum SeasonShortcut {
-    static func shows<Collection: Equatable>(season: Collection?, active: Collection?) -> Collection? {
-        guard let season, season != active else { return nil }
-        return season
+    static func isOn<Collection: Equatable>(season: Collection?, active: Collection?) -> Bool {
+        season != nil && season == active
     }
+
+    /// The arrow that opens the holiday, or the cross that clears it.
+    static func mark(on: Bool) -> String { on ? "\u{00D7}" : "\u{2192}" }
 }
 
 /// The words on a play button: each one says where it plays from.

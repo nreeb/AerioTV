@@ -22,6 +22,8 @@ enum MediaSubTab: String, CaseIterable {
     /// The collection filtering the Movies library now, so the holiday shortcut beside the views
     /// can step aside while its own chip is showing.
     @Published var activeCollection: SeasonalCollection?
+    /// Set by the holiday shortcut to clear the library's collection filter.
+    @Published var clearCollection = false
 }
 
 /// The playlist's side of a request server title: the request server does not know what the

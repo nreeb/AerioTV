@@ -61,7 +61,7 @@ struct PlexTabHost<Playlist: View>: View {
         } else {
             VStack(spacing: 0) {
                 if !detailPushed {
-                    MediaViewSwitcher(selected: $view, season: shortcut, onSeason: pickCollection)
+                    MediaViewSwitcher(selected: $view, season: seasonal, seasonOn: seasonOn, onSeason: toggleSeason)
                         .padding(.horizontal, msEdge)
                         .padding(.vertical, 6)
                 }
@@ -90,10 +90,14 @@ struct PlexTabHost<Playlist: View>: View {
         return SeasonalCollection.ordered(month: month).first { $0.months.contains(month) }
     }
 
-    /// The holiday shortcut, left out while that collection is the library's filter: its chip,
-    /// with its x, is the one control for it then.
-    private var shortcut: SeasonalCollection? {
-        SeasonShortcut.shows(season: seasonal, active: view == .library ? pick.activeCollection : nil)
+    /// Whether the holiday shortcut is on: its collection filters the library on screen.
+    private var seasonOn: Bool {
+        SeasonShortcut.isOn(season: seasonal, active: view == .library ? pick.activeCollection : nil)
+    }
+
+    /// The shortcut opens its holiday, or clears it when it is already the filter.
+    private func toggleSeason(_ c: SeasonalCollection) {
+        if seasonOn { MediaBrowsePick.shared.clearCollection = true } else { pickCollection(c) }
     }
 
     /// A collection filters the playlist's library, so it opens there.

@@ -3,10 +3,11 @@ import SwiftUI
 /// The views of the Movies and TV Shows tabs: For You, Library and Browse as text tabs (an
 /// underline under the one showing on tvOS, a segmented control on iPhone and iPad), with the
 /// holiday in season as a small outlined shortcut at the end. The shortcut opens Library with that
-/// collection, so it is never shown as selected and only one tab is ever lit.
+/// collection; while it is the filter ([seasonOn]) the chip fills in with a cross and clears it.
 struct MediaViewSwitcher: View {
     @Binding var selected: MediaSubTab
     var season: SeasonalCollection?
+    var seasonOn: Bool = false
     var onSeason: (SeasonalCollection) -> Void
 
     var body: some View {
@@ -15,15 +16,17 @@ struct MediaViewSwitcher: View {
             Spacer(minLength: 0)
             if let season {
                 Button { onSeason(season) } label: {
-                    Text(BrowseCopy.seasonShortcut(emoji: season.emoji, label: season.label))
+                    Text(BrowseCopy.seasonShortcut(emoji: season.emoji, label: season.label, on: seasonOn))
                         .font(chipFont)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(seasonOn ? .primary : .secondary)
                         .padding(.horizontal, chipPadding)
                         .padding(.vertical, chipPadding / 2)
-                        .overlay(Capsule().strokeBorder(Color.secondary.opacity(0.6), lineWidth: 1.5))
+                        .background(Capsule().fill(seasonOn ? Color.accentColor.opacity(0.18) : .clear))
+                        .overlay(Capsule().strokeBorder(seasonOn ? Color.accentColor : Color.secondary.opacity(0.6), lineWidth: 1.5))
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint("Opens Library with this collection")
+                .accessibilityAddTraits(seasonOn ? .isSelected : [])
+                .accessibilityHint(seasonOn ? "Clears this collection" : "Opens Library with this collection")
             }
         }
     }
@@ -67,8 +70,8 @@ struct MediaViewSwitcher: View {
     #endif
 }
 
-/// Tells the views row which collection filters the Movies library, so the holiday shortcut steps
-/// aside while that collection's own chip is showing. Only the Library page's Movies list reports.
+/// Tells the views row which collection filters the Movies library, so the holiday shortcut can
+/// show itself on and clear it. Only the Library page's Movies list reports.
 struct ReportsLibraryCollection: ViewModifier {
     let active: SeasonalCollection?
     let enabled: Bool

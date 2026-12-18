@@ -847,6 +847,14 @@ struct MoviesView: View {
                     activeCollection = picked
                 }
             }
+            .onReceive(MediaBrowsePick.shared.$clearCollection) { clear in
+                guard clear, kind == .movie, mediaSubTab != .forYou else { return }
+                DispatchQueue.main.async {
+                    MediaBrowsePick.shared.clearCollection = false
+                    collectionList = nil
+                    activeCollection = nil
+                }
+            }
             .onReceive(MediaBrowsePick.shared.$openItem) { item in
                 guard let item, mediaSubTab != .forYou, item.type == kind else { return }
                 DispatchQueue.main.async {
