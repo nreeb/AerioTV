@@ -395,6 +395,11 @@ struct MoviesView: View {
     // Seasonal Collections (Movies only) and Recommended for You.
     /// The holiday filter across the whole library; nil = off.
     @State private var activeCollection: SeasonalCollection? = nil
+    /// A collection build in flight, the catalog count it was built at, and a bump that asks for
+    /// one more build once it is done.
+    @State private var collectionBuilding = false
+    @State private var collectionBuiltCount = -1
+    @State private var collectionRebuild = 0
     /// For You or Search and Library; nil with no media server, where the page has it all.
     @Environment(\.mediaSubTab) private var mediaSubTab
     /// The collection's ids in display order; nil while building.
@@ -668,16 +673,28 @@ struct MoviesView: View {
                 collectionIDs = ids
             }
             .task(id: collectionKey) {
+                // The catalog count is not in the key: a build that restarted on every sweep
+                // update never finished on a TV, and the collection spun forever. A build runs
+                // to the end, then runs once more if the catalog grew meanwhile.
                 guard let c = activeCollection, kind == .movie, let ids = collectionIDs else {
                     collectionList = nil
+                    collectionBuilding = false
                     return
                 }
+                collectionBuilding = true
+                let count = libraryCount
                 let list = await vodStore.collectionLibrary(
                     kind: kind, collection: c, tmdbIDs: ids,
                     hiddenGroups: effectiveHiddenGroups, hiddenTitleKeys: hiddenKeys,
                     sortRaw: sortOrderRaw)
                 guard !Task.isCancelled else { return }
                 collectionList = list
+                collectionBuiltCount = count
+                collectionBuilding = false
+                if libraryCount != count { collectionRebuild += 1 }
+            }
+            .onChange(of: libraryCount) { _, count in
+                if !collectionBuilding, collectionList != nil, collectionBuiltCount != count { collectionRebuild += 1 }
             }
             .task(id: recommendedKey) {
                 guard isSelected, libraryCount > 0 else { return }
@@ -875,6 +892,7 @@ struct MoviesView: View {
                 guard showSearchField || !searchText.isEmpty else { return }
                 showSearchField = false
                 searchText = ""
+                activeCollection = nil
                 selectedProviderID = nil
                 personMatchName = nil
                 personMatches = []
@@ -1352,7 +1370,7 @@ struct MoviesView: View {
 
     private var collectionKey: String {
         "\(activeCollection?.rawValue ?? "")|\(collectionIDs.map { String($0.count) } ?? "-")"
-            + "|\(sortOrderRaw)|\(hiddenKeys.count)|\(effectiveHiddenGroups.count)|\(libraryCount)"
+            + "|\(sortOrderRaw)|\(hiddenKeys.count)|\(effectiveHiddenGroups.count)|\(collectionRebuild)"
     }
 
     /// Ids (this tab's kind) the user has watched, newest first. A series is
@@ -2704,7 +2722,8 @@ struct MoviesView: View {
                 }
             }
             .focused($searchCircleFocused)
-            if isSearching {
+            // A picked collection shares the search's place, so the X clears it too.
+            if isSearching || activeCollection != nil {
                 // Cancel: one press clears the query (it took reopening the
                 // field and deleting the text, Logan 2026-09-04).
                 TVNavActionCircle(systemImage: "xmark", label: "Clear Search") {
