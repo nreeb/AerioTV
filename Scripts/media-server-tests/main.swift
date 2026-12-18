@@ -381,6 +381,13 @@ eq(m2.links["b"], "p3", "title and year when unique")
 let m3 = TitleMatcher.match(server: [mt("p3", nil, "heat", 1995), mt("p5", nil, "heat", 1995)], playlist: [mt("b", nil, "heat", 1995)])
 check(m3.links.isEmpty, "ambiguous server titles stay unpaired")
 
+// MARK: Plex sign-in card
+check(SharedSetup.asksForPlex(household: true, signedIn: false, isChild: false, dismissed: false), "a profile with no sign-in is asked")
+check(!SharedSetup.asksForPlex(household: false, signedIn: false, isChild: false, dismissed: false), "no Plex in the household")
+check(!SharedSetup.asksForPlex(household: true, signedIn: true, isChild: false, dismissed: false), "already signed in")
+check(!SharedSetup.asksForPlex(household: true, signedIn: false, isChild: true, dismissed: false), "a child is not asked")
+check(!SharedSetup.asksForPlex(household: true, signedIn: false, isChild: false, dismissed: true), "Not Now is kept")
+
 // MARK: SharedSetup (SharedSetupTest)
 
 let plexA = SharedSetup.plexEntry(.init(serverId: "s1", serverName: "Home", libraries: ["2", "1"]), changedAt: 100)

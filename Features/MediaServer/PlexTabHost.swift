@@ -16,12 +16,42 @@ struct PlexTabHost<Playlist: View>: View {
     @State private var page = 0
     @State private var query = ""
 
+    @State private var signingIn = false
+
     var body: some View {
+        tab
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if !detailPushed && m.asksForPlex { plexPrompt }
+            }
+            .sheet(isPresented: $signingIn) {
+                NavigationStack {
+                    MediaServerSettingsView()
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) { Button("Done") { signingIn = false } }
+                        }
+                }
+            }
+    }
+
+    @ViewBuilder private var tab: some View {
         if m.anyConnected {
             content.modifier(KeepMatchesCurrent())
         } else {
             content
         }
+    }
+
+    private var plexPrompt: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(SharedSetup.plexPrompt).font(.callout)
+            HStack(spacing: 12) {
+                Button("Sign In") { signingIn = true }.buttonStyle(.borderedProminent)
+                Button("Not Now") { m.dismissPlexPrompt() }.buttonStyle(.bordered)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, msEdge)
+        .padding(.vertical, 10)
     }
 
     @ViewBuilder private var content: some View {

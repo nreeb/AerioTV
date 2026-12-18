@@ -55,6 +55,13 @@ enum SharedSetup {
     static func flagEntry(_ on: Bool, changedAt: Int64) -> Doc { ["on": on, changed: changedAt] }
     static func flag(_ doc: Doc, part: String) -> Bool? { (doc[part] as? Doc)?["on"] as? Bool }
 
+    static let plexPrompt = "Sign in to Plex to watch your library and see your own history."
+
+    /// Whether to ask a profile to sign in to Plex: the household uses it and this profile has not yet.
+    static func asksForPlex(household: Bool, signedIn: Bool, isChild: Bool, dismissed: Bool) -> Bool {
+        household && !signedIn && !isChild && !dismissed
+    }
+
     struct Plex: Equatable {
         let serverId: String
         let serverName: String

@@ -195,6 +195,29 @@ final class MediaServerManager: ObservableObject {
     var route: ServerRoute? { link.map { PlexAccess.route($0.connection) } }
     var plexSignedIn: Bool { plexAccountToken != nil }
 
+    /// Moves when "Not Now" is chosen, so the card goes away.
+    @Published private var promptDismissals = 0
+
+    private var promptKey: String {
+        "mediaServer.promptDismissed.v1" + MediaScope.suffix(perProfile: true, token: activeProfileToken)
+    }
+
+    var asksForPlex: Bool {
+        // The default profile, which sets the household up, keeps its sign-in under the plain name.
+        let household = SharedSetup.plexOf(MediaSharedStore.stored()) != nil
+            || KeychainHelper.load(key: MediaServerSecretKey.plexAccount) != nil
+        let isChild = DsyncLocal.activeDispatcharrPlaylist()
+            .map { ProfileManager.shared.activeRole($0.id.uuidString) == .child } ?? false
+        return SharedSetup.asksForPlex(household: household, signedIn: plexSignedIn, isChild: isChild,
+                                       dismissed: defaults.bool(forKey: promptKey))
+    }
+
+    /// "Not Now", kept for each profile.
+    func dismissPlexPrompt() {
+        defaults.set(true, forKey: promptKey)
+        promptDismissals += 1
+    }
+
     private var plexAccountToken: String? { KeychainHelper.load(key: scoped(MediaServerSecretKey.plexAccount)) }
     var plexServerToken: String? { KeychainHelper.load(key: scoped(MediaServerSecretKey.plexServer)) }
 
