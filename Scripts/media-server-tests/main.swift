@@ -511,5 +511,34 @@ eq(PlexWatchMatch.pick(wl, title: "HEAT", year: 1995, isMovie: true, tmdbId: nil
 check(PlexWatchMatch.pick(wl, title: "Heat", year: 2001, isMovie: true, tmdbId: nil) == nil, "a different year is not a match")
 check(PlexWatchMatch.pick(wl, title: "Heat", year: 1995, isMovie: false, tmdbId: nil) == nil, "a movie is not a show")
 
+// MARK: First-run media server step
+
+check(MediaSetupRules.shows(childOnly: false, plexConnected: false), "setup step shows on a new adult device")
+check(!MediaSetupRules.shows(childOnly: true, plexConnected: false), "setup step skipped on a child-only device")
+check(!MediaSetupRules.shows(childOnly: false, plexConnected: true), "setup step skipped when already connected")
+check(!MediaSetupRules.asksSameAccount(adultProfiles: 1), "one adult: no account question")
+check(MediaSetupRules.asksSameAccount(adultProfiles: 2), "two adults: the account question")
+eq(MediaSetupRules.onSeerrPort("https://192-168-1-5.abc123.plex.direct:32400"), "http://192.168.1.5:5055", "a plex.direct name gives its home address")
+eq(MediaSetupRules.onSeerrPort("http://10.0.0.4:32400/web"), "http://10.0.0.4:5055", "path dropped, port 5055")
+eq(MediaSetupRules.onSeerrPort("https://abc.plex.direct:32400"), nil, "a plex.direct name with no address is skipped")
+eq(MediaSetupRules.onSeerrPort("https://tv.example.com"), nil, "an internet host is not tried over http")
+let setupConns = [
+    PlexConnection(uri: "https://192-168-1-5.h.plex.direct:32400", local: true, relay: false),
+    PlexConnection(uri: "https://203-0-113-9.h.plex.direct:32400", local: false, relay: false),
+    PlexConnection(uri: "https://192-168-1-5.h.plex.direct:8443", local: true, relay: true),
+]
+eq(MediaSetupRules.candidates(synced: "https://requests.example.com", plexConnections: setupConns, dispatcharrURL: "http://192.168.1.5:9191"),
+   ["https://requests.example.com", "http://192.168.1.5:5055"], "synced address first, home addresses once, relay and remote skipped")
+eq(MediaSetupRules.candidates(synced: nil, plexConnections: [], dispatcharrURL: "http://nas.local:9191"), ["http://nas.local:5055"], "the Dispatcharr host is tried")
+eq(MediaSetupRules.candidates(synced: nil, plexConnections: [], dispatcharrURL: nil), [], "nothing to try")
+eq(MediaSetupCopy.finishTitle(server: "Basement"), "Your home uses Plex on Basement. Sign in to finish.", "sign in to finish names the server")
+eq(MediaSetupCopy.finishTitle(server: nil), "Your home uses Plex. Sign in to finish.", "sign in to finish without a name")
+let finderFake = FakeTransport { req in
+    req.url.hasPrefix("http://b:5055") ? MediaHTTPResponse(status: 200, body: "{}") : nil
+}
+eq(await MediaRequestFinder(transport: finderFake).find(["http://a:5055", "http://b:5055"]), "http://b:5055", "the finder returns the one that answers")
+eq(await MediaRequestFinder(transport: FakeTransport { _ in nil }).find(["http://a:5055"]), nil, "the finder finds nothing when nothing answers")
+check(finderFake.requests.allSatisfy { $0.timeout <= 3 }, "the finder uses short timeouts")
+
 print("\(checks) checks, \(failures) failures")
 if failures == 0 { print("ALL TESTS PASSED") } else { exit(1) }
