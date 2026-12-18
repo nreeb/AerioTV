@@ -6157,7 +6157,7 @@ final class AVPlayerProgressDriver {
                 let a = (loaded.end - item.currentTime()).seconds
                 if a.isFinite { gateAhead = max(0, a) }
             }
-            let rate = TSHLSRemuxer.feedRateWindow.rateRatio()
+            let rate = TSHLSRemuxer.feedRateWindow.effectiveRatio()
             switch ResumeGatePolicy.releaseOnTick(ahead: gateAhead, target: stallGateTarget, ratio: rate,
                                                   held: waited, timeout: AVPlayerProgressDriver.stallGateTimeout,
                                                   switchOpen: switchOpen) {
@@ -6545,7 +6545,7 @@ final class AVPlayerProgressDriver {
         // 2026-11-07: a repeat-stall hold skipped it and held 15.5 s on a
         // feed at 0.68x real time). An open upstream switch window defers
         // the hold: the buffer it would fill is about to be dropped.
-        let rate = TSHLSRemuxer.feedRateWindow.rateRatio()
+        let rate = TSHLSRemuxer.feedRateWindow.effectiveRatio()
         let ahead: Double = {
             guard let item = player.currentItem,
                   let loaded = item.loadedTimeRanges.last?.timeRangeValue else { return 0 }
@@ -6782,7 +6782,7 @@ final class AVPlayerProgressDriver {
         //     bursty, raise the hold-back past the worst observed gap;
         //   - average below real time: genuinely slow, keep ignoring.
         if isLive, dStalls > 0, let key = liveHoldbackKey {
-            let rate = TSHLSRemuxer.feedRateWindow.rateRatio()
+            let rate = TSHLSRemuxer.feedRateWindow.effectiveRatio()
             let worstGap = TSHLSRemuxer.feedRateWindow.worstGap()
             if let sinceSwitch = TSHLSRemuxer.lastSourceSwitch.secondsSince(),
                sinceSwitch < Self.sourceSwitchLearningQuiet {
