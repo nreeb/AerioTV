@@ -387,6 +387,32 @@ struct MoviesView: View {
     /// Watchlist, newest first; scoped to the active playlist below.
     @Query(sort: \WatchlistEntry.addedAt, order: .reverse)
     private var watchlistEntries: [WatchlistEntry]
+    /// Every watch-progress row, finished ones included: Recommended for You
+    /// seeds from what was WATCHED and never suggests it back.
+    @Query(sort: \WatchProgress.updatedAt, order: .reverse)
+    private var progressHistory: [WatchProgress]
+
+    // Seasonal Collections (Movies only) and Recommended for You.
+    /// The holiday filter across the whole library; nil = off.
+    @State private var activeCollection: SeasonalCollection? = nil
+    /// A studio or network picked from Browse by, showing its titles.
+    @State private var browseBrand: Brand?
+    @State private var showBrowseBy = false
+    /// A collection build in flight, the catalog count it was built at, and a bump that asks for
+    /// one more build once it is done.
+    @State private var collectionBuilding = false
+    @State private var collectionBuiltCount = -1
+    @State private var collectionRebuild = 0
+    /// For You or Library; nil with no media server, where the page has it all.
+    @Environment(\.mediaSubTab) private var mediaSubTab
+    /// The collection's ids in display order; nil while building.
+    @State private var collectionList: VODWindowList? = nil
+    /// TMDB movie ids tagged for the active collection; nil until fetched
+    /// (empty = no key, or TMDB had nothing: title/group matching only).
+    @State private var collectionIDs: Set<String>? = nil
+    /// The collection those ids belong to.
+    @State private var collectionIDsFor: SeasonalCollection? = nil
+    @State private var recommendedItems: [VODDisplayItem] = []
     @AppStorage("moviesSortOrder") private var movieSortRaw = MoviesSortOrder.titleAZ.rawValue
     @AppStorage("seriesSortOrder") private var seriesSortRaw = MoviesSortOrder.titleAZ.rawValue
     private var sortOrderRaw: String {
@@ -509,6 +535,13 @@ struct MoviesView: View {
 
     private var isSearching: Bool { !searchText.isEmpty }
 
+    /// For You's badges, on the grid while it shows search results or a filter.
+    private func searchBadge(_ item: VODDisplayItem) -> String? {
+        // A download shows on any page of the grid.
+        MediaServerManager.shared.downloadTag(item)
+            ?? (isSearching || collectionActive ? MediaServerManager.shared.libraryBadge(item) : nil)
+    }
+
     /// Search hits before the provider filter (drives the provider pills).
     /// Title matches (local + server), plus local rows whose cast or
     /// director text contains the query, plus the TMDB person's films
@@ -627,6 +660,59 @@ struct MoviesView: View {
             // iPhone Duo vertical bar: the bar stays on to carry the actions.
             .aerioPhoneNavigationBarHidden()
             #endif
+            .task(id: activeCollection) {
+                // TMDB's keyword-tagged movies for the collection. Its own
+                // task so the library sweep's republish cannot cancel the walk.
+                // Run again on the way back from a title, where the list on screen has to stay.
+                if collectionIDsFor != activeCollection { collectionIDs = nil }
+                collectionIDsFor = activeCollection
+                guard let c = activeCollection, kind == .movie else { return }
+                guard TMDBPosters.isEnabled, let key = TMDBPosters.apiKey else {
+                    collectionIDs = []
+                    return
+                }
+                let ids = await TMDBService.movieIDs(forKeywords: c.tmdbKeywords, apiKey: key)
+                guard !Task.isCancelled else { return }
+                collectionIDs = ids
+            }
+            .task(id: collectionWarmupKey) { await warmSeasonalCollection() }
+            .task(id: collectionKey) {
+                // The catalog count is not in the key: a build that restarted on every sweep
+                // update never finished on a TV, and the collection spun forever. A build runs
+                // to the end, then runs once more if the catalog grew meanwhile.
+                guard let c = activeCollection, kind == .movie, let ids = collectionIDs else {
+                    collectionList = nil
+                    collectionBuilding = false
+                    return
+                }
+                collectionBuilding = true
+                let count = libraryCount
+                let list = await vodStore.collectionLibrary(
+                    kind: kind, collection: c, tmdbIDs: ids,
+                    hiddenGroups: effectiveHiddenGroups, hiddenTitleKeys: hiddenKeys,
+                    sortRaw: sortOrderRaw)
+                guard !Task.isCancelled else { return }
+                collectionList = list
+                collectionBuiltCount = count
+                collectionBuilding = false
+                if libraryCount != count { collectionRebuild += 1 }
+            }
+            .onChange(of: libraryCount) { _, count in
+                if !collectionBuilding, collectionList != nil, collectionBuiltCount != count { collectionRebuild += 1 }
+            }
+            .task(id: recommendedKey) {
+                guard isSelected, libraryCount > 0 else { return }
+                let watched = watchedIDs
+                let listed = watchlistIDs
+                let hidden = hiddenKeys
+                let prefix = kindString + "|"
+                let hiddenIDs = Set(hidden.filter { $0.hasPrefix(prefix) }.map { String($0.dropFirst(prefix.count)) })
+                let items = await VODRecommendations.recommended(
+                    store: vodStore, kind: kind, watchedIDs: watched,
+                    watchlistIDs: listed, excludeIDs: hiddenIDs.union(inProgressIDs))
+                guard !Task.isCancelled else { return }
+                recommendedItems = items
+            }
             .task(id: libraryKey) {
                 // The filter and the sort run in SQL and hand back row ids
                 // plus rail buckets, never rows: about 9 bytes per title, so
@@ -685,6 +771,9 @@ struct MoviesView: View {
             .onChange(of: hasLoadedLibrary) { _, loaded in if loaded { enrichArt() } }
             .onChange(of: TMDBArtCache.shared.version) { _, _ in heroPages = heroPages.map { applyBackdrop($0) } }
             .onChange(of: watchlistKey) { _, _ in refreshWatchlistItems() }
+            .task { await MediaServerManager.shared.refreshPlexWatchlist() }
+            .onReceive(MediaServerManager.shared.$plexWatch) { _ in adoptPlexWatchlist() }
+            .onChange(of: libraryCount) { _, _ in adoptPlexWatchlist() }
             .onChange(of: dispatcharrHeadersKey) { _, _ in refreshDispatcharrHeaders() }
             .onAppear {
                 hiddenGroups = HiddenGroupsStore.load(forKey: hiddenGroupsKey)
@@ -736,6 +825,7 @@ struct MoviesView: View {
             .onChange(of: searchText) { _, query in
                 // Fire server-side search so items not yet locally fetched are found.
                 if query.isEmpty { selectedProviderID = nil }
+                if !query.isEmpty { activeCollection = nil }
                 searchLibrary(query, providerID: selectedProviderID)
                 searchPeople(query)
                 // Library half of the search: a catalog query per keystroke,
@@ -746,9 +836,40 @@ struct MoviesView: View {
             .onChange(of: personMatches.count) { _, _ in refreshSearchHits() }
             .onChange(of: sortOrderRaw) { _, _ in if isSearching { refreshSearchHits() } }
             .task(id: activeServerIDString) { await loadProviderNames() }
+            // Browse and the seasonal pill pick outside this page: a collection filters the
+            // library here, a title opens here.
+            .onReceive(MediaBrowsePick.shared.$collection) { picked in
+                guard let picked, kind == .movie, mediaSubTab != .forYou else { return }
+                DispatchQueue.main.async {
+                    MediaBrowsePick.shared.collection = nil
+                    collectionList = nil
+                    selectedGenre = nil
+                    activeCollection = picked
+                }
+            }
+            .onReceive(MediaBrowsePick.shared.$clearCollection) { clear in
+                guard clear, kind == .movie, mediaSubTab != .forYou else { return }
+                DispatchQueue.main.async {
+                    MediaBrowsePick.shared.clearCollection = false
+                    collectionList = nil
+                    activeCollection = nil
+                }
+            }
+            .onReceive(MediaBrowsePick.shared.$openItem) { item in
+                guard let item, mediaSubTab != .forYou, item.type == kind else { return }
+                DispatchQueue.main.async {
+                    MediaBrowsePick.shared.openItem = nil
+                    navPath.append(item)
+                }
+            }
+            .sheet(item: $browseBrand) { b in
+                NavigationStack { BrandTitlesView(brand: b, playlist: playlistLookup) }
+            }
             .onChange(of: navPath) { _, path in
                 isDetailPushed = !path.isEmpty
             }
+            .modifier(ReportsLibraryCollection(active: activeCollection,
+                                               enabled: kind == .movie && mediaSubTab == .library))
             .onChange(of: popRequested) { _, pop in
                 if pop && !navPath.isEmpty {
                     navPath.removeLast()
@@ -806,6 +927,7 @@ struct MoviesView: View {
                 guard showSearchField || !searchText.isEmpty else { return }
                 showSearchField = false
                 searchText = ""
+                activeCollection = nil
                 selectedProviderID = nil
                 personMatchName = nil
                 personMatches = []
@@ -1281,8 +1403,232 @@ struct MoviesView: View {
         return pills
     }
 
+    /// Re-runs the warm-up when what a build depends on moves, or a collection is picked or cleared.
+    private var collectionWarmupKey: String {
+        "\(activeCollection == nil)|\(libraryCount > 0)|\(sortOrderRaw)|\(hiddenKeys.count)|\(effectiveHiddenGroups.count)"
+    }
+
+    /// Builds the holiday in season in the background so its chip or tile opens at once (a cold
+    /// build took about 6 s on a TV with 133,000 movies; the store keeps the result until the
+    /// catalog changes). Any screen may be showing, but never alongside playback: it waits while
+    /// something plays and stops within half a second when playback starts, then tries again.
+    private func warmSeasonalCollection() async {
+        guard kind == .movie, activeCollection == nil, libraryCount > 0 else { return }
+        let month = Calendar.current.component(.month, from: Date())
+        guard let season = SeasonalCollection.ordered(month: month).first(where: { $0.months.contains(month) }) else { return }
+        try? await Task.sleep(for: CollectionWarmup.startDelay)
+        let store = vodStore
+        let hidden = effectiveHiddenGroups
+        let keys = hiddenKeys
+        let sort = sortOrderRaw
+        while !Task.isCancelled {
+            while !CollectionWarmup.mayBuild(playing: MediaServerManager.playbackActive) {
+                try? await Task.sleep(for: CollectionWarmup.waitInterval)
+                if Task.isCancelled { return }
+            }
+            let ids: Set<String>
+            if TMDBPosters.isEnabled, let key = TMDBPosters.apiKey {
+                ids = await TMDBService.movieIDs(forKeywords: season.tmdbKeywords, apiKey: key)
+            } else {
+                ids = []
+            }
+            let finished = await withTaskGroup(of: Bool.self) { group in
+                group.addTask {
+                    _ = await store.collectionLibrary(kind: .movie, collection: season, tmdbIDs: ids,
+                                                      hiddenGroups: hidden, hiddenTitleKeys: keys, sortRaw: sort)
+                    return !Task.isCancelled
+                }
+                group.addTask {
+                    while !Task.isCancelled {
+                        try? await Task.sleep(for: CollectionWarmup.pollInterval)
+                        if await MainActor.run(body: { MediaServerManager.playbackActive }) { return false }
+                    }
+                    return false
+                }
+                let first = await group.next() ?? false
+                group.cancelAll()
+                return first
+            }
+            if finished {
+                debugLog("[VOD-CAT] warmed \(season.rawValue)")
+                return
+            }
+            debugLog("[VOD-CAT] warm-up of \(season.rawValue) paused: playback started")
+        }
+    }
+
+    private var collectionKey: String {
+        "\(activeCollection?.rawValue ?? "")|\(collectionIDs.map { String($0.count) } ?? "-")"
+            + "|\(sortOrderRaw)|\(hiddenKeys.count)|\(effectiveHiddenGroups.count)|\(collectionRebuild)"
+    }
+
+    /// Ids (this tab's kind) the user has watched, newest first. A series is
+    /// its show id, not an episode's.
+    private var watchedIDs: [String] {
+        let sid = activeServerIDString
+        var seen = Set<String>()
+        var out: [String] = []
+        for p in progressHistory where p.vodType == progressType {
+            if let sid, let ps = p.serverID, ps != sid { continue }
+            let id = kind == .series ? p.seriesID : p.vodID
+            guard let id, !id.isEmpty, seen.insert(id).inserted else { continue }
+            out.append(id)
+        }
+        return out
+    }
+
+    /// Started but unfinished titles: not suggested either (they are in
+    /// Continue Watching).
+    private var inProgressIDs: Set<String> {
+        Set(movieProgress.compactMap { kind == .series ? $0.seriesID : $0.vodID })
+    }
+
+    private var watchlistIDs: [String] {
+        let sid = activeServerIDString
+        return watchlistEntries.filter { e in
+            guard e.vodType == kindString else { return false }
+            guard let sid else { return true }
+            return e.serverID == nil || e.serverID == sid
+        }.map(\.vodID)
+    }
+
+    /// Re-runs Recommended only when its inputs change (not on every sweep
+    /// publish: each run can be a dozen TMDB requests).
+    private var recommendedKey: String {
+        "\(kind == .series ? "s" : "m")|\(activeServerIDString ?? "")|\(libraryCount > 0)"
+            + "|\(TMDBPosters.isEnabled)|\(watchedIDs.prefix(8).joined(separator: ","))"
+            + "|\(watchlistIDs.joined(separator: ","))|\(inProgressIDs.count)|\(hiddenKeys.count)"
+    }
+
+    /// The Collections row: one pill per holiday, in-season ones first.
+    private var collectionsRow: some View {
+        VStack(alignment: .leading, spacing: shelfTitleSpacing) {
+            Text("Collections")
+                .scaledFont(.headlineSmall)
+                .foregroundColor(.textPrimary)
+                .padding(.horizontal, 16)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: pillSpacing) {
+                    ForEach(SeasonalCollection.ordered()) { c in
+                        genrePill("\(c.emoji) \(c.label)", isSelected: activeCollection == c) {
+                            toggleCollection(c)
+                        }
+                    }
+                }
+                .padding(.horizontal, 16)
+                #if os(tvOS)
+                .padding(.vertical, 12)
+                #endif
+            }
+            #if os(tvOS)
+            .focusSection()
+            #endif
+        }
+    }
+
+    private func toggleCollection(_ c: SeasonalCollection) {
+        collectionList = nil
+        selectedGenre = nil
+        activeCollection = (activeCollection == c) ? nil : c
+    }
+
+    /// "Christmas 48 ×": the picked collection, cleared with one press. Just the name until the
+    /// titles are counted. None for the holiday in season: its lit chip in the views row clears
+    /// it, and the header already shows its name and count.
+    @ViewBuilder private var collectionChip: some View {
+        if let c = activeCollection, c != inSeasonCollection {
+            Button {
+                collectionList = nil
+                activeCollection = nil
+            } label: {
+                HStack(spacing: 6) {
+                    Text("\(c.emoji) " + BrowseCopy.chip(c.label, count: collectionList?.count))
+                    Image(systemName: "xmark")
+                }
+                .font(.callout.weight(.semibold))
+            }
+            .buttonStyle(.bordered)
+            .accessibilityLabel("Clear \(c.label)")
+            .padding(.horizontal, 16)
+        }
+    }
+
+    /// Under the pills while a collection is active: building, or empty.
+    @ViewBuilder private var collectionStatusView: some View {
+        if collectionActive, let c = activeCollection, collectionList == nil || collectionList?.isEmpty == true {
+            Text(collectionList == nil ? "Finding \(c.label) titles…" : "No \(c.label) titles found")
+                .scaledFont(.labelMedium.subtext())
+                .foregroundColor(Color.contrastText(.textTertiary))
+                .padding(.horizontal, 16)
+        }
+    }
+
+    private var showsRecommended: Bool { !recommendedItems.isEmpty && !isSearching && mediaSubTab != .library }
+    /// The Collections row only where there are no views (no media or request server); with them,
+    /// collections live in Browse and a pick shows as a chip in the library.
+    private var showsCollections: Bool { kind == .movie && !isSearching && mediaSubTab == nil }
+    /// The picked collection's chip and its status, in the library.
+    private var showsCollectionChip: Bool { collectionActive && mediaSubTab != nil }
+    /// The holiday the views row offers as its shortcut (PlexTabHost.seasonal), which lights while
+    /// it filters Library; only on the Library view, where that chip can clear it.
+    private var inSeasonCollection: SeasonalCollection? {
+        guard kind == .movie, mediaSubTab == .library else { return nil }
+        let month = Calendar.current.component(.month, from: Date())
+        return SeasonalCollection.ordered(month: month).first { $0.months.contains(month) }
+    }
+    /// Browse by, beside Sort and Manage Groups: holiday collections (Movies) and the request
+    /// server's studios or networks.
+    private var canBrowseBy: Bool { kind == .movie || MediaServerManager.shared.mayRequest }
+
+    /// The picks, grouped in a menu; a plain list in the tvOS dialog, which shows buttons only.
+    @ViewBuilder private func browseByChoices(grouped: Bool) -> some View {
+        if grouped {
+            if kind == .movie { Section(BrowseCopy.collections) { collectionChoices } }
+            if MediaServerManager.shared.mayRequest { Section(BrowseCopy.brandsTitle(movies: kind == .movie)) { brandChoices } }
+        } else {
+            if kind == .movie { collectionChoices }
+            if MediaServerManager.shared.mayRequest { brandChoices }
+        }
+    }
+
+    @ViewBuilder private var collectionChoices: some View {
+        ForEach(SeasonalCollection.ordered()) { c in
+            Button(activeCollection == c ? "\(c.emoji) \(c.label)  \u{2713}" : "\(c.emoji) \(c.label)") {
+                collectionList = nil
+                selectedGenre = nil
+                activeCollection = c
+            }
+        }
+    }
+
+    @ViewBuilder private var brandChoices: some View {
+        ForEach(Brand.of(movies: kind == .movie)) { b in
+            Button(b.label) { browseBrand = b }
+        }
+    }
+
+    /// A search or a chosen collection needs the grid, whichever view is up.
+    private var showsLibrary: Bool { mediaSubTab != .forYou || collectionActive || isSearching }
+    private var showsDecks: Bool { mediaSubTab != .library }
+    private var showsServerRows: Bool { mediaSubTab == .forYou && !collectionActive && !isSearching }
+    private var mediaKind: PlexKind { kind == .series ? .shows : .movies }
+    private var playlistLookup: PlaylistLookup { PlaylistLookup(store: vodStore, open: { navPath.append($0) }) }
+
     /// The library grid: visible movies, genre-filtered, sorted (cached).
-    private var libraryMovies: VODWindowList { derived.library }
+    private var libraryMovies: VODWindowList {
+        collectionActive ? (collectionList ?? .empty) : derived.library
+    }
+
+    /// A holiday collection is filtering the grid (Movies tab, not searching).
+    private var collectionActive: Bool {
+        kind == .movie && activeCollection != nil && !isSearching
+    }
+
+    /// "All Movies", or the active collection's name.
+    private var libraryTitle: String {
+        if collectionActive, let c = activeCollection { return "\(c.emoji) \(c.label)" }
+        return "All \(kindTitle)"
+    }
 
     private func cycleSort() {
         let all = MoviesSortOrder.allCases
@@ -1306,6 +1652,17 @@ struct MoviesView: View {
     }
 
     @State private var watchlistTask: Task<Void, Never>?
+
+    /// Titles on the Plex watchlist that this library holds join the Watchlist.
+    private func adoptPlexWatchlist() {
+        let k = kind
+        let store = vodStore
+        Task { @MainActor in
+            await MediaServerManager.shared.adoptPlexWatchlist(kind: k) { ids in
+                await store.itemsByTMDBID(kind: k, tmdbIDs: ids)
+            }
+        }
+    }
 
     private func refreshWatchlistItems() {
         watchlistTask?.cancel()
@@ -1486,6 +1843,40 @@ struct MoviesView: View {
     }
 
     #if os(iOS)
+    private var phoneExtraRows: [PhoneRow] {
+        var rows: [PhoneRow] = []
+        if showsRecommended {
+            rows.append(PhoneRow(id: "recommended") {
+                AnyView(posterShelf(title: "Recommended for You", items: recommendedItems))
+            })
+        }
+        if showsCollections {
+            rows.append(PhoneRow(id: "collections") {
+                AnyView(VStack(alignment: .leading, spacing: 8) {
+                    collectionsRow
+                    collectionStatusView
+                })
+            })
+        }
+        if showsCollectionChip {
+            rows.append(PhoneRow(id: "collectionchip") {
+                AnyView(VStack(alignment: .leading, spacing: 8) {
+                    collectionChip
+                    collectionStatusView
+                })
+            })
+        }
+        if showsServerRows {
+            rows.append(PhoneRow(id: "mediaserver") { AnyView(MediaForYouRows(kind: mediaKind, playlist: playlistLookup)) })
+        }
+        if collectionActive, let c = activeCollection, MediaServerManager.shared.mayRequest {
+            rows.append(PhoneRow(id: "requestcollection") { AnyView(CollectionRequestRow(collection: c, playlist: playlistLookup)) })
+        }
+        return rows
+    }
+    #endif
+
+    #if os(iOS)
     /// Phone: the shared media page (Logan 2026-09-09, one template for
     /// Movies, TV Shows and DVR). This view only supplies data and cards.
     private var phoneContent: some View {
@@ -1496,7 +1887,7 @@ struct MoviesView: View {
                 hiddenGroupsBanner
             }
             PhoneMediaPage(
-                decks: [
+                decks: !showsDecks ? [] : [
                     PhoneDeck(title: "Continue Watching", cards: heroPages.map { page in
                         PhoneDeckCard(id: page.id) { AnyView(phoneHero(page, inWatchlistDeck: false)) }
                     }),
@@ -1504,7 +1895,9 @@ struct MoviesView: View {
                         PhoneDeckCard(id: "wl-" + page.id) { AnyView(phoneHero(page, inWatchlistDeck: true)) }
                     }),
                 ],
-                headerTitle: isSearching ? "Results" : "All \(kindTitle)",
+                rows: phoneExtraRows,
+                showsLibrary: showsLibrary,
+                headerTitle: isSearching ? "Results" : libraryTitle,
                 headerCount: gridCount,
                 headerIsUpdating: !isSearching && isUpdatingLibrary,
                 search: PhoneSearch(isActive: $showSearchField, text: $searchText,
@@ -1518,14 +1911,14 @@ struct MoviesView: View {
                     })
                 },
                 onFilter: { showManageGroups = true },
-                pills: genrePills,
+                pills: collectionActive ? [] : genrePills,
                 selectedPill: $selectedGenre,
                 itemCount: gridCount,
                 cell: { index in
                     let item = isSearching ? filteredMovies[index] : libraryMovies[index]
                     return AnyView(
                         NavigationLink(value: item) {
-                            VODPosterCard(item: item, headers: dispatcharrHeaders)
+                            VODPosterCard(item: item, headers: dispatcharrHeaders, badge: searchBadge(item))
                         }
                         .buttonStyle(.plain)
                         .contextMenu { watchlistMenuButton(item) }
@@ -1536,7 +1929,8 @@ struct MoviesView: View {
                 } : nil,
                 railLetters: railLetters,
                 railTarget: { letter in firstGridID(for: letter) },
-                footer: TMDBPosters.isEnabled
+                // Under titles only, not under a spinner or an empty grid.
+                footer: TMDBPosters.isEnabled && gridCount > 0
                     ? { AnyView(TMDBAttributionView(style: .long)) }
                     : nil,
                 owningTab: kind == .series ? .tvShows : .movies,
@@ -1574,6 +1968,11 @@ struct MoviesView: View {
 
     private var phoneSearchExtras: [PhoneRow] {
         var rows: [PhoneRow] = []
+        if MediaServerManager.shared.mayRequest && !searchText.isEmpty {
+            rows.append(PhoneRow(id: "requestable") {
+                AnyView(RequestSearchRow(kind: mediaKind, query: searchText, playlist: playlistLookup, shown: searchResults))
+            })
+        }
         if let who = personMatchName {
             rows.append(PhoneRow(id: "person") {
                 AnyView(Text("Includes titles with \(who)")
@@ -1689,7 +2088,7 @@ struct MoviesView: View {
                             // Continue Watching IS the hero: one page per title
                             // in progress (Logan 2026-09-03), so the separate
                             // poster row is gone from this tab.
-                            let pages = heroPages
+                            let pages = showsDecks ? heroPages : []
                             if !pages.isEmpty {
                                 // Section header above the hero (Logan
                                 // 2026-09-11), styled and inset exactly like
@@ -1772,7 +2171,7 @@ struct MoviesView: View {
                                 }
                             }
 
-                            let watchlist = watchlistItems
+                            let watchlist = showsDecks ? watchlistItems : []
                             if !watchlist.isEmpty {
                                 #if os(iOS)
                                 if UIDevice.current.userInterfaceIdiom == .phone {
@@ -1814,13 +2213,38 @@ struct MoviesView: View {
                                     })
                                 #endif
                             }
+                            if showsRecommended {
+                                posterShelf(title: "Recommended for You", items: recommendedItems)
+                                    .padding(.leading, contentLeadingInset)
+                            }
+                            if showsCollections {
+                                collectionsRow
+                                    .padding(.leading, contentLeadingInset)
+                                collectionStatusView
+                                    .padding(.leading, contentLeadingInset)
+                            }
+                            if showsCollectionChip {
+                                collectionChip
+                                    .padding(.leading, contentLeadingInset)
+                                collectionStatusView
+                                    .padding(.leading, contentLeadingInset)
+                            }
                             // No Recently Added shelf (Logan 2026-09-04): the Watchlist
                             // is the one shelf under the hero. recentlyAdded still
                             // feeds the hero's fallback page.
 
+                            if showsServerRows {
+                                MediaForYouRows(kind: mediaKind, playlist: playlistLookup)
+                                    .padding(.leading, contentLeadingInset)
+                            }
+                            if collectionActive, let c = activeCollection, MediaServerManager.shared.mayRequest {
+                                CollectionRequestRow(collection: c, playlist: playlistLookup)
+                                    .padding(.leading, contentLeadingInset)
+                            }
+                            if showsLibrary {
                             let gridCount = isSearching ? filteredMovies.count : libraryMovies.count
-                            libraryHeader(title: isSearching ? "Results" : "All \(kindTitle)",
-                                          count: gridCount, showPills: !isSearching,
+                            libraryHeader(title: isSearching ? "Results" : libraryTitle,
+                                          count: gridCount, showPills: !isSearching && !collectionActive,
                                           onTitleTap: {
                                               // Phone (Logan 2026-09-05): the title scrolls the
                                               // library to the top of the page, rail and all.
@@ -1847,6 +2271,10 @@ struct MoviesView: View {
                                 }
                                 providerPills
                                     .padding(.leading, contentLeadingInset)
+                                if MediaServerManager.shared.mayRequest {
+                                    RequestSearchRow(kind: mediaKind, query: searchText, playlist: playlistLookup, shown: searchResults)
+                                        .padding(.leading, contentLeadingInset)
+                                }
                                 if isSearchingLibrary {
                                     HStack(spacing: 10) {
                                         ProgressView().tint(.accentPrimary)
@@ -1875,11 +2303,12 @@ struct MoviesView: View {
                             // rides under the library grid as well as on the
                             // detail page. Appended only: no focus or scroll
                             // behavior changes.
-                            if TMDBPosters.isEnabled {
+                            if TMDBPosters.isEnabled && gridCount > 0 {
                                 TMDBAttributionView(style: .long)
                                     .padding(.horizontal, 18)
                                     .padding(.leading, contentLeadingInset)
                                     .padding(.bottom, 24)
+                            }
                             }
                         }
                     }
@@ -2378,11 +2807,11 @@ struct MoviesView: View {
     }
 
     /// Letters that have at least one title in the library grid (cached).
-    private var railLetters: Set<String> { derived.railLetters }
+    private var railLetters: Set<String> { collectionActive ? [] : derived.railLetters }
 
     /// Grid row id of the first title in this letter's bucket (cached).
     private func firstGridID(for letter: String) -> String? {
-        derived.firstGridID[letter]
+        collectionActive ? nil : derived.firstGridID[letter]
     }
 
     private var sectionSpacing: CGFloat {
@@ -2460,7 +2889,9 @@ struct MoviesView: View {
                 }
             }
             .focused($searchCircleFocused)
-            if isSearching {
+            // Only with typed words: a picked collection clears from its own chip, or the
+            // holiday in season from its lit chip in the views row.
+            if !searchText.trimmingCharacters(in: .whitespaces).isEmpty {
                 // Cancel: one press clears the query (it took reopening the
                 // field and deleting the text, Logan 2026-09-04).
                 TVNavActionCircle(systemImage: "xmark", label: "Clear Search") {
@@ -2475,6 +2906,16 @@ struct MoviesView: View {
                               isSelected: !hiddenGroups.isEmpty || !disabledProviders.isEmpty) {
                 showFilterMenu = true
             }
+            if canBrowseBy {
+                TVNavActionCircle(systemImage: "square.grid.2x2", label: BrowseCopy.browseBy,
+                                  isSelected: activeCollection != nil) {
+                    showBrowseBy = true
+                }
+            }
+        }
+        .confirmationDialog(BrowseCopy.browseBy, isPresented: $showBrowseBy, titleVisibility: .visible) {
+            browseByChoices(grouped: false)
+            Button("Cancel", role: .cancel) {}
         }
         // Native tvOS action list, same surface as the multiview tile menus.
         .confirmationDialog("Sort \(kindTitle)", isPresented: $showSortMenu, titleVisibility: .visible) {
@@ -2634,6 +3075,10 @@ struct MoviesView: View {
             .accessibilityLabel("Sort")
             Button { showManageGroups = true } label: { iOSCircle("line.3.horizontal.decrease") }
                 .accessibilityLabel("Manage Groups")
+            if canBrowseBy {
+                Menu { browseByChoices(grouped: true) } label: { iOSCircle("square.grid.2x2") }
+                    .accessibilityLabel(BrowseCopy.browseBy)
+            }
         }
     }
 
@@ -2888,7 +3333,7 @@ struct MoviesView: View {
             ForEach(items.startIndex..<items.endIndex, id: \.self) { index in
                 let item = items[index]
                 NavigationLink(value: item) {
-                    VODPosterCard(item: item, headers: dispatcharrHeaders)
+                    VODPosterCard(item: item, headers: dispatcharrHeaders, badge: searchBadge(item))
                 }
                 #if os(tvOS)
                 .buttonStyle(MoviesPosterFocusStyle())
@@ -2985,6 +3430,8 @@ struct VODPosterCard: View {
     @Environment(\.aerioTextScale) private var textScale
     let item: VODDisplayItem
     var headers: [String: String] = [:]
+    /// Where the title can be watched from, shown in search results and filters.
+    var badge: String? = nil
     /// TMDB art first when the cache has it (key set), provider poster
     /// otherwise. The card observes the cache so art lands as the
     /// background pass resolves titles.
@@ -3032,6 +3479,9 @@ struct VODPosterCard: View {
                     .stroke(isFocused ? Color.accentPrimary : .clear, lineWidth: 2.5)
             )
             #endif
+            .overlay(alignment: .topTrailing) {
+                if let badge { MSBadge(note: badge) }
+            }
             .overlay(alignment: .bottomTrailing) {
                 if !cardRating.isEmpty {
                     #if os(tvOS)

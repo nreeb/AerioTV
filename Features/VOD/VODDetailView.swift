@@ -256,6 +256,84 @@ struct VODDetailView: View {
     private var allEpisodeProgress: [WatchProgress]
     @Environment(\.dismiss) private var dismiss
 
+    @ObservedObject private var playlistWatch = MediaPlaylistWatch.shared
+    @ObservedObject private var mediaServer = MediaServerManager.shared
+
+    /// A play button always says where it plays from.
+    private func playLabel(_ plain: String) -> String { "\(plain) from Playlist" }
+
+    /// The episode the primary button plays: the newest unfinished
+    /// progress row of this series; if the newest row is finished, the
+    /// episode after it; else the first episode. `resuming` says whether a
+    /// saved position applies.
+    private var tvSeriesTarget: (episode: VODEpisode, resuming: Bool, label: String)? {
+        guard let series = fullSeries else { return nil }
+        let ordered = series.seasons
+            .sorted { $0.seasonNumber < $1.seasonNumber }
+            .flatMap { $0.episodes.sorted { $0.episodeNumber < $1.episodeNumber } }
+        guard !ordered.isEmpty else { return nil }
+        let rows = allEpisodeProgress.filter { $0.seriesID == item.id }
+            .sorted { $0.updatedAt > $1.updatedAt }
+        if let newest = rows.first, let idx = ordered.firstIndex(where: { $0.id == newest.vodID }) {
+            if !newest.isFinished {
+                let ep = ordered[idx]
+                return (ep, true, "Resume S\(ep.seasonNumber) E\(ep.episodeNumber)")
+            }
+            if idx + 1 < ordered.count {
+                let ep = ordered[idx + 1]
+                return (ep, false, "Play S\(ep.seasonNumber) E\(ep.episodeNumber)")
+            }
+        }
+        let ep = ordered[0]
+        return (ep, false, "Play S\(ep.seasonNumber) E\(ep.episodeNumber)")
+    }
+
+    private func plexButton<Content: View>(@ViewBuilder _ button: @escaping (String, @escaping () -> Void) -> Content) -> some View {
+        PlexSourceButton(isMovie: item.type == .movie, title: VODDisplayItem.strippingTrailingYears(item.name),
+                         year: Int(item.releaseYear),
+                         tmdbId: item.type == .movie ? (fullMovie ?? item.movie)?.tmdbID : (fullSeries ?? item.series)?.tmdbID,
+                         button: button)
+    }
+
+    /// Starts this page's title when "Play from Playlist" was pressed on another page.
+    private func autoPlayIfAsked() async {
+        guard MediaAutoPlay.pendingID == item.id else { return }
+        MediaAutoPlay.pendingID = nil
+        if item.type == .movie {
+            guard let movie = fullMovie ?? item.movie,
+                  let url = versionedMovieURL(movie) ?? movie.streamURL else { return }
+            await resolveAndLaunch(url: url, title: VODDisplayItem.strippingTrailingYears(movie.name))
+        } else if let target = tvSeriesTarget {
+            playEpisode(target.episode)
+        }
+    }
+
+    #if os(iOS)
+    /// Phone and iPad: the playlist's button and Plex's, side by side under the hero.
+    @ViewBuilder
+    private var phonePlayRow: some View {
+        HStack(spacing: 12) {
+            if item.type == .movie, let movie = fullMovie ?? item.movie {
+                playButton(url: versionedMovieURL(movie) ?? movie.streamURL, title: movie.name)
+            } else if item.type == .series, let target = tvSeriesTarget {
+                TVPlayButton(isResolvingURL: false, label: playLabel(target.label)) { playEpisode(target.episode) }
+            }
+            plexButton { label, action in TVPlayButton(isResolvingURL: false, label: label, action: action) }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        HStack(spacing: 12) {
+            titleBadges
+            Spacer(minLength: 0)
+            TitleWatchlistButton(item: item) { label, icon, action in
+                Button(action: action) { Label(label, systemImage: icon) }
+                    .buttonStyle(.bordered)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+    }
+    #endif
     @State private var fullMovie: VODMovie?
     @State private var fullSeries: VODSeries?
     /// TMDB poster fallback when the provider gave this VOD item no
@@ -357,6 +435,9 @@ struct VODDetailView: View {
                         #endif
                     } else {
                         heroSection
+                        #if os(iOS)
+                        phonePlayRow
+                        #endif
                         infoSection
                     }
                     castCrewSection
@@ -471,6 +552,8 @@ struct VODDetailView: View {
         }
         .task {
             await loadDetail()
+            noteMediaServerOpened()
+            await autoPlayIfAsked()
             await loadVersionProviders()
             // Provider-info has settled once loadDetail() returns (the
             // task is sequential), satisfying the backfill's settled gate.
@@ -654,10 +737,31 @@ struct VODDetailView: View {
     private var mergedDirector: String {
         tmdbFirst(tmdbDetails?.director, fullMovie?.director ?? fullSeries?.director ?? "")
     }
-    #if os(tvOS)
-    /// Per-season episode info and the episode card that holds focus
-    /// (drives "In this episode").
+    /// Per-season TMDB episode info (stills on every platform; on tvOS also
+    /// the episode names and the "In this episode" people strip).
     @State private var seasonInfo: [Int: [Int: TMDBService.EpisodeInfo]] = [:]
+
+    private func loadSeasonInfoIfNeeded() async {
+        guard let tv = seriesTMDBID, let series = fullSeries, selectedSeason < series.seasons.count,
+              TMDBPosters.isEnabled, let apiKey = TMDBPosters.apiKey else { return }
+        let n = series.seasons[selectedSeason].seasonNumber
+        guard seasonInfo[n] == nil else { return }
+        let eps = await TMDBService.seasonEpisodes(tvID: tv, season: n, apiKey: apiKey)
+        seasonInfo[n] = Dictionary(uniqueKeysWithValues: eps.map { ($0.episodeNumber, $0) })
+    }
+
+    private func info(for ep: VODEpisode) -> TMDBService.EpisodeInfo? {
+        seasonInfo[ep.seasonNumber]?[ep.episodeNumber]
+    }
+
+    /// Episode thumbnail: TMDB still first (Logan 2026-09-04), provider
+    /// thumbnail as fallback. Android SeriesDetailScreen.episodeStill.
+    private func episodeStillURL(_ ep: VODEpisode) -> URL? {
+        info(for: ep)?.stillPath.flatMap { TMDBService.profileImageURL(path: $0, size: "w780") } ?? ep.posterURL
+    }
+
+    #if os(tvOS)
+    /// The episode card that holds focus (drives "In this episode").
     @FocusState private var focusedEpisodeID: String?
     /// Last episode card that held focus. The people strip keys off this,
     /// not the live focus: keyed off focus it unmounted the instant focus
@@ -722,6 +826,7 @@ struct VODDetailView: View {
                 .foregroundColor(.textPrimary)
                 .lineLimit(2)
             tvMetaLine
+            titleBadges
             let plot = mergedPlot
             if !plot.isEmpty {
                 Text(plot)
@@ -731,6 +836,7 @@ struct VODDetailView: View {
                     .frame(maxWidth: 760, alignment: .leading)
             }
             tvActionRow
+            mediaTitleStatus
         }
         .padding(40)
         .frame(maxWidth: 960, alignment: .leading)
@@ -778,37 +884,11 @@ struct VODDetailView: View {
 
     // MARK: Series: resume target + season/episode strip
 
-    /// The episode the primary button plays: the newest unfinished
-    /// progress row of this series; if the newest row is finished, the
-    /// episode after it; else the first episode. `resuming` says whether a
-    /// saved position applies.
-    private var tvSeriesTarget: (episode: VODEpisode, resuming: Bool, label: String)? {
-        guard let series = fullSeries else { return nil }
-        let ordered = series.seasons
-            .sorted { $0.seasonNumber < $1.seasonNumber }
-            .flatMap { $0.episodes.sorted { $0.episodeNumber < $1.episodeNumber } }
-        guard !ordered.isEmpty else { return nil }
-        let rows = allEpisodeProgress.filter { $0.seriesID == item.id }
-            .sorted { $0.updatedAt > $1.updatedAt }
-        if let newest = rows.first, let idx = ordered.firstIndex(where: { $0.id == newest.vodID }) {
-            if !newest.isFinished {
-                let ep = ordered[idx]
-                return (ep, true, "Resume S\(ep.seasonNumber) E\(ep.episodeNumber)")
-            }
-            if idx + 1 < ordered.count {
-                let ep = ordered[idx + 1]
-                return (ep, false, "Play S\(ep.seasonNumber) E\(ep.episodeNumber)")
-            }
-        }
-        let ep = ordered[0]
-        return (ep, false, "Play S\(ep.seasonNumber) E\(ep.episodeNumber)")
-    }
-
     private var tvSeriesActionRow: some View {
         HStack(spacing: 12) {
             let target = tvSeriesTarget
             MoviesHeroButton(
-                title: isLoadingDetail ? "Loading…" : (target?.label ?? "Play"),
+                title: isLoadingDetail ? "Loading…" : playLabel(target?.label ?? "Play"),
                 systemImage: "play.fill", isPrimary: true
             ) {
                 guard let target else { return }
@@ -816,8 +896,14 @@ struct VODDetailView: View {
             }
             .focused($playFocused)
             .prefersDefaultFocus(true, in: detailFocusNS)
+            plexButton { label, action in
+                MoviesHeroButton(title: label, systemImage: "play.fill", isPrimary: true, action: action)
+            }
+            TitleWatchlistButton(item: item) { label, icon, action in
+                MoviesHeroButton(title: label, systemImage: icon, isPrimary: false, action: action)
+            }
             if let target, target.resuming {
-                MoviesHeroButton(title: "Play from Beginning", systemImage: "arrow.counterclockwise", isPrimary: false) {
+                MoviesHeroButton(title: "Start Over", systemImage: "arrow.counterclockwise", isPrimary: false) {
                     playEpisode(target.episode, fromStart: true)
                 }
             }
@@ -826,19 +912,6 @@ struct VODDetailView: View {
             tvTMDBButton
         }
         .focusSection()
-    }
-
-    private func loadSeasonInfoIfNeeded() async {
-        guard let tv = seriesTMDBID, let series = fullSeries, selectedSeason < series.seasons.count,
-              TMDBPosters.isEnabled, let apiKey = TMDBPosters.apiKey else { return }
-        let n = series.seasons[selectedSeason].seasonNumber
-        guard seasonInfo[n] == nil else { return }
-        let eps = await TMDBService.seasonEpisodes(tvID: tv, season: n, apiKey: apiKey)
-        seasonInfo[n] = Dictionary(uniqueKeysWithValues: eps.map { ($0.episodeNumber, $0) })
-    }
-
-    private func info(for ep: VODEpisode) -> TMDBService.EpisodeInfo? {
-        seasonInfo[ep.seasonNumber]?[ep.episodeNumber]
     }
 
     /// Card title: the provider's own episode title when it says more than
@@ -916,10 +989,8 @@ struct VODDetailView: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(alignment: .top, spacing: 32) {
                             ForEach(episodes) { ep in
-                                // TMDB still first (Logan 2026-09-04), provider thumbnail as fallback.
                                 TVEpisodeCard(episode: ep, title: episodeTitle(ep),
-                                              stillURL: info(for: ep)?.stillPath.flatMap {
-                                                  TMDBService.profileImageURL(path: $0, size: "w780") } ?? ep.posterURL,
+                                              stillURL: episodeStillURL(ep),
                                               headers: serverHeaders(),
                                               progress: progressByEpisodeID[ep.id]) {
                                     playEpisode(ep)
@@ -972,6 +1043,7 @@ struct VODDetailView: View {
                 seriesID: ep.seriesID, seasonNumber: ep.seasonNumber, episodeNumber: ep.episodeNumber)
         } else {
             WatchProgressManager.delete(vodID: ep.id, serverID: ep.serverID.uuidString)
+            MediaPlaylistWatch.shared.marked(vodID: ep.id, watched: false)
         }
     }
 
@@ -1025,7 +1097,7 @@ struct VODDetailView: View {
             let url = movie.flatMap { versionedMovieURL($0) ?? $0.streamURL }
             let resume = tvResumeMs
             MoviesHeroButton(
-                title: isResolvingURL ? "Loading…" : (resume > 0 ? "Resume" : "Play"),
+                title: isResolvingURL ? "Loading…" : playLabel(resume > 0 ? "Resume" : "Play"),
                 systemImage: "play.fill", isPrimary: true
             ) {
                 debugLog("[VOD-Play] pressed url=\(url?.absoluteString ?? "NIL") resolving=\(isResolvingURL)")
@@ -1034,8 +1106,14 @@ struct VODDetailView: View {
             }
             .focused($playFocused)
             .prefersDefaultFocus(true, in: detailFocusNS)
+            plexButton { label, action in
+                MoviesHeroButton(title: label, systemImage: "play.fill", isPrimary: true, action: action)
+            }
+            TitleWatchlistButton(item: item) { label, icon, action in
+                MoviesHeroButton(title: label, systemImage: icon, isPrimary: false, action: action)
+            }
             if resume > 0 {
-                MoviesHeroButton(title: "Play from Beginning", systemImage: "arrow.counterclockwise", isPrimary: false) {
+                MoviesHeroButton(title: "Start Over", systemImage: "arrow.counterclockwise", isPrimary: false) {
                     guard let url, let movie, !isResolvingURL else { return }
                     Task { await resolveAndLaunch(url: url, title: VODDisplayItem.strippingTrailingYears(movie.name),
                                                    fromStart: true) }
@@ -1356,10 +1434,15 @@ struct VODDetailView: View {
                         }
                     }
 
+                    #if os(tvOS)
                     if item.type == .movie, let movie = fullMovie ?? item.movie {
                         playButton(url: versionedMovieURL(movie) ?? movie.streamURL,
                                    title: movie.name)
                     }
+                    #endif
+                    #if os(iOS)
+                    mediaTitleStatus
+                    #endif
                 }
             }
             .padding(16)
@@ -1695,11 +1778,17 @@ struct VODDetailView: View {
             }
         }
         .padding(.bottom, 32)
+        // Same per-season TMDB fetch the tvOS cards use, so the rows can show
+        // TMDB episode stills (GH #121; Android parity).
+        .task(id: "\(seriesTMDBID ?? "")|\(selectedSeason)|\(fullSeries?.seasons.count ?? 0)") {
+            await loadSeasonInfoIfNeeded()
+        }
     }
 
     private func episodeRow(_ ep: VODEpisode) -> some View {
         TVEpisodeRowButton(
             ep: ep,
+            stillURL: episodeStillURL(ep),
             headers: serverHeaders(),
             progress: progressByEpisodeID[ep.id]
         ) {
@@ -1724,9 +1813,23 @@ struct VODDetailView: View {
 
     // MARK: - Helpers
 
+    /// Where this title plays from and how a request stands, under the title.
+    private var titleBadges: some View {
+        PlaylistTitleBadges(isMovie: item.type == .movie, title: VODDisplayItem.strippingTrailingYears(item.name),
+                            year: Int(item.releaseYear),
+                            tmdbId: item.type == .movie ? (fullMovie ?? item.movie)?.tmdbID : (fullSeries ?? item.series)?.tmdbID)
+    }
+
+    /// What Plex says about its copy of this title, or a Request button when it has none.
+    private var mediaTitleStatus: some View {
+        MediaTitleStatus(isMovie: item.type == .movie, title: VODDisplayItem.strippingTrailingYears(item.name),
+                         year: Int(item.releaseYear),
+                         tmdbId: item.type == .movie ? (fullMovie ?? item.movie)?.tmdbID : (fullSeries ?? item.series)?.tmdbID)
+    }
+
     private func playButton(url: URL?, title: String) -> some View {
         TVPlayButton(isResolvingURL: isResolvingURL,
-                     label: item.type == .movie && (WatchProgressManager.getResumePosition(vodID: item.id, serverID: item.serverID.uuidString) ?? 0) > 0 ? "Resume" : "Play") {
+                     label: playLabel(item.type == .movie && (WatchProgressManager.getResumePosition(vodID: item.id, serverID: item.serverID.uuidString) ?? 0) > 0 ? "Resume" : "Play")) {
             // GH #63 diagnosis: log EVERY press so a silent guard-return is
             // distinguishable from focus never reaching the button.
             debugLog("[VOD-Play] pressed url=\(url?.absoluteString ?? "NIL") resolving=\(isResolvingURL)")
@@ -2494,6 +2597,25 @@ struct VODDetailView: View {
         return true
     }
 
+    /// Lets Plex, when connected, find its copy of this title so progress is reported and resumed.
+    private func noteMediaServerOpened() {
+        guard MediaServerManager.shared.plexConnected else { return }
+        switch item.type {
+        case .movie:
+            let movie = fullMovie ?? item.movie
+            MediaPlaylistWatch.shared.noteMovie(vodID: item.id, title: item.name, releaseYear: item.releaseYear, tmdbId: movie?.tmdbID)
+        case .series:
+            guard let series = fullSeries ?? item.series else { return }
+            let refs = series.seasons.flatMap { $0.episodes }.map {
+                MediaPlaylistWatch.EpisodeRef(videoId: $0.id, season: $0.seasonNumber, episode: $0.episodeNumber)
+            }
+            MediaPlaylistWatch.shared.noteSeries(seriesID: item.id, title: item.name, releaseYear: item.releaseYear,
+                                                 tmdbId: series.tmdbID, refs: refs)
+        case .episode:
+            break
+        }
+    }
+
     private func loadDetail() async {
         guard let server else { return }
 
@@ -2612,6 +2734,8 @@ private struct TVEpisodeRowButton: View {
     /// Re-renders on a live theme change (sync apply, profile switch); the Color tokens read ThemeManager.shared directly.
     @ObservedObject private var themeLive = ThemeManager.shared
     let ep: VODEpisode
+    /// TMDB still first, else the provider thumbnail (`ep.posterURL`).
+    let stillURL: URL?
     let headers: [String: String]
     /// Optional resume/watched state. v1.6.8: lets the row surface a
     /// "Currently Watching" / "Watched" pill badge so users arriving
@@ -2628,7 +2752,7 @@ private struct TVEpisodeRowButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                AuthPosterImage(url: ep.posterURL, headers: headers)
+                AuthPosterImage(url: stillURL, headers: headers)
                     .aspectRatio(contentMode: .fill)
                     .frame(width: 96, height: 54)
                     .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
@@ -2797,6 +2921,7 @@ extension EnvironmentValues {
 /// Episode card for the series page: 16:9 still with the episode number,
 /// a progress bar and a watched check, title and duration underneath.
 private struct TVEpisodeCard: View {
+    @ObservedObject private var playlistWatch = MediaPlaylistWatch.shared
     /// Re-renders on a live theme change (sync apply, profile switch); the Color tokens read ThemeManager.shared directly.
     @ObservedObject private var themeLive = ThemeManager.shared
     let episode: VODEpisode
@@ -2836,7 +2961,7 @@ private struct TVEpisodeCard: View {
                 }
                 .frame(width: 360, height: 203)
                 .overlay(alignment: .topTrailing) {
-                    if progress?.isFinished == true {
+                    if progress?.isFinished == true || MediaPlaylistWatch.shared.serverWatched(episode.id) {
                         Image(systemName: "checkmark.circle.fill")
                             .scaledFont(.system(size: 24, weight: .semibold))
                             .foregroundColor(.accentPrimary)

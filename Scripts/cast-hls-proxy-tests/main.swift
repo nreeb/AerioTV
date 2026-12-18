@@ -4923,5 +4923,134 @@ do {
     expectEq(T.redacted("GET /seg12.ts HTTP/1.1"), "GET /seg12.ts HTTP/1.1", "log: text without a token is unchanged")
 }
 
+// MARK: Playback failure copy (PlaybackFailure, 2026-12-09)
+
+do {
+    typealias P = PlaybackFailure
+    // Network reasons as the ingest and AVPlayer report them.
+    expectEq(P.classify("ingest failed: The Internet connection appears to be offline."), .offline,
+             "failure: offline ingest text")
+    expectEq(P.classify("Error Domain=NSURLErrorDomain Code=-1009 \"offline\" UserInfo={NSErrorFailingURLStringKey=http://10.0.0.5:9191/proxy/ts/stream/x}"),
+             .offline, "failure: NSURLErrorDomain -1009 is offline")
+    expectEq(P.classify("ingest failed: A server with the specified hostname could not be found."), .unreachable,
+             "failure: cannot find host is unreachable")
+    expectEq(P.classify("Error Domain=NSURLErrorDomain Code=-1004 \"Could not connect to the server.\""), .unreachable,
+             "failure: -1004 is unreachable")
+    expectEq(P.classify("ingest failed: The request timed out."), .unreachable, "failure: timeout before bytes is unreachable")
+    expectEq(P.classify("ingest failed: The request timed out.", receivedData: true), .noData,
+             "failure: timeout after bytes is no data")
+    expectEq(P.classify("no bytes for 8s"), .noData, "failure: silent start is no data")
+    // HTTP statuses.
+    expectEq(P.classify("ingest failed: HTTP 403"), .accessDenied(status: 403), "failure: 403")
+    expectEq(P.classify("playback failed HTTP 401"), .accessDenied(status: 401), "failure: 401")
+    expectEq(P.classify("ingest failed: HTTP 404"), .notFound, "failure: live 404")
+    expectEq(P.classify("ingest failed: HTTP 404", isCatchup: true), .catchupExpired, "failure: catch-up 404 is an expired session")
+    expectEq(P.classify("range fetch HTTP 503 (bytes=0-)"), .serverError(status: 503), "failure: VOD 503")
+    expectEq(P.classify("ingest failed: HTTP 503 | reason=No available streams for this channel"), .noStreams,
+             "failure: server says no streams")
+    // Kept categories, DRM, decode, fallback.
+    expectEq(P.classify("archive unavailable (HTTP 404)"), .archiveUnavailable, "failure: archive")
+    expectEq(P.classify("unsupported codec: mpeg-2"), .mpeg2, "failure: MPEG-2")
+    expectEq(P.classify("unsupported audio codec A_DTS"), .audioUnsupported(codec: "DTS"), "failure: audio codec named")
+    expectEq(P.classify("Error Domain=AVFoundationErrorDomain Code=-11831 \"x\""), .drm, "failure: DRM")
+    expectEq(P.classify("Error Domain=AVFoundationErrorDomain Code=-11800 \"x\" UserInfo={NSUnderlyingError=0x1 {Error Domain=CoreMediaErrorDomain Code=-4 \"(null)\"}}"),
+             .decodeFailed, "failure: CoreMedia -4 is a decode failure")
+    expectEq(P.classify("Error Domain=NSOSStatusErrorDomain Code=-40 \"x\""), .generic, "failure: -40 is not -4")
+    expectEq(P.classify("media services were reset"), .generic, "failure: generic")
+    expectEq(P.classify(error: URLError(.notConnectedToInternet)), .offline, "failure: URLError offline")
+    expectEq(P.classify(error: URLError(.secureConnectionFailed)), .unreachable, "failure: URLError TLS")
+
+    // Copy, word for word with Android.
+    expectEq(P.text(for: .offline, content: .channel).fullMessage,
+             "This device is offline. Check your network connection.", "copy: offline")
+    expectEq(P.text(for: .unreachable, content: .title).fullMessage,
+             "AerioTV can't reach your server right now. Check that the server is online.", "copy: unreachable")
+    expectEq(P.text(for: .noData, content: .channel).fullMessage,
+             "The server isn't sending any video for this channel.", "copy: no data")
+    expectEq(P.text(for: .accessDenied(status: 403), content: .channel).fullMessage,
+             "The server refused access to this channel. (Error 403) Check the playlist in Edit Playlist.", "copy: 403")
+    expectEq(P.text(for: .serverError(status: 503), content: .title).fullMessage,
+             "The server couldn't start this title. (Error 503) Try again in a moment.", "copy: 503 title wording")
+    expectEq(P.text(for: .generic, content: .channel).message, "This channel couldn't be played right now.", "copy: live fallback")
+    expectEq(P.text(for: .generic, content: .title).message, "This title couldn't be played right now.", "copy: title fallback")
+    expectEq(P.text(for: .catchupExpired, content: .channel).fullMessage, "This catch-up session expired.",
+             "copy: expired without a Retry Now control")
+    expectEq(P.text(for: .catchupExpired, content: .channel, retryNowAvailable: true).fullMessage,
+             "This catch-up session expired. Press Retry Now to start it again.", "copy: expired with Retry Now")
+    expectEq(P.text(for: .drm, content: .channel).message, "This channel is protected and can't be played in AerioTV.", "copy: DRM")
+    expect(!P.text(for: .notFound, content: .channel).message.contains("\u{2014}"), "copy: no em dash")
+
+    // Server-supplied reasons.
+    expectEq(P.displayableServerReason("Channel is stopping, retry shortly"), "Channel is stopping, retry shortly",
+             "server reason: a plain sentence shows")
+    expectEq(P.displayableServerReason("Upstream http://provider.example.net/live/1.ts refused"), nil, "server reason: URL hidden")
+    expectEq(P.displayableServerReason("Could not reach 192.168.1.20"), nil, "server reason: IP hidden")
+    expectEq(P.displayableServerReason("Upstream iptv.provider.tv failed"), nil, "server reason: hostname hidden")
+    expectEq(P.displayableServerReason("<html><body>502 Bad Gateway</body></html>"), nil, "server reason: HTML hidden")
+    expectEq(P.displayableServerReason(String(repeating: "a", count: 121)), nil, "server reason: over 120 chars hidden")
+    expectEq(P.statusLine(serverReason: "No available streams for this channel.", httpStatus: 503, tail: "Trying another stream..."),
+             "Server: No available streams for this channel. Trying another stream...", "status: safe reason quoted")
+    expectEq(P.statusLine(serverReason: "Upstream 10.1.2.3 returned 500", httpStatus: 503, tail: "Reconnecting..."),
+             "The server couldn't start this channel. (Error 503) Reconnecting...", "status: unsafe reason becomes the category")
+    expectEq(P.statusLine(serverReason: nil, httpStatus: 503, tail: "Reconnecting..."), "Reconnecting...", "status: no reason")
+    // Standing retry: the grey second line names the failure.
+    let refused = P.userFacing("ingest failed: Could not connect to the server.", content: .channel).message
+    expectEq(P.retryDetailLine(statusText: "Reconnecting...", failureMessage: refused),
+             "AerioTV can't reach your server right now.", "retry detail: refused")
+    expectEq(P.retryDetailLine(statusText: "Reconnecting...",
+                               failureMessage: P.userFacing("ingest failed: HTTP 403", content: .channel).message),
+             "The server refused access to this channel. (Error 403)", "retry detail: 403")
+    expectEq(P.retryDetailLine(statusText: "Channel unavailable. Retrying...",
+                               failureMessage: P.userFacing("HTTP 503", content: .channel).message),
+             "The server couldn't start this channel. (Error 503)", "retry detail: 503 empty body")
+    expectEq(P.retryDetailLine(statusText: "Reconnecting...",
+                               failureMessage: P.userFacing("ingest failed: The request timed out.", content: .channel,
+                                                            receivedData: true).message),
+             "The server isn't sending any video for this channel.", "retry detail: no data")
+    expectEq(P.retryDetailLine(statusText: "Reconnecting...",
+                               failureMessage: P.userFacing("ingest failed: The Internet connection appears to be offline.",
+                                                            content: .channel).message),
+             "This device is offline.", "retry detail: offline")
+    expectEq(P.retryDetailLine(statusText: "Reconnecting...", failureMessage: nil), nil, "retry detail: no failure")
+    expectEq(P.retryDetailLine(statusText: "Server: Channel is stopping. Reconnecting...", failureMessage: refused), nil,
+             "retry detail: server reason already shown")
+    expectEq(P.retryDetailLine(statusText: "The server couldn't start this channel. (Error 503) Reconnecting...",
+                               failureMessage: "The server couldn't start this channel. (Error 503)"), nil,
+             "retry detail: sentence already on the status line")
+}
+
+// MARK: Channel-number digit de-duplication (ChannelDigitDeduper, 2026-12-13)
+
+do {
+    func feed(_ events: [(Character, String, Double)]) -> String {
+        var d = ChannelDigitDeduper()
+        var out = ""
+        for (c, src, t) in events where d.accept(c, source: src, at: t) { out.append(c) }
+        return out
+    }
+    // jonzey231/AerioTV#125 simulator: "999" typed fast became "9".
+    expectEq(feed([("9", "keypress", 0), ("9", "keypress", 0.002), ("9", "keypress", 0.004)]), "999",
+             "digits: same path, same digit, 2 ms apart are three presses")
+    expectEq(feed([("1", "keypress", 0), ("0", "keypress", 0.01), ("0", "keypress", 0.02)]), "100",
+             "digits: 100 from one path")
+    expectEq(feed([("1", "gckeyboard", 0), ("1", "gckeyboard", 0.01), ("4", "gckeyboard", 0.02),
+                   ("4", "gckeyboard", 0.03)]), "1144", "digits: 1144 from one path")
+    // Both paths deliver every press.
+    expectEq(feed([("7", "keypress", 0), ("7", "gckeyboard", 0.003)]), "7",
+             "digits: one press seen by both paths counts once")
+    expectEq(feed([("9", "keypress", 0), ("9", "gckeyboard", 0.003), ("9", "keypress", 0.03),
+                   ("9", "gckeyboard", 0.033), ("9", "keypress", 0.06), ("9", "gckeyboard", 0.064)]), "999",
+             "digits: 999 fast, both paths, interleaved")
+    expectEq(feed([("9", "keypress", 0), ("9", "keypress", 0.02), ("9", "gckeyboard", 0.025),
+                   ("9", "gckeyboard", 0.03)]), "99", "digits: 99 fast, the second path lagging both presses")
+    expectEq(feed([("1", "gckeyboard", 0), ("1", "keypress", 0.002), ("1", "keypress", 0.03),
+                   ("1", "gckeyboard", 0.031), ("4", "keypress", 0.06), ("4", "gckeyboard", 0.061)]), "114",
+             "digits: 114, paths arriving in either order")
+    expectEq(feed([("5", "keypress", 0), ("5", "gckeyboard", 0.5)]), "55",
+             "digits: the other path past the pair window is a new press")
+    expectEq(feed([("3", "keypress", 0), ("4", "gckeyboard", 0.002)]), "34",
+             "digits: different digits never pair")
+}
+
 print(failures == 0 ? "\nALL TESTS PASSED" : "\n\(failures) FAILURES")
 exit(failures == 0 ? 0 : 1)

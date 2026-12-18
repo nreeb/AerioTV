@@ -121,7 +121,7 @@ struct SyncSettingsView: View {
             return "Dispatcharr Sync takes precedence for shared data on this server. iCloud keeps a backup."
         }
         if isTV { return nil }
-        return "Each profile syncs as its own Dispatcharr user. Playlists and sign-in details never sync here. Admins on your Dispatcharr server can view synced data."
+        return "Each profile syncs as its own Dispatcharr user. Playlists never sync here. Your Plex sign-in does. Admins on your Dispatcharr server can view synced data."
     }
 
     private func pushEverything() {
@@ -460,7 +460,7 @@ struct SyncSettingsView: View {
             } header: {
                 Text("iCloud").sectionHeaderStyle()
             } footer: {
-                Text("Playlists, preferences, and VOD watch progress sync across all devices signed into the same Apple ID. Credentials are stored securely in iCloud Keychain.")
+                Text("Playlists, preferences, and watch progress for movies, TV episodes, and recordings sync across all devices signed into the same Apple ID. Credentials are stored securely in iCloud Keychain.")
                     .scaledFont(.labelSmall.subtext()).foregroundColor(Color.contrastText(.textTertiary))
             }
             .listRowBackground(Color.cardBackground)

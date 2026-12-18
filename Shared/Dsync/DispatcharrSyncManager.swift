@@ -58,6 +58,10 @@ final class DsyncSession {
     /// Keys whose last build pushed with untranslated rows (stay dirty).
     var partial = Set<DsyncKey>()
     var progressDiag = Set<Int>()
+    /// Local-ahead sets marked dirty and not yet sent (markLocalAhead), by key: their signature.
+    var aheadPending: [DsyncKey: String] = [:]
+    /// Local-ahead sets sent this session: the same set ahead again is not pushed again.
+    var aheadSent: [DsyncKey: String] = [:]
     var readyAtPush: [DsyncKey: Bool] = [:]
     /// No key is written before this session's first complete pull.
     var firstPullDone = false
@@ -505,7 +509,7 @@ final class DispatcharrSyncManager: ObservableObject {
         }
     }
 
-    private static let swiftDataKeys: Set<DsyncKey> = [.progress, .watchlist]
+    private static let swiftDataKeys: Set<DsyncKey> = [.progress, .watchlist, .recProgress]
 
     private func scan(swiftData: Bool) {
         // A switch swaps every local store (ProfileDataStore): that is not a local edit
@@ -844,7 +848,7 @@ final class DispatcharrSyncManager: ObservableObject {
     /// Per-item choices: data keys follow their item's on/off; settings is gated per name.
     /// Profiles: written and applied by the local Admin or Standard profile only.
     private func enabled(_ key: DsyncKey, _ s: DsyncSession) -> Bool {
-        if key == .settings { return true }
+        if key == .settings || key == .mediaServers { return true }
         if let item = DsyncItemCatalog.itemForDsync(key.suffix), DsyncLocal.scopes()[item.id] == .off { return false }
         return key == .profiles ? isAdmin(s) : true
     }
@@ -1421,7 +1425,7 @@ final class DispatcharrSyncManager: ObservableObject {
             setDirty(s, key, true)
             debugLog("[DSYNC] pull \(key.suffix) bytes=\(bytes) empty on server, first pull: seeding from local")
         case .merge:
-            guard let merged = mergedEnvelope(s, key, env) else { return }
+            guard let merged = await mergedEnvelope(s, key, env) else { return }
             let applied = await apply(s, key, merged)
             guard applied == .applied else {
                 if applied == .malformed { debugLog("[DSYNC] malformed category \(key.suffix)") }
@@ -1467,7 +1471,64 @@ final class DispatcharrSyncManager: ObservableObject {
             if key == .progress { await retryHeldProgress(s, env) }
             if await healIfLocalDiffers(s, key, env) == .notReady { return }
         }
+        // After an apply or a not-newer pull (Android runs it at the same point).
+        if (action == .apply || action == .notNewer) && (key == .recProgress || key == .progress) { markLocalAhead(s, key, env) }
         s.read.insert(key)
+    }
+
+    /// progress and recProgress rows this device holds that the pulled server
+    /// copy lacks or holds older (DsyncMerge.localAhead) mark the key dirty,
+    /// so the post-pull flush sends them. The dirty flag alone only follows
+    /// local edits, so a resume point written before this device first read a
+    /// non-empty server copy (installed over a build without the category
+    /// after another device created it) stayed local until the next playback
+    /// (Z Fold 5 field run 2026-12-13: "not newer", no recProgress out).
+    /// progress rows count only when they carry a Dispatcharr integer id;
+    /// untranslated rows stay local as in the build, so they never count.
+    /// dirtyAt is left alone: nothing changed locally, so pulls are not
+    /// outvoted by this flag (as in markSent). A set sent once this session
+    /// that comes back still ahead is not pushed again (no loop).
+    private func markLocalAhead(_ s: DsyncSession, _ key: DsyncKey, _ env: DsyncEnvelope) {
+        guard !isDirty(s, key) else { return }
+        let now = Self.nowS()
+        let ids: [String]
+        let stamps: [Int64]
+        let server: Int
+        switch key {
+        case .recProgress:
+            guard let remote = DsyncPayloads.decodeRecProgress(env.data) else { return }
+            let ahead = DsyncMerge.recProgressLocalAhead(DsyncLocal.recProgressLocal(s.playlistId), remote, now: now)
+            ids = ahead.map(DsyncMerge.recProgressAheadId)
+            stamps = ahead.map(\.updatedAt)
+            server = remote.count
+        case .progress:
+            guard let remote = DsyncPayloads.decodeProgress(env.data), let local = progressAheadLocal(s) else { return }
+            let ahead = DsyncMerge.progressLocalAhead(local, remote, now: now)
+            ids = ahead.map(DsyncMerge.progressAheadId)
+            stamps = ahead.map(\.updatedAt)
+            server = remote.count
+        default:
+            return
+        }
+        guard !ids.isEmpty else { return }
+        let sig = DsyncMerge.aheadSignature(ids, stamps)
+        if s.aheadSent[key] == sig {
+            debugLog("[DSYNC] \(key.suffix) local ahead rows=\(ids.count) server=\(server): sent once this session, not pushing again")
+            return
+        }
+        s.aheadPending[key] = sig
+        state.set(k("dirty", s, key), true)
+        debugLog("[DSYNC] \(key.suffix) local ahead rows=\(ids.count) server=\(server): pushing")
+    }
+
+    /// The rows the progress build would send: translated local rows plus
+    /// held rows (base user), the build's scope and filter. Nil without a server.
+    private func progressAheadLocal(_ s: DsyncSession) -> [ProgressRow]? {
+        guard DsyncLocal.server(s.playlistId) != nil else { return nil }
+        let local = DsyncLocal.progressRows(s.playlistId).compactMap(DsyncLocal.progressRow)
+        let have = Set(local.map { "\($0.type)|\($0.vodId)" })
+        let heldRows = isBase(s) ? held.progress(s.playlistId).filter { !have.contains("\($0.type)|\($0.vodId)") } : []
+        return local + heldRows
     }
 
     private static let HEAL_KEYS: Set<DsyncKey> = [.favorites, .recents, .collections, .hiddenGroups, .groupOrder]
@@ -1720,7 +1781,7 @@ final class DispatcharrSyncManager: ObservableObject {
             return .ok
         }
         if DsyncGate.ROW_MERGE_KEYS.contains(key) {
-            guard let merged = mergedEnvelope(s, key, env) else { return .unreachable }
+            guard let merged = await mergedEnvelope(s, key, env) else { return .unreachable }
             let applied = await apply(s, key, merged)
             if applied != .applied { return applied == .malformed ? .ok : .unreachable }
             s.suppressUntil[key] = Self.nowMs() + DsyncTiming.SUPPRESS_MS
@@ -1812,6 +1873,8 @@ final class DispatcharrSyncManager: ObservableObject {
 
     /// After a successful send: clean, unless untranslated rows stayed local.
     private func markSent(_ s: DsyncSession, _ key: DsyncKey) {
+        // A local-ahead set went up with this send: remembered so it is not pushed again this session.
+        if let sig = s.aheadPending.removeValue(forKey: key) { s.aheadSent[key] = sig }
         if s.partial.contains(key) { state.set(k("dirty", s, key), true) } else { setDirty(s, key, false) }
         if s.convergeAfterWrite.remove(key) != nil && s.convergeAfterWrite.isEmpty { maybeConverge(s) }
     }
@@ -1893,6 +1956,13 @@ final class DispatcharrSyncManager: ObservableObject {
             let have = Set(local.map { "\($0.type)|\($0.vodId)" })
             let heldRows = isBase(s) ? held.progress(pid).filter { !have.contains("\($0.type)|\($0.vodId)") } : []
             return DsyncPayloads.encodeProgress(base, DsyncMerge.progress(local + heldRows, remote), now: now)
+        case .recProgress:
+            // Rows are keyed by the Dispatcharr recording id itself: no id cache, nothing held.
+            let local = DsyncLocal.recProgressLocal(pid)
+            let remote = base.flatMap { DsyncPayloads.decodeRecProgress($0) } ?? []
+            let out = DsyncPayloads.encodeRecProgress(base, DsyncMerge.recProgress(local, remote), now: now)
+            debugLog("[DSYNC] recProgress out local=\(local.count) server=\(remote.count) out=\(DsyncCoexistence.rowCount(key, out))")
+            return out
         case .reminders:
             let m = DsyncLocal.channelMap(pid)
             let all = DsyncLocal.reminders()
@@ -1973,6 +2043,12 @@ final class DispatcharrSyncManager: ObservableObject {
                                      members: (c.memberIDs.compactMap { m.toInt[$0] } + stale).distinctOrdered(), tail: r?.tail ?? Tail())
             }
             return DsyncPayloads.encodeCollections(base, rows)
+        case .mediaServers:
+            // Each profile's own Plex sign-in; the default profile's also carries the shared setup.
+            // With nothing set up and nothing on the server, nothing is written.
+            let remote = base.map { DsyncLocal.mediaDoc($0) } ?? [:]
+            let merged = await MediaServerManager.shared.outgoingShared(base: remote, isBase: isBase(s))
+            return merged.flatMap { DsyncLocal.mediaObject($0) }
         case .profiles:
             return await buildProfiles(s, base)
         }
@@ -2031,7 +2107,7 @@ final class DispatcharrSyncManager: ObservableObject {
     // MARK: - Apply (data to local), section 6.1 full replace
 
     /// A newer server value against an unsent change: the row union of both sides.
-    private func mergedEnvelope(_ s: DsyncSession, _ key: DsyncKey, _ env: DsyncEnvelope) -> DsyncEnvelope? {
+    private func mergedEnvelope(_ s: DsyncSession, _ key: DsyncKey, _ env: DsyncEnvelope) async -> DsyncEnvelope? {
         let m = DsyncLocal.channelMap(s.playlistId)
         func with(_ d: DsyncObject) -> DsyncEnvelope {
             DsyncEnvelope(schemaVersion: env.schemaVersion, deviceId: env.deviceId, platform: env.platform, appVersion: env.appVersion,
@@ -2056,6 +2132,9 @@ final class DispatcharrSyncManager: ObservableObject {
                 return ReminderRow(channelId: cid, start: start, end: start, title: e.info.programTitle, channelName: e.info.channelName)
             }
             return with(DsyncPayloads.encodeReminders(env.data, DsyncGate.remindersUnion(local, remote), now: Self.nowS()))
+        case .mediaServers:
+            let merged = await MediaServerManager.shared.outgoingShared(base: DsyncLocal.mediaDoc(env.data), isBase: isBase(s))
+            return with(merged.flatMap { DsyncLocal.mediaObject($0) } ?? env.data)
         default:
             return env
         }
@@ -2093,6 +2172,10 @@ final class DispatcharrSyncManager: ObservableObject {
             var written = 0
             let unresolved = await DsyncLocal.applyProgress(server, rows, written: &written)
             await holdProgress(s, server, unresolved, "in")
+        case .recProgress:
+            guard let rows = DsyncPayloads.decodeRecProgress(d) else { return .malformed }
+            let written = DsyncLocal.applyRecProgress(pid, rows)
+            debugLog("[DSYNC] recProgress in rows=\(rows.count) written=\(written)")
         case .reminders:
             guard let rows = DsyncPayloads.decodeReminders(d) else { return .malformed }
             let m = DsyncLocal.channelMap(pid)
@@ -2149,6 +2232,13 @@ final class DispatcharrSyncManager: ObservableObject {
                 ChannelCollection(id: $0.id, name: $0.name, memberIDs: $0.members.compactMap { m.toLocal[$0] },
                                   placement: $0.placement == "b" ? .beginning : .end)
             })
+        case .mediaServers:
+            // Applying is not a change made here. A newer change held here is sent back.
+            s.suppressUntil[key] = Self.nowMs() + DsyncTiming.SUPPRESS_MS
+            if await MediaServerManager.shared.receiveSync(DsyncLocal.mediaDoc(d), isBase: isBase(s)) {
+                setDirty(s, key, true)
+                schedule(s, key, 0)
+            }
         case .profiles:
             return await applyProfiles(s, d)
         }

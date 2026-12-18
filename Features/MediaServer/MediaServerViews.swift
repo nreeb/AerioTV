@@ -1,0 +1,226 @@
+import SwiftUI
+import UIKit
+
+// Shared pieces of the media server screens: posters, cards, rows and the focus style. Plain
+// SwiftUI that builds for both iOS and tvOS.
+
+#if os(tvOS)
+let msPosterWidth: CGFloat = 220
+let msRowSpacing: CGFloat = 32
+let msEdge: CGFloat = 60
+#else
+let msPosterWidth: CGFloat = 120
+let msRowSpacing: CGFloat = 12
+let msEdge: CGFloat = 16
+#endif
+let msPosterHeight: CGFloat = msPosterWidth * 1.5
+
+/// Fetches a poster off the main actor. Plex posters need the sign-in header; TMDB posters need none.
+func msFetchImageData(url: URL, headers: [String: String]) async -> Data? {
+    var request = URLRequest(url: url, cachePolicy: .returnCacheDataElseLoad, timeoutInterval: 20)
+    for (k, v) in headers { request.setValue(v, forHTTPHeaderField: k) }
+    guard let (data, response) = try? await URLSession.shared.data(for: request),
+          let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else { return nil }
+    return data
+}
+
+@MainActor
+final class MSImageCache {
+    static let shared = MSImageCache()
+    private let cache = NSCache<NSURL, UIImage>()
+    init() { cache.countLimit = 300 }
+    func image(for url: URL) -> UIImage? { cache.object(forKey: url as NSURL) }
+    func store(_ image: UIImage, for url: URL) { cache.setObject(image, forKey: url as NSURL) }
+}
+
+struct MSRemoteImage: View {
+    let url: URL?
+    var headers: [String: String] = [:]
+    @State private var image: UIImage?
+
+    var body: some View {
+        ZStack {
+            Color.gray.opacity(0.25)
+            if let image {
+                Image(uiImage: image).resizable().scaledToFill()
+            }
+        }
+        .task(id: url) { await load() }
+    }
+
+    private func load() async {
+        guard let url else { image = nil; return }
+        if let cached = MSImageCache.shared.image(for: url) { image = cached; return }
+        guard let data = await msFetchImageData(url: url, headers: headers), let img = UIImage(data: data) else { return }
+        MSImageCache.shared.store(img, for: url)
+        image = img
+    }
+}
+
+/// Grows a little under focus on tvOS and dims while pressed.
+struct MSPosterButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        MSPosterButtonBody(configuration: configuration)
+    }
+
+    private struct MSPosterButtonBody: View {
+        let configuration: ButtonStyleConfiguration
+        @Environment(\.isFocused) private var focused
+
+        var body: some View {
+            configuration.label
+                .scaleEffect(focused ? 1.08 : 1)
+                .opacity(configuration.isPressed ? 0.75 : 1)
+                .animation(.easeOut(duration: 0.15), value: focused)
+        }
+    }
+}
+
+private func msBadgeColors(_ kind: BadgeKind) -> (fill: Color, ink: Color) {
+    switch kind {
+    case .request: return (Color(red: 0.23, green: 0.61, blue: 1), .white)
+    case .requested: return (Color(red: 1, green: 0.69, blue: 0.13), Color(red: 0.14, green: 0.09, blue: 0))
+    case .downloading: return (Color(red: 0.55, green: 0.36, blue: 0.96), .white)
+    case .available: return (Color(red: 0.13, green: 0.66, blue: 0.38), .white)
+    case .playlist: return (Color(red: 0.06, green: 0.71, blue: 0.68), Color(red: 0, green: 0.13, blue: 0.12))
+    case .other: return (Color(red: 0.13, green: 0.15, blue: 0.2).opacity(0.9), .white)
+    }
+}
+
+/// The colored pill over a poster's corner.
+struct MSBadge: View {
+    let note: String
+
+    var body: some View {
+        let colors = msBadgeColors(BadgeKind.of(note))
+        Text(note)
+            .font(.caption2.weight(.bold))
+            .lineLimit(1)
+            .foregroundStyle(colors.ink)
+            .padding(.horizontal, 7).padding(.vertical, 3)
+            .background(colors.fill, in: Capsule())
+            .shadow(radius: 3)
+            .padding(6)
+    }
+}
+
+/// A poster with a title under it, an optional note over the corner and an optional progress bar.
+struct MSPosterCard: View {
+    let imageURL: URL?
+    var headers: [String: String] = [:]
+    let title: String
+    var subtitle: String? = nil
+    var note: String? = nil
+    var progress: Double? = nil
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            MSRemoteImage(url: imageURL, headers: headers)
+                .frame(width: msPosterWidth, height: msPosterHeight)
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .overlay(alignment: .topTrailing) {
+                    if let note { MSBadge(note: note) }
+                }
+                .overlay(alignment: .bottom) {
+                    if let progress, progress > 0 {
+                        ProgressView(value: progress)
+                            .progressViewStyle(.linear)
+                            .padding(8)
+                    }
+                }
+            Text(title)
+                .font(.caption.weight(.medium))
+                .lineLimit(1)
+                .frame(width: msPosterWidth, alignment: .leading)
+            if let subtitle {
+                Text(subtitle)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .frame(width: msPosterWidth, alignment: .leading)
+            }
+        }
+    }
+}
+
+/// A titled horizontal row. Nothing is drawn for an empty row.
+struct MSRow<Content: View>: View {
+    let title: String
+    let isEmpty: Bool
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        if !isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(title)
+                    .font(.title3.weight(.semibold))
+                    .padding(.horizontal, msEdge)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(alignment: .top, spacing: msRowSpacing) { content() }
+                        .padding(.horizontal, msEdge)
+                        .padding(.vertical, 8)
+                }
+            }
+        }
+    }
+}
+
+extension MediaServerManager {
+    /// A Plex poster scaled by the server, or nil until the server has been reached.
+    func plexPoster(_ thumb: String?, width: Int = 300) -> URL? {
+        guard let thumb else { return nil }
+        return currentSession?.posterURL(thumb: thumb, width: width)
+    }
+
+    var plexImageHeaders: [String: String] {
+        currentSession?.playbackHeaders ?? [:]
+    }
+}
+
+/// The small banner shown while the app is open when a request has just arrived.
+struct MSReadyBanner: View {
+    @ObservedObject private var manager = MediaServerManager.shared
+
+    var body: some View {
+        if let title = manager.readyBanner {
+            HStack(spacing: 10) {
+                Image(systemName: "checkmark.circle.fill")
+                Text("\(title.title) is ready to watch")
+                    .font(.callout.weight(.semibold))
+                    .lineLimit(1)
+            }
+            .padding(.horizontal, 16).padding(.vertical, 10)
+            .background(.ultraThinMaterial, in: Capsule())
+            .padding(.top, 12)
+            .transition(.move(edge: .top).combined(with: .opacity))
+            .task(id: title.key) {
+                try? await Task.sleep(nanoseconds: 6_000_000_000)
+                manager.readyBanner = nil
+            }
+        }
+    }
+}
+
+enum MSRequestCopy {
+    static func label(_ r: OpenRequest, now: Date = Date()) -> String {
+        switch r.state {
+        case .awaitingApproval: return "Waiting for approval"
+        case .searching: return "Searching"
+        case .downloading: return DownloadEta.label(percent: r.percent ?? 0, finishesAt: r.finishesAt, now: now)
+        case .notOnServerYet: return "Not in Plex yet"
+        case .ready: return "Ready"
+        case .declined: return "Declined"
+        case .failed: return "Failed"
+        }
+    }
+
+    static func result(_ r: SeerrRequestResult) -> String {
+        switch r {
+        case .sent: return "Request sent."
+        case .alreadyRequested: return "Already requested."
+        case .notAllowed: return "This account is not allowed to request that."
+        case .signedOut: return "Signed out of the request server. Connect it again in Settings."
+        case .failed: return "The request could not be sent. Try again."
+        }
+    }
+}

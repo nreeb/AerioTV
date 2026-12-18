@@ -235,6 +235,67 @@ enum DsyncLocal {
         return unresolved
     }
 
+    // MARK: - Recording progress (SwiftData, `recProgress`)
+
+    /// Recording resume points of [playlistId]'s scope: the rows `progress`
+    /// would take (this server's, or unscoped), keyed "dvr-<Dispatcharr
+    /// recording id>". On-device captures key on "local-<uuid>" and never leave the device.
+    static func recProgressRows(_ playlistId: String) -> [WatchProgress] {
+        guard let ctx = WatchProgressManager.modelContext else { return [] }
+        let all = (try? ctx.fetch(FetchDescriptor<WatchProgress>())) ?? []
+        return all.filter { ($0.serverID == nil || $0.serverID == playlistId) && $0.vodType == "recording"
+            && DsyncPayloads.recordingIdOf($0.vodID) != nil }
+    }
+
+    static func recProgressLocal(_ playlistId: String) -> [RecProgressRow] {
+        recProgressRows(playlistId).compactMap { p in
+            DsyncPayloads.recordingIdOf(p.vodID).map {
+                RecProgressRow(recordingId: $0, position: Int64(p.positionMs) / 1000, duration: Int64(p.durationMs) / 1000,
+                               updatedAt: Int64(p.updatedAt.timeIntervalSince1970), finished: p.isFinished)
+            }
+        }
+    }
+
+    /// Server `recProgress` rows into SwiftData, the progress rule: a row is
+    /// written only when it is newer than this device's row for the same
+    /// recording. Posts syncManagerDidUpdateWatchProgress so the DVR screen
+    /// refreshes its resume fractions. Returns the rows written.
+    @discardableResult
+    static func applyRecProgress(_ playlistId: String, _ rows: [RecProgressRow]) -> Int {
+        guard let ctx = WatchProgressManager.modelContext else { return 0 }
+        let local = recProgressRows(playlistId)
+        var written = 0
+        for r in rows {
+            let vid = DsyncPayloads.recProgressVideoId(r.recordingId)
+            let cur = local.first { $0.vodID == vid && $0.serverID == playlistId } ?? local.first { $0.vodID == vid && $0.serverID == nil }
+            let at = Date(timeIntervalSince1970: TimeInterval(r.updatedAt))
+            if let cur, at <= cur.updatedAt { continue }
+            let pos = Int32(clamping: r.position * 1000)
+            let dur = Int32(clamping: r.duration * 1000)
+            if let cur {
+                cur.positionMs = pos
+                if r.duration > 0 { cur.durationMs = dur }
+                cur.updatedAt = at
+                cur.isFinished = r.finished
+                if cur.serverID == nil { cur.serverID = playlistId }
+            } else {
+                // The row carries no title: name it after the recording this device knows (Top Shelf lists titles).
+                let rid: Int? = r.recordingId
+                let d = FetchDescriptor<Recording>(predicate: #Predicate { $0.remoteRecordingID == rid && $0.serverID == playlistId })
+                let rec = (try? ctx.fetch(d))?.first
+                ctx.insert(WatchProgress(vodID: vid, title: rec?.programTitle ?? "", positionMs: pos, durationMs: dur,
+                                         posterURL: rec?.posterURL, vodType: "recording",
+                                         updatedAt: at, isFinished: r.finished, serverID: playlistId))
+            }
+            written += 1
+        }
+        if written > 0 {
+            do { try ctx.save() } catch { debugLog("[DSYNC] recProgress save failed: \(type(of: error))") }
+            NotificationCenter.default.post(name: .syncManagerDidUpdateWatchProgress, object: nil)
+        }
+        return written
+    }
+
     // MARK: - Watchlist (SwiftData) and Hidden Titles
 
     static func watchlist(_ playlistId: String) -> [WatchlistEntry] {
@@ -417,6 +478,9 @@ enum DsyncLocal {
         case .progress:
             return progressRows(playlistId).map { "\($0.vodID)|\($0.positionMs)|\($0.updatedAt.timeIntervalSince1970)|\($0.isFinished)" }
                 .sorted().joined(separator: ",")
+        case .recProgress:
+            return recProgressRows(playlistId).map { "\($0.vodID)|\($0.positionMs)|\($0.updatedAt.timeIntervalSince1970)|\($0.isFinished)" }
+                .sorted().joined(separator: ",")
         case .reminders: return reminders().map(\.key).joined(separator: ",")
         case .watchlist: return watchlist(playlistId).map { "\($0.vodType)|\($0.vodID)|\($0.serverID ?? "")" }.sorted().joined(separator: ",")
         case .hiddenTitles: return hiddenTitles(playlistId).map { "\($0.0)|\($0.1)" }.sorted().joined(separator: ",")
@@ -431,6 +495,21 @@ enum DsyncLocal {
         case .tmdbKey: return SHA256.hash(data: Data(tmdbKey().utf8)).map { String(format: "%02x", $0) }.joined()
         case .collections: return collections().map { "\($0.id)|\($0.name)|\($0.placement.rawValue)|\($0.memberIDs)" }.joined(separator: ",")
         case .profiles: return ""
+        case .mediaServers: return MediaSharedStore.signature()
         }
+    }
+
+    /// The media server setup as the wire object and back (schema section 4.14).
+    static func mediaDoc(_ o: DsyncObject) -> SharedSetup.Doc {
+        guard let data = DsyncJSONEncoder.encode(o).data(using: .utf8),
+              let doc = (try? JSONSerialization.jsonObject(with: data)) as? SharedSetup.Doc else { return [:] }
+        return doc
+    }
+
+    static func mediaObject(_ doc: SharedSetup.Doc) -> DsyncObject? {
+        guard JSONSerialization.isValidJSONObject(doc),
+              let data = try? JSONSerialization.data(withJSONObject: doc, options: [.sortedKeys]),
+              let text = String(data: data, encoding: .utf8) else { return nil }
+        return DsyncJSONParser.parseObject(text)
     }
 }

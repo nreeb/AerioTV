@@ -20,8 +20,10 @@ xcrun swiftc -swift-version 6 -O -o "$OUT/casthls_tests" \
     ../../App/AudioOnlySampleClock.swift \
     ../../App/ResumeGatePolicy.swift \
     ../../App/RewindDiskPolicy.swift \
+    ../../App/PlaybackFailureCategory.swift \
     ../../App/TSHLSPlaylist.swift \
     ../../App/MultiviewCompositeTS.swift \
     ../../Features/Multiview/MultiviewGridMath.swift \
-    ../../Networking/RedirectAuthPolicy.swift
+    ../../Networking/RedirectAuthPolicy.swift \
+    ../../Shared/ChannelDigitDeduper.swift
 "$OUT/casthls_tests"

@@ -137,6 +137,11 @@ final class VODStore: ObservableObject {
                                                     titles: titles, requireNoTMDBID: requireNoTMDBID)
     }
 
+    func allByNormalizedTitle(kind: VODItemType, titles: [String]) async -> [String: [VODDisplayItem]] {
+        guard let key = catalogKey else { return [:] }
+        return await catalog.allByNormalizedTitle(playlistKey: key, kind: kind, titles: titles)
+    }
+
     func itemsByCleanTitle(kind: VODItemType, cleanTitle: String) async -> [VODDisplayItem] {
         guard let key = catalogKey else { return [] }
         return await catalog.itemsByCleanTitle(playlistKey: key, kind: kind, cleanTitle: cleanTitle)
@@ -147,6 +152,25 @@ final class VODStore: ObservableObject {
         guard let key = catalogKey else { return [] }
         return await catalog.recentlyAdded(playlistKey: key, kind: kind,
                                            hiddenGroups: hiddenGroups, hiddenTitleKeys: hiddenTitleKeys)
+    }
+
+    /// A seasonal collection across the WHOLE library (see `SeasonalCollection`).
+    func collectionLibrary(kind: VODItemType, collection: SeasonalCollection, tmdbIDs: Set<String>,
+                           hiddenGroups: Set<String>, hiddenTitleKeys: Set<String>,
+                           sortRaw: String) async -> VODWindowList {
+        guard let key = catalogKey else { return .empty }
+        return await catalog.buildCollection(
+            playlistKey: key, kind: kind, titleWords: collection.titleWords,
+            categoryWords: collection.categoryWords, strongWords: collection.strongWords,
+            tmdbIDs: tmdbIDs, hiddenGroups: hiddenGroups, hiddenTitleKeys: hiddenTitleKeys,
+            sortRaw: sortRaw)
+    }
+
+    /// Best-rated titles in the given provider groups (the rudimentary
+    /// Recommended for You pass).
+    func topRated(kind: VODItemType, categories: [String], limit: Int) async -> [VODDisplayItem] {
+        guard let key = catalogKey else { return [] }
+        return await catalog.topRated(playlistKey: key, kind: kind, categories: categories, limit: limit)
     }
 
     private func count(_ kind: VODItemType) -> Int { kind == .series ? seriesCount : moviesCount }
@@ -467,6 +491,41 @@ final class VODStore: ObservableObject {
 
     /// The quiet background sweep (Logan 2026-09-12). One at a time.
     private var backgroundSweepTask: Task<Void, Never>?
+    private var checkedForTitlesAt = Date.distantPast
+    private var sweptForProbe = ""
+
+    /// Asks Dispatcharr's two small change checks, at most once a minute, and reads again only what
+    /// moved. The cadence setting is left to the launch sweep.
+    func checkForNewTitles(servers: [ServerConnection]) async {
+        guard Date().timeIntervalSince(checkedForTitlesAt) >= 60, backgroundSweepTask == nil,
+              !isLoadingMovies, !isLoadingSeries,
+              let server = servers.first(where: { $0.isActive && $0.supportsVOD && $0.vodEnabled }),
+              server.type == .dispatcharrAPI else { return }
+        checkedForTitlesAt = Date()
+        let api = DispatcharrAPI(baseURL: server.effectiveBaseURL,
+                                 auth: .apiKey(server.effectiveApiKey),
+                                 userAgent: server.effectiveUserAgent,
+                                 authMode: server.dispatcharrHeaderMode)
+        var movies = false, series = false, seen = ""
+        if server.dispatcharrCanViewVOD, let probe = try? await api.probeVODMovies() {
+            pendingMoviesProbe = (probe.count, probe.newestCreatedAt)
+            movies = Self.probeSaysChanged(baseline: restoredMoviesProbe, probe: probe)
+            seen += "\(probe.count ?? -1)|\(probe.newestCreatedAt ?? "")"
+        }
+        if server.dispatcharrCanViewSeries, let probe = try? await api.probeVODSeries() {
+            pendingSeriesProbe = (probe.count, probe.newestCreatedAt)
+            series = Self.probeSaysChanged(baseline: restoredSeriesProbe, probe: probe)
+            seen += "|\(probe.count ?? -1)|\(probe.newestCreatedAt ?? "")"
+        }
+        // A read that did not finish leaves the old baseline, which must not restart it every minute.
+        guard movies || series, seen != sweptForProbe, backgroundSweepTask == nil else { return }
+        sweptForProbe = seen
+        backgroundSweepTask = Task(priority: .background) { [weak self] in
+            if movies { await self?.loadMovies(servers: servers, background: true) }
+            if series { await self?.loadSeries(servers: servers, background: true) }
+            self?.backgroundSweepTask = nil
+        }
+    }
 
     /// Publish a kind's title count, and the catalog revision the VOD grids
     /// rebuild from.
@@ -1031,6 +1090,11 @@ final class VODStore: ObservableObject {
             let apiCats: [DispatcharrVODCategory]
             do {
                 apiCats = try await api.getVODCategories()
+            } catch let error where Task.isCancelled || vodSweepCancelled(error) {
+                // A profile switch or a newer refresh cancelled it: not a failure, nothing to show.
+                debugLog("🎬 VODStore.loadMovies: categories fetch cancelled; keeping existing \(moviesCount)-item library")
+                isLoadingMovies = false
+                return
             } catch {
                 debugLog("🎬 VODStore.loadMovies: categories fetch FAILED (\(error.localizedDescription)); keeping existing \(moviesCount)-item library")
                 moviesError = "Could not reach the server"
@@ -1076,6 +1140,8 @@ final class VODStore: ObservableObject {
             let lanes = enabledMovieCats
             let plan = await catalog.beginSweep(playlistKey: identity, kind: .movie,
                                                 lanes: lanes.map(\.name))
+            // Groups set aside earlier in this generation stay aside and keep their titles.
+            failedCategories.append(contentsOf: plan.setAside.sorted())
             var nextPage = plan.nextPage
             var finished = plan.done
             var total = moviesCount
@@ -1165,7 +1231,18 @@ final class VODStore: ObservableObject {
                             debugLog("🎬 [VOD-CAT] sweep kind=movies stopped: \(gate == .keyRejected ? "key rejected" : "rate-limited"); positions kept")
                             await catalog.saveLanes(playlistKey: identity, kind: .movie,
                                                     generation: plan.generation,
-                                                    nextPage: nextPage, done: finished)
+                                                    nextPage: nextPage, done: finished,
+                                                    setAside: Set(failedCategories))
+                            isLoadingMovies = false
+                            return
+                        } catch let error where vodSweepCancelled(error) {
+                            // Cancelled, not failed: the group is not set aside, its position is
+                            // kept, and the next refresh resumes it.
+                            debugLog("[VOD-CAT] sweep kind=movie cancelled at \(cat.name) p=\(page); positions kept")
+                            await catalog.saveLanes(playlistKey: identity, kind: .movie,
+                                                    generation: plan.generation,
+                                                    nextPage: nextPage, done: finished,
+                                                    setAside: Set(failedCategories))
                             isLoadingMovies = false
                             return
                         } catch let err as APIError {
@@ -1174,11 +1251,19 @@ final class VODStore: ObservableObject {
                             lastError = err
                             finished.insert(cat.name)
                             failedCategories.append(cat.name)
+                            // Saved at once as set aside, so an interrupted refresh resumes without it and still keeps its titles.
+                            await catalog.saveLanes(playlistKey: identity, kind: .movie, generation: plan.generation,
+                                                    nextPage: nextPage, done: finished, setAside: Set(failedCategories))
+                            debugLog("[VOD-CAT] lane=\(cat.name) kind=movie set aside for this refresh (titles kept)")
                             DebugLogger.shared.logError(err, context: "VODStore.loadMovies(\(server.name)) cat=\(cat.name) p=\(page)")
                             debugLog("🎬 [VOD-CAT] page kind=movies cat=\(cat.name) p=\(page) failed: \(err.localizedDescription)")
                         } catch {
                             finished.insert(cat.name)
                             failedCategories.append(cat.name)
+                            // Saved at once as set aside, so an interrupted refresh resumes without it and still keeps its titles.
+                            await catalog.saveLanes(playlistKey: identity, kind: .movie, generation: plan.generation,
+                                                    nextPage: nextPage, done: finished, setAside: Set(failedCategories))
+                            debugLog("[VOD-CAT] lane=\(cat.name) kind=movie set aside for this refresh (titles kept)")
                             DebugLogger.shared.log(
                                 "VODStore.loadMovies(\(server.name)) cat=\(cat.name) error: \(error.localizedDescription)",
                                 category: "Movies", level: .warning
@@ -1210,7 +1295,8 @@ final class VODStore: ObservableObject {
                             pagesSinceProgressSave = 0
                             await catalog.saveLanes(playlistKey: identity, kind: .movie,
                                                     generation: plan.generation,
-                                                    nextPage: nextPage, done: finished)
+                                                    nextPage: nextPage, done: finished,
+                                                    setAside: Set(failedCategories))
                         }
 
                         // Pacing. A sweep whose own screen is in front of the
@@ -1386,6 +1472,11 @@ final class VODStore: ObservableObject {
             let apiCats: [DispatcharrVODCategory]
             do {
                 apiCats = try await api.getVODCategories()
+            } catch let error where Task.isCancelled || vodSweepCancelled(error) {
+                // A profile switch or a newer refresh cancelled it: not a failure, nothing to show.
+                debugLog("📺 VODStore.loadSeries: categories fetch cancelled; keeping existing \(seriesCount)-item library")
+                isLoadingSeries = false
+                return
             } catch {
                 debugLog("📺 VODStore.loadSeries: categories fetch FAILED (\(error.localizedDescription)); keeping existing \(seriesCount)-item library")
                 seriesError = "Could not reach the server"
@@ -1416,6 +1507,8 @@ final class VODStore: ObservableObject {
             let lanes = enabledSeriesCats
             let plan = await catalog.beginSweep(playlistKey: identity, kind: .series,
                                                 lanes: lanes.map(\.name))
+            // Groups set aside earlier in this generation stay aside and keep their titles.
+            failedCategories.append(contentsOf: plan.setAside.sorted())
             var nextPage = plan.nextPage
             var finished = plan.done
             var total = seriesCount
@@ -1495,18 +1588,37 @@ final class VODStore: ObservableObject {
                             debugLog("📺 [VOD-CAT] sweep kind=series stopped: \(gate == .keyRejected ? "key rejected" : "rate-limited"); positions kept")
                             await catalog.saveLanes(playlistKey: identity, kind: .series,
                                                     generation: plan.generation,
-                                                    nextPage: nextPage, done: finished)
+                                                    nextPage: nextPage, done: finished,
+                                                    setAside: Set(failedCategories))
+                            isLoadingSeries = false
+                            return
+                        } catch let error where vodSweepCancelled(error) {
+                            // Cancelled, not failed: the group is not set aside, its position is
+                            // kept, and the next refresh resumes it.
+                            debugLog("[VOD-CAT] sweep kind=series cancelled at \(cat.name) p=\(page); positions kept")
+                            await catalog.saveLanes(playlistKey: identity, kind: .series,
+                                                    generation: plan.generation,
+                                                    nextPage: nextPage, done: finished,
+                                                    setAside: Set(failedCategories))
                             isLoadingSeries = false
                             return
                         } catch let err as APIError {
                             lastError = err
                             finished.insert(cat.name)
                             failedCategories.append(cat.name)
+                            // Saved at once as set aside, so an interrupted refresh resumes without it and still keeps its titles.
+                            await catalog.saveLanes(playlistKey: identity, kind: .series, generation: plan.generation,
+                                                    nextPage: nextPage, done: finished, setAside: Set(failedCategories))
+                            debugLog("[VOD-CAT] lane=\(cat.name) kind=series set aside for this refresh (titles kept)")
                             DebugLogger.shared.logError(err, context: "VODStore.loadSeries(\(server.name)) cat=\(cat.name) p=\(page)")
                             debugLog("📺 [VOD-CAT] page kind=series cat=\(cat.name) p=\(page) failed: \(err.localizedDescription)")
                         } catch {
                             finished.insert(cat.name)
                             failedCategories.append(cat.name)
+                            // Saved at once as set aside, so an interrupted refresh resumes without it and still keeps its titles.
+                            await catalog.saveLanes(playlistKey: identity, kind: .series, generation: plan.generation,
+                                                    nextPage: nextPage, done: finished, setAside: Set(failedCategories))
+                            debugLog("[VOD-CAT] lane=\(cat.name) kind=series set aside for this refresh (titles kept)")
                             DebugLogger.shared.log(
                                 "VODStore.loadSeries(\(server.name)) cat=\(cat.name) error: \(error.localizedDescription)",
                                 category: "TVShows", level: .warning
@@ -1534,7 +1646,8 @@ final class VODStore: ObservableObject {
                             pagesSinceProgressSave = 0
                             await catalog.saveLanes(playlistKey: identity, kind: .series,
                                                     generation: plan.generation,
-                                                    nextPage: nextPage, done: finished)
+                                                    nextPage: nextPage, done: finished,
+                                                    setAside: Set(failedCategories))
                         }
 
                         // See loadMovies: unpaced while the TV Shows screen is
@@ -5150,6 +5263,8 @@ struct MainTabView: View {
     /// (which protects users who pressed Home mid-watch and want
     /// to come back to the same stream still running).
     @Environment(\.scenePhase) private var scenePhase
+    /// Plex and Seerr: decides what Movies and TV Shows carry.
+    @ObservedObject private var mediaServer = MediaServerManager.shared
 
     init() {
         debugLog("🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=\(Thread.current)")
@@ -5750,6 +5865,7 @@ struct MainTabView: View {
 
     private func handleAutoResumeScenePhase(from oldPhase: ScenePhase, to newPhase: ScenePhase) {
         guard oldPhase != .active, newPhase == .active else { return }
+        Task { await MediaServerManager.shared.appBecameActive() }
         guard !nowPlaying.isActive else { return }
         debugLog("🎮 Auto-resume: scenePhase \(oldPhase) → active with no active player, re-trying")
         didAttemptAutoResume = false
@@ -7103,13 +7219,11 @@ struct MainTabView: View {
         }
     }
 
-    /// A fullscreen player (live, catch-up, VOD in the container player) is
-    /// on screen. The dock cards and the Control-a-TV button belong above
-    /// the tab bar on browse screens, never over the video (Logan
-    /// 2026-10-05: the cast card drew over a fullscreen catch-up on iPad).
+    /// The dock cards and the Control-a-TV button belong above the tab bar
+    /// on browse screens, never over the video (Logan 2026-10-05: the cast
+    /// card drew over a fullscreen catch-up on iPad).
     private var playerFullscreen: Bool {
-        !nowPlaying.isMinimized
-            && (nowPlaying.playingItem != nil || playerSession.mode != .idle)
+        playerSession.isFullscreenPlayerUp
     }
 
     /// iPad dock card width (Logan 2026-10-05): exactly the measured tab
@@ -7610,6 +7724,9 @@ struct MainTabView: View {
     /// hasRecordings)` redirect below). Android already ORs its live recorder
     /// state in the same way (`LocalRecordingService.activeRecording`).
     private var hasRecordings: Bool {
+        #if DEBUG
+        if DVRFixture.isActive { return true }
+        #endif
         if recordingCoordinator.isRecording { return true }
         // Recordings kept from a deleted playlist show under every playlist
         // ("Saved on this device", owner 2026-11-12).
@@ -7646,12 +7763,24 @@ struct MainTabView: View {
     /// re-evaluate this body; the permission half stays here, where the active
     /// server lives.
     private var hasMovies: Bool {
+        // A connected Plex or request server gives the tab content of its own.
+        if mediaServer.anyConnected { return true }
+        return playlistHasMovies
+    }
+
+    /// What the active playlist alone offers for Movies.
+    private var playlistHasMovies: Bool {
         if let active = activeServerForTabs, !active.dispatcharrCanViewVOD { return false }
         return vodFacts.hasMovies
     }
 
     /// Series half. Mirrors `hasMovies` against `vod_series_enabled`.
     private var hasSeries: Bool {
+        if mediaServer.anyConnected { return true }
+        return playlistHasSeries
+    }
+
+    private var playlistHasSeries: Bool {
         if let active = activeServerForTabs, !active.dispatcharrCanViewSeries { return false }
         return vodFacts.hasSeries
     }
@@ -8070,6 +8199,7 @@ struct MainTabView: View {
                 // Media-center DVR tab on every platform (iPhone 2026-09-05);
                 // the old My Recordings list is gone (removed 2026-11-13, unused since 2026-09-19).
                 DVRView(isPlaying: $isPlaying, isSelected: selectedTab == .dvr)
+                    .dvrFixtureContainer()
                     .aerioPadHidesSystemTabBar()
                     .tabItem { Label(AppTab.dvr.title, systemImage: AppTab.dvr.icon) }
                     .tag(AppTab.dvr)
@@ -8090,9 +8220,11 @@ struct MainTabView: View {
                 // while the Live TV tab was on screen. Once a tab has been
                 // selected it stays built, so tab-switch latency is unchanged.
                 LazyTabContent(isSelected: selectedTab == .movies) {
+                    PlexTabHost(kind: .movies, playlistHasContent: playlistHasMovies, detailPushed: isVODDetailPushed) {
                     MoviesView(vodStore: vodStore, isPlaying: $isPlaying,
                                isDetailPushed: $isVODDetailPushed, popRequested: $vodNavPopRequested,
                                isSelected: selectedTab == .movies)
+                    }
                 }
                     .aerioPadHidesSystemTabBar()
                     .tabItem { Label(AppTab.movies.title, systemImage: AppTab.movies.icon) }
@@ -8103,9 +8235,11 @@ struct MainTabView: View {
             // deny `vod_series_enabled` while movies stay allowed.
             if showSeriesTab {
                 LazyTabContent(isSelected: selectedTab == .tvShows) {
+                PlexTabHost(kind: .shows, playlistHasContent: playlistHasSeries, detailPushed: isVODDetailPushed) {
                 MoviesView(vodStore: vodStore, isPlaying: $isPlaying,
                            isDetailPushed: $isVODDetailPushed, popRequested: $vodNavPopRequested,
                            isSelected: selectedTab == .tvShows, kind: .series)
+                }
                 }
                     .aerioPadHidesSystemTabBar()
                     .tabItem {
@@ -9583,6 +9717,13 @@ struct MainTabView: View {
             return
         }
         #if os(tvOS)
+        // GH #71: Back while channel-number digits are pending only clears
+        // them, and the press is used up: the guide stays where it is
+        // instead of jumping to the top (Android's ChannelNumberEntryState
+        // swallows that Back in the guide and the player alike). A
+        // fullscreen player's own Back handler does the same when the
+        // press reaches it first.
+        if ChannelNumberEntry.shared.cancelPendingDigits() { return }
         // The group drawer is the topmost surface while open: Back closes
         // it (reverting a previewed group), never the mini or a tab hop.
         if TVGuideSidebarState.shared.isOpen {
@@ -12310,4 +12451,13 @@ private struct InitialLoadingCoverMarker: UIViewRepresentable {
         return v
     }
     func updateUIView(_ uiView: UIView, context: Context) {}
+}
+
+/// A catalog read that was cancelled rather than failed, also when the app's network error
+/// wraps the cancellation (SweepLaneMark.isCancellation).
+func vodSweepCancelled(_ error: Error) -> Bool {
+    SweepLaneMark.isCancellation(error) { e in
+        if case .networkError(let inner)? = e as? APIError { return inner }
+        return nil
+    }
 }

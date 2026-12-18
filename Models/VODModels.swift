@@ -138,11 +138,39 @@ enum WatchlistManager {
         try? context.save()
         clearTombstone(syncKey(item.id, item.serverID.uuidString))
         SyncManager.shared.pushPreferences()
+        let isMovie = item.type != .series
+        let year = Int(item.releaseYear.prefix(4))
+        let name = item.name
+        Task { await MediaServerManager.shared.setPlexWatchlisted(true, title: name, year: year, isMovie: isMovie) }
     }
 
-    static func remove(vodID: String, serverID: String?) {
+    /// A title that came from the Plex watchlist: kept like any other, without telling Plex again.
+    static func adopt(_ item: VODDisplayItem) {
+        guard let context = modelContext,
+              entry(vodID: item.id, serverID: item.serverID.uuidString) == nil else { return }
+        context.insert(WatchlistEntry(
+            vodID: item.id, title: item.name, posterURL: item.posterURL?.absoluteString,
+            vodType: item.type == .series ? "series" : "movie",
+            serverID: item.serverID.uuidString, releaseYear: item.releaseYear, rating: item.rating))
+        try? context.save()
+        clearTombstone(syncKey(item.id, item.serverID.uuidString))
+        SyncManager.shared.pushPreferences()
+    }
+
+    /// Whether the person took this title off the list, so the Plex watchlist does not bring it back.
+    static func isRemoved(_ item: VODDisplayItem) -> Bool {
+        tombstones()[syncKey(item.id, item.serverID.uuidString)] != nil
+    }
+
+    static func remove(vodID: String, serverID: String?, alsoPlex: Bool = true) {
         guard let context = modelContext, let row = entry(vodID: vodID, serverID: serverID) else { return }
         let key = syncKey(row.vodID, row.serverID)
+        if alsoPlex {
+            let isMovie = row.vodType != "series"
+            let year = Int(row.releaseYear.prefix(4))
+            let name = row.title
+            Task { await MediaServerManager.shared.setPlexWatchlisted(false, title: name, year: year, isMovie: isMovie) }
+        }
         context.delete(row)
         try? context.save()
         addTombstone(key)
@@ -335,6 +363,9 @@ enum WatchProgressManager {
         }
         try? context.save()
         NotificationCenter.default.post(name: .watchProgressDidChange, object: nil)
+        // A playlist title the Plex server also has is reported there as well.
+        MediaPlaylistWatch.shared.saved(vodID: vodID, title: title, vodType: vodType,
+                                        positionMs: Int64(positionMs), durationMs: Int64(durationMs), isFinished: isFinished)
     }
 
     /// Metadata-only upsert. Use this when playback has NOT produced a
@@ -414,9 +445,16 @@ enum WatchProgressManager {
     static func getResumePosition(vodID: String, serverID: String? = nil) -> Int32? {
         guard let context = modelContext else { return nil }
         let matches = matchingProgress(context: context, vodID: vodID)
-        guard let progress = pickMatch(matches, serverID: serverID, claimLegacy: false),
-              !progress.isFinished, progress.positionMs > 0 else { return nil }
-        return progress.positionMs
+        let progress = pickMatch(matches, serverID: serverID, claimLegacy: false)
+        let local: Int32? = {
+            guard let progress, !progress.isFinished, progress.positionMs > 0 else { return nil }
+            return progress.positionMs
+        }()
+        // The Plex server's position wins when it is newer and the title is the same length.
+        let updatedMs = Int64((progress?.updatedAt.timeIntervalSince1970 ?? 0) * 1000)
+        let merged = MediaPlaylistWatch.shared.resume(vodID: vodID, localMs: local.map(Int64.init), localUpdatedMs: updatedMs,
+                                                      localDurationMs: Int64(progress?.durationMs ?? 0))
+        return merged.flatMap { Int32(exactly: $0) } ?? local
     }
 
     /// GH #75: saved position + duration + finished flag for a row, or
