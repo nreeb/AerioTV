@@ -148,7 +148,7 @@ eq(PlexNextEpisode.pick([ep(1, 1, views: 1), ep(1, 2, views: 1)])?.item.ratingKe
 
 let list = """
 {"page":1,"totalPages":3,"results":[
- {"id":1,"mediaType":"movie","title":"Dune","releaseDate":"2021-10-22","posterPath":"/p.jpg","mediaInfo":{"status":5}},
+ {"id":1,"mediaType":"movie","title":"Dune","releaseDate":"2021-10-22","posterPath":"/p.jpg","voteAverage":7.8,"mediaInfo":{"status":5}},
  {"id":2,"mediaType":"tv","name":"Show","firstAirDate":"2020-01-01"},
  {"id":3,"mediaType":"person","name":"Someone"},
  {"mediaType":"movie","title":"No id"},
@@ -159,6 +159,8 @@ eq(sp.items.map(\.tmdbId), [1, 2, 4], "seerr page skips people and rows without 
 eq(sp.totalPages, 3, "total pages")
 eq(sp.items[0].status, .available, "status")
 eq(sp.items[0].year, 2021, "year")
+eq(sp.items[0].rating, 7.8, "rating")
+check(sp.items[1].rating == nil, "no rating")
 eq(sp.items[1].status, .unknown, "no media info reads as unknown")
 let dl = sp.items[2].download
 eq(dl?.sizeBytes, 2000, "download size")

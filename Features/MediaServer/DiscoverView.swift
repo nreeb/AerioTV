@@ -128,7 +128,7 @@ struct SeerrTitleView: View {
                     art: DetailArt(url: m.posterURL(tmdbPath: current.posterPath)),
                     title: current.title,
                     meta: [current.year.map(String.init), title.isMovie ? "Movie" : "Series"].compactMap { $0 },
-                    rating: nil, plot: current.overview, badges: badges, plays: plays, status: status,
+                    rating: current.rating.map { String(format: "%.1f", $0) }, plot: current.overview, badges: badges, plays: plays, status: status,
                     actions: actions, request: plays.isEmpty ? request : nil,
                     requestHint: plays.isEmpty && request != nil && title.isMovie ? DetailCopy.requestHint : nil,
                     firstFocus: $firstFocused)
