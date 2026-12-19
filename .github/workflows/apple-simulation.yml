@@ -9,8 +9,13 @@ name: Apple Simulation
 #
 #   git fetch origin
 #   git checkout -B sim/my-feature origin/my-feature   # throwaway copy of the feature
-#   git merge --no-edit origin/AppleSimulation          # adds this one file
+#   git checkout origin/AppleSimulation -- .github/workflows/apple-simulation.yml
+#   git commit -m "Apple Simulation (fork-only, do not merge)"
 #   git push -f origin sim/my-feature                   # pushing starts the run
+#
+# (Copying just this file, rather than merging the branch, keeps the sim branch
+# identical to the feature apart from this one file, whatever the feature is
+# based on. The "Run Apple Simulations" skill does these steps for you.)
 #
 # Then watch it under the repository's Actions tab. Open pull requests from
 # `my-feature`, never from `sim/my-feature`, and delete the sim branch when done
