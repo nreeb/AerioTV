@@ -56,6 +56,9 @@ TESTS=(
     LogicTests.swift
 )
 
+# Titles only the media server has never reach a sync row: every sync path takes ServerOnlyMarks.
+python3 server_marks_guard.py
+
 echo "Media server tests (optimized build)"
 xcrun swiftc -swift-version 6 -O -o "$OUT/media_server_tests" "${TESTS[@]}" "${SOURCES[@]}"
 "$OUT/media_server_tests"
