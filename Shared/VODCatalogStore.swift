@@ -1199,6 +1199,22 @@ final class VODCatalogStore: @unchecked Sendable {
 
     /// Forget every cached row. A finished sweep may have changed titles,
     /// categories or art.
+    /// A saved row's TMDB id, corrected from the playlist's own answer, keeping its generation and
+    /// category. True when the row changed.
+    func patchTMDBID(playlistKey: String, kind: VODItemType, item: VODDisplayItem) async -> Bool {
+        await offMain { [weak self] in
+            guard let self, self.ensureOpen() != nil, let payload = try? self.encoder.encode(item) else { return false }
+            let tmdb = item.movie?.tmdbID ?? item.series?.tmdbID ?? ""
+            guard !tmdb.isEmpty else { return false }
+            self.run("UPDATE vod_title SET tmdbId = ?, payload = ? WHERE playlistKey = ? AND kind = ? AND itemKey = ? "
+                     + "AND IFNULL(tmdbId, '') <> ?",
+                     [.text(tmdb), .blob(payload), .text(playlistKey), .text(self.kindCode(kind)), .text(item.id), .text(tmdb)])
+            let changed = sqlite3_changes(self.db) > 0
+            if changed { self.clearRowCache() }
+            return changed
+        }
+    }
+
     func clearRowCache() {
         cacheLock.lock()
         rowCache.removeAll(keepingCapacity: false)

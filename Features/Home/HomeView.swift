@@ -126,6 +126,22 @@ final class VODStore: ObservableObject {
         return await catalog.items(playlistKey: key, kind: kind, ids: ids)
     }
 
+    /// Gives a saved title the TMDB id the playlist now reports (NewTitleRecheck). True when it changed.
+    func patchTMDBID(kind: VODItemType, item: VODDisplayItem, tmdbID: String) async -> Bool {
+        guard let key = catalogKey else { return false }
+        let patched: VODDisplayItem
+        if var movie = item.movie {
+            movie.tmdbID = tmdbID
+            patched = VODDisplayItem(movie: movie)
+        } else if var series = item.series {
+            series.tmdbID = tmdbID
+            patched = VODDisplayItem(series: series)
+        } else {
+            return false
+        }
+        return await catalog.patchTMDBID(playlistKey: key, kind: kind, item: patched)
+    }
+
     func itemsByTMDBID(kind: VODItemType, tmdbIDs: [String]) async -> [String: VODDisplayItem] {
         guard let key = catalogKey else { return [:] }
         return await catalog.itemsByTMDBID(playlistKey: key, kind: kind, tmdbIDs: tmdbIDs)

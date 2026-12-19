@@ -1663,7 +1663,12 @@ struct MoviesView: View {
             return
         }
         let movies = kind == .movie
-        let only = await playlistLookup.serverOnly(m.plexTitles(movies: movies), movies: movies)
+        var only = await playlistLookup.serverOnly(m.plexTitles(movies: movies), movies: movies)
+        guard !Task.isCancelled else { return }
+        // Plex's newest titles are looked up in the playlist itself, so a request that just arrived
+        // joins its playlist copy instead of showing twice until the next catalog refresh.
+        let joined = await NewTitleRecheck.recheck(only, movies: movies, servers: servers, store: vodStore)
+        if !joined.isEmpty { only.removeAll { joined.contains($0.ratingKey) } }
         guard !Task.isCancelled else { return }
         let cards = PlexCards.cards(only)
         if cards.map(\.id) != plexCards.map(\.id) { plexCards = cards }
