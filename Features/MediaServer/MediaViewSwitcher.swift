@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// The views of the Movies and TV Shows tabs: For You, Library and Browse as text tabs (an
-/// underline under the one showing on tvOS, a segmented control on iPhone and iPad), with the
-/// holiday in season as a small outlined shortcut at the end. The shortcut opens Library with that
-/// collection; while it is the filter ([seasonOn]) the chip fills in with a cross and clears it.
+/// The views of the Movies and TV Shows tabs, drawn as on Android: on iPhone and iPad a slim
+/// segmented track (one rounded track, the picked view filled in the accent) with the holiday
+/// shortcut beside it; on Apple TV text tabs with a short underline under the one showing. The
+/// holiday in season is a small outlined chip with an arrow that opens Library with that
+/// collection; while it is the filter ([seasonOn]) the chip fills in, shows a cross and clears it.
 struct MediaViewSwitcher: View {
     @Binding var selected: MediaSubTab
     var season: SeasonalCollection?
@@ -12,6 +13,7 @@ struct MediaViewSwitcher: View {
     /// lit chip, the one that clears it.
     var focusSeason: Int = 0
     var onSeason: (SeasonalCollection) -> Void
+    @ObservedObject private var themeLive = ThemeManager.shared
     #if os(tvOS)
     @FocusState private var seasonFocused: Bool
     #endif
@@ -19,18 +21,13 @@ struct MediaViewSwitcher: View {
     var body: some View {
         HStack(spacing: tabSpacing) {
             tabs
-            Spacer(minLength: 0)
             if let season {
                 Button { onSeason(season) } label: {
-                    Text(BrowseCopy.seasonShortcut(emoji: season.emoji, label: season.label, on: seasonOn))
-                        .font(chipFont)
-                        .foregroundStyle(seasonOn ? .primary : .secondary)
-                        .padding(.horizontal, chipPadding)
-                        .padding(.vertical, chipPadding / 2)
-                        .background(Capsule().fill(seasonOn ? Color.accentColor.opacity(0.18) : .clear))
-                        .overlay(Capsule().strokeBorder(seasonOn ? Color.accentColor : Color.secondary.opacity(0.6), lineWidth: 1.5))
+                    EmptyView()
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(SeasonChipStyle(label: "\(season.emoji) \(season.label)",
+                                             mark: SeasonShortcut.mark(on: seasonOn), on: seasonOn))
+                .accessibilityLabel(BrowseCopy.seasonShortcut(emoji: season.emoji, label: season.label, on: seasonOn))
                 .accessibilityAddTraits(seasonOn ? .isSelected : [])
                 .accessibilityHint(seasonOn ? "Clears this collection" : "Opens Library with this collection")
                 #if os(tvOS)
@@ -44,46 +41,111 @@ struct MediaViewSwitcher: View {
                 }
                 #endif
             }
+            #if os(tvOS)
+            // The shortcut follows the tabs, as on Android TV.
+            Spacer(minLength: 0)
+            #endif
         }
+        #if os(iOS)
+        .padding(.vertical, 4)
+        #endif
     }
 
     @ViewBuilder private var tabs: some View {
         #if os(tvOS)
         ForEach(MediaSubTab.allCases, id: \.self) { tab in
-            Button { selected = tab } label: {
-                VStack(spacing: 6) {
-                    Text(tab.rawValue)
-                        .font(.headline)
-                        .foregroundStyle(selected == tab ? .primary : .secondary)
-                    Capsule()
-                        .fill(selected == tab ? Color.accentColor : .clear)
-                        .frame(height: 4)
-                }
-                .fixedSize()
-                .padding(.horizontal, 6)
-            }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(selected == tab ? .isSelected : [])
+            Button { selected = tab } label: { Text(tab.rawValue) }
+                .buttonStyle(ViewTabStyle(selected: selected == tab))
+                .accessibilityAddTraits(selected == tab ? .isSelected : [])
         }
         #else
-        Picker("View", selection: $selected) {
-            ForEach(MediaSubTab.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+        HStack(spacing: 0) {
+            ForEach(MediaSubTab.allCases, id: \.self) { tab in
+                let on = selected == tab
+                Button { selected = tab } label: {
+                    Text(tab.rawValue)
+                        .font(.system(size: 14, weight: on ? .semibold : .medium))
+                        .lineLimit(1)
+                        .foregroundColor(on ? .appBackground : Color.contrastText(.textSecondary))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
+                        .background(Capsule().fill(on ? Color.accentPrimary : Color.clear))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? [.isSelected, .isButton] : .isButton)
+            }
         }
-        .pickerStyle(.segmented)
-        .labelsHidden()
-        .fixedSize()
+        .padding(3)
+        .background(Capsule().fill(Color.elevatedBackground))
         #endif
     }
 
     #if os(tvOS)
-    private var tabSpacing: CGFloat { 40 }
-    private var chipFont: Font { .callout }
-    private var chipPadding: CGFloat { 20 }
+    private var tabSpacing: CGFloat { 8 }
     #else
-    private var tabSpacing: CGFloat { 12 }
-    private var chipFont: Font { .footnote }
-    private var chipPadding: CGFloat { 12 }
+    private var tabSpacing: CGFloat { 8 }
     #endif
+}
+
+#if os(tvOS)
+/// One TV tab: the label, lifted and washed when focused, with a short underline when selected.
+private struct ViewTabStyle: ButtonStyle {
+    let selected: Bool
+    @Environment(\.isFocused) private var isFocused
+
+    func makeBody(configuration: Configuration) -> some View {
+        VStack(spacing: 8) {
+            configuration.label
+                .font(.system(size: 26, weight: selected || isFocused ? .semibold : .medium))
+                .lineLimit(1)
+                .foregroundColor(isFocused || selected ? .textPrimary : Color.contrastText(.textSecondary))
+            Capsule()
+                .fill(selected ? Color.accentPrimary : Color.clear)
+                .frame(width: 40, height: 4)
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 10)
+        .background(RoundedRectangle(cornerRadius: 16).fill(isFocused ? Color.textPrimary.opacity(0.12) : Color.clear))
+        .scaleEffect(isFocused ? 1.05 : 1)
+        .animation(.easeInOut(duration: 0.15), value: isFocused)
+    }
+}
+#endif
+
+/// The holiday shortcut: an outlined chip with an arrow, filled in with a cross while it is the
+/// library's filter.
+private struct SeasonChipStyle: ButtonStyle {
+    let label: String
+    let mark: String
+    let on: Bool
+    #if os(tvOS)
+    @Environment(\.isFocused) private var isFocused
+    private let size: CGFloat = 22
+    #else
+    private let isFocused = false
+    private let size: CGFloat = 14
+    #endif
+
+    func makeBody(configuration: Configuration) -> some View {
+        let lit = isFocused || on
+        HStack(spacing: size * 0.35) {
+            Text(label)
+                .lineLimit(1)
+                .foregroundColor(lit ? .textPrimary : Color.contrastText(.textSecondary))
+            Text(mark)
+                .foregroundColor(.accentPrimary)
+        }
+        .font(.system(size: size))
+        .padding(.horizontal, size * 0.85)
+        .padding(.vertical, size * 0.43)
+        .background(Capsule().fill(isFocused ? Color.textPrimary.opacity(0.12)
+                                   : (on ? Color.accentPrimary.opacity(0.18) : Color.clear)))
+        .overlay(Capsule().strokeBorder(lit ? Color.accentPrimary : Color.contrastText(.textSecondary).opacity(0.45),
+                                        lineWidth: isFocused ? 3 : 1))
+        .scaleEffect(isFocused ? 1.05 : 1)
+        .opacity(configuration.isPressed ? 0.7 : 1)
+    }
 }
 
 /// Tells the views row which collection filters the Movies library, so the holiday shortcut can

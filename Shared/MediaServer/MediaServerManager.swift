@@ -211,8 +211,10 @@ final class MediaServerManager: ObservableObject {
 
     var plexConnected: Bool { config.plexConnected && plexServerToken != nil }
     var seerrConnected: Bool { config.seerrConnected && plexAccountToken != nil }
-    /// With neither connected the tabs and rows this feature adds stay hidden.
-    var anyConnected: Bool { plexConnected || seerrConnected }
+    /// With neither connected the tabs and rows this feature adds stay hidden. The request server
+    /// counts only for a profile that may use it: a Kids profile with only a request server gets
+    /// no views (Android parity).
+    var anyConnected: Bool { plexConnected || mayRequest }
     var route: ServerRoute? { link.map { PlexAccess.route($0.connection) } }
     var plexSignedIn: Bool { plexAccountToken != nil }
 
@@ -896,6 +898,40 @@ final class MediaServerManager: ObservableObject {
         return page?.items ?? []
     }
 
+    /// What the request server recommends after each of `seeds` (TMDB ids), one list per title.
+    func recommendations(seeds: [Int], movies: Bool) async -> [[SeerrTitle]] {
+        guard mayRequest else { return [] }
+        var lists: [[SeerrTitle]] = []
+        for id in seeds {
+            let page: SeerrPage? = await seerr { c, s in await c.recommendations(tmdbId: id, isMovie: movies, session: s) }
+            if let page { lists.append(page.items.filter { $0.isMovie == movies }) }
+        }
+        return lists
+    }
+
+    /// Movies tagged with each of `keywords`, one list per keyword; a keyword the server does not
+    /// know adds nothing.
+    func tagged(keywords: [String]) async -> [[SeerrTitle]] {
+        guard mayRequest else { return [] }
+        var lists: [[SeerrTitle]] = []
+        for word in keywords {
+            guard let id: Int = await seerr({ c, s in await c.keywordId(word, session: s) }) else { continue }
+            let page: SeerrPage? = await seerr { c, s in await c.movies(keywordId: id, session: s) }
+            lists.append((page?.items ?? []).filter(\.isMovie))
+        }
+        return lists
+    }
+
+    /// The studio or network a search names: a built-in one, or for movies any studio the
+    /// request server knows by that exact name.
+    func brandNamed(_ query: String, movies: Bool) async -> Brand? {
+        let name = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard mayRequest, name.count >= 3 else { return nil }
+        if let known = Brand.named(name, movies: movies) { return known }
+        guard movies, let id: Int = await seerr({ c, s in await c.companyId(name, session: s) }) else { return nil }
+        return Brand(id: id, label: name, isStudio: true)
+    }
+
     /// What the server added in the last month, as the movie or show to open.
     func newArrivals(movies: Bool) async -> [(item: ServerItem, label: String)] {
         guard plexConnected, let server = await session(), let libraries = await server.libraries() else { return [] }
@@ -1199,6 +1235,60 @@ final class MediaServerManager: ObservableObject {
         }
         link = nil
         resetLibrary()
+    }
+}
+
+// MARK: iCloud (the Android app carries the same setup in a Google Drive file of its own)
+
+extension MediaServerManager {
+    /// The shared setup in iCloud key-value storage. Never holds a sign-in.
+    static let iCloudKey = "mediaServers.v1"
+    /// The default profile's Plex sign-in, in iCloud Keychain, only with credential sync on.
+    private static let iCloudSignInKey = "mediaServer.iCloudPlexSignIn.v1"
+
+    private static func decodeDoc(_ text: String?) -> SharedSetup.Doc? {
+        guard let data = text?.data(using: .utf8),
+              let doc = (try? JSONSerialization.jsonObject(with: data)) as? SharedSetup.Doc else { return nil }
+        return doc
+    }
+
+    private static func encodeDoc(_ doc: SharedSetup.Doc) -> String? {
+        guard JSONSerialization.isValidJSONObject(doc),
+              let data = try? JSONSerialization.data(withJSONObject: doc, options: [.sortedKeys]) else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+
+    /// Sends this device's setup to iCloud, merged part by part with what is there, so two devices
+    /// never undo each other. iCloud carries the default profile only.
+    func pushToICloud(credentials: Bool) {
+        guard activeProfileToken.isEmpty else { return }
+        let store = NSUbiquitousKeyValueStore.default
+        let remote = Self.decodeDoc(store.string(forKey: Self.iCloudKey))
+        guard var doc = outgoingShared(base: remote ?? [:], isBase: true) else { return }
+        let account = doc[SharedSetup.plexAccount] as? SharedSetup.Doc
+        doc[SharedSetup.plexAccount] = nil
+        if !doc.isEmpty, remote.map({ !SharedSetup.equal($0, doc) }) ?? true, let text = Self.encodeDoc(doc) {
+            store.set(text, forKey: Self.iCloudKey)
+            debugLog("[MEDIA-SYNC] iCloud: setup sent")
+        }
+        // The sign-in goes only with credential sync on, and never over a newer one.
+        guard credentials, let account, let text = Self.encodeDoc(account) else { return }
+        let there = KeychainHelper.load(key: Self.iCloudSignInKey, synchronizable: true)
+        guard there != text else { return }
+        if let old = Self.decodeDoc(there), SharedSetup.changedAt(old) > SharedSetup.changedAt(account) { return }
+        _ = KeychainHelper.save(text, for: Self.iCloudSignInKey, synchronizable: true)
+    }
+
+    /// Takes in the setup another device put in iCloud. A Plex sign-in is taken only with
+    /// credential sync on; without one the settings wait for a sign-in here.
+    func pullFromICloud(credentials: Bool) async {
+        guard activeProfileToken.isEmpty else { return }
+        var doc = Self.decodeDoc(NSUbiquitousKeyValueStore.default.string(forKey: Self.iCloudKey)) ?? [:]
+        if credentials, let part = Self.decodeDoc(KeychainHelper.load(key: Self.iCloudSignInKey, synchronizable: true)) {
+            doc[SharedSetup.plexAccount] = part
+        }
+        guard !doc.isEmpty else { return }
+        if await receiveSync(doc, isBase: true) { pushToICloud(credentials: credentials) }
     }
 }
 

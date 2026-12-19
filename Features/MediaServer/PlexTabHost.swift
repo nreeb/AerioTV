@@ -14,7 +14,6 @@ struct PlexTabHost<Playlist: View>: View {
     @ObservedObject private var m = MediaServerManager.shared
     @ObservedObject private var pick = MediaBrowsePick.shared
     @State private var view = MediaSubTab.forYou
-    @State private var page = 0
     @State private var query = ""
     /// Counts holiday picks from Browse, so the views row can put the remote on its chip.
     @State private var seasonFocus = 0
@@ -71,6 +70,7 @@ struct PlexTabHost<Playlist: View>: View {
                 if view == .browse {
                     MediaBrowseView(kind: kind, showCollections: playlistHasContent,
                                     onCollection: pickFromBrowse,
+                                    onBrand: brandHandler,
                                     playlist: playlistHasContent ? PlaylistLookup(store: VODStore.shared, open: openOnLibrary) : nil)
                 } else if view == .library {
                     library
@@ -106,7 +106,6 @@ struct PlexTabHost<Playlist: View>: View {
     /// A collection filters the playlist's library, so it opens there.
     private func pickCollection(_ c: SeasonalCollection) {
         MediaBrowsePick.shared.collection = c
-        page = 0
         view = .library
     }
 
@@ -117,31 +116,32 @@ struct PlexTabHost<Playlist: View>: View {
         if c == seasonal { seasonFocus += 1 }
     }
 
-    /// A playlist title picked from a studio or network opens on the library's page.
-    private func openOnLibrary(_ item: VODDisplayItem) {
-        MediaBrowsePick.shared.openItem = item
-        page = 0
+    /// A studio or network filters the playlist's library, so it opens there.
+    /// A studio or network filters the playlist's library when there is one; otherwise Browse
+    /// shows its titles itself.
+    private var brandHandler: ((Brand) -> Void)? {
+        guard playlistHasContent else { return nil }
+        return { b in pickBrand(b) }
+    }
+
+    private func pickBrand(_ b: Brand) {
+        MediaBrowsePick.shared.brand = b
         view = .library
     }
 
+    /// A playlist title picked from a studio or network opens on the library's page.
+    private func openOnLibrary(_ item: VODDisplayItem) {
+        MediaBrowsePick.shared.openItem = item
+        view = .library
+    }
+
+    /// One library (Android dd45333e): with a playlist, Plex's own titles are tiles in its grid
+    /// and search, so nobody has to know where something lives before looking for it.
     @ViewBuilder private var library: some View {
-        if m.plexConnected && playlistHasContent {
-            VStack(spacing: 0) {
-                if !detailPushed {
-                    Picker("Source", selection: $page) {
-                        Text("Playlist").tag(0)
-                        Text("Plex").tag(1)
-                    }
-                    .pickerStyle(.segmented)
-                    .padding(.horizontal, msEdge)
-                    .padding(.vertical, 6)
-                }
-                if page == 0 { playlist().environment(\.mediaSubTab, .library) } else { PlexBrowseView(kind: kind) }
-            }
+        if playlistHasContent {
+            playlist().environment(\.mediaSubTab, .library)
         } else if m.plexConnected {
             PlexBrowseView(kind: kind)
-        } else if playlistHasContent {
-            playlist().environment(\.mediaSubTab, .library)
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {

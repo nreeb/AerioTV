@@ -148,7 +148,7 @@ eq(PlexNextEpisode.pick([ep(1, 1, views: 1), ep(1, 2, views: 1)])?.item.ratingKe
 
 let list = """
 {"page":1,"totalPages":3,"results":[
- {"id":1,"mediaType":"movie","title":"Dune","releaseDate":"2021-10-22","posterPath":"/p.jpg","mediaInfo":{"status":5}},
+ {"id":1,"mediaType":"movie","title":"Dune","releaseDate":"2021-10-22","posterPath":"/p.jpg","voteAverage":7.8,"mediaInfo":{"status":5}},
  {"id":2,"mediaType":"tv","name":"Show","firstAirDate":"2020-01-01"},
  {"id":3,"mediaType":"person","name":"Someone"},
  {"mediaType":"movie","title":"No id"},
@@ -159,6 +159,8 @@ eq(sp.items.map(\.tmdbId), [1, 2, 4], "seerr page skips people and rows without 
 eq(sp.totalPages, 3, "total pages")
 eq(sp.items[0].status, .available, "status")
 eq(sp.items[0].year, 2021, "year")
+eq(sp.items[0].rating, 7.8, "rating")
+check(sp.items[1].rating == nil, "no rating")
 eq(sp.items[1].status, .unknown, "no media info reads as unknown")
 let dl = sp.items[2].download
 eq(dl?.sizeBytes, 2000, "download size")
@@ -350,6 +352,37 @@ eq(DetailCopy.sourceBadge(onServer: true, inPlaylist: false, partly: true), "Par
 eq(DetailCopy.sourceBadge(onServer: false, inPlaylist: false), "Not on Plex yet", "page badge: neither")
 eq(DetailCopy.getOnServer, "Get on Plex", "request label with the playlist playing it")
 eq(DetailCopy.withTimeLeft("Resume from Plex", positionMs: 60_000, durationMs: 60_000 * 43), "Resume from Plex · 42 min left", "resume label")
+eq(DetailCopy.statusBadge(.requested), "Requested", "status badge: requested")
+eq(DetailCopy.statusBadge(.downloading(percent: 31, finishesAt: nil)), "Downloading 31%", "status badge: downloading")
+check(DetailCopy.statusBadge(.request) == nil, "status badge: nothing asked yet")
+eq(DetailCopy.statusCard(.requested, now: Date()), DetailStatus(title: "Requested for Plex", percent: nil, detail: "Waiting to be picked up"), "status card: requested")
+let cardNow = Date(timeIntervalSince1970: 1_000_000)
+eq(DetailCopy.statusCard(.downloading(percent: 40, finishesAt: cardNow.addingTimeInterval(600)), now: cardNow),
+   DetailStatus(title: "Downloading to Plex", percent: 40, detail: "About 10 min left"), "status card: downloading")
+eq(DetailCopy.statusCard(.notInLibraryYet, now: Date())?.title, "Ready on Plex", "status card: ready")
+check(DetailCopy.statusCard(.request, now: Date()) == nil, "status card: none before asking")
+eq(DetailCopy.statusLabel(.notInLibraryYet, now: Date()), "Not in Plex Yet", "status label: not in plex yet")
+eq(DetailCopy.statusLabel(.unavailable, now: Date()), "Not Available", "status label: unavailable")
+eq(DetailCopy.progress(positionMs: 30, durationMs: 120), 0.25, "progress")
+check(DetailCopy.progress(positionMs: 0, durationMs: 120) == nil, "progress: not started")
+eq(DetailLayout.phone([1, 2, 3, 4]).round, [1, 2, 3, 4], "phone: four fit")
+eq(DetailLayout.phone([1, 2, 3, 4, 5]).round, [1, 2, 3], "phone: More takes the fourth slot")
+eq(DetailLayout.phone([1, 2, 3, 4, 5]).more, [4, 5], "phone: the rest in More")
+eq(DetailLayout.tv([1, 2, 3, 4], inRow: { $0 % 2 == 0 }).row, [2, 4], "tv: marked ones in the row")
+
+// MARK: ServerMarks (ServerMarksTest)
+
+let localMark = WatchMark(positionMs: 60_000, durationMs: 3_600_000, isFinished: false, updatedMs: 1_000_000)
+eq(ServerMarks.merge(local: localMark, server: nil), localMark, "marks: no server copy")
+eq(ServerMarks.merge(local: localMark, server: .init(positionMs: 0, durationMs: 3_600_000, viewCount: 1, seenSec: 500))?.isFinished, false,
+   "marks: this device is newer")
+eq(ServerMarks.merge(local: localMark, server: .init(positionMs: 0, durationMs: 3_600_000, viewCount: 1, seenSec: 5_000))?.isFinished, true,
+   "marks: watched in Plex later")
+eq(ServerMarks.merge(local: nil, server: .init(positionMs: 600_000, durationMs: 3_600_000, viewCount: 0, seenSec: 5_000))?.positionMs, 600_000,
+   "marks: part way only in Plex")
+eq(ServerMarks.merge(local: localMark, server: .init(positionMs: 600_000, durationMs: 1_800_000, viewCount: 0, seenSec: 5_000)), localMark,
+   "marks: a different cut keeps this device's position")
+check(ServerMarks.merge(local: nil, server: .init(positionMs: 0, durationMs: 1, viewCount: 0, seenSec: 5)) == nil, "marks: nothing to draw")
 eq(BadgeKind.of("Plex + Playlist"), .available, "badge: both is available")
 eq(DiscoverBadge.of(status: .partiallyAvailable, download: nil), "Partly on Plex", "badge partly")
 eq(DiscoverBadge.of(status: .pending, download: nil), "Requested", "badge requested")
@@ -614,6 +647,12 @@ eq(PlaySourceLabel.resume(server: "Plex", positionMs: 5_000), "Resume from Plex"
 eq(PlaySourceLabel.resume(server: "Plex", positionMs: 0), "Play from Plex", "continue: an unstarted title plays from Plex")
 eq(PlaySourceLabel.resume(server: "Plex", positionMs: 5_000, season: 1, episode: 2), "Resume S1 E2 from Plex", "continue: an episode names itself and the server")
 eq(PlaySourceLabel.resume(server: "Plex", positionMs: 0, season: 2, episode: 1), "Play S2 E1 from Plex", "continue: the next episode plays from Plex")
+eq(ContinueLabels.play(server: true, resuming: true, named: true), "Resume from Plex", "continue: a Plex entry names Plex")
+eq(ContinueLabels.play(server: false, resuming: true, named: true), "Resume from Playlist", "continue: a playlist entry names the playlist with a server set up")
+eq(ContinueLabels.play(server: false, resuming: false, named: false), "Play", "continue: without a server there is nothing to name")
+eq(ContinueLabels.fromBeginning(server: true, named: true), "Play from Beginning on Plex", "continue: start over on Plex")
+eq(ContinueLabels.fromBeginning(server: false, named: true), "Play from Beginning in Playlist", "continue: start over in the playlist")
+eq(ContinueLabels.fromBeginning(server: false, named: false), "Play from Beginning", "continue: start over, unnamed")
 
 let newerStamp = CollectionCacheKey.stamp(playlistKey: "p", kind: "m", count: 133_444, newest: 901)
 check(CollectionCacheKey.isCurrent(builtA, stamp: speedStamp), "a built list from this catalog is kept")
@@ -652,6 +691,74 @@ eq(BrowseArtParse.backdropURL(artJSON(#"{"results":[{"id":1}]}"#)), nil, "backdr
 eq(BrowseArtParse.drawsWhite(key: "brand:studio:174"), false, "Warner Bros. logo keeps its colors")
 eq(BrowseArtParse.drawsWhite(key: "brand:network:174"), true, "AMC logo is drawn white")
 eq(BrowseArtParse.drawsWhite(key: "brand:network:2"), false, "ABC logo keeps its colors")
+
+
+// MARK: Merging request server titles into a list (SuggestionsTest, RequestableResultsTest)
+
+func mergedList(_ library: [String], _ others: [String]) -> [String] {
+    let order = Suggestions.mergePlaces(libraryCount: library.count, othersCount: others.count) { l, o in
+        library[l] == others[o] ? 0 : (library[l] < others[o] ? -1 : 1)
+    }
+    return (0..<order.count).map { i -> String in
+        switch order.place(i) {
+        case .library(let at): return library[at]
+        case .other(let at): return others[at]
+        }
+    }
+}
+eq(mergedList(["b", "d", "f"], ["a", "c", "e", "g"]), ["a", "b", "c", "d", "e", "f", "g"], "merge puts each added title in its place")
+let tieOrder = Suggestions.mergePlaces(libraryCount: 2, othersCount: 1) { l, _ in l == 0 ? 0 : 1 }
+eq(tieOrder.place(0), .library(0), "merge keeps the library first on a tie")
+eq(tieOrder.place(1), .other(0), "merge puts the tie after it")
+eq(mergedList([], ["x"]), ["x"], "merge with no library")
+eq(mergedList(["x"], []), ["x"], "merge with nothing added")
+var mergeReads = 0
+let bigOrder = Suggestions.mergePlaces(libraryCount: 2600, othersCount: 3) { l, o in
+    mergeReads += 1
+    let value = l * 2, added = [1, 2001, 5001][o]
+    return value == added ? 0 : (value < added ? -1 : 1)
+}
+check(mergeReads <= 3 * 13, "merge reads the library only at its search points (\(mergeReads))")
+eq(bigOrder.place(1), .other(0), "merge: first added title")
+eq(bigOrder.place(1002), .other(1), "merge: second added title")
+eq(bigOrder.place(2503), .other(2), "merge: last added title")
+eq(bigOrder.place(2602), .library(2599), "merge: the library's last title")
+eq(bigOrder.count, 2603, "merge: size")
+eq(Suggestions.alternate([1, 3, 5], [2, 4]), [1, 2, 3, 4, 5], "alternate takes the lists in turn")
+eq(Suggestions.alternate([Int](), [7]), [7], "alternate with an empty library")
+
+let facts = { (k: String, y: Int?, r: Double?) in MediaSortFacts(sortKey: k, year: y, rating: r, addedAt: nil) }
+check(MediaSortFacts.compare(facts("alpha", nil, nil), facts("beta", nil, nil), sortRaw: "titleAZ") < 0, "sort: A to Z")
+check(MediaSortFacts.compare(facts("alpha", nil, nil), facts("beta", nil, nil), sortRaw: "titleZA") > 0, "sort: Z to A")
+check(MediaSortFacts.compare(facts("b", 2020, nil), facts("a", nil, nil), sortRaw: "yearNewest") < 0, "sort: an unknown year goes last")
+check(MediaSortFacts.compare(facts("b", 2001, nil), facts("a", 2020, nil), sortRaw: "yearOldest") < 0, "sort: oldest first")
+check(MediaSortFacts.compare(facts("b", nil, 7.5), facts("a", nil, nil), sortRaw: "ratingHigh") < 0, "sort: rated before unrated")
+eq(MediaSortFacts.compare(facts("a", 2000, 5), facts("a", 2000, 5), sortRaw: "ratingHigh"), 0, "sort: same facts tie")
+
+eq(RequestableResults.kept(owned: [("heat", 1995)], found: [("heat", 1995), ("heat", 2013), ("ronin", 1998)]), [1, 2],
+   "requestable: the same title and year is already there")
+eq(RequestableResults.kept(owned: [("heat", 1995)], found: [("heat", nil)]), [], "requestable: no year counts by name")
+eq(RequestableResults.kept(owned: [], found: [("heat", nil)]), [0], "requestable: nothing owned keeps all")
+
+eq(BrowseTileHue.index("Disney"), 4, "tile tint: the same as Android's for Disney")
+eq(BrowseTileHue.index("Christmas"), 2, "tile tint: Christmas")
+eq(BrowseTileHue.index("Halloween"), 5, "tile tint: Halloween")
+eq(BrowseTileHue.index("Netflix"), 2, "tile tint: a negative hash still picks a tint")
+
+// MARK: Collections kept on disk (CollectionCacheTest)
+
+let diskDir = FileManager.default.temporaryDirectory.appendingPathComponent("aerio-collections-\(UUID().uuidString)")
+let disk = CollectionDiskCache(dir: diskDir)
+disk.write("built|k1", ids: [5, -2, 900_000_000_000], buckets: Array("A#Z".utf8))
+let diskHit = disk.read("built|k1")
+eq(diskHit?.ids ?? [], [5, -2, 900_000_000_000], "disk cache: ids round trip")
+eq(diskHit?.buckets ?? [], Array("A#Z".utf8), "disk cache: rail letters round trip")
+check(disk.read("built|k2") == nil, "disk cache: another key misses")
+eq(CollectionDiskCache.fileName("built|k1"), CollectionDiskCache.fileName("built|k1"), "disk cache: a key keeps its file")
+for i in 0..<30 { disk.write("built|n\(i)", ids: [Int64(i)], buckets: [65]) }
+let diskFiles = (try? FileManager.default.contentsOfDirectory(atPath: diskDir.path)) ?? []
+check(diskFiles.filter { $0.hasSuffix(".bin") }.count <= CollectionDiskCache.filesKeep, "disk cache: old files are pruned")
+try? FileManager.default.removeItem(at: diskDir)
 
 print("\(checks) checks, \(failures) failures")
 if failures == 0 { print("ALL TESTS PASSED") } else { exit(1) }

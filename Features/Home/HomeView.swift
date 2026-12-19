@@ -1153,6 +1153,9 @@ final class VODStore: ObservableObject {
             debugLog("🎬 [VOD-CAT] no total cap applied kind=movies (every page the server offers is stored)")
 
             var pagesSinceProgressSave = 0
+            // A library still empty (first setup) keeps filling during playback.
+            let startedEmpty = total == 0
+            var waitedForPlayback = false
             while finished.count < lanes.count {
                 guard !Task.isCancelled else { isLoadingMovies = false; return }
                 // Round-robin rotation: one page per unfinished category.
@@ -1162,6 +1165,19 @@ final class VODStore: ObservableObject {
                 var laneIndex = 0
                 while laneIndex < rotation.count {
                     guard !Task.isCancelled else { isLoadingMovies = false; return }
+                    // Never beside playback (Android parity, 2026-12-18): page parsing and
+                    // database writes compete with the player. The refresh holds between pages
+                    // while anything plays and goes on from the same page after.
+                    if !startedEmpty {
+                        while MediaServerManager.playbackActive {
+                            if !waitedForPlayback {
+                                waitedForPlayback = true
+                                debugLog("🎬 [VOD-CAT] movies refresh holding while playback runs (positions kept)")
+                            }
+                            try? await Task.sleep(for: .seconds(3))
+                            guard !Task.isCancelled else { isLoadingMovies = false; return }
+                        }
+                    }
                     let limit = max(1, VODSweepActivity.shared.pageConcurrency(for: .movie))
                     let upper = min(laneIndex + limit, rotation.count)
                     let requests: [(name: String, catID: String, page: Int)] =
@@ -1520,6 +1536,9 @@ final class VODStore: ObservableObject {
             debugLog("📺 [VOD-CAT] no total cap applied kind=series (every page the server offers is stored)")
 
             var pagesSinceProgressSave = 0
+            // A library still empty (first setup) keeps filling during playback.
+            let startedEmpty = total == 0
+            var waitedForPlayback = false
             while finished.count < lanes.count {
                 guard !Task.isCancelled else { isLoadingSeries = false; return }
                 // Round-robin rotation: one page per unfinished category.
@@ -1529,6 +1548,19 @@ final class VODStore: ObservableObject {
                 var laneIndex = 0
                 while laneIndex < rotation.count {
                     guard !Task.isCancelled else { isLoadingSeries = false; return }
+                    // Never beside playback (Android parity, 2026-12-18): page parsing and
+                    // database writes compete with the player. The refresh holds between pages
+                    // while anything plays and goes on from the same page after.
+                    if !startedEmpty {
+                        while MediaServerManager.playbackActive {
+                            if !waitedForPlayback {
+                                waitedForPlayback = true
+                                debugLog("📺 [VOD-CAT] series refresh holding while playback runs (positions kept)")
+                            }
+                            try? await Task.sleep(for: .seconds(3))
+                            guard !Task.isCancelled else { isLoadingSeries = false; return }
+                        }
+                    }
                     let limit = max(1, VODSweepActivity.shared.pageConcurrency(for: .series))
                     let upper = min(laneIndex + limit, rotation.count)
                     let requests: [(name: String, catID: String, page: Int)] =

@@ -35,11 +35,24 @@ struct MediaServerSettingsView: View {
 
     // MARK: Profiles
 
+    /// Only with a profile besides the default one: otherwise there is no one to keep apart.
+    private var hasOtherProfiles: Bool {
+        guard let pid = DsyncLocal.activeDispatcharrPlaylist()?.id.uuidString else { return false }
+        return ProfileManager.shared.profiles(pid).contains { !$0.isDefault }
+    }
+
     @ViewBuilder private var profilesSection: some View {
-        Section {
-            Toggle("Separate Plex account for each profile", isOn: Binding(get: { m.perProfile }, set: { m.setPerProfile($0) }))
-            if m.perProfile && m.plexSignedIn {
-                Button("Apply to All Profiles") { m.applyToAllProfiles() }
+        if hasOtherProfiles {
+            Section {
+                Toggle("Separate Plex account for each profile", isOn: Binding(get: { m.perProfile }, set: { m.setPerProfile($0) }))
+                if m.perProfile && m.plexSignedIn {
+                    Button("Apply to All Profiles") { m.applyToAllProfiles() }
+                }
+            } header: {
+                Text("Profiles")
+            } footer: {
+                Text(m.perProfile ? "Each profile signs in to Plex on its own, with its own watch history."
+                                  : "All profiles use the same Plex sign-in.")
             }
         }
     }
@@ -144,6 +157,10 @@ struct MediaServerSettingsView: View {
                     get: { m.config.plexLibraries.map { $0.contains(lib.key) } ?? true },
                     set: { on in toggle(lib, on: on) }))
             }
+            // Playing a playlist title Plex also has reports the watching to Plex.
+            Toggle("Update Plex from playlist playback", isOn: Binding(
+                get: { m.config.playlistWatch },
+                set: { on in m.update { $0.playlistWatch = on } }))
         } header: {
             Text("Libraries")
         } footer: {

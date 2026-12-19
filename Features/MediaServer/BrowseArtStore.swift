@@ -54,10 +54,11 @@ enum BrowseArtSubject {
     }
 }
 
-/// A Browse tile's face: the plain card until art arrives, then a studio's or network's logo in
-/// white on a dark card (logos come in every color; in white they all read and match), or a
-/// collection's backdrop under a dark fade so the name still reads. A logo hides the name, which
-/// the tile's button still speaks.
+/// A Browse tile's face, the same on every AerioTV app: a gradient in one of eight tints picked
+/// by name until art arrives; then a collection's backdrop under a dark fade so the name still
+/// reads, or a studio's or network's logo (in white where it would otherwise not read). "This
+/// season" sits top left in amber, a holiday's emoji top right, the name bottom left. A logo
+/// hides the name, which the tile's button still speaks.
 struct BrowseTileFace: View {
     let title: String
     let symbol: String?
@@ -66,34 +67,59 @@ struct BrowseTileFace: View {
     @ObservedObject private var store = BrowseArtStore.shared
     @State private var image: UIImage?
 
+    #if os(tvOS)
+    private static let corner: CGFloat = 20
+    private static let inset: CGFloat = 20
+    private static let tagSize: CGFloat = 16
+    private static let emojiSize: CGFloat = 40
+    private static let titleSize: CGFloat = 24
+    private static let logoInset = (h: CGFloat(44), v: CGFloat(36))
+    #else
+    private static let corner: CGFloat = 12
+    private static let inset: CGFloat = 10
+    private static let tagSize: CGFloat = 10
+    private static let emojiSize: CGFloat = 24
+    private static let titleSize: CGFloat = 14
+    private static let logoInset = (h: CGFloat(24), v: CGFloat(20))
+    #endif
+
     var body: some View {
         let url = art.flatMap { store.urls[$0.key] }
         let shown = url == nil ? nil : image
         let logo = (art?.isLogo ?? false) ? shown : nil
         let backdrop = (art?.isLogo ?? false) ? nil : shown
-        VStack(alignment: .leading, spacing: 6) {
-            if let symbol { Text(symbol).font(.largeTitle) }
-            Text(title)
-                .font(.headline)
-                .lineLimit(2)
-                .multilineTextAlignment(.leading)
-                .foregroundStyle(backdrop == nil ? Color.primary : Color.white)
-                .opacity(logo == nil ? 1 : 0)
+        let hue = Self.color(BrowseTileHue.hues[BrowseTileHue.index(title)])
+        ZStack {
             if let note {
                 Text(note)
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(DetailBadgeRow.hue(SourceBadge.playlist))
+                    .font(.system(size: Self.tagSize, weight: .bold))
+                    .foregroundStyle(Self.color(BrowseTileHue.seasonTag))
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 1)
+                    .background(RoundedRectangle(cornerRadius: 5).fill(Color.black.opacity(0.45)))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            }
+            if let symbol {
+                Text(symbol)
+                    .font(.system(size: Self.emojiSize))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            }
+            if logo == nil {
+                Text(title)
+                    .font(.system(size: Self.titleSize, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 84, alignment: .bottomLeading)
-        .padding(14)
+        .padding(Self.inset)
+        .frame(maxWidth: .infinity)
+        .frame(height: BrowseTileMetrics.height)
         .background {
+            // Art never sizes the tile: it fills the frame the text set, and is clipped to it.
             ZStack {
-                if shown == nil {
-                    Color.primary.opacity(0.08)
-                } else {
-                    Color(white: 0.14)
-                }
+                LinearGradient(colors: [hue, hue.opacity(0.55)], startPoint: .topLeading, endPoint: .bottomTrailing)
                 if let backdrop {
                     Image(uiImage: backdrop).resizable().scaledToFill()
                     LinearGradient(colors: [.black.opacity(0.15), .black.opacity(0.78)],
@@ -105,16 +131,20 @@ struct BrowseTileFace: View {
                         .resizable()
                         .scaledToFit()
                         .foregroundStyle(.white)
-                        .padding(.horizontal, 24)
-                        .padding(.vertical, 20)
+                        .padding(.horizontal, Self.logoInset.h)
+                        .padding(.vertical, Self.logoInset.v)
                 }
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Self.corner, style: .continuous))
         .task(id: art?.key) {
             if let art { await store.load(art) }
         }
         .task(id: url) { await loadImage(url) }
+    }
+
+    private static func color(_ rgb: UInt32) -> Color {
+        Color(red: Double((rgb >> 16) & 0xFF) / 255, green: Double((rgb >> 8) & 0xFF) / 255, blue: Double(rgb & 0xFF) / 255)
     }
 
     private func loadImage(_ url: URL?) async {

@@ -14,8 +14,18 @@ extension MediaServerManager {
     /// child's profile. Views redraw on a profile switch through `profileSwitches`.
     var mayRequest: Bool { RequestAccess.allowed(requestServer: seerrConnected, isChild: isChildProfile) }
 
-    /// Something is playing: the app's player, the mini player, background audio or Plex.
-    static var playbackActive: Bool { ProfileManager.shared.isPlaying() || PlexPlaybackController.isPlaying }
+    /// Something is playing: the app's player, the mini player, background audio or Plex. The
+    /// main player counts only while it plays or buffers: it stays up, paused, after the viewer
+    /// stops watching, and that must not hold the catalog refresh or the warm-ups for the rest of
+    /// the session (Android parity, 2026-12-18). Multiview tiles count while they exist.
+    static var playbackActive: Bool {
+        if PlexPlaybackController.isPlaying { return true }
+        switch PlayerSession.shared.mode {
+        case .idle: return false
+        case .single: return !NowPlayingBridge.shared.reportsPaused
+        case .multiview: return true
+        }
+    }
 
     /// Background reads (the library refresh, request checks) may run now.
     var mayWorkInBackground: Bool { RequestPolling.mayRun(playing: Self.playbackActive) }
