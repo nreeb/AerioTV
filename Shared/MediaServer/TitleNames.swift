@@ -87,7 +87,8 @@ enum PlaylistServerLink {
         LibraryTitle.clean(PlaylistTitleName.cleanDisplayName(playlistName))
     }
 
-    /// The last "(YYYY)" in a name, for a row with no year of its own.
+    /// A "(YYYY)" in a name, for a row with no year of its own. It is the first one: `.backwards`
+    /// has no effect on a pattern search, though the option reads as if the last were meant.
     static func yearInName(_ title: String) -> Int? {
         guard let r = title.range(of: #"\((19|20)\d{2}\)"#, options: [.regularExpression, .backwards]) else { return nil }
         return Int(title[r].dropFirst().dropLast())
