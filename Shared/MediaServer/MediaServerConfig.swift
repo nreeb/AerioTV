@@ -26,6 +26,27 @@ struct MediaServerConfig: Codable, Equatable {
     var seerrConnected: Bool { seerrURL != nil }
 }
 
+extension MediaServerConfig {
+    /// Every field is optional on the way in, so a config saved before a field existed still reads
+    /// (the synthesized decoder would throw on the missing key and the setup would look gone).
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = MediaServerConfig()
+        plexAccountName = try c.decodeIfPresent(String.self, forKey: .plexAccountName)
+        plexAccountHasPass = try c.decodeIfPresent(Bool.self, forKey: .plexAccountHasPass) ?? d.plexAccountHasPass
+        plexServerId = try c.decodeIfPresent(String.self, forKey: .plexServerId)
+        plexServerName = try c.decodeIfPresent(String.self, forKey: .plexServerName)
+        plexConnections = try c.decodeIfPresent([PlexConnection].self, forKey: .plexConnections) ?? d.plexConnections
+        plexLibraries = try c.decodeIfPresent([String].self, forKey: .plexLibraries)
+        plexChangedAt = try c.decodeIfPresent(Int64.self, forKey: .plexChangedAt) ?? d.plexChangedAt
+        seerrURL = try c.decodeIfPresent(String.self, forKey: .seerrURL)
+        seerrHomeURL = try c.decodeIfPresent(String.self, forKey: .seerrHomeURL)
+        seerrChangedAt = try c.decodeIfPresent(Int64.self, forKey: .seerrChangedAt) ?? d.seerrChangedAt
+        notifyReady = try c.decodeIfPresent(Bool.self, forKey: .notifyReady) ?? d.notifyReady
+        playlistWatch = try c.decodeIfPresent(Bool.self, forKey: .playlistWatch) ?? d.playlistWatch
+    }
+}
+
 /// Plain-text copy shown for the Media Server settings row.
 enum MediaServerCopy {
     static func subtitle(plex: Bool, seerr: Bool) -> String {

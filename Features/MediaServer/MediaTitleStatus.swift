@@ -63,20 +63,6 @@ final class PlaylistTitleSources: ObservableObject {
     }
 }
 
-/// The line that says when a show's next episode comes out, in the person's calendar.
-enum NextEpisodeText {
-    static func of(_ next: SeerrNextEpisode?) -> String? {
-        let cal = Calendar.current
-        let today = DayStamp(Date(), calendar: cal)
-        return NextEpisodeLabel.of(next, today: today) { day in
-            var comps = DateComponents()
-            comps.year = day.year; comps.month = day.month; comps.day = day.day
-            guard let date = cal.date(from: comps) else { return "\(day.month)/\(day.day)" }
-            return date.formatted(date: .abbreviated, time: .omitted)
-        }
-    }
-}
-
 extension MediaServerManager {
     /// The media server's copy of a playlist title, by TMDB id, else by name and year.
     func plexCopy(isMovie: Bool, title: String, year: Int?, tmdbId: String?) -> ServerItem? {

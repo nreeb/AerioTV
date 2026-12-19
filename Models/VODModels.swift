@@ -232,13 +232,15 @@ enum WatchlistManager {
 
     static func syncBlob() -> Data? {
         guard let context = modelContext,
-              let rows = try? context.fetch(FetchDescriptor<WatchlistEntry>()) else { return nil }
+              let all = try? context.fetch(FetchDescriptor<WatchlistEntry>()) else { return nil }
+        // Titles only the media server has stay on this device (ServerOnlyMarks).
+        let rows = ServerOnlyMarks.shareable(all, vodID: { $0.vodID }, serverID: { $0.serverID })
         let blob = SyncBlob(
             rows: rows.map { SyncRow(vodID: $0.vodID, title: $0.title, posterURL: $0.posterURL,
                                      vodType: $0.vodType, serverID: $0.serverID,
                                      releaseYear: $0.releaseYear, rating: $0.rating, addedAt: $0.addedAt) }
                 .sorted { syncKey($0.vodID, $0.serverID) < syncKey($1.vodID, $1.serverID) },
-            removed: tombstones())
+            removed: tombstones().filter { !ServerOnlyMarks.isServerWatchKey($0.key) })
         if blob.rows.isEmpty && blob.removed.isEmpty { return nil }
         let enc = JSONEncoder(); enc.outputFormatting = .sortedKeys
         return try? enc.encode(blob)
@@ -249,12 +251,13 @@ enum WatchlistManager {
               let blob = try? JSONDecoder().decode(SyncBlob.self, from: data),
               let locals = try? context.fetch(FetchDescriptor<WatchlistEntry>()) else { return }
         var localTomb = tombstones()
-        for (k, t) in blob.removed where (localTomb[k] ?? .distantPast) < t { localTomb[k] = t }
+        // A remote list never adds, tombstones or removes a server-only title (ServerOnlyMarks).
+        for (k, t) in blob.removed where !ServerOnlyMarks.isServerWatchKey(k) && (localTomb[k] ?? .distantPast) < t { localTomb[k] = t }
         let localByKey = Dictionary(locals.map { (syncKey($0.vodID, $0.serverID), $0) },
                                     uniquingKeysWith: { a, _ in a })
         let remoteKeys = Set(blob.rows.map { syncKey($0.vodID, $0.serverID) })
         var changed = false
-        for row in blob.rows {
+        for row in blob.rows where !ServerOnlyMarks.isServerMark(vodID: row.vodID, serverID: row.serverID) {
             let k = syncKey(row.vodID, row.serverID)
             if localByKey[k] != nil { continue }
             if !replace, let t = localTomb[k], t >= row.addedAt { continue }
@@ -265,7 +268,7 @@ enum WatchlistManager {
             localTomb.removeValue(forKey: k)
             changed = true
         }
-        for (k, local) in localByKey {
+        for (k, local) in localByKey where !ServerOnlyMarks.isServerMark(vodID: local.vodID, serverID: local.serverID) {
             let tombstoned = (localTomb[k].map { $0 > local.addedAt } ?? false) && !remoteKeys.contains(k)
             if tombstoned || (replace && !remoteKeys.contains(k)) {
                 context.delete(local)
@@ -1682,22 +1685,7 @@ struct VODDisplayItem: Identifiable, Hashable, Codable {
     /// "(MULTI)" and quality brackets "[1080p]" (Logan 2026-09-04). All of
     /// it is dropped for display; the language tags surface on Details.
     nonisolated static func cleanDisplayName(_ raw: String) -> String {
-        var s = strippingQualityPrefix(raw)
-        // "EN - ", "EN: ", "EN | " (2-3 uppercase letters, then a separator).
-        if let r = s.range(of: #"^[A-Z]{2,3}\s*[-:|]\s+"#, options: .regularExpression) {
-            let rest = String(s[r.upperBound...]).trimmingCharacters(in: .whitespaces)
-            if !rest.isEmpty { s = rest }
-        }
-        // Trailing tag groups, repeated: (2026) (GB) (DUAL/ES) (MULTI) [1080p] [4K],
-        // and a bare " - 2023" year the way some providers append it (the
-        // year has its own line; Android already dropped it, 2026-09-09).
-        while let r = s.range(of: #"\s*(\((19|20)\d{2}\)|[-\u{2013}]\s*(19|20)\d{2}|\([A-Z]{2,3}(/[A-Z]{2,3})*\)|\((DUAL|MULTI)(/[A-Z]{2,3})*\)|\[[^\]]{1,12}\])\s*$"#,
-                                options: .regularExpression) {
-            let head = s[..<r.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !head.isEmpty else { break }
-            s = head
-        }
-        return s
+        PlaylistTitleName.cleanDisplayName(raw)
     }
 
     /// Language names from the provider name's tags: the leading code and
@@ -1741,36 +1729,17 @@ struct VODDisplayItem: Identifiable, Hashable, Codable {
     /// Drops leading quality tags ("4K:", "[HD] ", "UHD - ") from a
     /// provider name (Logan 2026-09-04). Case of the rest is untouched.
     nonisolated static func strippingQualityPrefix(_ raw: String) -> String {
-        var s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        while true {
-            var t = Substring(s)
-            if t.first == "[" || t.first == "(" { t = t.dropFirst() }
-            guard let tag = ["UHD", "FHD", "4K", "HD", "SD"].first(where: { t.uppercased().hasPrefix($0) }) else { break }
-            t = t.dropFirst(tag.count)
-            if t.first == "]" || t.first == ")" { t = t.dropFirst() }
-            guard let sep = t.first, sep == ":" || sep == "-" || sep == "|" || sep == " " else { break }
-            let rest = String(t.dropFirst()).trimmingCharacters(in: .whitespaces)
-            if rest.isEmpty { break }
-            s = rest
-        }
-        return s
+        PlaylistTitleName.strippingQualityPrefix(raw)
     }
 
     /// The year a provider appends to a title ("2 Fast 2 Furious (2003)"),
     /// used when the row carries no release date of its own.
     nonisolated static func trailingYear(in raw: String) -> String {
-        guard let r = raw.range(of: #"\((19|20)\d{2}\)"#, options: .regularExpression) else { return "" }
-        return String(raw[r].dropFirst().dropLast())
+        PlaylistTitleName.trailingYear(in: raw)
     }
 
     nonisolated static func strippingTrailingYears(_ raw: String) -> String {
-        var s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        while let r = s.range(of: #"\s*\((19|20)\d{2}\)\s*$"#, options: .regularExpression) {
-            let head = s[..<r.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !head.isEmpty else { break }
-            s = head
-        }
-        return s
+        PlaylistTitleName.strippingTrailingYears(raw)
     }
 
     init(movie: VODMovie) {
@@ -1963,8 +1932,10 @@ final class HiddenVODStore: ObservableObject {
     /// The blob SyncManager puts in the preferences payload. Nil when there
     /// is nothing to say, so the key stays absent on a fresh install.
     func syncBlob() -> Data? {
-        guard !entries.isEmpty else { return nil }
-        return try? JSONEncoder().encode(entries)
+        // Titles only the media server has stay on this device (ServerOnlyMarks).
+        let shared = ServerOnlyMarks.shareableHidden(entries)
+        guard !shared.isEmpty else { return nil }
+        return try? JSONEncoder().encode(shared)
     }
 
     /// Entry-wise merge of another device's blob. Newer `updatedAt` wins,
@@ -1974,7 +1945,7 @@ final class HiddenVODStore: ObservableObject {
     func mergeRemote(_ blob: Data) {
         guard let remote = try? JSONDecoder().decode([String: [String: Entry]].self, from: blob) else { return }
         var changed = false
-        for (server, remoteMap) in remote {
+        for (server, remoteMap) in ServerOnlyMarks.shareableHidden(remote) {
             var local = entries[server] ?? [:]
             for (key, remoteEntry) in remoteMap {
                 if let mine = local[key], mine.updatedAt >= remoteEntry.updatedAt { continue }
@@ -2008,13 +1979,14 @@ final class HiddenVODStore: ObservableObject {
     }
 
     /// Pull from iCloud (replace): the cloud blob becomes the whole table.
-    /// A nil blob means the cloud has nothing hidden, so local clears.
+    /// A nil blob means the cloud has nothing hidden, so local clears, all but the titles only the
+    /// media server has: no other device carries those, so they stay (ServerOnlyMarks).
     func replaceWithRemote(_ blob: Data?) {
         var remote: [String: [String: Entry]] = [:]
         if let blob, let decoded = try? JSONDecoder().decode([String: [String: Entry]].self, from: blob) {
             remote = decoded
         }
-        entries = remote
+        entries = ServerOnlyMarks.replacingHidden(local: entries, remote: remote)
         if let data = try? JSONEncoder().encode(entries) {
             UserDefaults.standard.set(data, forKey: Self.key)
         }
