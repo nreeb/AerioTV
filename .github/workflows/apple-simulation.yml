@@ -9,7 +9,7 @@ name: Apple Simulation
 #
 #   git fetch origin
 #   git checkout -B sim/my-feature origin/my-feature   # throwaway copy of the feature
-#   git checkout origin/AppleSimulation -- .github/workflows/apple-simulation.yml
+#   git checkout origin/AppleSimulation -- .github/workflows/apple-simulation.yml .github/apple-sim
 #   git commit -m "Apple Simulation (fork-only, do not merge)"
 #   git push -f origin sim/my-feature                   # pushing starts the run
 #
@@ -35,9 +35,13 @@ name: Apple Simulation
 # this fork's `ci-screenshots` branch under <branch>/<run id>/, and the run's
 # summary page shows them with Markdown ready to paste into a pull request.
 #
-# The fake-playlist hook (`-uiTestM3U`) is DEBUG-only Swift that this workflow
-# writes into App/AerioApp.swift in the runner's checkout just before building.
-# It is never committed anywhere.
+# Test data: .github/apple-sim/ (also fork-only, copied onto sim branches with
+# this file) holds a fake playlist + guide (fake_tv.py) and a fake Plex and
+# Seerr (fake_media.py). inject_hooks.py adds CI-only Swift hooks to the
+# runner's checkout just before building, so the app starts with the playlist
+# and, on branches that have the Plex/Seerr code, signed in to both mocks.
+# The hooks are never committed anywhere. On those branches the default
+# screenshots add Movies (For You, Library, Browse) and TV Shows (For You).
 #
 # No `uses:` anywhere, same as the fork's other harnesses: checkout is plain git
 # with the run's own token in an HTTP header.
@@ -152,49 +156,8 @@ jobs:
           fi
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
 
-      - name: Add the CI test-data hook (runner copy only, never committed)
-        run: |
-          python3 - <<'PY'
-          import pathlib, sys
-          p = pathlib.Path("App/AerioApp.swift")
-          s = p.read_text()
-          if "UITestFixture" in s:
-              print("hook already present"); sys.exit(0)
-          anchor = "            LaunchLockWindow.shared.install()\n"
-          if s.count(anchor) != 1:
-              print("::warning::Could not find where to add the test-data hook; screenshots will show the first-run screen.")
-              sys.exit(0)
-          s = s.replace(anchor, anchor + "            #if DEBUG\n            UITestFixture.seedIfRequested(container: self.sharedModelContainer)\n            #endif\n")
-          s += """
-
-          #if DEBUG
-          /// CI only (added by the fork's Apple Simulation workflow, never committed).
-          /// Launch with `-uiTestM3U <url>` [`-uiTestEPG <url>`] to start with that playlist.
-          enum UITestFixture {
-              private static func argument(_ name: String) -> String? {
-                  let args = ProcessInfo.processInfo.arguments
-                  guard let i = args.firstIndex(of: name), i + 1 < args.count else { return nil }
-                  return args[i + 1]
-              }
-              static func seedIfRequested(container: ModelContainer) {
-                  guard let m3u = argument("-uiTestM3U") else { return }
-                  let context = ModelContext(container)
-                  let existing = (try? context.fetch(FetchDescriptor<ServerConnection>())) ?? []
-                  if existing.contains(where: { $0.baseURL == m3u }) { return }
-                  for s in existing { s.isActive = false }
-                  let server = ServerConnection(name: "Test Guide", type: .m3uPlaylist, baseURL: m3u,
-                                                epgURL: argument("-uiTestEPG") ?? "", isActive: true)
-                  server.isVerified = true
-                  server.lastConnected = Date()
-                  context.insert(server)
-                  try? context.save()
-              }
-          }
-          #endif
-          """
-          p.write_text(s)
-          print("test-data hook added to the runner's copy of App/AerioApp.swift")
-          PY
+      - name: Add the CI test hooks (runner copy only, never committed)
+        run: python3 .github/apple-sim/inject_hooks.py
 
       - name: Build
         run: |
@@ -214,57 +177,17 @@ jobs:
           tail -n 20 build.log
           exit 1
 
-      - name: Serve the fake playlist and guide
+      - name: Start the fake servers (playlist, guide, Plex, Seerr)
         run: |
-          mkdir -p fixtures
-          python3 - fixtures http://127.0.0.1:8080 <<'PY'
-          # Made-up channels; programmes from 3 h ago to 14 h ahead of now.
-          import datetime, random, sys
-          from pathlib import Path
-          from xml.sax.saxutils import escape
-          out, base = Path(sys.argv[1]), sys.argv[2]
-          CH = [("Prairie Public News","News"),("Harbour City TV","General"),("Metro Channel Nine","General"),
-                ("World News Network","News"),("Weekend News Channel","News"),("Sports Arena One","Sports"),
-                ("Sports Arena Two","Sports"),("Kids Corner","Kids"),("Movie Vault","Movies"),
-                ("Cooking With Friends","General"),("Nature And Science","General"),("Classic Comedy Club","General"),
-                ("Regional Weather Now","News"),("Late Night Live Network","General")]
-          TI = ["Morning Report","Land and Sea","Judy and Friends","Cash Trip","The Perspective","Question Hour",
-                "Global Update","State of the Nation With Dana Lake and Jake Porter","Weekend Edition",
-                "Newsroom Tonight","Garden Hour","Inside Politics","Kitchen Rescue","Wild Planet",
-                "Backyard Builders","Evening Headlines","Comedy Half Hour","Big Game Replay"]
-          SUBS = ["The Long Weekend","Out of Season","Family Business","Second Chances","Final Cut","Open Road"]
-          now = datetime.datetime.now(datetime.timezone.utc).replace(second=0, microsecond=0)
-          start = (now - datetime.timedelta(hours=3)).replace(minute=(now.minute // 30) * 30)
-          end = now + datetime.timedelta(hours=14)
-          st = lambda t: t.strftime("%Y%m%d%H%M%S +0000")
-          m3u = ["#EXTM3U"]
-          xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<tv generator-info-name="aerio-ci-fixture">']
-          for n, (name, group) in enumerate(CH, 1):
-              m3u += [f'#EXTINF:-1 tvg-id="ch{n}" tvg-chno="{n}" tvg-name="{escape(name)}" group-title="{group}",{escape(name)}',
-                      f"{base}/stream/{n}.m3u8"]
-              xml.append(f'<channel id="ch{n}"><display-name>{escape(name)}</display-name></channel>')
-          for n, (name, group) in enumerate(CH, 1):
-              rng = random.Random(n * 7919)
-              t = start - datetime.timedelta(minutes=rng.choice([0, 30]))
-              while t < end:
-                  stop = t + datetime.timedelta(minutes=rng.choice([30, 30, 60, 60, 60, 90, 120]))
-                  title = rng.choice(TI); extra = ""
-                  if rng.random() < 0.15: extra += "<new />"
-                  if rng.random() < 0.4:
-                      extra += f"<sub-title>{rng.choice(SUBS)}</sub-title>"
-                      extra += f'<episode-num system="onscreen">S{rng.randint(1,9)}E{rng.randint(1,24)}</episode-num>'
-                  xml.append(f'<programme start="{st(t)}" stop="{st(stop)}" channel="ch{n}"><title>{escape(title)}</title>'
-                             f"{extra}<desc>{escape(title)} on {escape(name)}. Made-up test data.</desc>"
-                             f"<category>{group}</category></programme>")
-                  t = stop
-          xml.append("</tv>")
-          (out / "test.m3u").write_text("\n".join(m3u) + "\n")
-          (out / "test.xml").write_text("\n".join(xml) + "\n")
-          print(f"wrote {len(CH)} channels")
-          PY
+          python3 .github/apple-sim/fake_tv.py fixtures http://127.0.0.1:8080
           (cd fixtures && nohup python3 -m http.server 8080 > ../server.log 2>&1 &)
-          sleep 2
-          curl -fsS http://127.0.0.1:8080/test.m3u | head -3
+          nohup python3 -u .github/apple-sim/fake_media.py --plextv 8091 --pms 8092 --seerr 8093 > media.log 2>&1 &
+          for u in 8080/test.m3u 8091/api/v2/user 8092/library/sections 8093/api/v1/status; do
+            curl -fsS --retry 20 --retry-delay 1 --retry-connrefused -o /dev/null "http://127.0.0.1:$u" && echo "up: $u"
+          done
+          # Launch arguments every launch gets: the test playlist, and (on branches
+          # that have Plex/Seerr code) a signed-in fake Plex and Seerr.
+          echo 'SIM_ARGS=-uiTestM3U http://127.0.0.1:8080/test.m3u -uiTestEPG http://127.0.0.1:8080/test.xml -uiTestPlexServer http://127.0.0.1:8092 -uiTestSeerr http://127.0.0.1:8093 -uiTestPlexTV http://127.0.0.1:8091 -uiTestTMDBImages http://127.0.0.1:8091/tmdb -whatsNew.permanentlyDisabled YES -hasCompletedOnboarding YES' >> "$GITHUB_ENV"
 
       - name: Boot, install and launch
         id: app
@@ -277,9 +200,8 @@ jobs:
           echo "app: $APP ($BID)"
           echo "bid=$BID" >> "$GITHUB_OUTPUT"
           xcrun simctl install "$UDID" "$APP"
-          xcrun simctl launch "$UDID" "$BID" \
-            -uiTestM3U http://127.0.0.1:8080/test.m3u -uiTestEPG http://127.0.0.1:8080/test.xml \
-            -whatsNew.permanentlyDisabled YES -hasCompletedOnboarding YES
+          # shellcheck disable=SC2086
+          xcrun simctl launch "$UDID" "$BID" $SIM_ARGS
           sleep ${{ matrix.wait }}
           if xcrun simctl spawn "$UDID" launchctl list | grep -q "UIKitApplication:$BID"; then
             echo "App is still running after ${{ matrix.wait }}s on the ${{ matrix.platform }} simulator."
@@ -303,6 +225,12 @@ jobs:
             # Apple TV has no Live TV list view, so the list shot is iPhone only.
             printf '%s\n' 'livetv-guide | -defaultTab livetv -defaultLiveTVView guide' \
                           'livetv-list | -defaultTab livetv -defaultLiveTVView list | ios' > "$LIST"
+            if grep -qx media .apple-sim-hooks 2>/dev/null; then
+              printf '%s\n' 'movies-foryou | -defaultTab movies -uiTestMediaSubTab "For You"' \
+                            'movies-library | -defaultTab movies -uiTestMediaSubTab Library' \
+                            'movies-browse | -defaultTab movies -uiTestMediaSubTab Browse' \
+                            'tvshows-foryou | -defaultTab tvshows -uiTestMediaSubTab "For You"' >> "$LIST"
+            fi
           fi
           echo "Screens:"; cat "$LIST"
           grep -vE '^\s*(#|$)' "$LIST" > /tmp/shots.txt
@@ -315,9 +243,8 @@ jobs:
             xcrun simctl terminate "$UDID" "$BID" 2>/dev/null || true
             # shellcheck disable=SC2086
             eval "set -- $ARGS"
-            xcrun simctl launch "$UDID" "$BID" \
-              -uiTestM3U http://127.0.0.1:8080/test.m3u -uiTestEPG http://127.0.0.1:8080/test.xml \
-              -whatsNew.permanentlyDisabled YES -hasCompletedOnboarding YES "$@"
+            # shellcheck disable=SC2086
+            xcrun simctl launch "$UDID" "$BID" $SIM_ARGS "$@" < /dev/null
             sleep ${{ matrix.wait }}
             for attempt in 1 2 3 4 5; do
               if xcrun simctl io "$UDID" screenshot "shots/${{ matrix.platform }}-$NAME.png"; then break; fi
@@ -325,6 +252,10 @@ jobs:
             done
           done 3< /tmp/shots.txt
           ls -la shots
+          echo "::group::What the app asked the fake Plex / Seerr (misses are calls the mock does not answer)"
+          grep -E 'MISS|ERROR' media.log | sort | uniq -c | sort -rn | head -40 || true
+          echo "----"; tail -n 60 media.log
+          echo "::endgroup::"
 
       - name: Publish screenshots
         if: always() && steps.app.outcome != 'skipped'
