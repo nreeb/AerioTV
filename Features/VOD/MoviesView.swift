@@ -1442,6 +1442,8 @@ struct MoviesView: View {
     }
 
     private func applyBackdrop(_ page: MoviesHeroPage) -> MoviesHeroPage {
+        // A stand-in's art is Plex's, fetched with Plex's headers: no TMDB art goes with them.
+        guard !page.plexOnly else { return page }
         var p = page
         p.backdropOverride = TMDBArtCache.shared.backdropURL(for: page.item) ?? heroBackdrops[page.item.id]
         return p
@@ -1452,7 +1454,8 @@ struct MoviesView: View {
     /// re-applies to the pages once fetched.
     private func fetchHeroBackdrops(for pages: [MoviesHeroPage]) {
         guard TMDBPosters.isEnabled, let apiKey = TMDBPosters.apiKey else { return }
-        let missing = pages.filter { heroBackdrops[$0.item.id] == nil && TMDBArtCache.shared.backdropURL(for: $0.item) == nil }
+        let missing = pages.filter { !$0.plexOnly && heroBackdrops[$0.item.id] == nil
+            && TMDBArtCache.shared.backdropURL(for: $0.item) == nil }
         guard !missing.isEmpty else { return }
         Task { @MainActor in
             for page in missing {
