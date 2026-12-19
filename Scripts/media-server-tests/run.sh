@@ -69,4 +69,4 @@ if ! LLVM_PROFILE_FILE="$OUT/cov.profraw" "$OUT/media_server_cov" > "$OUT/cov-ru
 fi
 tail -1 "$OUT/cov-run.log"
 xcrun llvm-profdata merge -sparse "$OUT/cov.profraw" -o "$OUT/cov.profdata"
-python3 coverage_gate.py "$OUT/media_server_cov" "$OUT/cov.profdata" "${MIN_COVERAGE:-85}"
+python3 coverage_gate.py "$OUT/media_server_cov" "$OUT/cov.profdata" "${MIN_COVERAGE:-98}" "${SOURCES[@]}"
