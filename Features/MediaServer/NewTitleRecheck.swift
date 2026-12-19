@@ -1,6 +1,6 @@
 import Foundation
 
-/// A title Plex just got may be one the playlist has, saved before the playlist knew its TMDB id,
+/// A Plex title with a same-named playlist copy may be that copy,, saved before the playlist knew its TMDB id,
 /// so the match shows it twice. The newest Plex-only titles are looked up in the playlist again,
 /// one search each, and a saved copy that was out of date is corrected (Android NewTitleRecheck).
 @MainActor enum NewTitleRecheck {
@@ -20,13 +20,18 @@ import Foundation
     /// Looks the newest of `only` up in the Dispatcharr playlist and corrects the saved copies it
     /// finds. Returns the rating keys the playlist turned out to have.
     static func recheck(_ only: [ServerItem], movies: Bool, servers: [ServerConnection], store: VODStore) async -> Set<String> {
-        let wanted = pick(only.map(\.ratingKey), checked: checked)
+        let kind: VODItemType = movies ? .movie : .series
+        // Only a Plex title the playlist has a same-named copy of can be showing twice.
+        let fresh = only.filter { !checked.contains($0.ratingKey) }
+        guard !fresh.isEmpty else { return [] }
+        let named = await store.allByNormalizedTitle(kind: kind, titles: Array(Set(fresh.map { VODCatalogStore.normalized($0.title) })))
+        let suspects = fresh.filter { !(named[VODCatalogStore.normalized($0.title)]?.isEmpty ?? true) }
+        let wanted = pick(suspects.map(\.ratingKey), checked: checked)
         guard !wanted.isEmpty,
               let server = servers.first(where: { $0.supportsVOD && $0.type == .dispatcharrAPI && $0.isActive })
                 ?? servers.first(where: { $0.supportsVOD && $0.type == .dispatcharrAPI }) else { return [] }
         let api = DispatcharrAPI(baseURL: server.effectiveBaseURL, auth: .apiKey(server.effectiveApiKey),
                                  userAgent: server.effectiveUserAgent, authMode: server.dispatcharrHeaderMode)
-        let kind: VODItemType = movies ? .movie : .series
         let byKey = Dictionary(only.map { ($0.ratingKey, $0) }, uniquingKeysWith: { a, _ in a })
         var found: Set<String> = []
         for key in wanted {
