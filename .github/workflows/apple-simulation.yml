@@ -26,6 +26,19 @@ name: Apple Simulation
 # boots the newest iPhone and Apple TV simulator, installs and launches the app,
 # and fails if the app is not still running after a short wait (a smoke test).
 #
+# Screenshots: the app is launched with a fake playlist and TV guide served from
+# the runner, then screenshotted on each screen listed in the optional
+# `.github/apple-sim-shots.txt` (also sim-branch only), one per line:
+#     <name> | <launch arguments>
+#     e.g.  guide-broadcast | -defaultLiveTVView guide -guide.style broadcast
+# Without that file it shots the Live TV guide and list. The PNGs are pushed to
+# this fork's `ci-screenshots` branch under <branch>/<run id>/, and the run's
+# summary page shows them with Markdown ready to paste into a pull request.
+#
+# The fake-playlist hook (`-uiTestM3U`) is DEBUG-only Swift that this workflow
+# writes into App/AerioApp.swift in the runner's checkout just before building.
+# It is never committed anywhere.
+#
 # No `uses:` anywhere, same as the fork's other harnesses: checkout is plain git
 # with the run's own token in an HTTP header.
 
@@ -35,7 +48,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # only to push screenshots to the ci-screenshots branch
 
 concurrency:
   group: apple-simulation-${{ github.ref }}
@@ -139,6 +152,50 @@ jobs:
           fi
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
 
+      - name: Add the CI test-data hook (runner copy only, never committed)
+        run: |
+          python3 - <<'PY'
+          import pathlib, sys
+          p = pathlib.Path("App/AerioApp.swift")
+          s = p.read_text()
+          if "UITestFixture" in s:
+              print("hook already present"); sys.exit(0)
+          anchor = "            LaunchLockWindow.shared.install()\n"
+          if s.count(anchor) != 1:
+              print("::warning::Could not find where to add the test-data hook; screenshots will show the first-run screen.")
+              sys.exit(0)
+          s = s.replace(anchor, anchor + "            #if DEBUG\n            UITestFixture.seedIfRequested(container: self.sharedModelContainer)\n            #endif\n")
+          s += """
+
+          #if DEBUG
+          /// CI only (added by the fork's Apple Simulation workflow, never committed).
+          /// Launch with `-uiTestM3U <url>` [`-uiTestEPG <url>`] to start with that playlist.
+          enum UITestFixture {
+              private static func argument(_ name: String) -> String? {
+                  let args = ProcessInfo.processInfo.arguments
+                  guard let i = args.firstIndex(of: name), i + 1 < args.count else { return nil }
+                  return args[i + 1]
+              }
+              static func seedIfRequested(container: ModelContainer) {
+                  guard let m3u = argument("-uiTestM3U") else { return }
+                  let context = ModelContext(container)
+                  let existing = (try? context.fetch(FetchDescriptor<ServerConnection>())) ?? []
+                  if existing.contains(where: { $0.baseURL == m3u }) { return }
+                  for s in existing { s.isActive = false }
+                  let server = ServerConnection(name: "Test Guide", type: .m3uPlaylist, baseURL: m3u,
+                                                epgURL: argument("-uiTestEPG") ?? "", isActive: true)
+                  server.isVerified = true
+                  server.lastConnected = Date()
+                  context.insert(server)
+                  try? context.save()
+              }
+          }
+          #endif
+          """
+          p.write_text(s)
+          print("test-data hook added to the runner's copy of App/AerioApp.swift")
+          PY
+
       - name: Build
         run: |
           set +e
@@ -157,7 +214,60 @@ jobs:
           tail -n 20 build.log
           exit 1
 
+      - name: Serve the fake playlist and guide
+        run: |
+          mkdir -p fixtures
+          python3 - fixtures http://127.0.0.1:8080 <<'PY'
+          # Made-up channels; programmes from 3 h ago to 14 h ahead of now.
+          import datetime, random, sys
+          from pathlib import Path
+          from xml.sax.saxutils import escape
+          out, base = Path(sys.argv[1]), sys.argv[2]
+          CH = [("Prairie Public News","News"),("Harbour City TV","General"),("Metro Channel Nine","General"),
+                ("World News Network","News"),("Weekend News Channel","News"),("Sports Arena One","Sports"),
+                ("Sports Arena Two","Sports"),("Kids Corner","Kids"),("Movie Vault","Movies"),
+                ("Cooking With Friends","General"),("Nature And Science","General"),("Classic Comedy Club","General"),
+                ("Regional Weather Now","News"),("Late Night Live Network","General")]
+          TI = ["Morning Report","Land and Sea","Judy and Friends","Cash Trip","The Perspective","Question Hour",
+                "Global Update","State of the Nation With Dana Lake and Jake Porter","Weekend Edition",
+                "Newsroom Tonight","Garden Hour","Inside Politics","Kitchen Rescue","Wild Planet",
+                "Backyard Builders","Evening Headlines","Comedy Half Hour","Big Game Replay"]
+          SUBS = ["The Long Weekend","Out of Season","Family Business","Second Chances","Final Cut","Open Road"]
+          now = datetime.datetime.now(datetime.timezone.utc).replace(second=0, microsecond=0)
+          start = (now - datetime.timedelta(hours=3)).replace(minute=(now.minute // 30) * 30)
+          end = now + datetime.timedelta(hours=14)
+          st = lambda t: t.strftime("%Y%m%d%H%M%S +0000")
+          m3u = ["#EXTM3U"]
+          xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<tv generator-info-name="aerio-ci-fixture">']
+          for n, (name, group) in enumerate(CH, 1):
+              m3u += [f'#EXTINF:-1 tvg-id="ch{n}" tvg-chno="{n}" tvg-name="{escape(name)}" group-title="{group}",{escape(name)}',
+                      f"{base}/stream/{n}.m3u8"]
+              xml.append(f'<channel id="ch{n}"><display-name>{escape(name)}</display-name></channel>')
+          for n, (name, group) in enumerate(CH, 1):
+              rng = random.Random(n * 7919)
+              t = start - datetime.timedelta(minutes=rng.choice([0, 30]))
+              while t < end:
+                  stop = t + datetime.timedelta(minutes=rng.choice([30, 30, 60, 60, 60, 90, 120]))
+                  title = rng.choice(TI); extra = ""
+                  if rng.random() < 0.15: extra += "<new />"
+                  if rng.random() < 0.4:
+                      extra += f"<sub-title>{rng.choice(SUBS)}</sub-title>"
+                      extra += f'<episode-num system="onscreen">S{rng.randint(1,9)}E{rng.randint(1,24)}</episode-num>'
+                  xml.append(f'<programme start="{st(t)}" stop="{st(stop)}" channel="ch{n}"><title>{escape(title)}</title>'
+                             f"{extra}<desc>{escape(title)} on {escape(name)}. Made-up test data.</desc>"
+                             f"<category>{group}</category></programme>")
+                  t = stop
+          xml.append("</tv>")
+          (out / "test.m3u").write_text("\n".join(m3u) + "\n")
+          (out / "test.xml").write_text("\n".join(xml) + "\n")
+          print(f"wrote {len(CH)} channels")
+          PY
+          (cd fixtures && nohup python3 -m http.server 8080 > ../server.log 2>&1 &)
+          sleep 2
+          curl -fsS http://127.0.0.1:8080/test.m3u | head -3
+
       - name: Boot, install and launch
+        id: app
         run: |
           UDID=${{ steps.sim.outputs.udid }}
           xcrun simctl boot "$UDID" || true
@@ -165,8 +275,11 @@ jobs:
           APP=$(find build/Build/Products -maxdepth 2 -name "*.app" ! -name "*TopShelf*" | head -1)
           BID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
           echo "app: $APP ($BID)"
+          echo "bid=$BID" >> "$GITHUB_OUTPUT"
           xcrun simctl install "$UDID" "$APP"
-          xcrun simctl launch "$UDID" "$BID" -whatsNew.permanentlyDisabled YES
+          xcrun simctl launch "$UDID" "$BID" \
+            -uiTestM3U http://127.0.0.1:8080/test.m3u -uiTestEPG http://127.0.0.1:8080/test.xml \
+            -whatsNew.permanentlyDisabled YES -hasCompletedOnboarding YES
           sleep ${{ matrix.wait }}
           if xcrun simctl spawn "$UDID" launchctl list | grep -q "UIKitApplication:$BID"; then
             echo "App is still running after ${{ matrix.wait }}s on the ${{ matrix.platform }} simulator."
@@ -178,3 +291,81 @@ jobs:
             done
             exit 1
           fi
+
+      - name: Screenshots
+        run: |
+          UDID=${{ steps.sim.outputs.udid }}
+          BID=${{ steps.app.outputs.bid }}
+          mkdir -p shots
+          if [ -f .github/apple-sim-shots.txt ]; then LIST=.github/apple-sim-shots.txt
+          else
+            LIST=/tmp/default-shots.txt
+            printf '%s\n' 'livetv-guide | -defaultTab livetv -defaultLiveTVView guide' \
+                          'livetv-list | -defaultTab livetv -defaultLiveTVView list' > "$LIST"
+          fi
+          echo "Screens:"; cat "$LIST"
+          grep -vE '^\s*(#|$)' "$LIST" > /tmp/shots.txt
+          # Read the list on fd 3 so simctl cannot swallow it from stdin.
+          while IFS='|' read -r NAME ARGS <&3; do
+            NAME=$(echo "$NAME" | xargs | tr -c 'A-Za-z0-9._\n-' '-')
+            xcrun simctl terminate "$UDID" "$BID" 2>/dev/null || true
+            # shellcheck disable=SC2086
+            eval "set -- $ARGS"
+            xcrun simctl launch "$UDID" "$BID" \
+              -uiTestM3U http://127.0.0.1:8080/test.m3u -uiTestEPG http://127.0.0.1:8080/test.xml \
+              -whatsNew.permanentlyDisabled YES -hasCompletedOnboarding YES "$@"
+            sleep ${{ matrix.wait }}
+            for attempt in 1 2 3 4 5; do
+              if xcrun simctl io "$UDID" screenshot "shots/${{ matrix.platform }}-$NAME.png"; then break; fi
+              echo "screenshot attempt $attempt failed; waiting"; sleep 20
+            done
+          done 3< /tmp/shots.txt
+          ls -la shots
+
+      - name: Publish screenshots
+        if: always() && steps.app.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls shots/*.png >/dev/null 2>&1 || { echo "No screenshots to publish."; exit 0; }
+          BR="${GITHUB_REF_NAME#sim/}"; BR="${BR//\//-}"
+          DIR="$BR/$GITHUB_RUN_ID"
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64)
+          G() { git -c credential.helper= -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" "$@"; }
+          URL="https://github.com/${GITHUB_REPOSITORY}.git"
+          rm -rf /tmp/pub && mkdir /tmp/pub && cd /tmp/pub
+          git init -q
+          git config user.name "apple-simulation"
+          git config user.email "apple-simulation@users.noreply.github.com"
+          # The iOS and tvOS jobs both push here; retry on a race.
+          for attempt in 1 2 3 4 5 6; do
+            if G fetch -q --depth 1 "$URL" ci-screenshots 2>/dev/null; then
+              git checkout -q -B ci-screenshots FETCH_HEAD
+            else
+              git checkout -q --orphan ci-screenshots
+              git rm -rqf . 2>/dev/null || true
+              printf '%s\n' "Screenshots from the fork-only Apple Simulation workflow." \
+                "Never merge this branch anywhere." > README.md
+              git add README.md
+            fi
+            mkdir -p "$DIR"; cp "$GITHUB_WORKSPACE"/shots/*.png "$DIR/"
+            git add "$DIR"
+            git commit -q -m "Screenshots: $GITHUB_REF_NAME ${{ matrix.platform }} (run $GITHUB_RUN_ID, ${GITHUB_SHA::7})"
+            if G push -q "$URL" ci-screenshots; then break; fi
+            echo "push raced; retrying"; sleep $((attempt * 3))
+          done
+          {
+            echo "### ${{ matrix.platform }} screenshots"
+            echo
+            echo "Paste into a pull request:"
+            echo
+            echo '```markdown'
+            for f in "$DIR"/*.png; do
+              echo "![$(basename "$f" .png)](https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/ci-screenshots/$f)"
+            done
+            echo '```'
+            echo
+            for f in "$DIR"/*.png; do
+              echo "<img src=\"https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/ci-screenshots/$f\" width=\"360\" alt=\"$(basename "$f" .png)\">"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
