@@ -395,8 +395,12 @@ struct MoviesView: View {
     // Seasonal Collections (Movies only) and Recommended for You.
     /// The holiday filter across the whole library; nil = off.
     @State private var activeCollection: SeasonalCollection? = nil
-    /// A studio or network picked from Browse by, showing its titles.
-    @State private var browseBrand: Brand?
+    /// A studio (Movies) or network (TV Shows) from the request server filtering the library;
+    /// a collection and a studio or network clear each other.
+    @State private var activeBrand: Brand?
+    /// The picked studio's or network's titles: the playlist's copies and cards to request.
+    @State private var brandBuilt: (brand: Brand, items: [VODDisplayItem])?
+    @State private var brandGridCache = SearchGridCache()
     @State private var showBrowseBy = false
     /// A collection build in flight, the catalog count it was built at, and a bump that asks for
     /// one more build once it is done.
@@ -560,7 +564,7 @@ struct MoviesView: View {
         if RequestCards.isCard(item) { return RequestCards.title(of: item).map(RequestCards.note) }
         // A download shows on any page of the grid.
         MediaServerManager.shared.downloadTag(item)
-            ?? (isSearching || collectionActive ? MediaServerManager.shared.libraryBadge(item) : nil)
+            ?? (isSearching || collectionActive || brandActive ? MediaServerManager.shared.libraryBadge(item) : nil)
     }
 
     /// Search hits before the provider filter (drives the provider pills).
@@ -865,7 +869,7 @@ struct MoviesView: View {
             .onChange(of: searchText) { _, query in
                 // Fire server-side search so items not yet locally fetched are found.
                 if query.isEmpty { selectedProviderID = nil }
-                if !query.isEmpty { activeCollection = nil }
+                if !query.isEmpty { activeCollection = nil; activeBrand = nil }
                 searchLibrary(query, providerID: selectedProviderID)
                 searchPeople(query)
                 // Library half of the search: a catalog query per keystroke,
@@ -884,8 +888,26 @@ struct MoviesView: View {
                     MediaBrowsePick.shared.collection = nil
                     collectionList = nil
                     selectedGenre = nil
+                    activeBrand = nil
                     activeCollection = picked
+                    // The holiday in season is cleared from its lit chip in the views row instead.
+                    if picked != inSeasonCollection { focusPickChip() }
                 }
+            }
+            .onReceive(MediaBrowsePick.shared.$brand) { picked in
+                guard let picked, picked.isStudio == (kind == .movie), mediaSubTab != .forYou else { return }
+                DispatchQueue.main.async {
+                    MediaBrowsePick.shared.brand = nil
+                    pickBrand(picked)
+                    focusPickChip()
+                }
+            }
+            .task(id: brandTaskKey) {
+                guard let b = activeBrand else { brandBuilt = nil; return }
+                if brandBuilt?.brand != b { brandBuilt = nil }
+                let items = await titlesOf(b)
+                guard !Task.isCancelled else { return }
+                brandBuilt = (b, items)
             }
             .onReceive(MediaBrowsePick.shared.$clearCollection) { clear in
                 guard clear, kind == .movie, mediaSubTab != .forYou else { return }
@@ -907,9 +929,6 @@ struct MoviesView: View {
             }
             .sheet(item: $requestServerPage) { item in
                 NavigationStack { PlexDetailView(item: item, playlist: playlistLookup.closing { requestServerPage = nil }) }
-            }
-            .sheet(item: $browseBrand) { b in
-                NavigationStack { BrandTitlesView(brand: b, playlist: playlistLookup) }
             }
             .onChange(of: navPath) { _, path in
                 isDetailPushed = !path.isEmpty
@@ -974,6 +993,7 @@ struct MoviesView: View {
                 showSearchField = false
                 searchText = ""
                 activeCollection = nil
+                activeBrand = nil
                 selectedProviderID = nil
                 personMatchName = nil
                 personMatches = []
@@ -1616,46 +1636,109 @@ struct MoviesView: View {
     private func toggleCollection(_ c: SeasonalCollection) {
         collectionList = nil
         selectedGenre = nil
+        activeBrand = nil
         activeCollection = (activeCollection == c) ? nil : c
     }
 
-    /// "Christmas 48 ×": the picked collection, cleared with one press. Just the name until the
-    /// titles are counted. None for the holiday in season: its lit chip in the views row clears
-    /// it, and the header already shows its name and count.
-    @ViewBuilder private var collectionChip: some View {
-        if let c = activeCollection, c != inSeasonCollection {
-            Button {
-                collectionList = nil
-                activeCollection = nil
-            } label: {
-                HStack(spacing: 6) {
-                    Text("\(c.emoji) " + BrowseCopy.chip(c.label, count: collectionList == nil ? nil : gridList.count))
-                    Image(systemName: "xmark")
-                }
-                .font(.callout.weight(.semibold))
+    #if os(tvOS)
+    /// The pick's chip at the head of the library, where the remote goes after a pick.
+    @FocusState private var pickChipFocused: Bool
+    #endif
+
+    /// TV: any pick puts the remote on its chip at the head of the library, trying for about a
+    /// second while the library and the chip come up.
+    private func focusPickChip() {
+        #if os(tvOS)
+        Task { @MainActor in
+            for _ in 0..<10 {
+                try? await Task.sleep(for: .milliseconds(100))
+                if pickChipFocused { return }
+                pickChipFocused = true
             }
-            .buttonStyle(.bordered)
-            .accessibilityLabel("Clear \(c.label)")
-            .padding(.horizontal, 16)
+        }
+        #endif
+    }
+
+    /// A studio or network narrows the library; it clears a picked collection.
+    private func pickBrand(_ b: Brand) {
+        collectionList = nil
+        activeCollection = nil
+        selectedGenre = nil
+        activeBrand = b
+    }
+
+    /// Clears the picked collection, studio or network.
+    private func clearPick() {
+        collectionList = nil
+        activeCollection = nil
+        activeBrand = nil
+    }
+
+    private var brandTaskKey: String {
+        activeBrand.map { "\($0.isStudio)|\($0.id)|\($0.label)|\(hiddenKeys.count)" } ?? "-"
+    }
+
+    /// A studio or network is filtering the grid (not searching).
+    private var brandActive: Bool { activeBrand != nil && !isSearching }
+
+    /// The picked studio's or network's titles in the chosen order, one list whether a title is
+    /// here or has to be requested; nil while they are being read.
+    private var brandItems: [VODDisplayItem]? {
+        guard let b = activeBrand, let built = brandBuilt, built.brand == b else { return nil }
+        let key = "\(b.id)|\(built.items.count)|\(built.items.first?.id ?? "")|\(sortOrderRaw)"
+        if brandGridCache.key == key { return brandGridCache.items }
+        let items = RequestCards.sorted(built.items, sortRaw: sortOrderRaw)
+        brandGridCache.key = key
+        brandGridCache.items = items
+        return items
+    }
+
+    /// The picked collection's or studio's name, for its chip and the empty line.
+    private var pickLabel: String? {
+        if collectionActive, let c = activeCollection { return c.label }
+        if brandActive, let b = activeBrand { return b.label }
+        return nil
+    }
+
+    /// Whether the picked collection's or studio's titles are still being read.
+    private var pickLoading: Bool {
+        if collectionActive { return collectionList == nil }
+        if brandActive { return brandItems == nil }
+        return false
+    }
+
+    /// "Christmas  48  ×": the picked collection, studio or network, cleared with one press. Just
+    /// the name until the titles are counted. None for the holiday in season: its lit chip in the
+    /// views row clears it, and the header already shows its name and count.
+    @ViewBuilder private var collectionChip: some View {
+        if let label = pickLabel, !(collectionActive && activeCollection == inSeasonCollection) {
+            let count: Int? = pickLoading ? nil : gridList.count
+            BrowsePickChip(label: label, count: count) { clearPick() }
+                .padding(.horizontal, 16)
+                #if os(tvOS)
+                .focused($pickChipFocused)
+                #endif
         }
     }
 
-    /// Under the pills while a collection is active: building, or empty.
+    /// Under the pills while a collection, studio or network is active: reading, or empty.
     @ViewBuilder private var collectionStatusView: some View {
-        if collectionActive, let c = activeCollection, collectionList == nil || collectionList?.isEmpty == true {
-            Text(collectionList == nil ? "Finding \(c.label) titles…" : "No \(c.label) titles found")
+        if let label = pickLabel, pickLoading || gridList.isEmpty {
+            Text(pickLoading ? "Finding \(label) titles…" : "No \(label) titles found")
                 .scaledFont(.labelMedium.subtext())
                 .foregroundColor(Color.contrastText(.textTertiary))
                 .padding(.horizontal, 16)
         }
     }
 
-    private var showsRecommended: Bool { !recommendedItems.isEmpty && !isSearching && mediaSubTab != .library }
+    private var showsRecommended: Bool {
+        !recommendedItems.isEmpty && !isSearching && !collectionActive && !brandActive && mediaSubTab != .library
+    }
     /// The Collections row only where there are no views (no media or request server); with them,
     /// collections live in Browse and a pick shows as a chip in the library.
     private var showsCollections: Bool { kind == .movie && !isSearching && mediaSubTab == nil }
     /// The picked collection's chip and its status, in the library.
-    private var showsCollectionChip: Bool { collectionActive && mediaSubTab != nil }
+    private var showsCollectionChip: Bool { (collectionActive || brandActive) && mediaSubTab != nil }
     /// The holiday the views row offers as its shortcut (PlexTabHost.seasonal), which lights while
     /// it filters Library; only on the Library view, where that chip can clear it.
     private var inSeasonCollection: SeasonalCollection? {
@@ -1669,12 +1752,16 @@ struct MoviesView: View {
 
     /// The picks, grouped in a menu; a plain list in the tvOS dialog, which shows buttons only.
     @ViewBuilder private func browseByChoices(grouped: Bool) -> some View {
+        // TV Shows lists its networks first.
         if grouped {
             if kind == .movie { Section(BrowseCopy.collections) { collectionChoices } }
             if MediaServerManager.shared.mayRequest { Section(BrowseCopy.brandsTitle(movies: kind == .movie)) { brandChoices } }
         } else {
             if kind == .movie { collectionChoices }
             if MediaServerManager.shared.mayRequest { brandChoices }
+        }
+        if activeCollection != nil || activeBrand != nil {
+            Button(BrowseCopy.clear, role: .destructive) { clearPick() }
         }
     }
 
@@ -1683,21 +1770,26 @@ struct MoviesView: View {
             Button(activeCollection == c ? "\(c.emoji) \(c.label)  \u{2713}" : "\(c.emoji) \(c.label)") {
                 collectionList = nil
                 selectedGenre = nil
+                activeBrand = nil
                 activeCollection = c
+                focusPickChip()
             }
         }
     }
 
     @ViewBuilder private var brandChoices: some View {
         ForEach(Brand.of(movies: kind == .movie)) { b in
-            Button(b.label) { browseBrand = b }
+            Button(activeBrand == b ? "\(b.label)  \u{2713}" : b.label) {
+                pickBrand(b)
+                focusPickChip()
+            }
         }
     }
 
     /// A search or a chosen collection needs the grid, whichever view is up.
-    private var showsLibrary: Bool { mediaSubTab != .forYou || collectionActive || isSearching }
+    private var showsLibrary: Bool { mediaSubTab != .forYou || collectionActive || brandActive || isSearching }
     private var showsDecks: Bool { mediaSubTab != .library }
-    private var showsServerRows: Bool { mediaSubTab == .forYou && !collectionActive && !isSearching }
+    private var showsServerRows: Bool { mediaSubTab == .forYou && !collectionActive && !brandActive && !isSearching }
     private var mediaKind: PlexKind { kind == .series ? .shows : .movies }
     private var playlistLookup: PlaylistLookup { PlaylistLookup(store: vodStore, open: { navPath.append($0) }) }
 
@@ -1715,6 +1807,7 @@ struct MoviesView: View {
             if let merged = collectionMerged, merged.base === list { return merged }
             return MediaGridList(list)
         }
+        if brandActive { return MediaGridList(brandItems ?? []) }
         return MediaGridList(derived.library)
     }
 
@@ -1782,6 +1875,13 @@ struct MoviesView: View {
         return mine + RequestCards.cards(titles.filter { copies[$0.tmdbId] == nil })
     }
 
+    /// The header's count: what the grid holds, but for a search only the titles found here, not
+    /// the request server's cards beside them.
+    private func headerCount(_ grid: MediaGridList) -> Int {
+        guard isSearching else { return grid.count }
+        return grid.reduce(0) { $0 + (RequestCards.isCard($1) ? 0 : 1) }
+    }
+
     /// A request card opens its request page, or the media server's page when it is there.
     private func openCard(_ item: VODDisplayItem) {
         guard let title = RequestCards.title(of: item) else { return }
@@ -1822,6 +1922,7 @@ struct MoviesView: View {
     /// "All Movies", or the active collection's name.
     private var libraryTitle: String {
         if collectionActive, let c = activeCollection { return "\(c.emoji) \(c.label)" }
+        if brandActive, let b = activeBrand { return b.label }
         return "All \(kindTitle)"
     }
 
@@ -2091,7 +2192,7 @@ struct MoviesView: View {
                 rows: phoneExtraRows,
                 showsLibrary: showsLibrary,
                 headerTitle: isSearching ? "Results" : libraryTitle,
-                headerCount: gridCount,
+                headerCount: headerCount(grid),
                 headerIsUpdating: !isSearching && isUpdatingLibrary,
                 search: PhoneSearch(isActive: $showSearchField, text: $searchText,
                                     placeholder: "Search \(kindLower)", onClose: clearSearch),
@@ -2104,7 +2205,7 @@ struct MoviesView: View {
                     })
                 },
                 onFilter: { showManageGroups = true },
-                pills: collectionActive ? [] : genrePills,
+                pills: collectionActive || brandActive ? [] : genrePills,
                 selectedPill: $selectedGenre,
                 itemCount: gridCount,
                 cell: { index in
@@ -2427,7 +2528,7 @@ struct MoviesView: View {
                             let grid = gridList
                             let gridCount = grid.count
                             libraryHeader(title: isSearching ? "Results" : libraryTitle,
-                                          count: gridCount, showPills: !isSearching && !collectionActive,
+                                          count: headerCount(grid), showPills: !isSearching && !collectionActive && !brandActive,
                                           onTitleTap: {
                                               // Phone (Logan 2026-09-05): the title scrolls the
                                               // library to the top of the page, rail and all.
@@ -2980,11 +3081,11 @@ struct MoviesView: View {
     }
 
     /// Letters that have at least one title in the library grid (cached).
-    private var railLetters: Set<String> { collectionActive ? [] : derived.railLetters }
+    private var railLetters: Set<String> { collectionActive || brandActive ? [] : derived.railLetters }
 
     /// Grid row id of the first title in this letter's bucket (cached).
     private func firstGridID(for letter: String) -> String? {
-        collectionActive ? nil : derived.firstGridID[letter]
+        collectionActive || brandActive ? nil : derived.firstGridID[letter]
     }
 
     private var sectionSpacing: CGFloat {
@@ -3081,7 +3182,7 @@ struct MoviesView: View {
             }
             if canBrowseBy {
                 TVNavActionCircle(systemImage: "square.grid.2x2", label: BrowseCopy.browseBy,
-                                  isSelected: activeCollection != nil) {
+                                  isSelected: activeCollection != nil || activeBrand != nil) {
                     showBrowseBy = true
                 }
             }
@@ -3374,13 +3475,15 @@ struct MoviesView: View {
         searchLibrary(searchText, providerID: pid)
     }
 
-    /// Clears the search and collapses the field, landing on Search.
+    /// Clears the search and collapses the field, landing on Search. The X clears everything that
+    /// narrows the grid: the words, and a picked collection, studio or network.
     private func clearSearch() {
         searchCircleFocused = true
         DispatchQueue.main.async {
             withAnimation(.spring(response: 0.25)) {
                 showSearchField = false
                 searchText = ""
+                clearPick()
                 selectedProviderID = nil
                 personMatchName = nil
                 personMatches = []

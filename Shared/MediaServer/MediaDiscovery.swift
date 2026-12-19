@@ -226,4 +226,6 @@ enum BrowseCopy {
     static func brandsTitle(movies: Bool) -> String { movies ? "Studios" : "Networks" }
     /// "Christmas 48" on the chip of a picked collection; the label alone while it is still counting.
     static func chip(_ label: String, count: Int?) -> String { count.map { "\(label) \($0)" } ?? label }
+    /// "Disney  48" on the chip of a picked collection, studio or network, as Android spaces it.
+    static func pickChip(_ label: String, count: Int?) -> String { count.map { "\(label)  \($0)" } ?? label }
 }

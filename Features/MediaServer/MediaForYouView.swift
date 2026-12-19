@@ -18,6 +18,8 @@ enum MediaSubTab: String, CaseIterable {
 @MainActor final class MediaBrowsePick: ObservableObject {
     static let shared = MediaBrowsePick()
     @Published var collection: SeasonalCollection?
+    /// A studio or network to filter the library by.
+    @Published var brand: Brand?
     @Published var openItem: VODDisplayItem?
     /// The collection filtering the Movies library now, so the holiday shortcut beside the views
     /// can step aside while its own chip is showing.
@@ -112,7 +114,6 @@ struct MediaForYouRows: View {
     @State private var selected: SeerrTitle?
     @State private var detail: ServerItem?
     @State private var playing: PlexPlayTarget?
-    @State private var brand: Brand?
     @State private var arrivals: [(item: ServerItem, label: String)] = []
     @State private var suggestions: [SeerrTitle] = []
 
@@ -154,13 +155,6 @@ struct MediaForYouRows: View {
         .task(id: "\(VODStore.shared.catalogRevision)|\(m.profileSwitches)") { await load() }
         .sheet(item: $selected) { title in NavigationStack { SeerrTitleView(title: title, playlist: playlist) } }
         .sheet(item: $detail) { item in NavigationStack { PlexDetailView(item: item, playlist: playlist?.closing { detail = nil }) } }
-        .sheet(item: $brand) { brand in NavigationStack { BrandTitlesView(brand: brand, playlist: playlist) } }
-        // Back from a title opened out of a studio or network: show that one again.
-        .onAppear {
-            guard let back = MediaBrandReturn.pending, Brand.of(movies: movies).contains(where: { $0.id == back.id }) else { return }
-            MediaBrandReturn.pending = nil
-            brand = back
-        }
         .fullScreenCover(item: $playing) { PlexPlayerView(target: $0) }
     }
 
@@ -382,44 +376,39 @@ struct RequestSearchRow: View {
     }
 }
 
-/// Browse: holiday collections (Movies, from the playlist's library), then the request server's
-/// studios or networks, as tiles. A collection opens in Library as a filter; a studio
-/// or network opens its titles.
+/// Browse: the request server's studios or networks and, on Movies with a playlist library, the
+/// holiday collections, as rows of tiles (shelves on TV). TV Shows lists its networks first. A pick
+/// narrows Library: a collection or a studio or network becomes its filter, shown as a chip.
 struct MediaBrowseView: View {
     let kind: PlexKind
     /// Whether the playlist has a library the collections can filter.
     let showCollections: Bool
     let onCollection: (SeasonalCollection) -> Void
+    /// A studio or network filters the library. Nil with no playlist library to filter: the tile
+    /// then opens the titles on a page of their own.
+    var onBrand: ((Brand) -> Void)? = nil
     var playlist: PlaylistLookup? = nil
     @ObservedObject private var m = MediaServerManager.shared
     @State private var brand: Brand?
 
     private var movies: Bool { kind == .movies }
-    private let columns = [GridItem(.adaptive(minimum: msPosterWidth * 1.4), spacing: msRowSpacing, alignment: .top)]
+    private var collections: [SeasonalCollection] {
+        showCollections && movies ? SeasonalCollection.ordered(month: Calendar.current.component(.month, from: Date())) : []
+    }
+    /// Studios and networks are the request server's, so a child's profile has none.
+    private var brands: [Brand] { m.mayRequest ? Brand.of(movies: movies) : [] }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                if showCollections && movies {
-                    section(BrowseCopy.collections) {
-                        let month = Calendar.current.component(.month, from: Date())
-                        ForEach(SeasonalCollection.ordered(month: month)) { c in
-                            tile(title: c.label, symbol: c.emoji, note: c.months.contains(month) ? BrowseCopy.thisSeason : nil,
-                                 art: .collection(c)) {
-                                onCollection(c)
-                            }
-                        }
-                    }
+            VStack(alignment: .leading, spacing: BrowseTileMetrics.sectionSpacing) {
+                if movies {
+                    collectionsSection
+                    brandsSection
+                } else {
+                    brandsSection
+                    collectionsSection
                 }
-                // Studios and networks are the request server's, so a child's profile has none.
-                if m.mayRequest {
-                    section(BrowseCopy.brandsTitle(movies: movies)) {
-                        ForEach(Brand.of(movies: movies)) { b in
-                            tile(title: b.label, symbol: nil, note: nil, art: .brand(b)) { brand = b }
-                        }
-                    }
-                }
-                if !(showCollections && movies) && !m.mayRequest {
+                if collections.isEmpty && brands.isEmpty {
                     Text(m.isChildProfile ? "Nothing to browse yet."
                          : "Nothing to browse yet. Connect a request server for studios and networks.")
                         .foregroundStyle(.secondary)
@@ -431,21 +420,53 @@ struct MediaBrowseView: View {
         .sheet(item: $brand) { b in NavigationStack { BrandTitlesView(brand: b, playlist: playlist) } }
         // Back from a title opened out of a studio or network: show that one again.
         .onAppear {
-            guard m.mayRequest, let back = MediaBrandReturn.pending, Brand.of(movies: movies).contains(where: { $0.id == back.id }) else { return }
+            guard onBrand == nil, m.mayRequest, let back = MediaBrandReturn.pending,
+                  Brand.of(movies: movies).contains(where: { $0.id == back.id }) else { return }
             MediaBrandReturn.pending = nil
             brand = back
         }
     }
 
+    @ViewBuilder private var collectionsSection: some View {
+        if !collections.isEmpty {
+            let month = Calendar.current.component(.month, from: Date())
+            section(BrowseCopy.collections) {
+                ForEach(collections) { c in
+                    tile(title: c.label, symbol: c.emoji, note: c.months.contains(month) ? BrowseCopy.thisSeason : nil,
+                         art: .collection(c)) { onCollection(c) }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private var brandsSection: some View {
+        if !brands.isEmpty {
+            section(BrowseCopy.brandsTitle(movies: movies)) {
+                ForEach(brands) { b in
+                    tile(title: b.label, symbol: nil, note: nil, art: .brand(b)) {
+                        if let onBrand { onBrand(b) } else { brand = b }
+                    }
+                }
+            }
+        }
+    }
+
+    /// A titled row of tiles that scrolls sideways, like the poster rows.
     private func section<Content: View>(_ title: String, @ViewBuilder _ content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: BrowseTileMetrics.titleSpacing) {
             Text(title)
-                .font(.title3.weight(.semibold))
+                .scaledFont(.headlineSmall)
+                .foregroundColor(.textPrimary)
                 .padding(.horizontal, msEdge)
-            LazyVGrid(columns: columns, alignment: .leading, spacing: msRowSpacing) { content() }
-                .padding(.horizontal, msEdge)
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(spacing: BrowseTileMetrics.spacing) { content() }
+                    .padding(.horizontal, msEdge)
+                    #if os(tvOS)
+                    .padding(.vertical, 20)
+                    #endif
+            }
             #if os(tvOS)
-                .focusSection()
+            .focusSection()
             #endif
         }
     }
@@ -454,6 +475,7 @@ struct MediaBrowseView: View {
                       action: @escaping () -> Void) -> some View {
         Button(action: action) {
             BrowseTileFace(title: title, symbol: symbol, note: note, art: art)
+                .frame(width: BrowseTileMetrics.width)
         }
         // A logo hides the name on the tile; the button still says it.
         .accessibilityLabel(note.map { "\(title), \($0)" } ?? title)
@@ -461,6 +483,67 @@ struct MediaBrowseView: View {
         .buttonStyle(.card)
         #else
         .buttonStyle(.plain)
+        #endif
+    }
+}
+
+/// Browse tile sizes, the same on every AerioTV app (TV in tvOS points, twice Android's dp).
+enum BrowseTileMetrics {
+    #if os(tvOS)
+    static let width: CGFloat = 300
+    static let height: CGFloat = 168
+    static let spacing: CGFloat = 28
+    static let titleSpacing: CGFloat = 8
+    static let sectionSpacing: CGFloat = 28
+    #else
+    static let width: CGFloat = 150
+    static let height: CGFloat = 92
+    static let spacing: CGFloat = 10
+    static let titleSpacing: CGFloat = 8
+    static let sectionSpacing: CGFloat = 22
+    #endif
+}
+
+/// The picked collection, studio or network over the library, with its count; pressing it clears
+/// the pick. A tinted capsule with a small X on phones, a selected pill on TV.
+struct BrowsePickChip: View {
+    let label: String
+    let count: Int?
+    let onClear: () -> Void
+
+    var body: some View {
+        #if os(tvOS)
+        Button(action: onClear) {
+            Text(BrowseCopy.pickChip(label, count: count) + "  \u{00D7}")
+                .scaledFont(.system(size: 22, weight: .medium))
+        }
+        .buttonStyle(MoviesPillStyle(isSelected: true))
+        .accessibilityLabel("Clear \(label)")
+        #else
+        Button(action: onClear) {
+            HStack(spacing: 6) {
+                Text(label)
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundColor(.accentPrimary)
+                    .lineLimit(1)
+                if let count {
+                    Text("\(count)")
+                        .font(.system(size: 12))
+                        .foregroundColor(Color.contrastText(.textSecondary))
+                }
+                Image(systemName: "xmark")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundColor(.textPrimary)
+                    .frame(width: 20, height: 20)
+                    .background(Circle().fill(Color.textPrimary.opacity(0.14)))
+            }
+            .padding(.leading, 12)
+            .padding(.trailing, 6)
+            .padding(.vertical, 5)
+            .background(Capsule().fill(Color.accentPrimary.opacity(0.18)))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Clear \(label)")
         #endif
     }
 }
