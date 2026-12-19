@@ -354,3 +354,69 @@ enum ServerMarks {
         return base
     }
 }
+
+/// Watchlist and hidden-title marks on a title only the media server has (Android
+/// ServerKeys.isServerMark). A stand-in for such a title carries `standInServerID` and an id
+/// starting "plexlib:" (a library tile) or "plex:" (a Continue Watching page). These marks never go
+/// into iCloud, cloud snapshot or Dispatcharr Sync rows: an app without the media server feature
+/// reads those rows and would show a blank tile. And a list applied from another device never
+/// removes them from this one. Every sync writer and every remote apply of the watchlist or hidden
+/// titles goes through here (Scripts/media-server-tests/server_marks_guard.py holds them to it).
+enum ServerOnlyMarks {
+    /// The serverID of every stand-in for a server-only title (`MoviesHeroPage.plexStandIn`).
+    static let standInServerID = "00000000-0000-0000-0000-00000000F1E7"
+    private static let idPrefixes = ["plexlib:", "plex:"]
+
+    static func isServerMark(vodID: String, serverID: String?) -> Bool {
+        if let serverID, serverID.uppercased() == standInServerID { return true }
+        return idPrefixes.contains { vodID.hasPrefix($0) }
+    }
+
+    /// A watchlist tombstone key, "serverID|vodID" (WatchlistManager.syncKey).
+    static func isServerWatchKey(_ key: String) -> Bool {
+        let parts = key.split(separator: "|", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
+        guard parts.count == 2 else { return false }
+        return isServerMark(vodID: parts[1], serverID: parts[0])
+    }
+
+    /// A hidden-title key, "movie|<id>" or "series|<id>" (HiddenVODStore.entryKey), in a playlist's bucket.
+    static func isServerHiddenKey(_ key: String, serverID: String?) -> Bool {
+        let parts = key.split(separator: "|", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
+        return isServerMark(vodID: parts.count == 2 ? parts[1] : key, serverID: serverID)
+    }
+
+    /// The marks a sync writer may share: server-only ones left out.
+    static func shareable<T>(_ marks: [T], vodID: (T) -> String, serverID: (T) -> String?) -> [T] {
+        marks.filter { !isServerMark(vodID: vodID($0), serverID: serverID($0)) }
+    }
+
+    /// Hidden titles by playlist (serverID -> entry key -> entry), server-only ones left out.
+    static func shareableHidden<E>(_ table: [String: [String: E]]) -> [String: [String: E]] {
+        partition(table).shared
+    }
+
+    /// A remote hidden-title table taken as the whole table: the remote's shareable entries plus this
+    /// device's server-only ones, which no remote ever carries.
+    static func replacingHidden<E>(local: [String: [String: E]], remote: [String: [String: E]]) -> [String: [String: E]] {
+        var out = shareableHidden(remote)
+        for (server, kept) in partition(local).device {
+            out[server, default: [:]].merge(kept) { _, mine in mine }
+        }
+        return out
+    }
+
+    private static func partition<E>(_ table: [String: [String: E]]) -> (shared: [String: [String: E]], device: [String: [String: E]]) {
+        var shared: [String: [String: E]] = [:]
+        var device: [String: [String: E]] = [:]
+        for (server, map) in table {
+            for (key, entry) in map {
+                if isServerHiddenKey(key, serverID: server) {
+                    device[server, default: [:]][key] = entry
+                } else {
+                    shared[server, default: [:]][key] = entry
+                }
+            }
+        }
+        return (shared, device)
+    }
+}
