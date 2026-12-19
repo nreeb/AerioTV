@@ -1291,15 +1291,3 @@ extension MediaServerManager {
         if await receiveSync(doc, isBase: true) { pushToICloud(credentials: credentials) }
     }
 }
-
-/// Folds a title's name the way both sides are compared. The app's own `LibraryMatcher.cleanTitle`
-/// does the same for playlist titles; this is its Foundation-only twin for the media server code.
-enum LibraryTitle {
-    static func clean(_ raw: String) -> String {
-        var s = raw.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).lowercased()
-        s = s.replacingOccurrences(of: "&", with: " and ")
-        let scalars = s.unicodeScalars.map { CharacterSet.alphanumerics.contains($0) ? Character($0) : " " }
-        return String(scalars).split(separator: " ").joined(separator: " ")
-    }
-}
-
