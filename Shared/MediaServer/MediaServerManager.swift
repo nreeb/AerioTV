@@ -211,8 +211,10 @@ final class MediaServerManager: ObservableObject {
 
     var plexConnected: Bool { config.plexConnected && plexServerToken != nil }
     var seerrConnected: Bool { config.seerrConnected && plexAccountToken != nil }
-    /// With neither connected the tabs and rows this feature adds stay hidden.
-    var anyConnected: Bool { plexConnected || seerrConnected }
+    /// With neither connected the tabs and rows this feature adds stay hidden. The request server
+    /// counts only for a profile that may use it: a Kids profile with only a request server gets
+    /// no views (Android parity).
+    var anyConnected: Bool { plexConnected || mayRequest }
     var route: ServerRoute? { link.map { PlexAccess.route($0.connection) } }
     var plexSignedIn: Bool { plexAccountToken != nil }
 
