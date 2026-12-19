@@ -4351,7 +4351,10 @@ struct MoviesHero: View {
         .frame(maxHeight: .infinity, alignment: .bottom)
     }
 
-    private var hasOptions: Bool { onToggleWatchlist != nil || onRemove != nil }
+    /// Hide / Unhide sits in the options menu too (Android parity); a stand-in for a title only
+    /// Plex has is not the playlist's to hide.
+    private var hideable: Bool { item.serverID != MoviesHeroPage.plexStandIn }
+    private var hasOptions: Bool { onToggleWatchlist != nil || onRemove != nil || hideable }
 
     private var actions: some View {
         HStack(spacing: 12) {
@@ -4396,6 +4399,7 @@ struct MoviesHero: View {
                           systemImage: isOnWatchlist ? "bookmark.slash" : "bookmark")
                 }
             }
+            if hideable { HiddenVODStore.menuButton(item) }
             if let onRemove {
                 Button(role: .destructive, action: onRemove) {
                     Label("Remove from Continue Watching", systemImage: "trash")
