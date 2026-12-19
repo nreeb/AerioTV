@@ -35,11 +35,24 @@ struct MediaServerSettingsView: View {
 
     // MARK: Profiles
 
+    /// Only with a profile besides the default one: otherwise there is no one to keep apart.
+    private var hasOtherProfiles: Bool {
+        guard let pid = DsyncLocal.activeDispatcharrPlaylist()?.id.uuidString else { return false }
+        return ProfileManager.shared.profiles(pid).contains { !$0.isDefault }
+    }
+
     @ViewBuilder private var profilesSection: some View {
-        Section {
-            Toggle("Separate Plex account for each profile", isOn: Binding(get: { m.perProfile }, set: { m.setPerProfile($0) }))
-            if m.perProfile && m.plexSignedIn {
-                Button("Apply to All Profiles") { m.applyToAllProfiles() }
+        if hasOtherProfiles {
+            Section {
+                Toggle("Separate Plex account for each profile", isOn: Binding(get: { m.perProfile }, set: { m.setPerProfile($0) }))
+                if m.perProfile && m.plexSignedIn {
+                    Button("Apply to All Profiles") { m.applyToAllProfiles() }
+                }
+            } header: {
+                Text("Profiles")
+            } footer: {
+                Text(m.perProfile ? "Each profile signs in to Plex on its own, with its own watch history."
+                                  : "All profiles use the same Plex sign-in.")
             }
         }
     }

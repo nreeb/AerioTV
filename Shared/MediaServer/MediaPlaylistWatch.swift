@@ -92,6 +92,13 @@ final class MediaPlaylistWatch: ObservableObject {
     /// Whether the server says this account has watched the playlist episode.
     func serverWatched(_ videoId: String) -> Bool { episodes[videoId]?.watched ?? false }
 
+    /// What the server says about a playlist episode, read when its show's page opened, for drawing.
+    func serverMark(_ videoId: String) -> ServerMarks.Server? {
+        guard let seen = episodes[videoId] else { return nil }
+        return ServerMarks.Server(positionMs: seen.positionMs, durationMs: seen.durationMs,
+                                  viewCount: seen.watched ? 1 : 0, seenSec: seen.atSec)
+    }
+
     // MARK: Resume
 
     /// Where to resume: this device's position, or the server's when it is the newer of the two.

@@ -95,7 +95,8 @@ enum SeerrParser {
         return SeerrTitle(tmdbId: id, isMovie: movie, title: name,
                           year: o.str(movie ? "releaseDate" : "firstAirDate").flatMap { Int($0.prefix(4)) },
                           posterPath: o.str("posterPath"), overview: o.str("overview"),
-                          status: .of(media?.int("status")), download: download(media, now: now))
+                          status: .of(media?.int("status")), download: download(media, now: now),
+                          rating: o.str("voteAverage").flatMap(Double.init).flatMap { $0 > 0 ? $0 : nil })
     }
 
     private static func download(_ media: [String: Any]?, now: Date) -> SeerrDownload? {

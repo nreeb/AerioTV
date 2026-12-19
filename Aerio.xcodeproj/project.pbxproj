@@ -502,9 +502,11 @@
 		7DD817496FAACE973D66B7B7 /* PlexBrowseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88A2AD34AFEAE2E03B19D885 /* PlexBrowseView.swift */; };
 		990CFFC089738F76BC54E72C /* DiscoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5838D665E0057A753FEDD3E /* DiscoverView.swift */; };
 		5CC93C9D2662E565FD4D4A18 /* MediaTitleStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6A32AE91001E44ACD0F8165 /* MediaTitleStatus.swift */; };
+		33313AA8EE4A71A8380B5089 /* TitleDetailHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24EC554657FF15716C7431B3 /* TitleDetailHeader.swift */; };
 		5496C7D4C9A3BA161E55D37E /* MediaForYouView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C63B2B63890AC25C02D92B33 /* MediaForYouView.swift */; };
 		44B0A35C84C854ED916490E0 /* DiscoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5838D665E0057A753FEDD3E /* DiscoverView.swift */; };
 		0C15E1D16EABDAE41FA4F561 /* MediaTitleStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6A32AE91001E44ACD0F8165 /* MediaTitleStatus.swift */; };
+		F2871AC72BB5E74F83FC7072 /* TitleDetailHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24EC554657FF15716C7431B3 /* TitleDetailHeader.swift */; };
 		420BA5BB5082D13CD223F439 /* MediaForYouView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C63B2B63890AC25C02D92B33 /* MediaForYouView.swift */; };
 		831BCAB3E2184934BFB220E5 /* PlexTabHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 423CA6C4C9B77C0C9BC49E8C /* PlexTabHost.swift */; };
 		6C08B01ACA90A08BA2AD2072 /* MediaViewSwitcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1990068777428D297D1870C /* MediaViewSwitcher.swift */; };
@@ -844,6 +846,7 @@
 		88A2AD34AFEAE2E03B19D885 /* PlexBrowseView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlexBrowseView.swift; sourceTree = "<group>"; };
 		E5838D665E0057A753FEDD3E /* DiscoverView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DiscoverView.swift; sourceTree = "<group>"; };
 		C6A32AE91001E44ACD0F8165 /* MediaTitleStatus.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MediaTitleStatus.swift; sourceTree = "<group>"; };
+		24EC554657FF15716C7431B3 /* TitleDetailHeader.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TitleDetailHeader.swift; sourceTree = "<group>"; };
 		DFBB82BB934BAE88AE0C7615 /* SeasonalCollection.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SeasonalCollection.swift; sourceTree = "<group>"; };
 		6018B869D30AE8B872D9FBAA /* VODRecommendations.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VODRecommendations.swift; sourceTree = "<group>"; };
 		C63B2B63890AC25C02D92B33 /* MediaForYouView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MediaForYouView.swift; sourceTree = "<group>"; };
@@ -1524,6 +1527,7 @@
 				B61193279C6C343268936C8A /* BrowseArtStore.swift */,
 				E5838D665E0057A753FEDD3E /* DiscoverView.swift */,
 				C6A32AE91001E44ACD0F8165 /* MediaTitleStatus.swift */,
+				24EC554657FF15716C7431B3 /* TitleDetailHeader.swift */,
 				C63B2B63890AC25C02D92B33 /* MediaForYouView.swift */,
 				88A2AD34AFEAE2E03B19D885 /* PlexBrowseView.swift */,
 				683093B650A3A6E5FBE569C9 /* PlexPlayerView.swift */,
@@ -1800,6 +1804,7 @@
 				955D7F2089C0055D8600646A /* BrowseArtStore.swift in Sources */,
 				990CFFC089738F76BC54E72C /* DiscoverView.swift in Sources */,
 				5CC93C9D2662E565FD4D4A18 /* MediaTitleStatus.swift in Sources */,
+				33313AA8EE4A71A8380B5089 /* TitleDetailHeader.swift in Sources */,
 				E604BBB2E7C331256F614D92 /* SeasonalCollection.swift in Sources */,
 				EA47894E96DBDF7666E0EE4C /* VODRecommendations.swift in Sources */,
 				5496C7D4C9A3BA161E55D37E /* MediaForYouView.swift in Sources */,
@@ -2046,6 +2051,7 @@
 				B8EA0DBD01BF04EE216A3D2F /* BrowseArtStore.swift in Sources */,
 				44B0A35C84C854ED916490E0 /* DiscoverView.swift in Sources */,
 				0C15E1D16EABDAE41FA4F561 /* MediaTitleStatus.swift in Sources */,
+				F2871AC72BB5E74F83FC7072 /* TitleDetailHeader.swift in Sources */,
 				3ED1E95D753E057CC49951F3 /* SeasonalCollection.swift in Sources */,
 				7AC4F8916B38E2A3A52C00BB /* VODRecommendations.swift in Sources */,
 				420BA5BB5082D13CD223F439 /* MediaForYouView.swift in Sources */,

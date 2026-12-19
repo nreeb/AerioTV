@@ -143,7 +143,7 @@ struct PlexBrowseView: View {
     }
 }
 
-/// A title's page: play or resume, watched state, episodes for a show, and asking for more.
+/// A title's page: the same header as every movie and show page, then a show's episodes.
 struct PlexDetailView: View {
     @State var item: ServerItem
     /// Given where the playlist can be opened from, so its copy is offered too.
@@ -158,114 +158,126 @@ struct PlexDetailView: View {
     @State private var playing: PlexPlayTarget?
     @State private var seerrDetail: SeerrDetail?
     @State private var requestNote: String?
+    @FocusState private var firstFocused: Bool
 
     private var isShow: Bool { item.type == .show }
-    private var next: ServerItem? {
-        PlexNextEpisode.pick(episodes)?.item
+    private var next: (item: ServerItem, resuming: Bool)? { PlexNextEpisode.pick(episodes) }
+
+    /// A movie part way through, or the show's next episode part way through.
+    private var resuming: Bool {
+        isShow ? next?.resuming == true : item.viewOffsetMs > 0 && item.viewCount == 0
+    }
+
+    private var plays: [DetailPlay] {
+        var list: [DetailPlay] = []
+        if !isShow {
+            list.append(DetailPlay(
+                label: resuming ? "Resume from \(DetailCopy.server)" : "Play from \(DetailCopy.server)",
+                detail: resuming ? DetailCopy.timeLeft(positionMs: item.viewOffsetMs, durationMs: item.durationMs) : nil,
+                progress: resuming ? DetailCopy.progress(positionMs: item.viewOffsetMs, durationMs: item.durationMs) : nil
+            ) { playing = PlexPlayTarget(item: item, startMs: resuming ? item.viewOffsetMs : 0) })
+        } else if let n = next {
+            list.append(DetailPlay(
+                label: "\(n.resuming ? "Resume" : "Play") S\(n.item.season ?? 0) E\(n.item.episode ?? 0) from \(DetailCopy.server)"
+            ) { playing = PlexPlayTarget(item: n.item, startMs: n.item.viewOffsetMs) })
+        }
+        if let copy = playlistCopy {
+            list.append(DetailPlay(label: "Play from Playlist") {
+                dismiss()
+                playlist?.play(copy)
+            })
+        }
+        return list
+    }
+
+    private var actions: [DetailAction] {
+        var list: [DetailAction] = []
+        if isShow, let copy = playlistCopy {
+            list.append(DetailAction(label: "Episodes in Playlist", icon: .episodes, tvRow: true) {
+                dismiss()
+                playlist?.open(copy)
+            })
+        }
+        if m.mayRequest, isShow, let d = seerrDetail, d.seasons.contains(where: { $0.requestable }) {
+            list.append(DetailAction(label: "Request Missing Seasons", icon: .request, accent: true, tvRow: true) {
+                Task { await requestMore(d) }
+            })
+        }
+        if resuming {
+            list.append(DetailAction(label: "Start Over", icon: .startOver) {
+                if isShow {
+                    if let n = next { playing = PlexPlayTarget(item: n.item, startMs: 0) }
+                } else {
+                    playing = PlexPlayTarget(item: item, startMs: 0)
+                }
+            })
+        }
+        let inContinue = isShow ? m.isInContinue(show: item.ratingKey) : m.isInContinue(movie: item.ratingKey)
+        if inContinue {
+            list.append(DetailAction(label: "Remove from Continue Watching", icon: .remove, danger: true) {
+                if isShow {
+                    m.hideFromContinue(show: item.ratingKey, lastViewedAt: item.lastViewedAt)
+                } else {
+                    m.hideFromContinue(movie: item.ratingKey, lastViewedAt: item.lastViewedAt)
+                }
+                firstFocused = true
+            })
+        }
+        return list
+    }
+
+    private var meta: [String] {
+        var parts: [String] = []
+        if let y = item.year { parts.append(String(y)) }
+        if !isShow, item.durationMs > 0 { parts.append("\((item.durationMs + 59_999) / 60_000) min") }
+        return parts
+    }
+
+    /// Only once the show has been started is its next episode date worth a line.
+    private var nextEpisodeLine: String? {
+        guard isShow, episodes.contains(where: { $0.viewCount > 0 || $0.viewOffsetMs > 0 }) else { return nil }
+        return NextEpisodeText.of(seerrDetail?.nextEpisode)
     }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(alignment: .top, spacing: 16) {
-                    MSRemoteImage(url: m.plexPoster(item.thumb, width: 400), headers: m.plexImageHeaders)
-                        .frame(width: msPosterWidth, height: msPosterHeight)
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(item.title).font(.title2.weight(.bold))
-                        if let y = item.year { Text(String(y)).foregroundStyle(.secondary) }
-                        if let s = item.summary { Text(s).font(.callout).lineLimit(8) }
+            VStack(alignment: .leading, spacing: 12) {
+                DetailHeader(
+                    art: DetailArt(url: m.plexPoster(item.thumb, width: 600), headers: m.plexImageHeaders),
+                    title: item.title, meta: meta, rating: nil, plot: item.summary,
+                    badges: [DetailCopy.sourceBadge(onServer: true, inPlaylist: playlistCopy != nil)],
+                    plays: plays, status: nil, actions: actions, firstFocus: $firstFocused)
+                Group {
+                    if let note = nextEpisodeLine {
+                        Text(note).scaledFont(.callout).foregroundColor(Color.contrastText(.textTertiary))
                     }
+                    if let requestNote {
+                        Text(requestNote).scaledFont(.footnote).foregroundColor(Color.contrastText(.textSecondary))
+                    }
+                    if isShow && !episodes.isEmpty { episodeList }
                 }
-                actions
-                if let note = nextEpisodeLine { Text(note).font(.callout).foregroundStyle(.secondary) }
-                if let requestNote { Text(requestNote).font(.footnote).foregroundStyle(.secondary) }
-                if isShow && !episodes.isEmpty { episodeList }
+                .padding(.horizontal, msEdge)
             }
-            .padding(msEdge)
+            .padding(.bottom, msEdge)
         }
-        .navigationTitle(item.title)
+        .background(Color.appBackground.ignoresSafeArea())
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
         }
-        .task { await load() }
+        .task {
+            await load()
+            firstFocused = true
+        }
         .task(id: VODStore.shared.catalogRevision) { playlistCopy = await playlist?.copy(of: item) }
         .fullScreenCover(item: $playing) { PlexPlayerView(target: $0) }
     }
 
-    @ViewBuilder private var actions: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            // Every place this plays from, level with each other: the playlist first.
-            HStack(spacing: 12) {
-                if let copy = playlistCopy {
-                    Button("Play from Playlist") {
-                        dismiss()
-                        playlist?.play(copy)
-                    }
-                    .buttonStyle(.borderedProminent)
-                }
-                if isShow {
-                    if let n = next {
-                        Button("\(n.viewOffsetMs > 0 ? "Resume" : "Play") S\(n.season ?? 0) E\(n.episode ?? 0) from Plex") {
-                            playing = PlexPlayTarget(item: n, startMs: n.viewOffsetMs)
-                        }
-                        .buttonStyle(.borderedProminent)
-                    }
-                } else {
-                    let resume = item.viewOffsetMs > 0 && !WatchRules.isWatched(positionMs: item.viewOffsetMs, durationMs: item.durationMs)
-                    Button(resume ? "Resume from Plex" : "Play from Plex") {
-                        playing = PlexPlayTarget(item: item, startMs: resume ? item.viewOffsetMs : 0)
-                    }
-                    .buttonStyle(.borderedProminent)
-                }
-            }
-            if isShow {
-                if let copy = playlistCopy {
-                    Button("Episodes in Playlist") {
-                        dismiss()
-                        playlist?.open(copy)
-                    }
-                }
-                if m.isInContinue(show: item.ratingKey) {
-                    Button("Remove from Continue Watching", role: .destructive) {
-                        m.hideFromContinue(show: item.ratingKey, lastViewedAt: item.lastViewedAt)
-                    }
-                }
-            } else {
-                if item.viewOffsetMs > 0 && !WatchRules.isWatched(positionMs: item.viewOffsetMs, durationMs: item.durationMs) {
-                    Button("Play from Beginning") { playing = PlexPlayTarget(item: item, startMs: 0) }
-                }
-                if m.isInContinue(movie: item.ratingKey) {
-                    Button("Remove from Continue Watching", role: .destructive) {
-                        m.hideFromContinue(movie: item.ratingKey, lastViewedAt: item.lastViewedAt)
-                    }
-                }
-            }
-            if m.mayRequest, let d = seerrDetail, isShow, d.seasons.contains(where: { $0.requestable }) {
-                Button("Request Missing Seasons") { Task { await requestMore(d) } }
-            }
-        }
-    }
-
-    private var nextEpisodeLine: String? {
-        guard let n = seerrDetail?.nextEpisode else { return nil }
-        let cal = Calendar.current
-        let c = cal.dateComponents([.year, .month, .day], from: Date())
-        let today = DayStamp(year: c.year ?? 1970, month: c.month ?? 1, day: c.day ?? 1)
-        return NextEpisodeLabel.of(n, today: today) { day in
-            var comps = DateComponents()
-            comps.year = day.year; comps.month = day.month; comps.day = day.day
-            guard let date = cal.date(from: comps) else { return "\(day.month)/\(day.day)" }
-            return date.formatted(date: .abbreviated, time: .omitted)
-        }
-    }
-
     private var episodeList: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Episodes").font(.title3.weight(.semibold))
+            Text("Episodes").scaledFont(.title3.weight(.semibold)).foregroundColor(.textPrimary)
             ForEach(episodes) { ep in
                 Button {
                     playing = PlexPlayTarget(item: ep, startMs: ep.viewOffsetMs)
@@ -275,7 +287,13 @@ struct PlexDetailView: View {
                         Spacer()
                         if ep.viewCount > 0 { Image(systemName: "checkmark.circle") }
                     }
+                    .foregroundColor(.textPrimary)
+                    .padding(.vertical, 12)
+                    .contentShape(Rectangle())
                 }
+                #if os(iOS)
+                .buttonStyle(.plain)
+                #endif
             }
         }
     }
@@ -289,7 +307,7 @@ struct PlexDetailView: View {
         if isShow { episodes = await m.episodes(of: item) }
         if autoPlay, !autoPlayed, let n = next {
             autoPlayed = true
-            playing = PlexPlayTarget(item: n, startMs: n.viewOffsetMs)
+            playing = PlexPlayTarget(item: n.item, startMs: n.item.viewOffsetMs)
         }
         if m.seerrConnected, let id = item.tmdbId.flatMap(Int.init) {
             seerrDetail = await m.detail(tmdbId: id, isMovie: !isShow)
