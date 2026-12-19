@@ -500,16 +500,7 @@ enum DsyncLocal {
     }
 
     /// The media server setup as the wire object and back (schema section 4.14).
-    static func mediaDoc(_ o: DsyncObject) -> SharedSetup.Doc {
-        guard let data = DsyncJSONEncoder.encode(o).data(using: .utf8),
-              let doc = (try? JSONSerialization.jsonObject(with: data)) as? SharedSetup.Doc else { return [:] }
-        return doc
-    }
+    static func mediaDoc(_ o: DsyncObject) -> SharedSetup.Doc { MediaSyncWire.doc(o) }
 
-    static func mediaObject(_ doc: SharedSetup.Doc) -> DsyncObject? {
-        guard JSONSerialization.isValidJSONObject(doc),
-              let data = try? JSONSerialization.data(withJSONObject: doc, options: [.sortedKeys]),
-              let text = String(data: data, encoding: .utf8) else { return nil }
-        return DsyncJSONParser.parseObject(text)
-    }
+    static func mediaObject(_ doc: SharedSetup.Doc) -> DsyncObject? { MediaSyncWire.object(doc) }
 }

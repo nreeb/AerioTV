@@ -1682,22 +1682,7 @@ struct VODDisplayItem: Identifiable, Hashable, Codable {
     /// "(MULTI)" and quality brackets "[1080p]" (Logan 2026-09-04). All of
     /// it is dropped for display; the language tags surface on Details.
     nonisolated static func cleanDisplayName(_ raw: String) -> String {
-        var s = strippingQualityPrefix(raw)
-        // "EN - ", "EN: ", "EN | " (2-3 uppercase letters, then a separator).
-        if let r = s.range(of: #"^[A-Z]{2,3}\s*[-:|]\s+"#, options: .regularExpression) {
-            let rest = String(s[r.upperBound...]).trimmingCharacters(in: .whitespaces)
-            if !rest.isEmpty { s = rest }
-        }
-        // Trailing tag groups, repeated: (2026) (GB) (DUAL/ES) (MULTI) [1080p] [4K],
-        // and a bare " - 2023" year the way some providers append it (the
-        // year has its own line; Android already dropped it, 2026-09-09).
-        while let r = s.range(of: #"\s*(\((19|20)\d{2}\)|[-\u{2013}]\s*(19|20)\d{2}|\([A-Z]{2,3}(/[A-Z]{2,3})*\)|\((DUAL|MULTI)(/[A-Z]{2,3})*\)|\[[^\]]{1,12}\])\s*$"#,
-                                options: .regularExpression) {
-            let head = s[..<r.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !head.isEmpty else { break }
-            s = head
-        }
-        return s
+        PlaylistTitleName.cleanDisplayName(raw)
     }
 
     /// Language names from the provider name's tags: the leading code and
@@ -1741,36 +1726,17 @@ struct VODDisplayItem: Identifiable, Hashable, Codable {
     /// Drops leading quality tags ("4K:", "[HD] ", "UHD - ") from a
     /// provider name (Logan 2026-09-04). Case of the rest is untouched.
     nonisolated static func strippingQualityPrefix(_ raw: String) -> String {
-        var s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        while true {
-            var t = Substring(s)
-            if t.first == "[" || t.first == "(" { t = t.dropFirst() }
-            guard let tag = ["UHD", "FHD", "4K", "HD", "SD"].first(where: { t.uppercased().hasPrefix($0) }) else { break }
-            t = t.dropFirst(tag.count)
-            if t.first == "]" || t.first == ")" { t = t.dropFirst() }
-            guard let sep = t.first, sep == ":" || sep == "-" || sep == "|" || sep == " " else { break }
-            let rest = String(t.dropFirst()).trimmingCharacters(in: .whitespaces)
-            if rest.isEmpty { break }
-            s = rest
-        }
-        return s
+        PlaylistTitleName.strippingQualityPrefix(raw)
     }
 
     /// The year a provider appends to a title ("2 Fast 2 Furious (2003)"),
     /// used when the row carries no release date of its own.
     nonisolated static func trailingYear(in raw: String) -> String {
-        guard let r = raw.range(of: #"\((19|20)\d{2}\)"#, options: .regularExpression) else { return "" }
-        return String(raw[r].dropFirst().dropLast())
+        PlaylistTitleName.trailingYear(in: raw)
     }
 
     nonisolated static func strippingTrailingYears(_ raw: String) -> String {
-        var s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        while let r = s.range(of: #"\s*\((19|20)\d{2}\)\s*$"#, options: .regularExpression) {
-            let head = s[..<r.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !head.isEmpty else { break }
-            s = head
-        }
-        return s
+        PlaylistTitleName.strippingTrailingYears(raw)
     }
 
     init(movie: VODMovie) {
