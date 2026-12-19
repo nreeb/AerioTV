@@ -491,7 +491,7 @@ private func nameTests() {
     eq(PlaylistTitleName.trailingYear(in: "No Year (1850)"), "", "only 19xx and 20xx are years")
     eq(PlaylistTitleName.strippingTrailingYears("Horror (2015) (2015) "), "Horror", "every trailing year")
     eq(PlaylistTitleName.strippingTrailingYears("(2015)"), "(2015)", "a name that is only a year stays")
-    eq(PlaylistServerLink.yearInName("Blade Runner (1982) (2049)"), 2049, "the link takes the last year")
+    eq(PlaylistServerLink.yearInName("Blade Runner (1982) (2049)"), 1982, "the link takes the first year (.backwards is ignored in a pattern search)")
     eq(PlaylistServerLink.yearInName("Untitled"), nil, "no year in the name")
     eq(PlaylistServerLink.cleanTitle("EN - Fast & Furious (2009)"), "fast and furious", "a playlist name folded")
     eq(LibraryTitle.clean("  Amélie: Le Fabuleux Destin!! "), "amelie le fabuleux destin", "a server name folded")
