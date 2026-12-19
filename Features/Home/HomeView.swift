@@ -8306,7 +8306,8 @@ struct MainTabView: View {
                 // while the Live TV tab was on screen. Once a tab has been
                 // selected it stays built, so tab-switch latency is unchanged.
                 LazyTabContent(isSelected: selectedTab == .movies) {
-                    PlexTabHost(kind: .movies, playlistHasContent: playlistHasMovies, detailPushed: isVODDetailPushed) {
+                    PlexTabHost(kind: .movies, playlistHasContent: playlistHasMovies, detailPushed: isVODDetailPushed,
+                                isSelected: selectedTab == .movies) {
                     MoviesView(vodStore: vodStore, isPlaying: $isPlaying,
                                isDetailPushed: $isVODDetailPushed, popRequested: $vodNavPopRequested,
                                isSelected: selectedTab == .movies)
@@ -8321,7 +8322,8 @@ struct MainTabView: View {
             // deny `vod_series_enabled` while movies stay allowed.
             if showSeriesTab {
                 LazyTabContent(isSelected: selectedTab == .tvShows) {
-                PlexTabHost(kind: .shows, playlistHasContent: playlistHasSeries, detailPushed: isVODDetailPushed) {
+                PlexTabHost(kind: .shows, playlistHasContent: playlistHasSeries, detailPushed: isVODDetailPushed,
+                            isSelected: selectedTab == .tvShows) {
                 MoviesView(vodStore: vodStore, isPlaying: $isPlaying,
                            isDetailPushed: $isVODDetailPushed, popRequested: $vodNavPopRequested,
                            isSelected: selectedTab == .tvShows, kind: .series)
