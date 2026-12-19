@@ -28,7 +28,11 @@ enum PlaylistTitleName {
             t = t.dropFirst(tag.count)
             if t.first == "]" || t.first == ")" { t = t.dropFirst() }
             guard let sep = t.first, sep == ":" || sep == "-" || sep == "|" || sep == " " else { break }
-            let rest = String(t.dropFirst()).trimmingCharacters(in: .whitespaces)
+            var rest = String(t.dropFirst()).trimmingCharacters(in: .whitespaces)
+            // "UHD - Title": the space came first, so the dash is still in front.
+            if sep == " ", let next = rest.first, next == ":" || next == "-" || next == "|" {
+                rest = String(rest.dropFirst()).trimmingCharacters(in: .whitespaces)
+            }
             if rest.isEmpty { break }
             s = rest
         }
