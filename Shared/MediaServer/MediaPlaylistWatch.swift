@@ -46,17 +46,10 @@ final class MediaPlaylistWatch: ObservableObject {
 
     // MARK: Linking a playlist title to the server's copy
 
-    private static func clean(_ title: String) -> String { LibraryTitle.clean(VODDisplayItem.cleanDisplayName(title)) }
-
-    private static func year(in title: String) -> Int? {
-        guard let r = title.range(of: #"\((19|20)\d{2}\)"#, options: [.regularExpression, .backwards]) else { return nil }
-        return Int(title[r].dropFirst().dropLast())
-    }
+    private static func year(in title: String) -> Int? { PlaylistServerLink.yearInName(title) }
 
     private func link(id: String, title: String, year: Int?, tmdb: String?, in server: [ServerItem]) -> String? {
-        let mine = MatchTitle(id: id, tmdbId: (tmdb?.isEmpty ?? true) ? nil : tmdb, cleanTitle: Self.clean(title), year: year)
-        let theirs = server.map { MatchTitle(id: $0.ratingKey, tmdbId: $0.tmdbId, cleanTitle: LibraryTitle.clean($0.title), year: $0.year) }
-        return TitleMatcher.match(server: theirs, playlist: [mine]).links[id]
+        PlaylistServerLink.link(id: id, title: title, year: year, tmdb: tmdb, in: server)
     }
 
     /// A playlist movie's page opened: find the server's copy, if it has one.

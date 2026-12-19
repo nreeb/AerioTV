@@ -223,30 +223,6 @@ struct MSReadyBanner: View {
     }
 }
 
-enum MSRequestCopy {
-    static func label(_ r: OpenRequest, now: Date = Date()) -> String {
-        switch r.state {
-        case .awaitingApproval: return "Waiting for approval"
-        case .searching: return "Searching"
-        case .downloading: return DownloadEta.label(percent: r.percent ?? 0, finishesAt: r.finishesAt, now: now)
-        case .notOnServerYet: return "Not in Plex yet"
-        case .ready: return "Ready"
-        case .declined: return "Declined"
-        case .failed: return "Failed"
-        }
-    }
-
-    static func result(_ r: SeerrRequestResult) -> String {
-        switch r {
-        case .sent: return "Request sent."
-        case .alreadyRequested: return "Already requested."
-        case .notAllowed: return "This account is not allowed to request that."
-        case .signedOut: return "Signed out of the request server. Connect it again in Settings."
-        case .failed: return "The request could not be sent. Try again."
-        }
-    }
-}
-
 // MARK: Plex titles the playlist lacks (Android `serverOnly`)
 
 extension MediaServerManager {

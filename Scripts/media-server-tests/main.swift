@@ -2,16 +2,7 @@
 
 import Foundation
 
-nonisolated(unsafe) var failures = 0
-nonisolated(unsafe) var checks = 0
-
-func check(_ cond: Bool, _ msg: String, line: Int = #line) {
-    checks += 1
-    if !cond { failures += 1; print("FAIL \(line): \(msg)") }
-}
-func eq<T: Equatable>(_ a: T, _ b: T, _ msg: String, line: Int = #line) {
-    check(a == b, "\(msg): expected \(b), got \(a)", line: line)
-}
+// check, eq and FakeTransport live in Harness.swift; the newer suites are in their own files.
 
 // MARK: PlexParser (PlexParserTest)
 
@@ -495,19 +486,6 @@ check(unknownPart["somethingNew"] != nil, "an unknown part is kept")
 
 // MARK: Clients over a fake transport
 
-final class FakeTransport: MediaTransport, @unchecked Sendable {
-    private let lock = NSLock()
-    private var sent: [MediaHTTPRequest] = []
-    let reply: @Sendable (MediaHTTPRequest) -> MediaHTTPResponse?
-    init(_ reply: @escaping @Sendable (MediaHTTPRequest) -> MediaHTTPResponse?) { self.reply = reply }
-    func send(_ request: MediaHTTPRequest) async -> MediaHTTPResponse? {
-        record(request)
-        return reply(request)
-    }
-    private func record(_ r: MediaHTTPRequest) { lock.lock(); sent.append(r); lock.unlock() }
-    var requests: [MediaHTTPRequest] { lock.lock(); defer { lock.unlock() }; return sent }
-}
-
 let seerrFake = FakeTransport { req in
     if req.url.hasSuffix("/auth/plex") { return MediaHTTPResponse(status: 200, body: "{}", setCookie: "connect.sid=abc123; Path=/; HttpOnly") }
     return MediaHTTPResponse(status: 200, body: "{\"results\":[],\"totalPages\":1}")
@@ -759,6 +737,19 @@ for i in 0..<30 { disk.write("built|n\(i)", ids: [Int64(i)], buckets: [65]) }
 let diskFiles = (try? FileManager.default.contentsOfDirectory(atPath: diskDir.path)) ?? []
 check(diskFiles.filter { $0.hasSuffix(".bin") }.count <= CollectionDiskCache.filesKeep, "disk cache: old files are pruned")
 try? FileManager.default.removeItem(at: diskDir)
+
+// MARK: The wider suite (one file each)
+
+let ported = checks
+await plexClientTests()
+await seerrClientTests()
+await sessionTests()
+await transportTests()
+parserRobustnessTests()
+sharedFixtureTests()
+syncTests()
+logicTests()
+print("\(ported) checks ported from Android, \(checks - ported) in the wider suite")
 
 print("\(checks) checks, \(failures) failures")
 if failures == 0 { print("ALL TESTS PASSED") } else { exit(1) }

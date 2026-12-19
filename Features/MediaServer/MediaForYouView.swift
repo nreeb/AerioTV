@@ -61,14 +61,11 @@ struct PlaylistLookup {
 
     /// The name and year lookup, by the same rules as the match.
     static func byName(tmdbId: String?, name: String, year: Int?, rows: [VODDisplayItem]) -> VODDisplayItem? {
-        let theirs = rows.map { row -> MatchTitle in
-            let id = row.type == .movie ? row.movie?.tmdbID : row.series?.tmdbID
-            return MatchTitle(id: row.id, tmdbId: (id?.isEmpty ?? true) ? nil : id, cleanTitle: name,
-                              year: Int(row.releaseYear))
-        }
-        let wanted = MatchTitle(id: "", tmdbId: (tmdbId?.isEmpty ?? true) ? nil : tmdbId, cleanTitle: name, year: year)
-        let links = TitleMatcher.match(server: [wanted], playlist: theirs).links
-        return rows.first { links[$0.id] != nil }
+        let id = PlaylistNameMatch.pick(tmdbId: tmdbId, name: name, year: year, rows: rows.map { row in
+            PlaylistNameMatch.Row(id: row.id, tmdbId: row.type == .movie ? row.movie?.tmdbID : row.series?.tmdbID,
+                                  year: Int(row.releaseYear))
+        })
+        return id.flatMap { id in rows.first { $0.id == id } }
     }
 
     /// The playlist's copies, by TMDB id, then by name when the years do not differ.

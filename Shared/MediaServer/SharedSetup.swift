@@ -53,7 +53,19 @@ enum SharedSetup {
     static func changedAt(_ part: Doc) -> Int64 { stamp(part) }
     static func isSignOut(_ part: Doc) -> Bool { part[removedKey] as? Bool == true }
     static func flagEntry(_ on: Bool, changedAt: Int64) -> Doc { ["on": on, changed: changedAt] }
-    static func flag(_ doc: Doc, part: String) -> Bool? { (doc[part] as? Doc)?["on"] as? Bool }
+    /// A part's "on", or nil when it is not set. An older or other app may send it as text.
+    static func flag(_ doc: Doc, part: String) -> Bool? {
+        switch (doc[part] as? Doc)?["on"] {
+        case let on as Bool: return on
+        case let text as String:
+            switch text.trimmingCharacters(in: .whitespaces).lowercased() {
+            case "true": return true
+            case "false": return false
+            default: return nil
+            }
+        default: return nil
+        }
+    }
 
     static let plexPrompt = "Sign in to Plex to watch your library and see your own history."
 
