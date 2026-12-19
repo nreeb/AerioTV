@@ -4,7 +4,7 @@ import Foundation
 /// search results. A card is a playlist-shaped title with an id the playlist never uses, so it
 /// draws like any other poster and sorts with them; pressing one opens the request page.
 @MainActor enum RequestCards {
-    private static let prefix = "request:"
+    nonisolated private static let prefix = "request:"
     /// Stands in for a playlist; no playlist has it.
     nonisolated static let serverID = UUID(uuidString: "5EE77000-0000-4000-8000-000000000001")!
 
