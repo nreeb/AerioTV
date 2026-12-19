@@ -224,3 +224,38 @@ enum MSRequestCopy {
         }
     }
 }
+
+// MARK: Plex titles the playlist lacks (Android `serverOnly`)
+
+extension MediaServerManager {
+    /// The server's movies or shows whose title holds every word of `query`; all of them for an
+    /// empty query.
+    func plexTitles(movies: Bool, matching query: String = "") -> [ServerItem] {
+        let all = movies ? plexMovies : plexShows
+        let words = LibraryTitle.clean(query).split(separator: " ").map(String.init)
+        guard !words.isEmpty else { return all }
+        return all.filter { item in
+            let name = LibraryTitle.clean(item.title)
+            return words.allSatisfy { name.contains($0) }
+        }
+    }
+}
+
+extension PlaylistLookup {
+    /// The ones of `items` the playlist has no copy of, by the same TMDB id then name and year
+    /// rules as `copy(of:)`, read in two batched queries. A title both have stays one tile, the
+    /// playlist's; these are the tiles to add beside it.
+    @MainActor func serverOnly(_ items: [ServerItem], movies: Bool) async -> [ServerItem] {
+        guard !items.isEmpty else { return [] }
+        let kind: VODItemType = movies ? .movie : .series
+        let ids = items.compactMap { $0.tmdbId }.filter { !$0.isEmpty }
+        let byID = ids.isEmpty ? [:] : await store.itemsByTMDBID(kind: kind, tmdbIDs: ids)
+        let left = items.filter { item in item.tmdbId.map { byID[$0] == nil } ?? true }
+        guard !left.isEmpty else { return [] }
+        let names = left.map { VODCatalogStore.normalized($0.title) }
+        let byName = await store.allByNormalizedTitle(kind: kind, titles: Array(Set(names)))
+        return zip(left, names).compactMap { item, name in
+            Self.byName(tmdbId: item.tmdbId, name: name, year: item.year, rows: byName[name] ?? []) == nil ? item : nil
+        }
+    }
+}
