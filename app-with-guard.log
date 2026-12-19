@@ -1,0 +1,282 @@
+13:29:30 [GROUPS] seeded tvOS group selector = sidebar (freshInstall=true)
+13:29:30 🗄️ SwiftData warmup fetch: 0ms (off-main)
+13:29:30 [REWIND] launch sweep: removed 0 rewind folder(s), 0 spool file(s), 0 temp item(s), freed 0 MB
+13:29:31 [DebugLogger][diag] first append OK: 92 B at /Users/runner/Library/Developer/CoreSimulator/Devices/EEECF6DF-0C98-4EC2-9E08-A61990AA4D94/data/Containers/Data/Application/8ADACB64-67F6-451C-BFA4-451D4B86994B/Library/Caches/aerio_debug_logs.txt
+13:29:32 2026-12-19 13:29:31.896 Aerio[25451:68520] [MV-Audio] refcount inc 0→1 caller=unknown
+13:29:32 [FOCUS] tracer on
+13:29:32 [HANG] detector armed: main-thread pings every 250ms, reporting blocks > 250ms
+13:29:32 [MV-Chrome] chrome+info visible=false reason=tap
+13:29:32 [MV-Audio] enterMultiview pre-increment refcount (transition float)
+13:29:32 2026-12-19 13:29:32.341 Aerio[25451:68520] [MV-Audio] session activated (refcount 0→1) caller=unknown
+13:29:32 [MV-Cmd] tile menu built tile=probe sole=true
+13:29:32 [VIDEO-SCALE] applied fit gravity=AVLayerVideoGravityResizeAspect tile=probe allowsFill=true pip=false
+13:29:32 [VIDEO-SCALE] applied fit gravity=AVLayerVideoGravityResizeAspect tile=probe allowsFill=true pip=false
+13:29:32 2026-12-19 13:29:32.916 Aerio[25451:68520] [MV-Audio] refcount inc 1→2 caller=avp-tile
+13:29:32 [TS-REMUX] delivery: loopback (no system proxy)
+13:29:32 [FAILOVER] channel=Probe Channel silent-start budget 28s (learned none, first attempt)
+13:29:32 [MV-Tile] onAppear id=probe name=Probe Channel
+13:29:32 [MV-ProgressStore] register tileID=probe wasAudio=true audioTileID=probe dictCount=1
+13:29:32 [MV-Tile] task(id) fired id=probe name=Probe Channel
+13:29:32 [VIDEO-SCALE] applied fit gravity=AVLayerVideoGravityResizeAspect tile=probe allowsFill=true pip=false
+13:29:33 [MV-Cmd] tile menu built tile=probe sole=true
+13:29:33 [TS-REMUX] ingest started (headers: Authorization,User-Agent,X-API-Key)
+13:29:33 [TS-REMUX] ingest network policy: allowsCellular=true allowsExpensive=true allowsConstrained=true waitsForConnectivity=false multipath=n/a airPlayRoute=false; path unknown lowPower=false
+13:29:33 [TS-REMUX] loopback server ready on port 54276
+13:29:33 [TS-REMUX] ingest path changed: path satisfied via wired (available wired) expensive=false constrained=false
+13:29:33 [FOCUS] none: nil -> nil
+13:29:33 [PROFILE] main-thread sampler armed: turns > 100ms sampled every 10ms, 96 frames
+13:29:33 [TS-REMUX] first byte after 183ms (604596 B)
+13:29:33 [TS-REMUX] PAT: program 1 -> PMT PID 4096
+13:29:33 [TS-REMUX] PMT: H.264 video PID 256, audio types [0x0F] -> codec gate PASSED
+13:29:33 [TS-REMUX] video: declared 30.00fps progressive (H.264 SPS VUI)
+13:29:33 [TS-REMUX] AAC: profile=2 sr=48000 ch=2 frames/PES=8
+13:29:33 [TS-REMUX] seg 0 start=3.467 end=5.467 dur=2.000 bytes=647284 lead=[9, 7, 8, 6, 6, 5]
+13:29:33 [TS-REMUX] segment 0 closed (2.00s, 632 KB), buffered 1
+13:29:33 [TS-REMUX] seg 1 start=5.467 end=7.467 dur=2.000 bytes=650480 lead=[9, 7, 8, 6, 6, 5]
+13:29:33 [TS-REMUX] READY on seg1 -> http://127.0.0.1:54276/live.m3u8
+13:29:33 [TS-REMUX] pacing active
+13:29:33 [CHROME] focus -> Pause (chrome opened by Select)
+13:29:33 [FAILOVER] channel=Probe Channel firstByte in 0.3s; learning
+13:29:33 [FAILOVER] learned first byte 0.3s (observed 0.3s, TTL 24h)
+13:29:33 [AVP-DISPLAY] display criteria skipped: no window available (scenes=1 states=["1"])
+13:29:33 🔵 SyncManager.startObserving: sync disabled, skipping
+13:29:33 [MV-Cmd] tile menu built tile=probe sole=true
+13:29:33 [AVP-MV] live edge offset 6.0s at join (3x targetDuration 2.0 = 6.0, learned 6.0, floor 6.0, stream buffer 0.0) channel=Probe Channel
+13:29:33 [AVP-MV] live offset=server fwdBuf=automatic channel=Probe Channel
+13:29:33 [AVP-MV] tile playing REMUXED channel=Probe Channel muted=false
+13:29:33 [AVP-LAYER] isReadyForDisplay=false at +3ms from layer attach
+13:29:33 2026-12-19 13:29:33.610 Aerio[25451:68520] [MV-Audio] refcount dec 2→1 caller=unknown
+13:29:33 [FOCUS] none: nil -> nil
+13:29:33 [FOCUS] none: nil -> UIKitFocusableViewResponderItem @0,0 1920x1080
+13:29:33 [MV-Audio] enterMultiview float released
+13:29:33 [AVP-STREAM] waiting to play (reason=AVPlayerWaitingWhileEvaluatingBufferingRateReason)
+13:29:33 [VIDEO-SCALE] applied fit gravity=AVLayerVideoGravityResizeAspect layer=avplayer allowsFill=true pip=false
+13:29:33 [AVP-STREAM] waiting to play (reason=AVPlayerWaitingToMinimizeStallsReason)
+13:29:33 [TS-REMUX] GET /live.m3u8 -> 200 119 B (segments 0...1)
+13:29:33 [TS-REMUX] GET /seg0.ts -> 200 647284 B (segments 0...1)
+13:29:34 [AVP-LAYER] isReadyForDisplay=true at +617ms from layer attach
+13:29:34 [MV-Cmd] tile menu built tile=probe sole=true
+13:29:34 [AVP-ITEM] AVPlayerItem readyToPlay
+13:29:34 [AVP-STREAM] startup=626ms indicatedBitrate=-0kbps observed=265554kbps uri-changes=0
+13:29:34 [AVP-TRACKS] audible=0 [] legible=0 externalSubs=false
+13:29:34 [AVP-HDR] video track codec=avc1 transfer=none primaries=none
+13:29:34 [AVP-STREAM] first frame playing in 922ms from screen open
+13:29:34 [TS-REMUX] GET /seg1.ts -> 200 650480 B (segments 0...1)
+13:29:34 [AVP-STREAM] first frame rendered by +1458ms from screen open (clock at 0.45s, +/-0.5s sampling)
+13:29:35 [TS-REMUX] GET /live.m3u8 -> 200 119 B (segments 0...1)
+13:29:35 [TS-REMUX] seg 2 start=7.467 end=9.467 dur=2.000 bytes=650480 lead=[9, 7, 8, 6, 6, 5]
+13:29:36 [TS-REMUX] GET /live.m3u8 -> 200 142 B (segments 0...2)
+13:29:36 [TS-REMUX] GET /seg2.ts -> 200 650480 B (segments 0...2)
+13:29:37 [TS-REMUX] seg 3 start=9.467 end=11.467 dur=2.000 bytes=650292 lead=[9, 7, 8, 6, 6, 5]
+13:29:38 [MV-Cmd] tile menu built tile=probe sole=true
+13:29:38 [TS-REMUX] GET /live.m3u8 -> 200 165 B (segments 0...3)
+13:29:38 [TS-REMUX] GET /seg3.ts -> 200 650292 B (segments 0...3)
+13:29:39 [TS-REMUX] seg 4 start=11.467 end=13.467 dur=2.000 bytes=650292 lead=[9, 7, 8, 6, 6, 5]
+13:29:39 [TS-REMUX] segment 4 closed (2.00s, 635 KB), buffered 5
+13:29:40 [TS-REMUX] GET /live.m3u8 -> 200 188 B (segments 0...4)
+13:29:40 [TS-REMUX] GET /seg4.ts -> 200 650292 B (segments 0...4)
+13:29:41 [TS-REMUX] seg 5 start=13.467 end=15.467 dur=2.000 bytes=650480 lead=[9, 7, 8, 6, 6, 5]
+13:29:42 [TS-REMUX] GET /live.m3u8 -> 200 211 B (segments 0...5)
+13:29:42 [TS-REMUX] GET /seg5.ts -> 200 650480 B (segments 0...5)
+13:29:44 [TS-REMUX] GET /live.m3u8 -> 200 211 B (segments 0...5)
+13:29:45 [TS-REMUX] seg 6 start=15.467 end=19.467 dur=4.000 bytes=1300208 lead=[9, 7, 8, 6, 6, 5]
+13:29:45 [TS-REMUX] GET /live.m3u8 -> 200 234 B (segments 0...6)
+13:29:45 [TS-REMUX] GET /seg6.ts -> 200 1300208 B (segments 0...6)
+13:29:47 [TS-REMUX] seg 7 start=19.467 end=21.467 dur=2.000 bytes=650668 lead=[9, 7, 8, 6, 6, 5]
+13:29:47 [TS-REMUX] paced: starvation release seg 7
+13:29:48 [AVP-PERF] stalls:+0(0) dropped:+0(0) observed=822286kbps mediaReqs=7 edge=-10.0s fp=58.2 MB
+13:29:49 [TS-REMUX] GET /live.m3u8 -> 200 257 B (segments 0...7)
+13:29:49 [TS-REMUX] GET /seg7.ts -> 200 650668 B (segments 0...7)
+13:29:49 [TS-REMUX] seg 8 start=21.467 end=23.467 dur=2.000 bytes=650104 lead=[9, 7, 8, 6, 6, 5]
+13:29:51 [TS-REMUX] GET /live.m3u8 -> 200 257 B (segments 0...8)
+13:29:51 [TS-REMUX] GET /seg8.ts -> 200 650104 B (segments 0...8)
+13:29:51 [TS-REMUX] seg 9 start=23.467 end=25.467 dur=2.000 bytes=650480 lead=[9, 7, 8, 6, 6, 5]
+13:29:51 [TS-REMUX] segment 9 closed (2.00s, 635 KB), buffered 10
+13:29:53 [TS-REMUX] GET /live.m3u8 -> 200 257 B (segments 0...9)
+13:29:53 [TS-REMUX] GET /seg9.ts -> 200 650480 B (segments 0...9)
+13:29:53 [TS-REMUX] seg 10 start=25.467 end=27.467 dur=2.000 bytes=650292 lead=[9, 7, 8, 6, 6, 5]
+13:29:55 [TS-REMUX] seg 11 start=27.467 end=29.467 dur=2.000 bytes=650480 lead=[9, 7, 8, 6, 6, 5]
+13:29:55 [TS-REMUX] GET /live.m3u8 -> 200 259 B (segments 0...11)
+13:29:55 [TS-REMUX] GET /seg10.ts -> 200 650292 B (segments 0...11)
+13:29:55 [TS-REMUX] GET /seg11.ts -> 200 650480 B (segments 0...11)
+13:30:01 [TS-REMUX] segment 14 closed (2.00s, 636 KB), buffered 12
+13:30:03 [AVP-PERF] stalls:+0(0) dropped:+0(0) observed=813938kbps mediaReqs=15 edge=-9.0s fp=67.9 MB
+13:30:05 [TS-REMUX] ingest silent for 2.1s (>= 2s); reporting stall
+13:30:05 [TS-REMUX] GET /live.m3u8 -> 200 262 B (segments 3...14)
+13:30:06 [AVP-STREAM] STALL at +32658ms (buffer ran empty)
+13:30:06 [AVP-NUDGE] holding after stall until 2.9 s buffered (gap 0.6 s), timeout 25 s
+13:30:06 [AVP-STREAM] waiting to play (reason=AVPlayerWaitingToMinimizeStallsReason)
+13:30:06 [AVP-STREAM] STALL: playback stalled (status=1, frozen=false) with 0.1s loaded ahead; showing Reconnecting channel=Probe Channel
+13:30:06 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 1, pos 31.6s
+13:30:07 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 2, pos 31.6s
+13:30:07 [AVP-STREAM] error log: status=-12888 domain=CoreMediaErrorDomain The operation couldn’t be completed. (CoreMediaErrorDomain error -12888 - Playlist File unchanged for longer than 1.5 * target duration)
+13:30:08 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 3, pos 31.6s
+13:30:08 [AVP-NUDGE] holding 2 s until 2.9 s buffered (gap 0.6 s), 0.1 s loaded ahead
+13:30:09 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 4, pos 31.6s
+13:30:09 [AVP-NUDGE] holding 3 s until 2.9 s buffered (gap 0.6 s), 0.1 s loaded ahead
+13:30:10 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 5, pos 31.6s
+13:30:10 [AVP-NUDGE] holding 4 s until 2.9 s buffered (gap 0.6 s), 0.1 s loaded ahead
+13:30:11 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 6, pos 31.6s
+13:30:11 [AVP-NUDGE] holding 5 s until 2.9 s buffered (gap 0.6 s), 0.1 s loaded ahead
+13:30:12 [TS-REMUX] feed starved: 10.6s wall for a 2.0s segment (1 so far)
+13:30:12 [TS-REMUX] paced: starvation release seg 16
+13:30:12 [TS-REMUX] paced: seg 17 held 1995 ms (reservoir 1 segs, 2.0 s)
+13:30:12 [TS-REMUX] segment 19 closed (2.00s, 635 KB), buffered 12
+13:30:12 [TS-REMUX] ingest bytes resumed; clearing stall
+13:30:12 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 7, pos 31.6s
+13:30:12 [AVP-NUDGE] holding 6 s until 2.9 s buffered (gap 8.6 s), 0.1 s loaded ahead
+13:30:13 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 8, pos 31.6s
+13:30:13 [AVP-NUDGE] holding 7 s until 2.9 s buffered (gap 8.6 s), 0.1 s loaded ahead
+13:30:14 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 9, pos 31.6s
+13:30:14 [AVP-NUDGE] holding 8 s until 2.9 s buffered (gap 8.6 s), 0.1 s loaded ahead
+13:30:14 [TS-REMUX] ingest silent for 2.2s (>= 2s); reporting stall
+13:30:15 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 10, pos 31.6s
+13:30:15 [AVP-NUDGE] holding 9 s until 2.9 s buffered (gap 8.6 s), 0.1 s loaded ahead
+13:30:16 [TS-REMUX] paced: seg 18 held 2000 ms (reservoir 3 segs, 6.0 s)
+13:30:16 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 11, pos 31.6s
+13:30:16 [AVP-NUDGE] holding 10 s until 2.9 s buffered (gap 8.6 s), 0.1 s loaded ahead
+13:30:16 [TS-REMUX] ingest bytes resumed; clearing stall
+13:30:16 [PROFILE] turn 0ms: 1 samples
+13:30:16   100%  -[CALayer _display] (QuartzCore)
+13:30:16   100%  0x104d79e80 (unknown)
+13:30:16   100%  CABackingStoreUpdate_ (QuartzCore)
+13:30:16   100%  CGDisplayListDrawInContextDelegate (CoreGraphics)
+13:30:16   100%  CGFontCreateGlyphPath (CoreGraphics)
+13:30:16   100%  CGGlyphBuilderLockBitmaps (CoreGraphics)
+13:30:16   100%  FPFontCopyGlyphPath (libFontParser.dylib)
+13:30:16   100%  GSEventRunModal (GraphicsServices)
+13:30:16   100%  SwiftUI.runApp<A where A: SwiftUI.App>(A) -> Swift.Never (SwiftUI)
+13:30:16   100%  TTRenderGlyphs (libFontParser.dylib)
+13:30:16   100%  UIApplicationMain (UIKitCore)
+13:30:16   100%  _CFRunLoopRunSpecificWithOptions (CoreFoundation)
+13:30:16 [PROFILE]   leaves:
+13:30:16   100%  _ZL22ApplyVariationsToGlyphNSt3__14spanIK17FPBigEndianScalarIsELm18446744073709551615EEEjPK14glyphVariationmNS0_IKsLm18446744073709551615EEEmNS0_IfLm18446744073709551615EEENS0_IKtLm18446744073709551615EEESA_ (libFontParser.dylib)
+13:30:16 [TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 10...21)
+13:30:17 [AVP-STREAM] playback advancing with 5.7s ahead; cleared Reconnecting channel=Probe Channel
+13:30:17 [AVP-FREEZE] recovered after ~11s frozen (pos 32.4s)
+13:30:18 [HOLDBACK] learned 13s at 2026-12-19T13:30:18Z (expires in 30m)
+13:30:18 [AVP-HOLDBACK] stall #1: bursty feed (rate 0.98, worst gap 8.6s), live edge offset 6s -> 13s for the NEXT tune of this channel and for Return to Live
+13:30:18 [AVP-PERF] stalls:+1(1) dropped:+0(0) observed=859598kbps mediaReqs=18 edge=-7.4s fp=71.2 MB
+13:30:18 [TS-REMUX] ingest silent for 2.4s (>= 2s); reporting stall
+13:30:18 [TS-REMUX] paced: starvation release seg 19
+13:30:18 [TS-REMUX] paced: seg 20 held 2000 ms (reservoir 2 segs, 4.0 s)
+13:30:20 [TS-REMUX] paced: starvation release seg 21
+13:30:26 [TS-REMUX] feed starved: 10.0s wall for a 2.0s segment (3 so far)
+13:30:26 [TS-REMUX] paced: starvation release seg 23
+13:30:26 [TS-REMUX] segment 24 closed (2.00s, 635 KB), buffered 12
+13:30:26 [TS-REMUX] paced: seg 24 held 1994 ms (reservoir 1 segs, 2.0 s)
+13:30:26 [TS-REMUX] ingest bytes resumed; clearing stall
+13:30:26 [TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 15...26)
+13:30:28 [TS-REMUX] ingest silent for 2.2s (>= 2s); reporting stall
+13:30:28 [TS-REMUX] paced: starvation release seg 25
+13:30:28 [TS-REMUX] paced: seg 26 held 2000 ms (reservoir 1 segs, 2.0 s)
+13:30:32 [TS-REMUX] paced: starvation release seg 27
+13:30:32 [TS-REMUX] paced: starvation release seg 28
+13:30:32 [TS-REMUX] segment 29 closed (2.00s, 635 KB), buffered 12
+13:30:32 [TS-REMUX] paced: seg 29 held 1995 ms (reservoir 1 segs, 2.0 s)
+13:30:32 [TS-REMUX] ingest bytes resumed; clearing stall
+13:30:33 [AVP-PERF] stalls:+0(1) dropped:+0(0) observed=938517kbps mediaReqs=29 edge=-0.4s fp=57.7 MB
+13:30:34 [TS-REMUX] ingest silent for 2.5s (>= 2s); reporting stall
+13:30:36 [TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 18...29)
+13:30:40 [TS-REMUX] feed starved: 8.1s wall for a 2.0s segment (5 so far)
+13:30:40 [TS-REMUX] paced: starvation release seg 31
+13:30:40 [TS-REMUX] paced: seg 32 held 1994 ms (reservoir 1 segs, 2.0 s)
+13:30:40 [TS-REMUX] ingest bytes resumed; clearing stall
+13:30:42 [TS-REMUX] ingest silent for 2.1s (>= 2s); reporting stall
+13:30:42 [TS-REMUX] paced: starvation release seg 33
+13:30:43 [TS-REMUX] segment 34 closed (2.00s, 635 KB), buffered 12
+13:30:43 [TS-REMUX] paced: starvation release seg 34
+13:30:43 [TS-REMUX] ingest bytes resumed; clearing stall
+13:30:45 [TS-REMUX] ingest silent for 2.2s (>= 2s); reporting stall
+13:30:46 [TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 23...34)
+13:30:48 [AVP-PERF] stalls:+0(1) dropped:+0(0) observed=1038213kbps mediaReqs=35 edge=-3.4s fp=58.0 MB
+13:30:51 [AVP-STREAM] error log repeated 1 more times
+13:30:51 [AVP-STREAM] error log: status=-12888 domain=CoreMediaErrorDomain The operation couldn’t be completed. (CoreMediaErrorDomain error -12888 - Playlist File unchanged for longer than 1.5 * target duration)
+13:30:53 [TS-REMUX] feed starved: 10.0s wall for a 2.0s segment (7 so far)
+13:30:53 [TS-REMUX] ingest bytes resumed; clearing stall
+13:30:53 [TS-REMUX] paced: starvation release seg 36
+13:30:53 [TS-REMUX] paced: seg 37 held 1988 ms (reservoir 1 segs, 2.0 s)
+13:30:53 [TS-REMUX] segment 39 closed (2.00s, 635 KB), buffered 12
+13:30:54 [TS-REMUX] paced: seg 37 held 332 ms (reservoir 3 segs, 6.0 s)
+13:30:55 [TS-REMUX] ingest silent for 2.1s (>= 2s); reporting stall
+13:30:56 [TS-REMUX] paced: starvation release seg 38
+13:30:56 [TS-REMUX] paced: seg 39 held 2000 ms (reservoir 1 segs, 2.0 s)
+13:30:56 [TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 28...39)
+13:31:00 [TS-REMUX] paced: starvation release seg 40
+13:31:00 [TS-REMUX] paced: starvation release seg 41
+13:31:00 [TS-REMUX] paced: seg 42 held 1995 ms (reservoir 1 segs, 2.0 s)
+13:31:00 [TS-REMUX] ingest bytes resumed; clearing stall
+13:31:02 [TS-REMUX] ingest silent for 2.4s (>= 2s); reporting stall
+13:31:03 [TS-REMUX] paced: starvation release seg 43
+13:31:03 [AVP-PERF] stalls:+0(1) dropped:+0(0) observed=1061957kbps mediaReqs=44 edge=-0.4s fp=58.6 MB
+13:31:05 [TS-REMUX] feed starved: 4.9s wall for a 2.0s segment (9 so far)
+13:31:05 [TS-REMUX] segment 44 closed (2.00s, 635 KB), buffered 12
+13:31:05 [TS-REMUX] paced: starvation release seg 45
+13:31:05 [TS-REMUX] ingest bytes resumed; clearing stall
+13:31:07 [TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 34...45)
+13:31:07 [TS-REMUX] ingest silent for 2.1s (>= 2s); reporting stall
+13:31:13 [AVP-STREAM] error log: status=-12888 domain=CoreMediaErrorDomain The operation couldn’t be completed. (CoreMediaErrorDomain error -12888 - Playlist File unchanged for longer than 1.5 * target duration)
+13:31:17 [TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 34...45)
+13:31:18 [AVP-PERF] stalls:+0(1) dropped:+0(0) observed=980282kbps mediaReqs=46 edge=-11.4s fp=59.7 MB
+13:31:18 [AVP-STREAM] STALL: playback stalled (status=2, frozen=false) with 0.2s loaded ahead; showing Reconnecting channel=Probe Channel
+13:31:18 [AVP-STREAM] STALL at +105264ms (buffer ran empty)
+13:31:18 [AVP-NUDGE] holding after stall until 12.0 s buffered (gap 8.0 s), timeout 25 s
+13:31:18 [AVP-STREAM] waiting to play (reason=AVPlayerWaitingToMinimizeStallsReason)
+13:31:19 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 1, pos 93.6s
+13:31:20 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 2, pos 93.6s
+13:31:21 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 3, pos 93.6s
+13:31:21 [AVP-NUDGE] holding 3 s until 12.0 s buffered (gap 8.0 s), 0.1 s loaded ahead
+13:31:22 [AVP-STREAM] error log repeated 1 more times
+13:31:22 [AVP-STREAM] error log: status=-12888 domain=CoreMediaErrorDomain The operation couldn’t be completed. (CoreMediaErrorDomain error -12888 - Playlist File unchanged for longer than 1.5 * target duration)
+13:31:22 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 4, pos 93.6s
+13:31:22 [AVP-NUDGE] resume gate released after 4 s: upstream rate 0.00 below 0.90, 0.1 s buffered (wanted 12.0 s)
+13:31:22 [AVP-NUDGE] resume gate: playImmediately with 0.1s loaded ahead
+13:31:22 [AVP-STREAM] waiting to play (reason=AVPlayerWaitingToMinimizeStallsReason)
+13:31:22 [AVP-STREAM] STALL at +109085ms (buffer ran empty)
+13:31:22 [AVP-NUDGE] gate skipped: upstream rate 0.00 below 0.90 (repeat stall)
+13:31:22 [AVP-STREAM] STALL at +109088ms (buffer ran empty)
+13:31:22 [AVP-NUDGE] gate skipped: upstream rate 0.00 below 0.90 (repeat stall)
+13:31:23 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 5, pos 93.6s
+13:31:24 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 6, pos 93.6s
+13:31:25 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 7, pos 93.6s
+13:31:26 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 8, pos 93.6s
+13:31:27 [TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 34...45)
+13:31:27 [AVP-STREAM] error log: status=-12888 domain=CoreMediaErrorDomain The operation couldn’t be completed. (CoreMediaErrorDomain error -12888 - Playlist File unchanged for longer than 1.5 * target duration)
+13:31:27 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 9, pos 93.6s
+13:31:28 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 10, pos 93.6s
+13:31:29 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 11, pos 93.6s
+13:31:30 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 12, pos 93.6s
+13:31:31 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 13, pos 93.6s
+13:31:32 [AVP-STREAM] error log: status=-12888 domain=CoreMediaErrorDomain The operation couldn’t be completed. (CoreMediaErrorDomain error -12888 - Playlist File unchanged for longer than 1.5 * target duration)
+13:31:32 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 14, pos 93.6s
+13:31:33 [AVP-HOLDBACK] learned value re-stamped on use
+13:31:33 [HOLDBACK] learned 16s at 2026-12-19T13:31:33Z (expires in 30m)
+13:31:33 [AVP-HOLDBACK] stall #4: bursty feed (rate 1.20, worst gap 8.0s), live edge offset 13s -> 16s for the NEXT tune of this channel and for Return to Live
+13:31:33 [AVP-PERF] stalls:+3(4) dropped:+0(0) observed=903113kbps mediaReqs=46 edge=-11.6s fp=59.6 MB
+13:31:33 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 15, pos 93.6s
+13:31:34 [AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 16, pos 93.6s
+13:31:35 [AVP-WATCHDOG] tile Probe Channel: playback frozen (clock stuck at 93.60s while not paused); falling back to mpv
+13:31:35 [AVP-WATCHDOG] errorLog: code=-12888 domain=CoreMediaErrorDomain uri=http://127.0.0.1:54276/live.m3u8 comment=The operation couldn’t be completed. (CoreMediaErrorDomain error -12888 - Playlist File unchanged for longer than 1.5 * target duration) (x6)
+13:31:35 [AVP-WATCHDOG] accessLog: segments=46 bytes=30564288 stalls=4 startup=0.63 indicated=-1 observed=884645115 uri=http://127.0.0.1:54276/live.m3u8
+13:31:35 [AVP-MV] recoverable failure (playback frozen (clock stuck at 93.60s while not paused)); auto-retrying with a fresh pipeline title=Probe Channel
+13:31:35 [TS-REMUX] stopped (ingested 30 MB)
+13:31:35 [TS-REMUX] ingest transport: cellular=false expensive=false constrained=false multipath=false local=127.0.0.1 reused=false
+13:31:35 [MV-Cmd] tile menu built tile=probe sole=true
+13:31:36 [TS-REMUX] delivery: loopback (no system proxy)
+13:31:36 [FAILOVER] channel=Probe Channel silent-start budget 28s (learned 0.3s, first attempt)
+13:31:36 [TS-REMUX] ingest started (headers: Authorization,User-Agent,X-API-Key)
+13:31:36 [TS-REMUX] ingest network policy: allowsCellular=true allowsExpensive=true allowsConstrained=true waitsForConnectivity=false multipath=n/a airPlayRoute=false; path satisfied via wired (available wired) expensive=false constrained=false lowPower=false
+13:31:36 [TS-REMUX] loopback server ready on port 55373
+13:32:04 [FAILOVER] channel=Probe Channel no bytes for 28s (budget 28s); no switchable streams, staying on the retry path
+13:32:06 [TS-REMUX] ingest transport: cellular=false expensive=false constrained=false multipath=false local=127.0.0.1 reused=false
+13:32:06 [TS-REMUX] ERROR: ingest failed: The request timed out.
+13:32:06 [AVP-MV] tile remux failed (ingest failed: The request timed out.) channel=Probe Channel
+13:32:06 [AVP-MV] recoverable failure (ingest failed: The request timed out.); auto-retrying with a fresh pipeline title=Probe Channel
+13:32:06 [TS-REMUX] stopped (ingested 0 MB)
+13:32:06 [MV-Cmd] tile menu built tile=probe sole=true
+13:32:07 [TS-REMUX] delivery: loopback (no system proxy)
+13:32:07 [FAILOVER] channel=Probe Channel silent-start budget 28s (learned 0.3s, first attempt)
+13:32:07 [TS-REMUX] ingest started (headers: Authorization,User-Agent,X-API-Key)
+13:32:07 [TS-REMUX] ingest network policy: allowsCellular=true allowsExpensive=true allowsConstrained=true waitsForConnectivity=false multipath=n/a airPlayRoute=false; path satisfied via wired (available wired) expensive=false constrained=false lowPower=false
+13:32:07 [TS-REMUX] loopback server ready on port 55634
+13:32:26 app.molinete.aerio: 25451
