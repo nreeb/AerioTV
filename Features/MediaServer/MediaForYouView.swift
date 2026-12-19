@@ -112,6 +112,11 @@ struct MediaForYouRows: View {
     /// Plex's own Continue Watching row, only where there is no playlist page: there Plex's
     /// titles join the playlist's Continue Watching, one card per title.
     var showsContinue = false
+    /// Which rows this instance draws. The playlist's page puts its own rows between them, in
+    /// Android's For You order: Ready to Watch, Recommended for You, the discover rows and New in
+    /// Your Library, the Watchlist (TV), then My Requests.
+    var part: Part = .all
+    enum Part { case all, ready, discover, waiting }
     @State private var copies: [Int: VODDisplayItem] = [:]
     @ObservedObject private var m = MediaServerManager.shared
     @State private var selected: SeerrTitle?
@@ -128,10 +133,16 @@ struct MediaForYouRows: View {
         // A child's profile sees no request prompts: none of the request server's rows.
         let asks = m.mayRequest
         LazyVStack(alignment: .leading, spacing: 22) {
-        if showsContinue { continueRow }
-        MSRow(title: "Ready to Watch", isEmpty: !asks || !requests.contains { $0.state == .ready }) {
-            ForEach(requests.filter { $0.state == .ready }, id: \.title.key) { r in requestCard(r) }
+        if showsContinue && part == .all { continueRow }
+        if part == .all || part == .ready {
+            MSRow(title: "Ready to Watch", isEmpty: !asks || !requests.contains { $0.state == .ready }) {
+                ForEach(requests.filter { $0.state == .ready }, id: \.title.key) { r in requestCard(r) }
+            }
         }
+        // With a playlist library its page carries one Recommended for You row, its own titles
+        // and these in turn; without one these are the row.
+        if part == .all && asks && playlist == nil { suggestionRow }
+        if part == .all || part == .discover {
         if asks {
             ForEach(movies ? m.discoverMovies : m.discoverShows) { row in
                 MSRow(title: row.title, isEmpty: row.items.isEmpty) {
@@ -149,15 +160,17 @@ struct MediaForYouRows: View {
                 .buttonStyle(MSPosterButtonStyle())
             }
         }
-        MSRow(title: "My Requests", isEmpty: !asks || !requests.contains { $0.state != .ready }) {
-            ForEach(requests.filter { $0.state != .ready }, id: \.title.key) { r in requestCard(r) }
         }
-            // With a playlist library its page carries one Recommended for You row, its own titles
-            // and these in turn; without one these are the row.
-            if asks && playlist == nil { suggestionRow }
-            if m.discoverLoading || (m.libraryLoading && !m.libraryLoaded) { ProgressView().frame(maxWidth: .infinity) }
+        if part == .all || part == .waiting {
+            MSRow(title: "My Requests", isEmpty: !asks || !requests.contains { $0.state != .ready }) {
+                ForEach(requests.filter { $0.state != .ready }, id: \.title.key) { r in requestCard(r) }
+            }
         }
-        .task(id: "\(VODStore.shared.catalogRevision)|\(m.profileSwitches)") { await load() }
+            if part == .all || part == .discover {
+                if m.discoverLoading || (m.libraryLoading && !m.libraryLoaded) { ProgressView().frame(maxWidth: .infinity) }
+            }
+        }
+        .task(id: loadKey) { await load() }
         .sheet(item: $selected) { title in NavigationStack { SeerrTitleView(title: title, playlist: playlist) } }
         .sheet(item: $detail) { item in NavigationStack { PlexDetailView(item: item, playlist: playlist?.closing { detail = nil }) } }
         .fullScreenCover(item: $playing) { PlexPlayerView(target: $0) }
@@ -169,7 +182,18 @@ struct MediaForYouRows: View {
         }
     }
 
+    private var loadKey: String {
+        let base = "\(VODStore.shared.catalogRevision)|\(m.profileSwitches)"
+        return part == .ready || part == .waiting ? base + "|\(requests.map(\.title.key))" : base
+    }
+
     private func load(force: Bool = false) async {
+        // The request rows read what the discover part loads; they only look up the playlist's copies.
+        if part == .ready || part == .waiting {
+            let shown = requests.map(seerrTitle)
+            copies = await playlist?.copies(of: shown, movies: movies) ?? [:]
+            return
+        }
         // A catalog change while something plays (the tab stays mounted under the player) waits
         // until playback ends: these reads must never compete with it.
         while !force && MediaServerManager.playbackActive {

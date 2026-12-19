@@ -437,6 +437,8 @@ struct MoviesView: View {
     @State private var libraryMerged: MediaGridList?
     /// Plex-only titles matching the query, for the search results.
     @State private var plexSearchCards: (query: String, items: [VODDisplayItem]) = ("", [])
+    /// Whether For You has a Ready to Watch row and a My Requests row for this tab.
+    @State private var requestRows: (ready: Bool, waiting: Bool) = (false, false)
     /// Search hits from the request server that neither the playlist nor the media server has,
     /// as grid cards, for the query they answer.
     @State private var searchCards: (query: String, items: [VODDisplayItem]) = ("", [])
@@ -745,6 +747,13 @@ struct MoviesView: View {
             .onReceive(MediaServerManager.shared.$plexMovies) { _ in if kind == .movie { plexLibraryTick += 1 } }
             .onReceive(MediaServerManager.shared.$plexShows) { _ in if kind == .series { plexLibraryTick += 1 } }
             .task(id: plexCardsKey) { await loadPlexCards() }
+            .onReceive(MediaServerManager.shared.$openRequests) { all in
+                let asks = MediaServerManager.shared.mayRequest
+                let mine = all.filter { $0.title.isMovie == (kind == .movie) }
+                let rows = (ready: asks && mine.contains { $0.state == .ready },
+                            waiting: asks && mine.contains { $0.state != .ready })
+                if rows != requestRows { requestRows = rows }
+            }
             .task(id: libraryMergeKey) {
                 // Like the collection's merge: the windowed list is read off the main thread.
                 let list = derived.library
@@ -2408,6 +2417,11 @@ struct MoviesView: View {
     #if os(iOS)
     private var phoneExtraRows: [PhoneRow] {
         var rows: [PhoneRow] = []
+        // Android's For You: Ready to Watch, Recommended for You, the discover rows and New in
+        // Your Library, then My Requests.
+        if showsServerRows && requestRows.ready {
+            rows.append(PhoneRow(id: "ready") { AnyView(MediaForYouRows(kind: mediaKind, playlist: playlistLookup, part: .ready)) })
+        }
         if showsRecommended {
             rows.append(PhoneRow(id: "recommended") {
                 AnyView(posterShelf(title: "Recommended for You", items: recommendedRow))
@@ -2430,7 +2444,10 @@ struct MoviesView: View {
             })
         }
         if showsServerRows {
-            rows.append(PhoneRow(id: "mediaserver") { AnyView(MediaForYouRows(kind: mediaKind, playlist: playlistLookup)) })
+            rows.append(PhoneRow(id: "mediaserver") { AnyView(MediaForYouRows(kind: mediaKind, playlist: playlistLookup, part: .discover)) })
+        }
+        if showsServerRows && requestRows.waiting {
+            rows.append(PhoneRow(id: "waiting") { AnyView(MediaForYouRows(kind: mediaKind, playlist: playlistLookup, part: .waiting)) })
         }
         return rows
     }
@@ -2728,6 +2745,12 @@ struct MoviesView: View {
                                     .padding(.leading, contentLeadingInset)
                             }
                             #endif
+                            // For You, as on Android: what is ready to watch right after Continue
+                            // Watching.
+                            if showsServerRows && requestRows.ready {
+                                MediaForYouRows(kind: mediaKind, playlist: playlistLookup, part: .ready)
+                                    .padding(.leading, contentLeadingInset)
+                            }
                             let watchlist = showsDecks && !watchlistAfterServerRows ? watchlistItems : []
                             if !watchlist.isEmpty {
                                 #if os(iOS)
@@ -2793,7 +2816,7 @@ struct MoviesView: View {
                             // feeds the hero's fallback page.
 
                             if showsServerRows {
-                                MediaForYouRows(kind: mediaKind, playlist: playlistLookup)
+                                MediaForYouRows(kind: mediaKind, playlist: playlistLookup, part: .discover)
                                     .padding(.leading, contentLeadingInset)
                             }
                             #if os(tvOS)
@@ -2808,6 +2831,11 @@ struct MoviesView: View {
                                     })
                             }
                             #endif
+                            // What is still waiting goes to the bottom of For You.
+                            if showsServerRows && requestRows.waiting {
+                                MediaForYouRows(kind: mediaKind, playlist: playlistLookup, part: .waiting)
+                                    .padding(.leading, contentLeadingInset)
+                            }
                             if showsLibrary {
                             let grid = gridList
                             let gridCount = grid.count
