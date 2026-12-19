@@ -1924,10 +1924,21 @@ struct MoviesView: View {
     /// the name until the titles are counted. None for the holiday in season: its lit chip in the
     /// views row clears it, and the header already shows its name and count.
     @ViewBuilder private var collectionChip: some View {
-        if let label = pickLabel, !(collectionActive && activeCollection == inSeasonCollection) {
+        if headerShowsPickChip {
+            pickChipLead.padding(.horizontal, 16)
+        }
+    }
+
+    /// Android's header lead: a picked collection, studio or network shows as its chip in place
+    /// of the library's title and count.
+    private var headerShowsPickChip: Bool {
+        showsCollectionChip && pickLabel != nil && !(collectionActive && activeCollection == inSeasonCollection)
+    }
+
+    @ViewBuilder private var pickChipLead: some View {
+        if let label = pickLabel {
             let count: Int? = pickLoading ? nil : gridList.count
             BrowsePickChip(label: label, count: count) { clearPick() }
-                .padding(.horizontal, 16)
                 #if os(tvOS)
                 .focused($pickChipFocused)
                 #endif
@@ -1961,7 +1972,10 @@ struct MoviesView: View {
     }
     /// Browse by, beside Sort and Manage Groups: holiday collections (Movies) and the request
     /// server's studios or networks.
-    private var canBrowseBy: Bool { kind == .movie || MediaServerManager.shared.mayRequest }
+    private var canBrowseBy: Bool {
+        // Android: only beside the views, which is where collections moved out of the page.
+        mediaSubTab != nil && (kind == .movie || MediaServerManager.shared.mayRequest)
+    }
 
     /// The picks, grouped in a menu; a plain list in the tvOS dialog, which shows buttons only.
     @ViewBuilder private func browseByChoices(grouped: Bool) -> some View {
@@ -2435,13 +2449,8 @@ struct MoviesView: View {
                 })
             })
         }
-        if showsCollectionChip {
-            rows.append(PhoneRow(id: "collectionchip") {
-                AnyView(VStack(alignment: .leading, spacing: 8) {
-                    collectionChip
-                    collectionStatusView
-                })
-            })
+        if showsCollectionChip, let label = pickLabel, pickLoading || gridList.isEmpty {
+            rows.append(PhoneRow(id: "collectionstatus-\(label)") { AnyView(collectionStatusView) })
         }
         if showsServerRows {
             rows.append(PhoneRow(id: "mediaserver") { AnyView(MediaForYouRows(kind: mediaKind, playlist: playlistLookup, part: .discover)) })
@@ -2489,6 +2498,8 @@ struct MoviesView: View {
                     })
                 },
                 onFilter: { showManageGroups = true },
+                headerLead: headerShowsPickChip ? { AnyView(pickChipLead) } : nil,
+                browseMenu: canBrowseBy ? { AnyView(browseByChoices(grouped: true)) } : nil,
                 pills: collectionActive || brandActive ? [] : genrePills,
                 selectedPill: $selectedGenre,
                 itemCount: gridCount,
@@ -2549,9 +2560,9 @@ struct MoviesView: View {
             rows.append(PhoneRow(id: "providers") {
                 AnyView(ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
-                        DVRSegmentPill(label: "All Providers", isSelected: selectedProviderID == nil) { selectProvider(nil) }
+                        MediaGenrePill(label: "All Providers", isSelected: selectedProviderID == nil) { selectProvider(nil) }
                         ForEach(ids, id: \.self) { pid in
-                            DVRSegmentPill(label: providerNames[pid] ?? "Provider \(pid)", isSelected: selectedProviderID == pid) {
+                            MediaGenrePill(label: providerNames[pid] ?? "Provider \(pid)", isSelected: selectedProviderID == pid) {
                                 selectProvider(selectedProviderID == pid ? nil : pid)
                             }
                         }
@@ -2806,8 +2817,6 @@ struct MoviesView: View {
                             }
                             #endif
                             if showsCollectionChip {
-                                collectionChip
-                                    .padding(.leading, contentLeadingInset)
                                 collectionStatusView
                                     .padding(.leading, contentLeadingInset)
                             }
@@ -3506,10 +3515,16 @@ struct MoviesView: View {
                 showFilterMenu = true
             }
             if canBrowseBy {
-                TVNavActionCircle(systemImage: "square.grid.2x2", label: BrowseCopy.browseBy,
-                                  isSelected: activeCollection != nil || activeBrand != nil) {
-                    showBrowseBy = true
+                // Android TV: a pill with the grid glyph after the circles, not another circle.
+                Button { showBrowseBy = true } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "square.grid.2x2")
+                            .font(.system(size: 22, weight: .medium))
+                        Text(BrowseCopy.browseBy).scaledFont(.system(size: 22, weight: .medium))
+                    }
                 }
+                .buttonStyle(MoviesPillStyle(isSelected: false))
+                .accessibilityLabel(BrowseCopy.browseBy)
             }
         }
         .confirmationDialog(BrowseCopy.browseBy, isPresented: $showBrowseBy, titleVisibility: .visible) {
@@ -3573,6 +3588,9 @@ struct MoviesView: View {
                                onTitleTap: (() -> Void)? = nil) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 10) {
+                if headerShowsPickChip {
+                    pickChipLead
+                } else {
                 // Plain text, but tappable on the phone: no button look.
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Text(title)
@@ -3590,6 +3608,7 @@ struct MoviesView: View {
                 #if os(iOS)
                 .onTapGesture { if UIDevice.current.userInterfaceIdiom == .phone { onTitleTap?() } }
                 #endif
+                }
                 #if os(tvOS)
                 // Directly beside the title (Logan 2026-09-03), not
                 // pushed to the far right.
@@ -3642,6 +3661,11 @@ struct MoviesView: View {
     /// (Logan 2026-09-05: no separate row at the top).
     private var iOSHeaderControls: some View {
         HStack(spacing: 8) {
+            // Android: Browse by leads the circles.
+            if canBrowseBy {
+                Menu { browseByChoices(grouped: true) } label: { iOSCircle("square.grid.2x2") }
+                    .accessibilityLabel(BrowseCopy.browseBy)
+            }
             Button {
                 if showSearchField {
                     withAnimation(.spring(response: 0.3)) { clearSearch() }
@@ -3674,10 +3698,6 @@ struct MoviesView: View {
             .accessibilityLabel("Sort")
             Button { showManageGroups = true } label: { iOSCircle("line.3.horizontal.decrease") }
                 .accessibilityLabel("Manage Groups")
-            if canBrowseBy {
-                Menu { browseByChoices(grouped: true) } label: { iOSCircle("square.grid.2x2") }
-                    .accessibilityLabel(BrowseCopy.browseBy)
-            }
         }
     }
 
@@ -3857,7 +3877,7 @@ struct MoviesView: View {
         }
         .buttonStyle(MoviesPillStyle(isSelected: isSelected))
         #else
-        DVRSegmentPill(label: label, isSelected: isSelected, action: action)
+        MediaGenrePill(label: label, isSelected: isSelected, action: action)
         #endif
     }
 
@@ -5669,6 +5689,32 @@ struct MoviesPillStyle: ButtonStyle {
 }
 #endif
 
+
+#if os(iOS)
+/// The genre, provider and collection pills of Movies and TV Shows on a phone or iPad: Android's
+/// GenrePill, 15 pt medium in an 18 by 7 capsule, filled with the accent when selected.
+struct MediaGenrePill: View {
+    @ObservedObject private var themeLive = ThemeManager.shared
+    let label: String
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(label)
+                .scaledFont(.system(size: 15, weight: .medium))
+                .foregroundColor(isSelected ? .appBackground : .textSecondary)
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 7)
+                .background(Capsule().fill(isSelected ? Color.accentPrimary : Color.elevatedBackground))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+}
+#endif
 
 #if os(iOS)
 /// Applies the phone rail's park offset and fade. The ONLY observer of the
