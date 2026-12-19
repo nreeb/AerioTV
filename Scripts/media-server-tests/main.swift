@@ -706,5 +706,20 @@ eq(BrowseTileHue.index("Christmas"), 2, "tile tint: Christmas")
 eq(BrowseTileHue.index("Halloween"), 5, "tile tint: Halloween")
 eq(BrowseTileHue.index("Netflix"), 2, "tile tint: a negative hash still picks a tint")
 
+// MARK: Collections kept on disk (CollectionCacheTest)
+
+let diskDir = FileManager.default.temporaryDirectory.appendingPathComponent("aerio-collections-\(UUID().uuidString)")
+let disk = CollectionDiskCache(dir: diskDir)
+disk.write("built|k1", ids: [5, -2, 900_000_000_000], buckets: Array("A#Z".utf8))
+let diskHit = disk.read("built|k1")
+eq(diskHit?.ids ?? [], [5, -2, 900_000_000_000], "disk cache: ids round trip")
+eq(diskHit?.buckets ?? [], Array("A#Z".utf8), "disk cache: rail letters round trip")
+check(disk.read("built|k2") == nil, "disk cache: another key misses")
+eq(CollectionDiskCache.fileName("built|k1"), CollectionDiskCache.fileName("built|k1"), "disk cache: a key keeps its file")
+for i in 0..<30 { disk.write("built|n\(i)", ids: [Int64(i)], buckets: [65]) }
+let diskFiles = (try? FileManager.default.contentsOfDirectory(atPath: diskDir.path)) ?? []
+check(diskFiles.filter { $0.hasSuffix(".bin") }.count <= CollectionDiskCache.filesKeep, "disk cache: old files are pruned")
+try? FileManager.default.removeItem(at: diskDir)
+
 print("\(checks) checks, \(failures) failures")
 if failures == 0 { print("ALL TESTS PASSED") } else { exit(1) }

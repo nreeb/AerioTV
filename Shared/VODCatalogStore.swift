@@ -57,22 +57,33 @@ final class VODCatalogStore: @unchecked Sendable {
     private let decoder = JSONDecoder()
 
     /// Built holiday collections and their title-word matches, keyed by CollectionCacheKey (which
-    /// carries the catalog's size and newest row, so an import misses). Memory only, and only for
-    /// the catalog as it is now: an entry from before an import is dropped when the next is stored.
+    /// carries the catalog's size and newest row, so an import misses). In memory only for the
+    /// catalog as it is now: an entry from before an import is dropped when the next is stored.
+    /// Built lists are kept on disk too, so a relaunch does not build them again.
     private let collectionCacheLock = NSLock()
     private var builtCollections: [String: (ids: [Int64], buckets: [UInt8])] = [:]
     private var titleMatches: [String: [Int64]] = [:]
 
+    private let collectionDisk = CollectionDiskCache(dir: AppCacheDirectory.url.appendingPathComponent("collections"))
+
     private func cachedBuilt(_ key: String) -> (ids: [Int64], buckets: [UInt8])? {
+        collectionCacheLock.lock()
+        if let hit = builtCollections[key] { collectionCacheLock.unlock(); return hit }
+        collectionCacheLock.unlock()
+        guard let saved = collectionDisk.read(key) else { return nil }
         collectionCacheLock.lock(); defer { collectionCacheLock.unlock() }
-        return builtCollections[key]
+        if builtCollections.count >= CollectionDiskCache.memoryKeep { builtCollections.removeAll() }
+        builtCollections[key] = saved
+        return saved
     }
 
     private func storeBuilt(_ key: String, stamp: String, _ value: (ids: [Int64], buckets: [UInt8])) {
-        collectionCacheLock.lock(); defer { collectionCacheLock.unlock() }
+        collectionCacheLock.lock()
         builtCollections = builtCollections.filter { CollectionCacheKey.isCurrent($0.key, stamp: stamp) }
-        if builtCollections.count > 16 { builtCollections.removeAll() }
+        if builtCollections.count >= CollectionDiskCache.memoryKeep { builtCollections.removeAll() }
         builtCollections[key] = value
+        collectionCacheLock.unlock()
+        collectionDisk.write(key, ids: value.ids, buckets: value.buckets)
     }
 
     private func cachedTitleMatch(_ key: String) -> [Int64]? {
