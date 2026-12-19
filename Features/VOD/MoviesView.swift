@@ -1947,11 +1947,18 @@ struct MoviesView: View {
 
     /// Under the pills while a collection, studio or network is active: reading, or empty.
     @ViewBuilder private var collectionStatusView: some View {
+        // Android: a spinner while the titles are read, then the empty line, centered where the
+        // grid would be.
         if let label = pickLabel, pickLoading || gridList.isEmpty {
-            Text(pickLoading ? "Finding \(label) titles…" : "No \(label) titles found")
-                .scaledFont(.labelMedium.subtext())
-                .foregroundColor(Color.contrastText(.textTertiary))
-                .padding(.horizontal, 16)
+            Group {
+                if pickLoading {
+                    ProgressView().tint(.accentPrimary)
+                } else {
+                    Text("No \(label) titles found")
+                        .scaledFont(.labelMedium.subtext())
+                        .foregroundColor(Color.contrastText(.textSecondary))
+                }
+            }
         }
     }
 
@@ -2443,14 +2450,8 @@ struct MoviesView: View {
         }
         if showsCollections {
             rows.append(PhoneRow(id: "collections") {
-                AnyView(VStack(alignment: .leading, spacing: 8) {
-                    collectionsRow
-                    collectionStatusView
-                })
+                AnyView(collectionsRow)
             })
-        }
-        if showsCollectionChip, let label = pickLabel, pickLoading || gridList.isEmpty {
-            rows.append(PhoneRow(id: "collectionstatus-\(label)") { AnyView(collectionStatusView) })
         }
         if showsServerRows {
             rows.append(PhoneRow(id: "mediaserver") { AnyView(MediaForYouRows(kind: mediaKind, playlist: playlistLookup, part: .discover)) })
@@ -2511,7 +2512,9 @@ struct MoviesView: View {
                         .contextMenu { gridMenu(item) }
                     )
                 },
-                emptyView: isSearching && !isSearchingLibrary ? {
+                emptyView: pickLabel != nil ? {
+                    AnyView(collectionStatusView)
+                } : isSearching && !isSearchingLibrary ? {
                     AnyView(Text("No results").scaledFont(.labelMedium.subtext()).foregroundColor(Color.contrastText(.textTertiary)))
                 } : nil,
                 railLetters: railLetters,
@@ -2752,8 +2755,6 @@ struct MoviesView: View {
                             if showsCollections {
                                 collectionsRow
                                     .padding(.leading, contentLeadingInset)
-                                collectionStatusView
-                                    .padding(.leading, contentLeadingInset)
                             }
                             #endif
                             // For You, as on Android: what is ready to watch right after Continue
@@ -2812,14 +2813,8 @@ struct MoviesView: View {
                             if showsCollections {
                                 collectionsRow
                                     .padding(.leading, contentLeadingInset)
-                                collectionStatusView
-                                    .padding(.leading, contentLeadingInset)
                             }
                             #endif
-                            if showsCollectionChip {
-                                collectionStatusView
-                                    .padding(.leading, contentLeadingInset)
-                            }
                             // No Recently Added shelf (Logan 2026-09-04): the Watchlist
                             // is the one shelf under the hero. recentlyAdded still
                             // feeds the hero's fallback page.
@@ -2886,6 +2881,20 @@ struct MoviesView: View {
                                     .padding(.horizontal, 16)
                                     .padding(.leading, contentLeadingInset)
                                 }
+                            }
+                            if pickLabel != nil, pickLoading || grid.isEmpty {
+                                collectionStatusView
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 48)
+                                    .padding(.leading, contentLeadingInset)
+                            }
+                            if isSearching && !isSearchingLibrary && gridCount == 0 {
+                                Text("No results")
+                                    .scaledFont(.labelMedium.subtext())
+                                    .foregroundColor(Color.contrastText(.textSecondary))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 48)
+                                    .padding(.leading, contentLeadingInset)
                             }
                             railCatcherAndGrid(grid)
                                 .background(GeometryReader { g in
