@@ -10,6 +10,9 @@ struct PlexTabHost<Playlist: View>: View {
     let playlistHasContent: Bool
     /// The switchers hide while a title page covers the tab.
     var detailPushed: Bool = false
+    /// Whether this tab is the one on screen. Leaving it from the tab bar resets the view, so the
+    /// next visit lands on For You; moving around inside the tab keeps it.
+    var isSelected: Bool = true
     @ViewBuilder var playlist: () -> Playlist
     @ObservedObject private var m = MediaServerManager.shared
     @ObservedObject private var pick = MediaBrowsePick.shared
@@ -32,6 +35,9 @@ struct PlexTabHost<Playlist: View>: View {
                             ToolbarItem(placement: .cancellationAction) { Button("Done") { signingIn = false } }
                         }
                 }
+            }
+            .onChange(of: isSelected) { _, selected in
+                if !selected { view = .forYou }
             }
     }
 
