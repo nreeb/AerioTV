@@ -20,6 +20,7 @@ extension SettingsSearchIndex {
         case .liveTV: return "tv.fill"
         case .player: return "play.rectangle.fill"
         case .moviesTV: return "film.fill"
+        case .mediaServer: return "externaldrive.connected.to.line.below.fill"
         case .dvr: return "record.circle"
         case .appearance: return "paintbrush.fill"
         case .general: return "switch.2"

@@ -56,6 +56,7 @@ enum SettingsSearchIndex {
         case .liveTV: return "Live TV"
         case .player: return "Player"
         case .moviesTV: return "Movies & TV Shows"
+        case .mediaServer: return "Media Server"
         case .dvr: return "DVR"
         case .appearance: return "Appearance"
         case .general: return "General"
@@ -87,6 +88,7 @@ enum SettingsSearchIndex {
         pageEntry(.liveTV, ["guide", "epg", "channels"]),
         pageEntry(.player, ["playback", "video"]),
         pageEntry(.moviesTV, ["vod", "movies", "series", "shows"]),
+        pageEntry(.mediaServer, ["plex", "seerr", "overseerr", "library", "server"]),
         pageEntry(.dvr, ["recordings", "record"]),
         pageEntry(.appearance, ["theme", "look", "display"]),
         pageEntry(.general, ["startup", "network"]),
