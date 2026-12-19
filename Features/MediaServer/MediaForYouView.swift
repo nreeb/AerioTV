@@ -217,7 +217,8 @@ struct MediaForYouRows: View {
                     playing = PlexPlayTarget(item: entry.item, startMs: entry.item.viewOffsetMs)
                 } label: {
                     MSPosterCard(imageURL: m.plexPoster(entry.thumb), headers: m.plexImageHeaders,
-                                 title: entry.title, subtitle: entry.subtitle, progress: entry.progress)
+                                 title: entry.title, subtitle: entry.subtitle, note: SourceBadge.of(onPlex: true, inPlaylist: false),
+                                 progress: entry.progress)
                 }
                 .buttonStyle(MSPosterButtonStyle())
                 .contextMenu {

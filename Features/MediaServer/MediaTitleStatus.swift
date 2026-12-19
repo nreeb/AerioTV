@@ -110,7 +110,12 @@ extension MediaServerManager {
                     year: Int(item.releaseYear))
     }
 
-    /// The For You badge for a playlist card in search results and filters. Nil with no server set up.
+    /// A playlist card's badge anywhere it shows: a download first, then where it plays from.
+    func posterBadge(_ item: VODDisplayItem) -> String? {
+        downloadTag(item) ?? libraryBadge(item)
+    }
+
+    /// Where a playlist card plays from, on every poster. Nil with no server set up.
     func libraryBadge(_ item: VODDisplayItem) -> String? {
         guard seerrConnected || !plexMovies.isEmpty || !plexShows.isEmpty else { return nil }
         let isMovie = item.type == .movie

@@ -1193,7 +1193,7 @@ struct VODDetailView: View {
                     HStack(alignment: .top, spacing: 32) {
                         ForEach(relatedItems) { related in
                             Button { pushDetail(related) } label: {
-                                VODPosterCard(item: related, headers: serverHeaders())
+                                VODPosterCard(item: related, headers: serverHeaders(), badge: MediaServerManager.shared.posterBadge(related))
                                     .frame(width: 200)
                             }
                             .buttonStyle(MoviesPosterFocusStyle())
@@ -1232,7 +1232,7 @@ struct VODDetailView: View {
                     HStack(alignment: .top, spacing: 12) {
                         ForEach(relatedItems) { related in
                             Button { pushDetail(related) } label: {
-                                VODPosterCard(item: related, headers: serverHeaders())
+                                VODPosterCard(item: related, headers: serverHeaders(), badge: MediaServerManager.shared.posterBadge(related))
                                     .frame(width: 110)
                             }
                             .buttonStyle(.plain)

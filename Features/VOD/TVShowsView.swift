@@ -286,7 +286,7 @@ struct TVShowsView: View {
             ForEach(items.startIndex..<items.endIndex, id: \.self) { index in
                 let item = items[index]
                 NavigationLink(value: item) {
-                    VODPosterCard(item: item, headers: dispatcharrHeaders)
+                    VODPosterCard(item: item, headers: dispatcharrHeaders, badge: MediaServerManager.shared.posterBadge(item))
                 }
                 #if os(tvOS)
                 .buttonStyle(TVCardButtonStyle())
