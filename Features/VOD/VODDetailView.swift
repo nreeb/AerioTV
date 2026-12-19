@@ -397,7 +397,7 @@ struct VODDetailView: View {
             if let copy = plexCopy {
                 let resuming = copy.viewOffsetMs > 0 && copy.viewCount == 0
                 plays.append(DetailPlay(
-                    label: resuming ? "Resume from \(DetailCopy.server)" : "Play from \(DetailCopy.server)",
+                    label: "Play from \(DetailCopy.server)",
                     detail: resuming ? DetailCopy.timeLeft(positionMs: copy.viewOffsetMs, durationMs: copy.durationMs) : nil,
                     progress: resuming ? DetailCopy.progress(positionMs: copy.viewOffsetMs, durationMs: copy.durationMs) : nil
                 ) { plexPlaying = PlexPlayTarget(item: copy, startMs: copy.viewOffsetMs) })

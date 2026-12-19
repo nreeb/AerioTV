@@ -33,7 +33,7 @@ struct SeerrTitleView: View {
             if title.isMovie {
                 let resuming = hit.viewOffsetMs > 0 && hit.viewCount == 0
                 list.append(DetailPlay(
-                    label: resuming ? "Resume from \(DetailCopy.server)" : "Play from \(DetailCopy.server)",
+                    label: "Play from \(DetailCopy.server)",
                     detail: resuming ? DetailCopy.timeLeft(positionMs: hit.viewOffsetMs, durationMs: hit.durationMs) : nil,
                     progress: resuming ? DetailCopy.progress(positionMs: hit.viewOffsetMs, durationMs: hit.durationMs) : nil
                 ) { playing = PlexPlayTarget(item: hit, startMs: hit.viewOffsetMs) })
