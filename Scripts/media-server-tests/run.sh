@@ -3,7 +3,8 @@
 # ported from the Android app, the title and sync fixtures shared with Android and Roku
 # (fixtures/), every Plex and Seerr call over a fake network, the real transport against a local
 # server, and parser robustness. The repo has no unit-test target, so this compiles the shipping
-# sources directly with swiftc and runs them on macOS.
+# sources directly with swiftc and runs them on macOS: once optimized, as the app ships, then
+# instrumented for the coverage gate (coverage_gate.py; MIN_COVERAGE overrides the bar).
 set -e
 cd "$(dirname "$0")"
 OUT=$(mktemp -d)
@@ -59,3 +60,13 @@ echo "Media server tests (optimized build)"
 xcrun swiftc -swift-version 6 -O -o "$OUT/media_server_tests" "${TESTS[@]}" "${SOURCES[@]}"
 "$OUT/media_server_tests"
 
+echo "Media server tests (coverage build)"
+xcrun swiftc -swift-version 6 -Onone -profile-generate -profile-coverage-mapping \
+    -o "$OUT/media_server_cov" "${TESTS[@]}" "${SOURCES[@]}"
+if ! LLVM_PROFILE_FILE="$OUT/cov.profraw" "$OUT/media_server_cov" > "$OUT/cov-run.log"; then
+    cat "$OUT/cov-run.log"
+    exit 1
+fi
+tail -1 "$OUT/cov-run.log"
+xcrun llvm-profdata merge -sparse "$OUT/cov.profraw" -o "$OUT/cov.profdata"
+python3 coverage_gate.py "$OUT/media_server_cov" "$OUT/cov.profdata" "${MIN_COVERAGE:-85}"
