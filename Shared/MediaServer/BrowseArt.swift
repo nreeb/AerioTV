@@ -59,3 +59,19 @@ enum BrowseArtParse {
         return backdropBase + path
     }
 }
+
+/// A Browse tile's tint, picked by name so a tile keeps its color, the same one as on Android.
+enum BrowseTileHue {
+    /// The eight tints, as 0xRRGGBB.
+    static let hues: [UInt32] = [0x7A2E2E, 0x2E5A7A, 0x5A3E7A, 0x2E6A55, 0x7A5A2E, 0x3E4D7A, 0x6E3E5E, 0x3E6E6E]
+    /// The amber of the "This season" tag.
+    static let seasonTag: UInt32 = 0xFFC24D
+
+    /// Which tint `name` takes: Java's String.hashCode, floor-modulo the count.
+    static func index(_ name: String) -> Int {
+        var h: Int32 = 0
+        for unit in name.utf16 { h = h &* 31 &+ Int32(unit) }
+        let n = Int32(hues.count)
+        return Int(((h % n) + n) % n)
+    }
+}

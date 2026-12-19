@@ -31,7 +31,7 @@ struct SeerrTitle: Sendable, Equatable, Identifiable {
     let overview: String?
     let status: SeerrStatus
     let download: SeerrDownload?
-    /// TMDB's average vote, when there is one.
+    /// TMDB's average vote, for the badge and the Rating sort; nil when nobody has rated it.
     var rating: Double? = nil
 
     var id: String { requestKey(tmdbId: tmdbId, isMovie: isMovie) }

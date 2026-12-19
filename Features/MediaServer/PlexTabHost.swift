@@ -71,6 +71,7 @@ struct PlexTabHost<Playlist: View>: View {
                 if view == .browse {
                     MediaBrowseView(kind: kind, showCollections: playlistHasContent,
                                     onCollection: pickFromBrowse,
+                                    onBrand: brandHandler,
                                     playlist: playlistHasContent ? PlaylistLookup(store: VODStore.shared, open: openOnLibrary) : nil)
                 } else if view == .library {
                     library
@@ -115,6 +116,20 @@ struct PlexTabHost<Playlist: View>: View {
     private func pickFromBrowse(_ c: SeasonalCollection) {
         pickCollection(c)
         if c == seasonal { seasonFocus += 1 }
+    }
+
+    /// A studio or network filters the playlist's library, so it opens there.
+    /// A studio or network filters the playlist's library when there is one; otherwise Browse
+    /// shows its titles itself.
+    private var brandHandler: ((Brand) -> Void)? {
+        guard playlistHasContent else { return nil }
+        return { b in pickBrand(b) }
+    }
+
+    private func pickBrand(_ b: Brand) {
+        MediaBrowsePick.shared.brand = b
+        page = 0
+        view = .library
     }
 
     /// A playlist title picked from a studio or network opens on the library's page.

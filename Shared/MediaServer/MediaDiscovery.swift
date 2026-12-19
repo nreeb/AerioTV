@@ -98,6 +98,118 @@ enum Suggestions {
         }
         return sorted.prefix(max).compactMap { first[$0.element] }
     }
+
+    /// `library` and `others` taken in turn, so both show from the start of the row.
+    static func alternate<T>(_ library: [T], _ others: [T]) -> [T] {
+        var out: [T] = []
+        out.reserveCapacity(library.count + others.count)
+        for i in 0..<Swift.max(library.count, others.count) {
+            if i < library.count { out.append(library[i]) }
+            if i < others.count { out.append(others[i]) }
+        }
+        return out
+    }
+
+    /// Where each of `othersCount` titles lands when they are merged into a library list that is
+    /// already in the same order, without reading the library through: each finds its place by
+    /// binary search, so a 2,600 title windowed collection is read at about a dozen places per
+    /// title added. `compare(libraryIndex, otherIndex)` orders a library title against an added
+    /// one (negative: the library title first). Ties keep the library's title first.
+    static func mergePlaces(libraryCount: Int, othersCount: Int,
+                            compare: (_ library: Int, _ other: Int) -> Int) -> MergedOrder {
+        var finalAt: [Int] = []
+        finalAt.reserveCapacity(othersCount)
+        var low = 0
+        for k in 0..<othersCount {
+            var lo = low, hi = libraryCount
+            while lo < hi {
+                let mid = (lo + hi) / 2
+                if compare(mid, k) <= 0 { lo = mid + 1 } else { hi = mid }
+            }
+            low = lo
+            finalAt.append(lo + k)
+        }
+        return MergedOrder(libraryCount: libraryCount, finalAt: finalAt)
+    }
+}
+
+/// A library list and some added titles as one list: `finalAt[k]` is where the k-th added title
+/// sits, strictly increasing.
+struct MergedOrder: Sendable, Equatable {
+    let libraryCount: Int
+    let finalAt: [Int]
+
+    var count: Int { libraryCount + finalAt.count }
+
+    enum Place: Equatable { case library(Int), other(Int) }
+
+    /// What sits at `index` of the merged list.
+    func place(_ index: Int) -> Place {
+        var lo = 0, hi = finalAt.count
+        while lo < hi {
+            let mid = (lo + hi) / 2
+            if finalAt[mid] < index { lo = mid + 1 } else { hi = mid }
+        }
+        if lo < finalAt.count && finalAt[lo] == index { return .other(lo) }
+        return .library(index - lo)
+    }
+}
+
+/// What a grid title is put in order by, the same for a playlist title and a request server card,
+/// so either can sit among the other. `sortKey` is the catalog's folded title.
+struct MediaSortFacts: Sendable, Equatable {
+    let sortKey: String
+    let year: Int?
+    let rating: Double?
+    let addedAt: Double?
+
+    /// The catalog's order for each sort (`MoviesSortOrder` raw values): negative when `a` goes
+    /// first. Keys compare as bytes, like the catalog's SQL; unknown years and add times go last.
+    static func compare(_ a: MediaSortFacts, _ b: MediaSortFacts, sortRaw: String) -> Int {
+        func key() -> Int {
+            if a.sortKey == b.sortKey { return 0 }
+            return a.sortKey.utf8.lexicographicallyPrecedes(b.sortKey.utf8) ? -1 : 1
+        }
+        func nilLast<T: Comparable>(_ x: T?, _ y: T?, descending: Bool) -> Int {
+            switch (x, y) {
+            case (nil, nil): return 0
+            case (nil, _): return 1
+            case (_, nil): return -1
+            case let (x?, y?): return x == y ? 0 : ((descending ? x > y : x < y) ? -1 : 1)
+            }
+        }
+        func then(_ first: Int) -> Int { first != 0 ? first : key() }
+        switch sortRaw {
+        case "titleZA": return -key()
+        case "yearNewest": return then(nilLast(a.year, b.year, descending: true))
+        case "yearOldest": return then(nilLast(a.year, b.year, descending: false))
+        case "ratingHigh":
+            let x = a.rating ?? -1, y = b.rating ?? -1
+            return then(x == y ? 0 : (x > y ? -1 : 1))
+        case "recentlyAdded": return then(nilLast(a.addedAt, b.addedAt, descending: true))
+        default: return key()
+        }
+    }
+}
+
+/// Which request server titles join a list of playlist titles: those it does not already have.
+enum RequestableResults {
+    /// Indexes into `found` to add after `owned`: a title with the same key and year is already
+    /// there, and with no year on the added side the key alone counts.
+    static func kept(owned: [(key: String, year: Int?)], found: [(key: String, year: Int?)]) -> [Int] {
+        guard !found.isEmpty else { return [] }
+        var have = Set<String>()
+        for item in owned {
+            have.insert("\(item.key)|\(item.year.map(String.init) ?? "")")
+            have.insert(item.key)
+        }
+        return found.indices.filter { i in
+            let card = found[i]
+            let same = have.contains("\(card.key)|\(card.year.map(String.init) ?? "")")
+                || (card.year == nil && have.contains(card.key))
+            return !same
+        }
+    }
 }
 
 /// The Browse view's words, the same in every AerioTV app.
@@ -108,8 +220,12 @@ enum BrowseCopy {
     }
     static let browseBy = "Browse by"
     static let thisSeason = "This season"
+    /// The last entry of Browse by while something is picked.
+    static let clear = "Clear, show the whole library"
     static let collections = "Collections"
     static func brandsTitle(movies: Bool) -> String { movies ? "Studios" : "Networks" }
     /// "Christmas 48" on the chip of a picked collection; the label alone while it is still counting.
     static func chip(_ label: String, count: Int?) -> String { count.map { "\(label) \($0)" } ?? label }
+    /// "Disney  48" on the chip of a picked collection, studio or network, as Android spaces it.
+    static func pickChip(_ label: String, count: Int?) -> String { count.map { "\(label)  \($0)" } ?? label }
 }
