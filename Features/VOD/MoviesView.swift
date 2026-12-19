@@ -3612,7 +3612,9 @@ struct VODPosterCard: View {
     /// otherwise. The card observes the cache so art lands as the
     /// background pass resolves titles.
     @ObservedObject private var art = TMDBArtCache.shared
-    private var posterURL: URL? { art.posterURL(for: item) ?? item.posterURL }
+    /// A stand-in for a title only Plex has: Plex's own art, loaded with Plex's headers.
+    private var fromPlex: Bool { item.serverID == MoviesHeroPage.plexStandIn }
+    private var posterURL: URL? { fromPlex ? item.posterURL : (art.posterURL(for: item) ?? item.posterURL) }
     /// TMDB first once matched, server otherwise (Logan 2026-11-03).
     private var cardRating: String { art.rating(for: item) ?? item.rating }
     private var cardYear: String { art.year(for: item) ?? item.releaseYear }
@@ -3634,7 +3636,9 @@ struct VODPosterCard: View {
                 .fill(Color.cardBackground)
                 .aspectRatio(2/3, contentMode: .fit)
                 .overlay {
-                    if posterURL != nil {
+                    if fromPlex {
+                        MSRemoteImage(url: posterURL, headers: headers)
+                    } else if posterURL != nil {
                         AuthPosterImage(url: posterURL, headers: headers)
                             .aspectRatio(2/3, contentMode: .fill)
                     } else {
@@ -4142,6 +4146,9 @@ struct MoviesHero: View {
     /// 2026-09-04), then the poster.
     private var artworkURL: URL? { backdropOverride ?? item.backdropURL ?? item.posterURL }
 
+    /// A stand-in for a title only Plex has: its poster comes from Plex with Plex's headers.
+    private var fromPlex: Bool { item.serverID == MoviesHeroPage.plexStandIn }
+
     #if os(tvOS)
     private let heroHeight: CGFloat = 420
     private let corner: CGFloat = 24
@@ -4219,7 +4226,15 @@ struct MoviesHero: View {
     @ViewBuilder
     private var artwork: some View {
         GeometryReader { geo in
-            if let url = artworkURL {
+            if fromPlex, let width = portraitArtWidth {
+                HStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    MSRemoteImage(url: artworkURL, headers: headers)
+                        .frame(width: width, height: geo.size.height)
+                        .clipped()
+                }
+                .frame(width: geo.size.width, height: geo.size.height)
+            } else if let url = artworkURL {
                 let image = AuthPosterImage(url: url,
                                             headers: headers,
                                             onImageLoaded: { size in
@@ -4254,6 +4269,7 @@ struct MoviesHero: View {
     /// slot. Unknown until the bitmap lands, so the first pass draws the
     /// landscape slot and swaps once measured.
     private var portraitArtWidth: CGFloat? {
+        if fromPlex { return (heroHeight * 2 / 3).rounded() }
         guard let s = artPixelSize, s.width > 0, s.height > 0 else { return nil }
         let ratio = s.width / s.height
         // Only TRUE portrait (under 0.8, same cutoff as the Live TV preview
