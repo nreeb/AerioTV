@@ -573,16 +573,11 @@ struct MoviesView: View {
 
     private var isSearching: Bool { !searchText.isEmpty }
 
-    /// For You's badges, on the grid while it shows search results or a filter.
+    /// Where a card plays from, on every poster of every view, so a title reads the same wherever it shows.
     private func searchBadge(_ item: VODDisplayItem) -> String? {
         if RequestCards.isCard(item) { return RequestCards.title(of: item).map(RequestCards.note) }
-        // Android LibraryBadges: a Plex-only tile says so where a search or filter mixes sources.
-        if PlexCards.isCard(item) {
-            return isSearching || collectionActive || brandActive ? SourceBadge.of(onPlex: true, inPlaylist: false) : nil
-        }
-        // A download shows on any page of the grid.
-        return MediaServerManager.shared.downloadTag(item)
-            ?? (isSearching || collectionActive || brandActive ? MediaServerManager.shared.libraryBadge(item) : nil)
+        if PlexCards.isCard(item) { return SourceBadge.of(onPlex: true, inPlaylist: false) }
+        return MediaServerManager.shared.downloadTag(item) ?? MediaServerManager.shared.libraryBadge(item)
     }
 
     /// Search hits before the provider filter (drives the provider pills).
@@ -3935,7 +3930,7 @@ struct MoviesView: View {
                     ForEach(pages) { page in
                         Button { heroDetails(page) } label: {
                             VODPosterCard(item: page.item, headers: page.artHeaders ?? dispatcharrHeaders,
-                                          progress: continueFraction(page))
+                                          badge: searchBadge(page.item), progress: continueFraction(page))
                                 .frame(width: shelfCardWidth)
                         }
                         .buttonStyle(MoviesPosterFocusStyle())
@@ -4121,7 +4116,7 @@ struct VODPosterCard: View {
     @Environment(\.aerioTextScale) private var textScale
     let item: VODDisplayItem
     var headers: [String: String] = [:]
-    /// Where the title can be watched from, shown in search results and filters.
+    /// Where the title can be watched from, on every poster.
     var badge: String? = nil
     /// Continue Watching: how far in, drawn as a bar along the poster's foot (no rating then).
     var progress: Double? = nil
