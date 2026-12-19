@@ -14,6 +14,12 @@ let msRowSpacing: CGFloat = 12
 let msEdge: CGFloat = 16
 #endif
 let msPosterHeight: CGFloat = msPosterWidth * 1.5
+/// A poster in a For You row, the same width as Android's (110 on a phone).
+#if os(tvOS)
+let msRowPosterWidth: CGFloat = 220
+#else
+let msRowPosterWidth: CGFloat = 110
+#endif
 
 /// Fetches a poster off the main actor. Plex posters need the sign-in header; TMDB posters need none.
 func msFetchImageData(url: URL, headers: [String: String]) async -> Data? {
@@ -92,15 +98,21 @@ struct MSBadge: View {
     let note: String
 
     var body: some View {
+        // Android's StatusBadge: 8 bold on a phone, a capsule with a soft shadow, 5 in from the corner.
         let colors = msBadgeColors(BadgeKind.of(note))
+        #if os(tvOS)
+        let size: CGFloat = 16, h: CGFloat = 12, v: CGFloat = 4, inset: CGFloat = 10
+        #else
+        let size: CGFloat = 8, h: CGFloat = 7, v: CGFloat = 2, inset: CGFloat = 5
+        #endif
         Text(note)
-            .font(.caption2.weight(.bold))
+            .font(.system(size: size, weight: .bold))
             .lineLimit(1)
             .foregroundStyle(colors.ink)
-            .padding(.horizontal, 7).padding(.vertical, 3)
+            .padding(.horizontal, h).padding(.vertical, v)
             .background(colors.fill, in: Capsule())
             .shadow(radius: 3)
-            .padding(6)
+            .padding(inset)
     }
 }
 
@@ -114,10 +126,12 @@ struct MSPosterCard: View {
     var progress: Double? = nil
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        // The same card as the library grid's (VODPosterCard, Android's MediaPosterCard): 8 pt
+        // corners, the title in two centered lines, the year or note line under it.
+        VStack(alignment: .center, spacing: 6) {
             MSRemoteImage(url: imageURL, headers: headers)
-                .frame(width: msPosterWidth, height: msPosterHeight)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .frame(width: msRowPosterWidth, height: msRowPosterWidth * 1.5)
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 .overlay(alignment: .topTrailing) {
                     if let note { MSBadge(note: note) }
                 }
@@ -129,16 +143,22 @@ struct MSPosterCard: View {
                     }
                 }
             Text(title)
-                .font(.caption.weight(.medium))
+                .scaledFont(.labelSmall)
+                .foregroundColor(.textPrimary)
+                .lineLimit(2, reservesSpace: true)
+                .multilineTextAlignment(.center)
+                .frame(width: msRowPosterWidth, alignment: .top)
+            Text(subtitle ?? "\u{00A0}")
+                #if os(tvOS)
+                .scaledFont(.system(size: 16, weight: .medium).subtext())
+                .foregroundColor(Color.contrastText(.textSecondary))
+                #else
+                .scaledFont(.system(size: 10).subtext())
+                .foregroundColor(Color.contrastText(.textTertiary))
+                #endif
                 .lineLimit(1)
-                .frame(width: msPosterWidth, alignment: .leading)
-            if let subtitle {
-                Text(subtitle)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .frame(width: msPosterWidth, alignment: .leading)
-            }
+                .frame(width: msRowPosterWidth)
+                .padding(.bottom, 4)
         }
     }
 }
@@ -151,9 +171,11 @@ struct MSRow<Content: View>: View {
 
     var body: some View {
         if !isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 8) {
+                // The same section title as the playlist's rows.
                 Text(title)
-                    .font(.title3.weight(.semibold))
+                    .scaledFont(.headlineSmall)
+                    .foregroundColor(.textPrimary)
                     .padding(.horizontal, msEdge)
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(alignment: .top, spacing: msRowSpacing) { content() }
