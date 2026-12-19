@@ -45,6 +45,15 @@
       "links": { "p1": "s1" }
     },
     {
+      "name": "the first year in the name is the year",
+      "playlist": [{ "id": "p1", "title": "Copper Canyon (2017) (2049)", "year": null, "tmdbId": null }],
+      "server": [
+        { "id": "s1", "title": "Copper Canyon", "year": 2017, "tmdbId": null },
+        { "id": "s2", "title": "Copper Canyon", "year": 2049, "tmdbId": null }
+      ],
+      "links": { "p1": "s1" }
+    },
+    {
       "name": "trailing year in the name is ignored when matching",
       "playlist": [{ "id": "p1", "title": "Signal and Noise (2025)", "year": 2025, "tmdbId": null }],
       "server": [{ "id": "s1", "title": "Signal and Noise", "year": 2025, "tmdbId": null }],
