@@ -701,5 +701,10 @@ eq(RequestableResults.kept(owned: [("heat", 1995)], found: [("heat", 1995), ("he
 eq(RequestableResults.kept(owned: [("heat", 1995)], found: [("heat", nil)]), [], "requestable: no year counts by name")
 eq(RequestableResults.kept(owned: [], found: [("heat", nil)]), [0], "requestable: nothing owned keeps all")
 
+eq(BrowseTileHue.index("Disney"), 4, "tile tint: the same as Android's for Disney")
+eq(BrowseTileHue.index("Christmas"), 2, "tile tint: Christmas")
+eq(BrowseTileHue.index("Halloween"), 5, "tile tint: Halloween")
+eq(BrowseTileHue.index("Netflix"), 2, "tile tint: a negative hash still picks a tint")
+
 print("\(checks) checks, \(failures) failures")
 if failures == 0 { print("ALL TESTS PASSED") } else { exit(1) }
