@@ -1204,6 +1204,60 @@ final class MediaServerManager: ObservableObject {
     }
 }
 
+// MARK: iCloud (the Android app carries the same setup in a Google Drive file of its own)
+
+extension MediaServerManager {
+    /// The shared setup in iCloud key-value storage. Never holds a sign-in.
+    static let iCloudKey = "mediaServers.v1"
+    /// The default profile's Plex sign-in, in iCloud Keychain, only with credential sync on.
+    private static let iCloudSignInKey = "mediaServer.iCloudPlexSignIn.v1"
+
+    private static func decodeDoc(_ text: String?) -> SharedSetup.Doc? {
+        guard let data = text?.data(using: .utf8),
+              let doc = (try? JSONSerialization.jsonObject(with: data)) as? SharedSetup.Doc else { return nil }
+        return doc
+    }
+
+    private static func encodeDoc(_ doc: SharedSetup.Doc) -> String? {
+        guard JSONSerialization.isValidJSONObject(doc),
+              let data = try? JSONSerialization.data(withJSONObject: doc, options: [.sortedKeys]) else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+
+    /// Sends this device's setup to iCloud, merged part by part with what is there, so two devices
+    /// never undo each other. iCloud carries the default profile only.
+    func pushToICloud(credentials: Bool) {
+        guard activeProfileToken.isEmpty else { return }
+        let store = NSUbiquitousKeyValueStore.default
+        let remote = Self.decodeDoc(store.string(forKey: Self.iCloudKey))
+        guard var doc = outgoingShared(base: remote ?? [:], isBase: true) else { return }
+        let account = doc[SharedSetup.plexAccount] as? SharedSetup.Doc
+        doc[SharedSetup.plexAccount] = nil
+        if !doc.isEmpty, remote.map({ !SharedSetup.equal($0, doc) }) ?? true, let text = Self.encodeDoc(doc) {
+            store.set(text, forKey: Self.iCloudKey)
+            debugLog("[MEDIA-SYNC] iCloud: setup sent")
+        }
+        // The sign-in goes only with credential sync on, and never over a newer one.
+        guard credentials, let account, let text = Self.encodeDoc(account) else { return }
+        let there = KeychainHelper.load(key: Self.iCloudSignInKey, synchronizable: true)
+        guard there != text else { return }
+        if let old = Self.decodeDoc(there), SharedSetup.changedAt(old) > SharedSetup.changedAt(account) { return }
+        _ = KeychainHelper.save(text, for: Self.iCloudSignInKey, synchronizable: true)
+    }
+
+    /// Takes in the setup another device put in iCloud. A Plex sign-in is taken only with
+    /// credential sync on; without one the settings wait for a sign-in here.
+    func pullFromICloud(credentials: Bool) async {
+        guard activeProfileToken.isEmpty else { return }
+        var doc = Self.decodeDoc(NSUbiquitousKeyValueStore.default.string(forKey: Self.iCloudKey)) ?? [:]
+        if credentials, let part = Self.decodeDoc(KeychainHelper.load(key: Self.iCloudSignInKey, synchronizable: true)) {
+            doc[SharedSetup.plexAccount] = part
+        }
+        guard !doc.isEmpty else { return }
+        if await receiveSync(doc, isBase: true) { pushToICloud(credentials: credentials) }
+    }
+}
+
 /// Folds a title's name the way both sides are compared. The app's own `LibraryMatcher.cleanTitle`
 /// does the same for playlist titles; this is its Foundation-only twin for the media server code.
 enum LibraryTitle {
