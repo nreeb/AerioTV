@@ -3995,7 +3995,8 @@ struct MoviesView: View {
         #if os(tvOS)
         return tvGridColumnSpacing
         #else
-        return 12
+        // Android's EdgeToEdgePillRow: 8 between the cards.
+        return 8
         #endif
     }
     private var shelfCardWidth: CGFloat {
@@ -4006,7 +4007,8 @@ struct MoviesView: View {
         guard w > 0 else { return 200 }
         return (w - CGFloat(tvGridColumns - 1) * tvGridColumnSpacing) / CGFloat(tvGridColumns)
         #else
-        return UIDevice.current.userInterfaceIdiom == .phone ? 96 : 120
+        // Android's Recommended for You row: 112 wide on a phone or tablet.
+        return 112
         #endif
     }
 
