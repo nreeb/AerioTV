@@ -4295,7 +4295,7 @@ struct MoviesHeroPage: Identifiable {
     /// Plays through Plex: a title only Plex has, and a show's episode, which is Plex's own.
     var playsOnPlex: Bool { plex != nil && (plexOnly || plex?.isShow == true) }
     /// The serverID carried by stand-ins for the server's own titles.
-    static let plexStandIn = UUID(uuidString: "00000000-0000-0000-0000-00000000F1E7")!
+    static let plexStandIn = UUID(uuidString: ServerOnlyMarks.standInServerID)!
 }
 
 /// Paged hero: one full-width MoviesHero per Continue Watching title. On

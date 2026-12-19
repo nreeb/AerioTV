@@ -21,6 +21,64 @@ func logicTests() {
     setupTests()
     collectionTests()
     nameTests()
+    serverMarkTests()
+}
+
+/// A watchlist or hidden mark in the shapes the sync writers read (WatchlistEntry, CloudHiddenEntry).
+private struct Mark: Equatable {
+    let vodID: String
+    let serverID: String?
+}
+
+// Titles only the media server has never leave this device in iCloud, cloud snapshot or Dispatcharr
+// Sync rows (apps without the feature would show a blank tile), and a list from another device never
+// removes them here. Android ServerKeys.isServerMark; the sync writers are held to these by
+// server_marks_guard.py.
+private func serverMarkTests() {
+    let playlist = "6B1C9D2E-0000-4000-8000-000000000001"
+    let standIn = ServerOnlyMarks.standInServerID
+    eq(standIn, "00000000-0000-0000-0000-00000000F1E7", "the stand-in serverID is the one the screens use")
+    check(ServerOnlyMarks.isServerMark(vodID: "plexlib:123", serverID: standIn), "a library tile for a server title")
+    check(ServerOnlyMarks.isServerMark(vodID: "plex:9", serverID: standIn), "a Continue Watching stand-in")
+    check(ServerOnlyMarks.isServerMark(vodID: "77", serverID: standIn.lowercased()), "the stand-in serverID in any case")
+    check(ServerOnlyMarks.isServerMark(vodID: "plexlib:123", serverID: nil), "a server id without a playlist")
+    check(ServerOnlyMarks.isServerMark(vodID: "plex:9", serverID: playlist), "a server id filed under a playlist")
+    check(!ServerOnlyMarks.isServerMark(vodID: "123", serverID: playlist), "a playlist title is shared")
+    check(!ServerOnlyMarks.isServerMark(vodID: "123", serverID: nil), "an old unscoped playlist row is shared")
+    check(!ServerOnlyMarks.isServerMark(vodID: "plexy", serverID: playlist), "only the exact prefixes count")
+
+    // Watchlist rows and tombstones ("serverID|vodID").
+    let rows = [Mark(vodID: "1", serverID: playlist), Mark(vodID: "plexlib:5", serverID: standIn),
+                Mark(vodID: "plex:6", serverID: standIn), Mark(vodID: "2", serverID: nil)]
+    eq(ServerOnlyMarks.shareable(rows, vodID: { $0.vodID }, serverID: { $0.serverID }),
+       [Mark(vodID: "1", serverID: playlist), Mark(vodID: "2", serverID: nil)], "uploads leave out server-only watchlist rows")
+    check(ServerOnlyMarks.shareable([Mark](), vodID: { $0.vodID }, serverID: { $0.serverID }).isEmpty, "nothing to share")
+    check(ServerOnlyMarks.isServerWatchKey("\(standIn)|plexlib:5"), "a server title's tombstone stays here")
+    check(ServerOnlyMarks.isServerWatchKey("|plex:6"), "an unscoped server tombstone stays here")
+    check(!ServerOnlyMarks.isServerWatchKey("\(playlist)|1"), "a playlist tombstone is shared")
+    check(!ServerOnlyMarks.isServerWatchKey("no separator"), "a key not in the tombstone shape is left as it was")
+
+    // Hidden titles (serverID -> "movie|<id>" -> entry).
+    check(ServerOnlyMarks.isServerHiddenKey("movie|plexlib:5", serverID: playlist), "a hidden server title")
+    check(ServerOnlyMarks.isServerHiddenKey("series|7", serverID: standIn), "anything in the stand-in's bucket")
+    check(ServerOnlyMarks.isServerHiddenKey("plex:8", serverID: playlist), "a bare id")
+    check(!ServerOnlyMarks.isServerHiddenKey("movie|7", serverID: playlist), "a hidden playlist title is shared")
+    let local: [String: [String: Int]] = [
+        playlist: ["movie|1": 10, "series|plexlib:2": 11],
+        standIn: ["movie|plexlib:3": 12],
+    ]
+    eq(ServerOnlyMarks.shareableHidden(local), [playlist: ["movie|1": 10]], "uploads leave out server-only hidden titles")
+    eq(ServerOnlyMarks.shareableHidden([standIn: ["movie|plex:3": 1]]), [:], "a table of only server titles shares nothing")
+
+    // An older device's list replaces this one's: its playlist titles win, server-only ones stay.
+    let remote: [String: [String: Int]] = [playlist: ["movie|4": 20, "movie|plexlib:9": 21], "OTHER": ["series|5": 22]]
+    eq(ServerOnlyMarks.replacingHidden(local: local, remote: remote),
+       [playlist: ["movie|4": 20, "series|plexlib:2": 11], standIn: ["movie|plexlib:3": 12], "OTHER": ["series|5": 22]],
+       "a remote replace keeps this device's server-only hidden titles and takes none from the remote")
+    eq(ServerOnlyMarks.replacingHidden(local: local, remote: [:]),
+       [playlist: ["series|plexlib:2": 11], standIn: ["movie|plexlib:3": 12]], "an empty remote clears only playlist titles")
+    eq(ServerOnlyMarks.replacingHidden(local: [playlist: ["series|plexlib:2": 11]], remote: [playlist: ["series|plexlib:2": 99]]),
+       [playlist: ["series|plexlib:2": 11]], "this device's server-only entry wins over a remote copy")
 }
 
 private func forYouTests() {
