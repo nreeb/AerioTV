@@ -350,6 +350,37 @@ eq(DetailCopy.sourceBadge(onServer: true, inPlaylist: false, partly: true), "Par
 eq(DetailCopy.sourceBadge(onServer: false, inPlaylist: false), "Not on Plex yet", "page badge: neither")
 eq(DetailCopy.getOnServer, "Get on Plex", "request label with the playlist playing it")
 eq(DetailCopy.withTimeLeft("Resume from Plex", positionMs: 60_000, durationMs: 60_000 * 43), "Resume from Plex · 42 min left", "resume label")
+eq(DetailCopy.statusBadge(.requested), "Requested", "status badge: requested")
+eq(DetailCopy.statusBadge(.downloading(percent: 31, finishesAt: nil)), "Downloading 31%", "status badge: downloading")
+check(DetailCopy.statusBadge(.request) == nil, "status badge: nothing asked yet")
+eq(DetailCopy.statusCard(.requested, now: Date()), DetailStatus(title: "Requested for Plex", percent: nil, detail: "Waiting to be picked up"), "status card: requested")
+let cardNow = Date(timeIntervalSince1970: 1_000_000)
+eq(DetailCopy.statusCard(.downloading(percent: 40, finishesAt: cardNow.addingTimeInterval(600)), now: cardNow),
+   DetailStatus(title: "Downloading to Plex", percent: 40, detail: "About 10 min left"), "status card: downloading")
+eq(DetailCopy.statusCard(.notInLibraryYet, now: Date())?.title, "Ready on Plex", "status card: ready")
+check(DetailCopy.statusCard(.request, now: Date()) == nil, "status card: none before asking")
+eq(DetailCopy.statusLabel(.notInLibraryYet, now: Date()), "Not in Plex Yet", "status label: not in plex yet")
+eq(DetailCopy.statusLabel(.unavailable, now: Date()), "Not Available", "status label: unavailable")
+eq(DetailCopy.progress(positionMs: 30, durationMs: 120), 0.25, "progress")
+check(DetailCopy.progress(positionMs: 0, durationMs: 120) == nil, "progress: not started")
+eq(DetailLayout.phone([1, 2, 3, 4]).round, [1, 2, 3, 4], "phone: four fit")
+eq(DetailLayout.phone([1, 2, 3, 4, 5]).round, [1, 2, 3], "phone: More takes the fourth slot")
+eq(DetailLayout.phone([1, 2, 3, 4, 5]).more, [4, 5], "phone: the rest in More")
+eq(DetailLayout.tv([1, 2, 3, 4], inRow: { $0 % 2 == 0 }).row, [2, 4], "tv: marked ones in the row")
+
+// MARK: ServerMarks (ServerMarksTest)
+
+let localMark = WatchMark(positionMs: 60_000, durationMs: 3_600_000, isFinished: false, updatedMs: 1_000_000)
+eq(ServerMarks.merge(local: localMark, server: nil), localMark, "marks: no server copy")
+eq(ServerMarks.merge(local: localMark, server: .init(positionMs: 0, durationMs: 3_600_000, viewCount: 1, seenSec: 500))?.isFinished, false,
+   "marks: this device is newer")
+eq(ServerMarks.merge(local: localMark, server: .init(positionMs: 0, durationMs: 3_600_000, viewCount: 1, seenSec: 5_000))?.isFinished, true,
+   "marks: watched in Plex later")
+eq(ServerMarks.merge(local: nil, server: .init(positionMs: 600_000, durationMs: 3_600_000, viewCount: 0, seenSec: 5_000))?.positionMs, 600_000,
+   "marks: part way only in Plex")
+eq(ServerMarks.merge(local: localMark, server: .init(positionMs: 600_000, durationMs: 1_800_000, viewCount: 0, seenSec: 5_000)), localMark,
+   "marks: a different cut keeps this device's position")
+check(ServerMarks.merge(local: nil, server: .init(positionMs: 0, durationMs: 1, viewCount: 0, seenSec: 5)) == nil, "marks: nothing to draw")
 eq(BadgeKind.of("Plex + Playlist"), .available, "badge: both is available")
 eq(DiscoverBadge.of(status: .partiallyAvailable, download: nil), "Partly on Plex", "badge partly")
 eq(DiscoverBadge.of(status: .pending, download: nil), "Requested", "badge requested")

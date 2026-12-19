@@ -201,6 +201,75 @@ enum DetailCopy {
         guard let left = timeLeft(positionMs: positionMs, durationMs: durationMs) else { return label }
         return "\(label) · \(left)"
     }
+
+    /// Under the big Request button, when nothing here plays the title yet.
+    static let requestHint = "Your \(server) server will get it. It shows up here, ready to play, when it arrives."
+
+    /// How far through, 0 to 1, or nil when there is nothing to draw.
+    static func progress(positionMs: Int64, durationMs: Int64) -> Double? {
+        guard durationMs > 0, positionMs > 0 else { return nil }
+        return min(1, max(0, Double(positionMs) / Double(durationMs)))
+    }
+
+    /// The badge for a request under way, or nil.
+    static func statusBadge(_ action: TitleAction) -> String? {
+        switch action {
+        case .requested: return "Requested"
+        case .downloading(let percent, _): return "Downloading \(percent)%"
+        default: return nil
+        }
+    }
+
+    /// The card that takes the Request button's place once it is asked for, or nil.
+    static func statusCard(_ action: TitleAction, now: Date) -> DetailStatus? {
+        switch action {
+        case .requested:
+            return DetailStatus(title: "Requested for \(server)", percent: nil, detail: "Waiting to be picked up")
+        case .downloading(let percent, let finishesAt):
+            let left = DownloadEta.left(finishesAt: finishesAt, now: now).map { $0.prefix(1).uppercased() + $0.dropFirst() }
+            return DetailStatus(title: "Downloading to \(server)", percent: percent, detail: left)
+        case .notInLibraryYet:
+            return DetailStatus(title: "Ready on \(server)", percent: nil, detail: "It shows up here once \(server) has read it in")
+        default:
+            return nil
+        }
+    }
+
+    /// What the request page says when there is nothing to press.
+    static func statusLabel(_ action: TitleAction, now: Date) -> String? {
+        switch action {
+        case .play: return nil
+        case .request: return "Nothing Left to Request"
+        case .requested: return "Requested"
+        case .downloading(let percent, let finishesAt): return DownloadEta.label(percent: percent, finishesAt: finishesAt, now: now)
+        case .notInLibraryYet: return "Not in \(server) Yet"
+        case .unavailable: return "Not Available"
+        }
+    }
+}
+
+/// A request on its way, drawn where its Request button was.
+struct DetailStatus: Sendable, Equatable {
+    let title: String
+    let percent: Int?
+    let detail: String?
+}
+
+/// Where a title page's secondary actions sit on each kind of screen.
+enum DetailLayout {
+    /// Round buttons a phone row holds, More included.
+    static let phoneSlots = 4
+
+    /// The phone's round buttons, then what its More sheet holds. More takes a slot only when needed.
+    static func phone<T>(_ actions: [T]) -> (round: [T], more: [T]) {
+        if actions.count <= phoneSlots { return (actions, []) }
+        return (Array(actions.prefix(phoneSlots - 1)), Array(actions.dropFirst(phoneSlots - 1)))
+    }
+
+    /// The TV row beside the play buttons, then the More menu.
+    static func tv<T>(_ actions: [T], inRow: (T) -> Bool) -> (row: [T], more: [T]) {
+        (actions.filter(inRow), actions.filter { !inRow($0) })
+    }
 }
 
 /// The note on a Discover poster: whether the title is already on the server or already asked for.
@@ -231,5 +300,57 @@ enum NextEpisodeLabel {
         default: when = "on " + formatDate(next.airDate)
         }
         return "Next episode (\(which)) \(when)"
+    }
+}
+
+/// A title's watched or part-way mark as a page draws it.
+struct WatchMark: Sendable, Equatable {
+    var positionMs: Int64
+    var durationMs: Int64
+    var isFinished: Bool
+    /// When it was last played, in milliseconds.
+    var updatedMs: Int64
+}
+
+/// Draws a playlist title's marks from the media server as well as from this device, so something
+/// watched in Plex shows as watched here. Nothing is written: the result is only what the page
+/// shows. This device's mark stands when it is the newer of the two.
+enum ServerMarks {
+    /// What the server says about one playlist title's copy. `seenSec` is in seconds, as the server sends it.
+    struct Server: Sendable, Equatable {
+        let positionMs: Int64
+        let durationMs: Int64
+        let viewCount: Int
+        let seenSec: Int64
+
+        /// Watched through, not part way through a second viewing.
+        var watched: Bool { viewCount > 0 && positionMs == 0 }
+        var partWay: Bool { positionMs > 0 }
+    }
+
+    static func merge(local: WatchMark?, server: Server?) -> WatchMark? {
+        guard let server, server.watched || server.partWay else { return local }
+        let seenMs = server.seenSec * 1000
+        // A server mark with no time on it still counts when this device has nothing at all.
+        if let local, seenMs <= local.updatedMs { return local }
+        var base = local ?? WatchMark(positionMs: 0, durationMs: server.durationMs, isFinished: false, updatedMs: 0)
+        if server.watched {
+            if server.durationMs > 0 {
+                base.positionMs = server.durationMs
+                base.durationMs = server.durationMs
+            }
+            base.updatedMs = seenMs
+            base.isFinished = true
+            return base
+        }
+        // A position only means the same moment in a copy of the same length.
+        if let local, local.durationMs > 0, !WatchRules.sameLength(playingMs: local.durationMs, serverMs: server.durationMs) {
+            return local
+        }
+        base.positionMs = server.positionMs
+        if server.durationMs > 0 { base.durationMs = server.durationMs }
+        base.updatedMs = seenMs
+        base.isFinished = false
+        return base
     }
 }
