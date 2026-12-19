@@ -424,6 +424,14 @@ struct MoviesView: View {
     /// A request card picked in the grid: its request page, or the media server's page.
     @State private var requestPage: SeerrTitle?
     @State private var requestServerPage: ServerItem?
+    /// Search hits from the request server that neither the playlist nor the media server has,
+    /// as grid cards, for the query they answer.
+    @State private var searchCards: (query: String, items: [VODDisplayItem]) = ("", [])
+    /// A query naming a studio or network: its titles, the playlist's copies and the ones to request.
+    @State private var namedCards: (query: String, items: [VODDisplayItem]) = ("", [])
+    /// The search grid with the cards sorted in, kept until its inputs change.
+    private final class SearchGridCache { var key = ""; var items: [VODDisplayItem] = [] }
+    @State private var searchGridCache = SearchGridCache()
     @State private var recommendedItems: [VODDisplayItem] = []
     @AppStorage("moviesSortOrder") private var movieSortRaw = MoviesSortOrder.titleAZ.rawValue
     @AppStorage("seriesSortOrder") private var seriesSortRaw = MoviesSortOrder.titleAZ.rawValue
@@ -714,6 +722,8 @@ struct MoviesView: View {
                 if !collectionBuilding, collectionList != nil, collectionBuiltCount != count { collectionRebuild += 1 }
             }
             .task(id: collectionOthersKey) { await loadCollectionOthers() }
+            .task(id: "\(searchText)|\(MediaServerManager.shared.mayRequest)") { await loadSearchCards() }
+            .task(id: "named|\(searchText)|\(hiddenKeys.count)") { await loadNamedCards() }
             .task(id: collectionMergeKey) {
                 // The merge reads the windowed list, each read a possible database query: off the
                 // main thread. The collection shows without the request server's titles until then.
@@ -1699,13 +1709,77 @@ struct MoviesView: View {
     /// What the grid shows: search results, a collection with the request server's titles in
     /// their places, or the library.
     private var gridList: MediaGridList {
-        if isSearching { return MediaGridList(filteredMovies) }
+        if isSearching { return MediaGridList(searchItems) }
         if collectionActive {
             let list = collectionList ?? .empty
             if let merged = collectionMerged, merged.base === list { return merged }
             return MediaGridList(list)
         }
         return MediaGridList(derived.library)
+    }
+
+    /// The search results with what the request server offers, one list in the chosen order,
+    /// whether a title is already here or has to be requested. A provider pick or the Hidden
+    /// category leaves the request server's titles out: they belong to neither.
+    private var searchItems: [VODDisplayItem] {
+        let base = filteredMovies
+        guard selectedProviderID == nil, !showingHiddenOnly else { return base }
+        let q = searchText
+        let cards = searchCards.query == q ? searchCards.items : []
+        let named = namedCards.query == q ? namedCards.items : []
+        guard !cards.isEmpty || !named.isEmpty else { return base }
+        let key = "\(q)|\(base.count)|\(base.first?.id ?? "")|\(base.last?.id ?? "")|\(cards.count)|\(named.count)|\(sortOrderRaw)"
+        if searchGridCache.key == key { return searchGridCache.items }
+        var seen = Set<String>()
+        let all = base + RequestCards.extras(owned: base, found: cards) + named
+        let items = RequestCards.sorted(all.filter { seen.insert($0.id).inserted }, sortRaw: sortOrderRaw)
+        searchGridCache.key = key
+        searchGridCache.items = items
+        return items
+    }
+
+    /// The request server's hits for the query, after a pause in typing.
+    private func loadSearchCards() async {
+        let m = MediaServerManager.shared
+        let query = searchText
+        let q = query.trimmingCharacters(in: .whitespaces)
+        guard m.mayRequest, q.count >= 2 else {
+            if !searchCards.items.isEmpty { searchCards = ("", []) }
+            return
+        }
+        try? await Task.sleep(for: .milliseconds(500))
+        guard !Task.isCancelled else { return }
+        let movies = kind == .movie
+        let found = await m.search(q).filter { $0.isMovie == movies }
+        guard !Task.isCancelled else { return }
+        let mine = await playlistLookup.copies(of: found, movies: movies)
+        guard !Task.isCancelled else { return }
+        let wanted = found.filter { mine[$0.tmdbId] == nil && m.plexItem(tmdbId: $0.tmdbId, isMovie: movies) == nil }
+        searchCards = (query, RequestCards.cards(wanted))
+    }
+
+    /// A search naming a studio or network brings in its titles too: a built-in one, or for
+    /// Movies any studio the request server knows by that name.
+    private func loadNamedCards() async {
+        let query = searchText
+        guard MediaServerManager.shared.mayRequest,
+              query.trimmingCharacters(in: .whitespaces).count >= 3 else { return }
+        try? await Task.sleep(for: .milliseconds(600))
+        guard !Task.isCancelled,
+              let brand = await MediaServerManager.shared.brandNamed(query, movies: kind == .movie) else { return }
+        let items = await titlesOf(brand)
+        guard !Task.isCancelled else { return }
+        namedCards = (query, items)
+    }
+
+    /// A studio's or network's titles: the playlist's copies, then cards for the ones to request.
+    private func titlesOf(_ brand: Brand) async -> [VODDisplayItem] {
+        let titles = await MediaServerManager.shared.titles(of: brand)
+        let copies = await playlistLookup.copies(of: titles, movies: brand.isStudio)
+        var seen = Set<String>()
+        let mine = titles.compactMap { copies[$0.tmdbId] }
+            .filter { seen.insert($0.id).inserted && !hiddenTitles.isHidden($0) }
+        return mine + RequestCards.cards(titles.filter { copies[$0.tmdbId] == nil })
     }
 
     /// A request card opens its request page, or the media server's page when it is there.
@@ -2085,11 +2159,6 @@ struct MoviesView: View {
 
     private var phoneSearchExtras: [PhoneRow] {
         var rows: [PhoneRow] = []
-        if MediaServerManager.shared.mayRequest && !searchText.isEmpty {
-            rows.append(PhoneRow(id: "requestable") {
-                AnyView(RequestSearchRow(kind: mediaKind, query: searchText, playlist: playlistLookup, shown: searchResults))
-            })
-        }
         if let who = personMatchName {
             rows.append(PhoneRow(id: "person") {
                 AnyView(Text("Includes titles with \(who)")
@@ -2385,10 +2454,6 @@ struct MoviesView: View {
                                 }
                                 providerPills
                                     .padding(.leading, contentLeadingInset)
-                                if MediaServerManager.shared.mayRequest {
-                                    RequestSearchRow(kind: mediaKind, query: searchText, playlist: playlistLookup, shown: searchResults)
-                                        .padding(.leading, contentLeadingInset)
-                                }
                                 if isSearchingLibrary {
                                     HStack(spacing: 10) {
                                         ProgressView().tint(.accentPrimary)

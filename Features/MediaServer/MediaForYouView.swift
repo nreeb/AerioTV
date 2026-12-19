@@ -336,8 +336,8 @@ struct BrandTitlesView: View {
     }
 }
 
-/// Search results the library does not have, so they can be requested. Draws nothing without a
-/// request server or a query.
+/// Search results from the request server alone, as a grid of cards, for a tab with no playlist
+/// library and no media server. Draws nothing without a request server or a query.
 struct RequestSearchRow: View {
     let kind: PlexKind
     let query: String
@@ -350,9 +350,12 @@ struct RequestSearchRow: View {
 
     var body: some View {
         let missing = m.mayRequest ? results.filter { !isShown($0) } : []
-        MSRow(title: "Not in Your Library", isEmpty: missing.isEmpty) {
+        // Cards in a grid like any search result, not a row of their own.
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: msPosterWidth), spacing: msRowSpacing, alignment: .top)],
+                  spacing: msRowSpacing) {
             ForEach(missing) { title in SeerrCard(title: title) { selected = title } }
         }
+        .padding(.horizontal, msEdge)
         .task(id: query) { await search() }
         .sheet(item: $selected) { title in NavigationStack { SeerrTitleView(title: title) } }
     }
