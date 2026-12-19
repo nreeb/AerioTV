@@ -437,6 +437,9 @@ struct MoviesView: View {
     private final class SearchGridCache { var key = ""; var items: [VODDisplayItem] = [] }
     @State private var searchGridCache = SearchGridCache()
     @State private var recommendedItems: [VODDisplayItem] = []
+    /// The request server's picks after what was watched: the playlist's copy where it has one,
+    /// else a card to request. Alternated with the library's own in one row.
+    @State private var recommendedOthers: [VODDisplayItem] = []
     @AppStorage("moviesSortOrder") private var movieSortRaw = MoviesSortOrder.titleAZ.rawValue
     @AppStorage("seriesSortOrder") private var seriesSortRaw = MoviesSortOrder.titleAZ.rawValue
     private var sortOrderRaw: String {
@@ -757,6 +760,7 @@ struct MoviesView: View {
                 guard !Task.isCancelled else { return }
                 recommendedItems = items
             }
+            .task(id: recommendedOthersKey) { await loadRecommendedOthers() }
             .task(id: libraryKey) {
                 // The filter and the sort run in SQL and hand back row ids
                 // plus rail buckets, never rows: about 9 bytes per title, so
@@ -1599,6 +1603,52 @@ struct MoviesView: View {
         }.map(\.vodID)
     }
 
+    /// One Recommended for You row: the library's picks and the request server's in turn, so
+    /// both show from the start of the row.
+    private var recommendedRow: [VODDisplayItem] {
+        var seen = Set<String>()
+        return Suggestions.alternate(recommendedItems, recommendedOthers).filter { seen.insert($0.id).inserted }
+    }
+
+    private var recommendedOthersKey: String {
+        "\(isSelected)|\(mediaSubTab != nil)|\(MediaServerManager.shared.mayRequest)|\(libraryCount > 0)"
+            + "|\(watchedIDs.prefix(8).joined(separator: ","))|\(watchlistIDs.prefix(8).joined(separator: ","))"
+            + "|\(hiddenKeys.count)|\(MediaServerManager.shared.profileSwitches)"
+    }
+
+    /// Up to 20 of the request server's recommendations after the last eight titles watched (or,
+    /// with none, the watchlist), ranked across them. Only with the views (a media or request
+    /// server) and while the tab is on screen.
+    private func loadRecommendedOthers() async {
+        let m = MediaServerManager.shared
+        guard isSelected, mediaSubTab != nil, m.mayRequest, libraryCount > 0 else {
+            if !recommendedOthers.isEmpty { recommendedOthers = [] }
+            return
+        }
+        let movies = kind == .movie
+        let seedIDs = Array((watchedIDs.isEmpty ? watchlistIDs : watchedIDs).prefix(8))
+        let rows = seedIDs.isEmpty ? [:] : await vodStore.items(kind: kind, ids: seedIDs)
+        let seeds = seedIDs.compactMap { rows[$0] }.compactMap { Int(($0.movie?.tmdbID ?? $0.series?.tmdbID) ?? "") }
+        var ranked: [SeerrTitle]
+        if seeds.isEmpty {
+            // No playlist title to start from: what the media server's watched titles lead to.
+            ranked = await m.suggestions(movies: movies)
+        } else {
+            ranked = Suggestions.rank(await m.recommendations(seeds: seeds, movies: movies), owned: [], max: 20)
+        }
+        guard !Task.isCancelled else { return }
+        ranked = Array(ranked.prefix(20))
+        let copies = await playlistLookup.copies(of: ranked, movies: movies)
+        guard !Task.isCancelled else { return }
+        let skip = Set(watchedIDs + watchlistIDs)
+        var seen = Set<String>()
+        recommendedOthers = ranked.compactMap { title -> VODDisplayItem? in
+            // A pick the playlist has shows as that copy; the rest can be requested.
+            guard let copy = copies[title.tmdbId] else { return RequestCards.card(title) }
+            return skip.contains(copy.id) || hiddenTitles.isHidden(copy) ? nil : copy
+        }.filter { seen.insert($0.id).inserted }
+    }
+
     /// Re-runs Recommended only when its inputs change (not on every sweep
     /// publish: each run can be a dozen TMDB requests).
     private var recommendedKey: String {
@@ -1732,7 +1782,7 @@ struct MoviesView: View {
     }
 
     private var showsRecommended: Bool {
-        !recommendedItems.isEmpty && !isSearching && !collectionActive && !brandActive && mediaSubTab != .library
+        !recommendedRow.isEmpty && !isSearching && !collectionActive && !brandActive && mediaSubTab != .library
     }
     /// The Collections row only where there are no views (no media or request server); with them,
     /// collections live in Browse and a pick shows as a chip in the library.
@@ -1893,14 +1943,16 @@ struct MoviesView: View {
     }
 
     /// A grid poster: a playlist title opens its page, a request card its request page.
-    @ViewBuilder private func gridPoster(_ item: VODDisplayItem) -> some View {
+    @ViewBuilder private func gridPoster(_ item: VODDisplayItem, width: CGFloat? = nil) -> some View {
         if RequestCards.isCard(item) {
             Button { openCard(item) } label: {
                 VODPosterCard(item: item, headers: dispatcharrHeaders, badge: searchBadge(item))
+                    .frame(width: width)
             }
         } else {
             NavigationLink(value: item) {
                 VODPosterCard(item: item, headers: dispatcharrHeaders, badge: searchBadge(item))
+                    .frame(width: width)
             }
         }
     }
@@ -2143,7 +2195,7 @@ struct MoviesView: View {
         var rows: [PhoneRow] = []
         if showsRecommended {
             rows.append(PhoneRow(id: "recommended") {
-                AnyView(posterShelf(title: "Recommended for You", items: recommendedItems))
+                AnyView(posterShelf(title: "Recommended for You", items: recommendedRow))
             })
         }
         if showsCollections {
@@ -2501,7 +2553,7 @@ struct MoviesView: View {
                                 #endif
                             }
                             if showsRecommended {
-                                posterShelf(title: "Recommended for You", items: recommendedItems)
+                                posterShelf(title: "Recommended for You", items: recommendedRow)
                                     .padding(.leading, contentLeadingInset)
                             }
                             if showsCollections {
@@ -3546,16 +3598,13 @@ struct MoviesView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: shelfCardSpacing) {
                     ForEach(items) { item in
-                        NavigationLink(value: item) {
-                            VODPosterCard(item: item, headers: dispatcharrHeaders)
-                                .frame(width: shelfCardWidth)
-                        }
+                        gridPoster(item, width: shelfCardWidth)
                         #if os(tvOS)
                         .buttonStyle(MoviesPosterFocusStyle())
                         #else
                         .buttonStyle(.plain)
                         #endif
-                        .contextMenu { watchlistMenuButton(item) }
+                        .contextMenu { gridMenu(item) }
                     }
                 }
                 .padding(.horizontal, 16)

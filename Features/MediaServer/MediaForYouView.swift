@@ -149,7 +149,9 @@ struct MediaForYouRows: View {
         MSRow(title: "My Requests", isEmpty: !asks || !requests.contains { $0.state != .ready }) {
             ForEach(requests.filter { $0.state != .ready }, id: \.title.key) { r in requestCard(r) }
         }
-            if asks { suggestionRow }
+            // With a playlist library its page carries one Recommended for You row, its own titles
+            // and these in turn; without one these are the row.
+            if asks && playlist == nil { suggestionRow }
             if m.discoverLoading || (m.libraryLoading && !m.libraryLoaded) { ProgressView().frame(maxWidth: .infinity) }
         }
         .task(id: "\(VODStore.shared.catalogRevision)|\(m.profileSwitches)") { await load() }
@@ -159,7 +161,7 @@ struct MediaForYouRows: View {
     }
 
     @ViewBuilder private var suggestionRow: some View {
-        MSRow(title: "Recommended to Request", isEmpty: suggestions.isEmpty) {
+        MSRow(title: "Recommended for You", isEmpty: suggestions.isEmpty) {
             ForEach(suggestions) { title in card(title) }
         }
     }
@@ -175,7 +177,7 @@ struct MediaForYouRows: View {
         await m.refreshDiscover()
         await m.refreshRequests(force: force)
         arrivals = await m.newArrivals(movies: movies)
-        suggestions = await m.suggestions(movies: movies)
+        suggestions = playlist == nil ? await m.suggestions(movies: movies) : []
         let shown = (movies ? m.discoverMovies : m.discoverShows).flatMap(\.items) + suggestions
             + requests.filter { $0.title.isMovie == movies }.map(seerrTitle)
         copies = await playlist?.copies(of: shown, movies: movies) ?? [:]

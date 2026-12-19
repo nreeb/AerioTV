@@ -896,6 +896,17 @@ final class MediaServerManager: ObservableObject {
         return page?.items ?? []
     }
 
+    /// What the request server recommends after each of `seeds` (TMDB ids), one list per title.
+    func recommendations(seeds: [Int], movies: Bool) async -> [[SeerrTitle]] {
+        guard mayRequest else { return [] }
+        var lists: [[SeerrTitle]] = []
+        for id in seeds {
+            let page: SeerrPage? = await seerr { c, s in await c.recommendations(tmdbId: id, isMovie: movies, session: s) }
+            if let page { lists.append(page.items.filter { $0.isMovie == movies }) }
+        }
+        return lists
+    }
+
     /// Movies tagged with each of `keywords`, one list per keyword; a keyword the server does not
     /// know adds nothing.
     func tagged(keywords: [String]) async -> [[SeerrTitle]] {
