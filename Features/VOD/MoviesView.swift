@@ -566,7 +566,7 @@ struct MoviesView: View {
     private func searchBadge(_ item: VODDisplayItem) -> String? {
         if RequestCards.isCard(item) { return RequestCards.title(of: item).map(RequestCards.note) }
         // A download shows on any page of the grid.
-        MediaServerManager.shared.downloadTag(item)
+        return MediaServerManager.shared.downloadTag(item)
             ?? (isSearching || collectionActive || brandActive ? MediaServerManager.shared.libraryBadge(item) : nil)
     }
 
