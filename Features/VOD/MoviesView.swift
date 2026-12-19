@@ -1839,6 +1839,14 @@ struct MoviesView: View {
     /// A search or a chosen collection needs the grid, whichever view is up.
     private var showsLibrary: Bool { mediaSubTab != .forYou || collectionActive || brandActive || isSearching }
     private var showsDecks: Bool { mediaSubTab != .library }
+    /// TV For You puts the Watchlist under the media and request server rows.
+    private var watchlistAfterServerRows: Bool {
+        #if os(tvOS)
+        return showsServerRows
+        #else
+        return false
+        #endif
+    }
     private var showsServerRows: Bool { mediaSubTab == .forYou && !collectionActive && !brandActive && !isSearching }
     private var mediaKind: PlexKind { kind == .series ? .shows : .movies }
     private var playlistLookup: PlaylistLookup { PlaylistLookup(store: vodStore, open: { navPath.append($0) }) }
@@ -2510,7 +2518,17 @@ struct MoviesView: View {
                                 }
                             }
 
-                            let watchlist = showsDecks ? watchlistItems : []
+                            #if os(tvOS)
+                            // TV with no views: Collections follow Continue Watching, ahead of the
+                            // Watchlist and Recommended, as on every AerioTV TV app.
+                            if showsCollections {
+                                collectionsRow
+                                    .padding(.leading, contentLeadingInset)
+                                collectionStatusView
+                                    .padding(.leading, contentLeadingInset)
+                            }
+                            #endif
+                            let watchlist = showsDecks && !watchlistAfterServerRows ? watchlistItems : []
                             if !watchlist.isEmpty {
                                 #if os(iOS)
                                 if UIDevice.current.userInterfaceIdiom == .phone {
@@ -2556,12 +2574,14 @@ struct MoviesView: View {
                                 posterShelf(title: "Recommended for You", items: recommendedRow)
                                     .padding(.leading, contentLeadingInset)
                             }
+                            #if !os(tvOS)
                             if showsCollections {
                                 collectionsRow
                                     .padding(.leading, contentLeadingInset)
                                 collectionStatusView
                                     .padding(.leading, contentLeadingInset)
                             }
+                            #endif
                             if showsCollectionChip {
                                 collectionChip
                                     .padding(.leading, contentLeadingInset)
@@ -2576,6 +2596,18 @@ struct MoviesView: View {
                                 MediaForYouRows(kind: mediaKind, playlist: playlistLookup)
                                     .padding(.leading, contentLeadingInset)
                             }
+                            #if os(tvOS)
+                            // TV For You: the Watchlist comes after what is ready, recommended,
+                            // popular and new.
+                            if watchlistAfterServerRows && !watchlistItems.isEmpty {
+                                posterShelf(title: "Watchlist", items: watchlistItems)
+                                    .padding(.leading, contentLeadingInset)
+                                    .background(GeometryReader { g in
+                                        Color.clear.onAppear { geometryBox.watchlistShelfHeight = g.size.height }
+                                            .onChange(of: g.size.height) { _, h in geometryBox.watchlistShelfHeight = h }
+                                    })
+                            }
+                            #endif
                             if showsLibrary {
                             let grid = gridList
                             let gridCount = grid.count
