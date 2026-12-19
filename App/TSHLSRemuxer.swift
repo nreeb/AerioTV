@@ -508,6 +508,11 @@ final class FeedRateWindow: @unchecked Sendable {
     /// audio-only pause-to-fill hold can measure how much the local window
     /// grew while AVPlayer sits paused and is not reloading the playlist.
     private var publishedMedia = 0.0
+    /// (wall clock, cumulative media seconds since the last reset) at every
+    /// closure over `FeedRatePolicy.longWindow` plus 5 s, so a bursty feed's
+    /// silence inside the 30 s window does not read as a starved feed.
+    private var longSamples: [(wall: TimeInterval, media: Double)] = []
+    private var longMedia = 0.0
 
     func record(closeWall: Date, mediaDuration: Double) {
         lock.lock(); defer { lock.unlock() }
@@ -520,6 +525,26 @@ final class FeedRateWindow: @unchecked Sendable {
         if mediaDuration.isFinite, mediaDuration > 0 { publishedMedia += mediaDuration }
         let cutoff = closeWall.addingTimeInterval(-windowSeconds)
         while let first = samples.first, first.wall < cutoff { samples.removeFirst() }
+        if mediaDuration.isFinite, mediaDuration > 0 { longMedia += mediaDuration }
+        let wall = closeWall.timeIntervalSinceReferenceDate
+        longSamples.append((wall: wall, media: longMedia))
+        while longSamples.count > 1,
+              let first = longSamples.first, wall - first.wall > FeedRatePolicy.longWindow + 5 {
+            longSamples.removeFirst()
+        }
+    }
+
+    /// The ratio starved-versus-bursty decisions use: the 30 s ratio,
+    /// unless the long ring (ending at the last delivery) shows the feed
+    /// keeping up and the feed has not gone quiet for longer than any
+    /// burst gap. See FeedRatePolicy.
+    func effectiveRatio(_ now: Date = Date()) -> Double? {
+        let short = rateRatio(now)
+        lock.lock()
+        let long = FeedRatePolicy.longRatio(longSamples)
+        let silence = lastWall.map { now.timeIntervalSince($0) } ?? 0
+        lock.unlock()
+        return FeedRatePolicy.effectiveRatio(short: short, long: long, silence: silence)
     }
 
     /// Media seconds closed in the window / wall seconds it spans.
@@ -559,6 +584,8 @@ final class FeedRateWindow: @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         samples.removeAll()
         lastWall = nil
+        longSamples.removeAll()
+        longMedia = 0
     }
 }
 
