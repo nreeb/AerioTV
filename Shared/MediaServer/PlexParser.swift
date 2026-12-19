@@ -67,6 +67,8 @@ enum PlexParser {
         if let o = el as? [String: Any] {
             return o.flatMap { key, value -> [[String: Any]] in
                 if key == "Metadata", let list = value as? [Any] { return list.compactMap { $0 as? [String: Any] } }
+                // Catalog search wraps each hit as {"score": ..., "Metadata": {one title}}.
+                if key == "Metadata", let one = value as? [String: Any] { return [one] }
                 return metadata(value)
             }
         }
