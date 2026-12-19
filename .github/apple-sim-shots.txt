@@ -1,0 +1,6 @@
+# Broadcast guide polish: Classic for comparison, Broadcast with Primetime
+# (what turning Broadcast on does over the default theme), and Broadcast on
+# the AerioTV theme (what an explicit AerioTV pick looks like).
+guide-classic | -defaultTab livetv -defaultLiveTVView guide -guide.style classic
+guide-broadcast-primetime | -defaultTab livetv -defaultLiveTVView guide -guide.style broadcast -guide.broadcastPrimetime YES
+guide-broadcast-aerio | -defaultTab livetv -defaultLiveTVView guide -guide.style broadcast -guide.broadcastPrimetime NO
