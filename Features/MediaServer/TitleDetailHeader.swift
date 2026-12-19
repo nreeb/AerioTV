@@ -409,11 +409,11 @@ struct DetailActionRow: View {
             let split = DetailLayout.phone(actions)
             HStack(alignment: .top, spacing: 0) {
                 ForEach(Array(split.round.enumerated()), id: \.offset) { _, a in
-                    round(a.label, a.icon.systemImage, accent: a.accent, danger: a.danger, action: a.action)
+                    roundButton(a.label, a.icon.systemImage, accent: a.accent, danger: a.danger, action: a.action)
                         .frame(maxWidth: .infinity)
                 }
                 if !split.more.isEmpty {
-                    round("More", "ellipsis", accent: false, danger: false) { showMore = true }
+                    roundButton("More", "ellipsis", accent: false, danger: false) { showMore = true }
                         .frame(maxWidth: .infinity)
                 }
             }
@@ -449,7 +449,7 @@ struct DetailActionRow: View {
         }
     }
 
-    private func round(_ label: String, _ icon: String, accent: Bool, danger: Bool, action: @escaping () -> Void) -> some View {
+    private func roundButton(_ label: String, _ icon: String, accent: Bool, danger: Bool, action: @escaping () -> Void) -> some View {
         let request = BadgeTone.request
         let ink: Color = danger ? .red : (accent ? request.ink : .textPrimary)
         return Button(action: action) {
@@ -622,7 +622,7 @@ private struct FirstFocus: ViewModifier {
     let focus: FocusState<Bool>.Binding
     let scope: Namespace.ID?
 
-    func body(content: Content) -> some View {
+    @ViewBuilder func body(content: Content) -> some View {
         if on, let scope {
             content.focused(focus).prefersDefaultFocus(true, in: scope)
         } else if on {

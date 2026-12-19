@@ -268,6 +268,8 @@ struct VODDetailView: View {
     @State private var plexPlaying: PlexPlayTarget?
     /// Set once the person picks a season, so a late resume target does not move them off it.
     @State private var seasonPicked = false
+    /// The phone's synopsis opened past four lines.
+    @State private var plotExpanded = false
     #if os(iOS)
     @Environment(\.openURL) private var openURL
     #endif
@@ -495,8 +497,10 @@ struct VODDetailView: View {
         let rows = seriesProgressRows
         let onPlex = copy.map { mediaServer.isInContinue(show: $0.ratingKey) } ?? false
         guard rows.contains(where: { !$0.isFinished }) || onPlex else { return nil }
+        // Read before any row goes: a deleted row cannot be read.
+        let keys = rows.map { (vodID: $0.vodID, serverID: $0.serverID) }
         return {
-            for row in rows { WatchProgressManager.delete(vodID: row.vodID, serverID: row.serverID) }
+            for key in keys { WatchProgressManager.delete(vodID: key.vodID, serverID: key.serverID) }
             if let copy, onPlex { mediaServer.hideFromContinue(show: copy.ratingKey, lastViewedAt: copy.lastViewedAt) }
             refocusFirstButton()
         }
@@ -966,6 +970,14 @@ struct VODDetailView: View {
         seasonInfo[ep.seasonNumber]?[ep.episodeNumber]
     }
 
+    /// Card title: the provider's own episode title when it says more than
+    /// the show's name, else TMDB's, else "Episode N".
+    private func episodeTitle(_ ep: VODEpisode) -> String {
+        let own = ep.cleanedTitle(showName: item.name)
+        if own.count > 2 { return own }
+        return info(for: ep)?.name ?? "Episode \(ep.episodeNumber)"
+    }
+
     /// Episode thumbnail: TMDB still first (Logan 2026-09-04), provider
     /// thumbnail as fallback. Android SeriesDetailScreen.episodeStill.
     private func episodeStillURL(_ ep: VODEpisode) -> URL? {
@@ -991,14 +1003,6 @@ struct VODDetailView: View {
         .sheet(item: $qrLink) { link in
             TVQRLinkSheet(link: TVQRLink(title: link.title, url: link.url.absoluteString), subtitle: link.subtitle)
         }
-    }
-
-    /// Card title: the provider's own episode title when it says more than
-    /// the show's name, else TMDB's, else "Episode N".
-    private func episodeTitle(_ ep: VODEpisode) -> String {
-        let own = ep.cleanedTitle(showName: item.name)
-        if own.count > 2 { return own }
-        return info(for: ep)?.name ?? "Episode \(ep.episodeNumber)"
     }
 
     /// Guest stars and key crew for the focused episode.
@@ -1327,21 +1331,6 @@ struct VODDetailView: View {
     // MARK: - Info
     private var infoSection: some View {
         VStack(alignment: .leading, spacing: 16) {
-            // Server-wins merge per field: provider value first, TMDB
-            // backfill only when the server left the field blank.
-            let serverPlot = fullMovie?.plot ?? fullSeries?.plot ?? ""
-            let plot = serverPlot.isEmpty ? (tmdbDetails?.overview ?? "") : serverPlot
-            if !plot.isEmpty {
-                Text(plot)
-                    .scaledFont(.bodyMedium.subtext())
-                    .foregroundColor(Color.contrastText(.textSecondary))
-                    .lineLimit(4)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            // Version, Trailer and View on TMDB are round actions in the
-            // header now (Android parity, 2026-12-18).
-
             // When a show being watched has its next episode (Android
             // NextEpisodeNote, phone only).
             if item.type == .series, let line = titleSources.nextEpisodeLine {
@@ -1349,6 +1338,27 @@ struct VODDetailView: View {
                     .scaledFont(.bodySmall.subtext())
                     .foregroundColor(Color.contrastText(.textTertiary))
             }
+            // The synopsis: TMDB's when there is one, as the TV hero shows.
+            let plot = mergedPlot
+            if !plot.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(plot)
+                        .scaledFont(.bodyMedium.subtext())
+                        .foregroundColor(Color.contrastText(.textSecondary))
+                        .lineLimit(plotExpanded ? nil : 4)
+                        .fixedSize(horizontal: false, vertical: true)
+                    // A long plot stays reachable (Android ExpandablePlot).
+                    if plot.count > 220 {
+                        Button(plotExpanded ? "Less" : "More") { plotExpanded.toggle() }
+                            .scaledFont(.labelMedium.weight(.semibold))
+                            .foregroundColor(.accentPrimary)
+                            .buttonStyle(.plain)
+                    }
+                }
+            }
+
+            // Version, Trailer and View on TMDB are round actions in the
+            // header now (Android parity, 2026-12-18).
 
             let serverGenre = fullMovie?.genre ?? fullSeries?.genre ?? ""
             let genre = serverGenre.isEmpty ? (tmdbDetails?.genres ?? "") : serverGenre
@@ -1596,6 +1606,7 @@ struct VODDetailView: View {
     private func episodeRow(_ ep: VODEpisode) -> some View {
         TVEpisodeRowButton(
             ep: ep,
+            title: episodeTitle(ep),
             stillURL: episodeStillURL(ep),
             headers: serverHeaders(),
             progress: progressByEpisodeID[ep.id]
@@ -2453,6 +2464,8 @@ private struct TVEpisodeRowButton: View {
     /// Re-renders on a live theme change (sync apply, profile switch); the Color tokens read ThemeManager.shared directly.
     @ObservedObject private var themeLive = ThemeManager.shared
     let ep: VODEpisode
+    /// The provider's title when usable, else TMDB's, else "Episode N".
+    let title: String
     /// TMDB still first, else the provider thumbnail (`ep.posterURL`).
     let stillURL: URL?
     let headers: [String: String]
@@ -2477,8 +2490,8 @@ private struct TVEpisodeRowButton: View {
                     .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("E\(ep.episodeNumber) · \(ep.title)")
-                        .scaledFont(.bodyMedium).foregroundColor(.textPrimary)
+                    Text("E\(ep.episodeNumber) · \(title)")
+                        .scaledFont(.bodyMedium.weight(.semibold)).foregroundColor(.textPrimary)
                         .lineLimit(1)
                     // v1.6.16.x: metadata strip, duration · air date ·
                     // rating. Mirrors what Dispatcharr's web UI shows
