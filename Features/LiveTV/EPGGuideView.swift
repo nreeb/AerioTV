@@ -6966,6 +6966,7 @@ struct EPGGuideView: View {
     // which means this simplification loses no visible behaviour.
     @KeyedAppStorage(LogoCorners.guideStyleKey) private var railGuideStyleRaw = LogoCorners.guideStyleDefault
     @KeyedAppStorage(LogoCorners.guideColorsKey) private var railGuideColorsRaw = LogoCorners.guideColorsDefault
+    private var guideIsBroadcast: Bool { GuideStyle(stored: railGuideStyleRaw) == .broadcast }
     @Environment(\.colorScheme) private var railColorScheme
     /// Channel column fill: Studio's rail layer, else the card color.
     private var guideRailBackground: Color {
@@ -6975,15 +6976,56 @@ struct EPGGuideView: View {
         return Color.cardBackground
     }
 
+    /// Broadcast: one corner radius for the clock, rail and program tiles
+    /// (the program cells' radius, under the same quarter-height cap).
+    private var broadcastTileRadius: CGFloat {
+        min(GuideStyle.broadcast.cellRadius ?? 0, rowHeight * LogoCorners.maxRadiusFraction)
+    }
+    /// Broadcast: the gutter between tiles side by side, kept on the trailing
+    /// edge of the rail and clock tiles (and under the clock tile).
+    private var broadcastGutter: CGFloat {
+        #if os(tvOS)
+        return cellGap
+        #else
+        return cellGap + GuideStyle.broadcast.cellGap
+        #endif
+    }
+    /// Broadcast: what a rail tile leaves at its bottom on top of the row gap,
+    /// so it lines up with the program tiles beside it.
+    private var broadcastRailBottomInset: CGFloat {
+        #if os(tvOS)
+        return 0
+        #else
+        return GuideStyle.broadcast.cellGap
+        #endif
+    }
+    /// Broadcast: a rounded rail-colored tile inset by the gutters.
+    private func broadcastTile(bottomInset: CGFloat, highlight: Color = .clear) -> some View {
+        let shape = RoundedRectangle(cornerRadius: broadcastTileRadius, style: .continuous)
+        return ZStack {
+            shape.fill(guideRailBackground)
+            shape.fill(highlight)
+        }
+        .padding(.trailing, broadcastGutter)
+        .padding(.bottom, bottomInset)
+    }
+
     private func guideRow(for channel: ChannelDisplayItem, screenWidth: CGFloat, focusTargetID: String? = nil) -> some View {
         HStack(spacing: 0) {
             // Left: fixed-width channel column. Standalone UIView;
             // no overlap with program cells.
             channelCell(for: channel)
                 .frame(width: channelColumnWidth, height: rowHeight)
-                .background(guideRailBackground)
+                // Broadcast: a rounded tile with the program tiles' radius and
+                // gutter, instead of a full-bleed column with an edge rule.
+                .background(guideIsBroadcast ? Color.clear : guideRailBackground)
+                .background {
+                    if guideIsBroadcast { broadcastTile(bottomInset: broadcastRailBottomInset) }
+                }
                 .overlay(alignment: .trailing) {
-                    Rectangle().fill(Color.accentPrimary.opacity(0.2)).frame(width: 1)
+                    if !guideIsBroadcast {
+                        Rectangle().fill(Color.accentPrimary.opacity(0.2)).frame(width: 1)
+                    }
                 }
                 #if os(iOS)
                 .modifier(ChannelColumnDrawerDrag(onChanged: onChannelColumnDragChanged,
@@ -7027,7 +7069,11 @@ struct EPGGuideView: View {
         .focusSection() // each row is a distinct focus region, Down always moves to the next row
         #endif
         .overlay(alignment: .bottom) {
-            Rectangle().fill(Color.accentPrimary.opacity(0.08)).frame(height: 1)
+            // Broadcast: the gutters between tiles separate the rows, so no
+            // rule runs through them.
+            if !guideIsBroadcast {
+                Rectangle().fill(Color.accentPrimary.opacity(0.08)).frame(height: 1)
+            }
         }
         .onAppear {
             LiveCensus.rowAppeared()
@@ -8046,8 +8092,19 @@ struct EPGGuideView: View {
     @ViewBuilder
     private func guideTimeHeader(geoWidth: CGFloat) -> some View {
         HStack(spacing: 0) {
-            Color.cardBackground
+            (guideIsBroadcast ? Color.clear : Color.cardBackground)
                 .frame(width: channelColumnWidth, height: timeHeaderHeight)
+                // Broadcast: the clock is a rounded tile like the rail below.
+                .background {
+                    if guideIsBroadcast {
+                        #if os(tvOS)
+                        broadcastTile(bottomInset: broadcastGutter,
+                                      highlight: clockFocused ? Color.accentPrimary.opacity(0.22) : .clear)
+                        #else
+                        broadcastTile(bottomInset: broadcastGutter)
+                        #endif
+                    }
+                }
                 // Coolwolf (Discord): show the current time in the
                 // guide. Top-left corner cell (the mini-player sits
                 // top-right), refreshes each minute, and uses the
@@ -8079,12 +8136,15 @@ struct EPGGuideView: View {
                 // above it), the focus fill ran up through the inset to the
                 // top of the screen at the column's width (TestFlight 1.8.42
                 // photo, 2026-10-12). Confine it to the clock cell.
-                .background(clockFocused ? Color.accentPrimary.opacity(0.22) : Color.clear,
+                .background(clockFocused && !guideIsBroadcast ? Color.accentPrimary.opacity(0.22) : Color.clear,
                             ignoresSafeAreaEdges: [])
                 .overlay(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    RoundedRectangle(cornerRadius: guideIsBroadcast ? max(0, broadcastTileRadius - 3) : 8,
+                                     style: .continuous)
                         .stroke(Color.accentPrimary, lineWidth: clockFocused ? 3 : 0)
                         .padding(3)
+                        .padding(.trailing, guideIsBroadcast ? broadcastGutter : 0)
+                        .padding(.bottom, guideIsBroadcast ? broadcastGutter : 0)
                 )
                 .animation(.easeInOut(duration: 0.12), value: clockFocused)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
@@ -8132,7 +8192,9 @@ struct EPGGuideView: View {
                     }
                 }
                 .overlay(alignment: .trailing) {
-                    Rectangle().fill(Color.accentPrimary.opacity(0.2)).frame(width: 1)
+                    if !guideIsBroadcast {
+                        Rectangle().fill(Color.accentPrimary.opacity(0.2)).frame(width: 1)
+                    }
                 }
                 .zIndex(1)
 
@@ -8170,11 +8232,14 @@ struct EPGGuideView: View {
             let range = visibleTimeRange(sliceOffset: sliceOffset)
             ForEach(hourMarkers(from: range.start, to: range.end), id: \.self) { date in
                 let offset = xOffset(for: date)
+                // Broadcast reads in hour blocks: hour labels bold and bright,
+                // half-hour labels smaller and dimmer. Classic: one weight.
+                let tier = GuideTimeLabelTier(broadcast: guideIsBroadcast, date: date)
                 VStack(spacing: 0) {
                     #if os(tvOS)
                     Text(timeFormatter.string(from: date).lowercased())
-                        .scaledFont(.system(size: 20, weight: .medium).subtext())
-                        .foregroundColor(Color.contrastText(.textSecondary))
+                        .scaledFont(.system(size: 20 * tier.sizeFactor, weight: tier.weight).subtext())
+                        .foregroundColor(tier.color)
                     #else
                     // Scale with `guideScale` so shrinking / enlarging
                     // the grid also resizes the time-column labels.
@@ -8183,8 +8248,8 @@ struct EPGGuideView: View {
                     // producing oversized headers at 0.75x and
                     // undersized ones at 1.5x (R3 review finding).
                     Text(timeFormatter.string(from: date).lowercased())
-                        .scaledFont(.system(size: 10 * guideScale, weight: .medium).subtext())
-                        .foregroundColor(Color.contrastText(.textSecondary))
+                        .scaledFont(.system(size: 10 * guideScale * tier.sizeFactor, weight: tier.weight).subtext())
+                        .foregroundColor(tier.color)
                     #endif
                 }
                 .offset(x: offset + 8)
@@ -8291,7 +8356,8 @@ struct EPGGuideView: View {
                 // engine's candidate scoring always preferred the next row.
                 GuideEmptyRowButton(
                     label: emptyRowLabel(for: channel),
-                    width: max(1, visibleProgramWidth), rowHeight: rowHeight
+                    width: max(1, visibleProgramWidth), rowHeight: rowHeight,
+                    cornerRadius: guideIsBroadcast ? broadcastTileRadius : 0
                 ) { onSelectChannel(channel) }
                 .modifier(GuideHOffsetModifier(scroll: hScroll, sign: -1))
                 #else
@@ -8345,10 +8411,12 @@ struct EPGGuideView: View {
             }
             }
 
-            // Row bottom border
-            Rectangle().fill(Color.accentPrimary.opacity(0.08))
-                .frame(height: 1)
-                .offset(y: rowHeight / 2 - 0.5)
+            // Row bottom border (Classic only: Broadcast's gutters separate rows)
+            if !guideIsBroadcast {
+                Rectangle().fill(Color.accentPrimary.opacity(0.08))
+                    .frame(height: 1)
+                    .offset(y: rowHeight / 2 - 0.5)
+            }
         }
     }
 
@@ -8364,7 +8432,8 @@ struct EPGGuideView: View {
             if i + 1 < progs.count { maxEnd = min(maxEnd, max(progs[i + 1].start, windowStart)) }
             let x = xOffset(for: clampedStart)
             let rawWidth = CGFloat(maxEnd.timeIntervalSince(clampedStart) / totalDuration) * totalGridWidth
-            out.append(GuideCanvasSlot(prog: prog, x: x, width: max(20, rawWidth - cellGap)))
+            out.append(GuideCanvasSlot(prog: prog, x: x, width: max(20, rawWidth - cellGap),
+                                       start: clampedStart, pointsPerSecond: pixelsPerHour / 3600))
         }
         return out
     }
@@ -8423,7 +8492,9 @@ struct EPGGuideView: View {
             onWatchCatchup: { ch, gp in handleWatchCatchup(channel: ch, prog: gp) },
             focusedProgramID: $focusedProgramID,
             sidebarOpen: sidebarOpen,
-            compact: previewMode
+            compact: previewMode,
+            drawnStart: clampedStart,
+            pointsPerSecond: pixelsPerHour / 3600
         )
         .equatable()
         }
@@ -9265,7 +9336,8 @@ extension GuideProgramButton: @MainActor Equatable {
               a.leadingClip == b.leadingClip,
               a.shortTimeFormatter === b.shortTimeFormatter else { return false }
         #if os(tvOS)
-        guard a.sidebarOpen == b.sidebarOpen, a.compact == b.compact else { return false }
+        guard a.sidebarOpen == b.sidebarOpen, a.compact == b.compact,
+              a.drawnStart == b.drawnStart, a.pointsPerSecond == b.pointsPerSecond else { return false }
         #endif
         return true
     }
@@ -9328,6 +9400,10 @@ private struct GuideProgramButton: View {
     var sidebarOpen: Bool = false
     /// Channel Preview layout: title + tags only (the banner carries the rest).
     var compact: Bool = false
+    /// Broadcast elapsed shade: the instant at the cell's leading edge and the
+    /// grid scale, so the now line sits (now - drawnStart) * pointsPerSecond in.
+    var drawnStart: Date? = nil
+    var pointsPerSecond: CGFloat = 0
     /// Fires the moment this cell takes focus (Channel Preview banner).
     #endif
     // Access ReminderManager directly, @ObservedObject on a singleton
@@ -9705,12 +9781,35 @@ private struct GuideProgramButton: View {
                 .layoutPriority(1)
             #endif
         }
+        #if os(tvOS)
+        // Broadcast: a program that has ended reads dimmer; the focused cell
+        // keeps full ink.
+        .opacity(guideStyle == .broadcast && !isFocused && prog.end <= Date() ? 0.58 : 1)
+        #endif
         .padding(.leading, 8 + leadingClip)
         .padding(.trailing, 8)
         .padding(.vertical, 6)
         // Emby style: full row height, flat rectangle unless Rounded
         // Program Cells is on (GH #87).
         .frame(width: width, height: rowHeight, alignment: guideStyle == .broadcast ? .leading : .topLeading)
+        #if os(tvOS)
+        // Broadcast: the part of the airing program already gone is shaded,
+        // between the fill and the text (not on the focused cell).
+        .background(alignment: .leading) {
+            if guideStyle == .broadcast, !isFocused, let start = drawnStart,
+               pointsPerSecond > 0, prog.end > Date() {
+                TimelineView(.everyMinute) { context in
+                    let elapsed = context.date >= prog.start && context.date < prog.end
+                        ? min(width, max(0, CGFloat(context.date.timeIntervalSince(start)) * pointsPerSecond))
+                        : 0
+                    Color.black.opacity(0.22)
+                        .frame(width: elapsed)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                        .clipShape(cellShape)
+                }
+            }
+        }
+        #endif
         .background(cellBackground, in: cellShape)
         #if os(tvOS)
         // The focus highlight is the brighter cellBackground, but on
@@ -10471,6 +10570,8 @@ private struct GuideEmptyRowButton: View {
     let label: String
     let width: CGFloat
     let rowHeight: CGFloat
+    /// Broadcast rounds the placeholder like the program tiles; 0 is square.
+    var cornerRadius: CGFloat = 0
     let action: () -> Void
     @FocusState private var isFocused: Bool
 
@@ -10480,13 +10581,37 @@ private struct GuideEmptyRowButton: View {
                 .scaledFont(.system(size: 24, weight: .medium))
                 .foregroundColor(isFocused ? .white : Color.contrastText(.textTertiary))
                 .frame(width: width, height: rowHeight, alignment: .center)
-                .background(isFocused ? Color.white.opacity(0.25) : Color.white.opacity(0.05))
+                .background(isFocused ? Color.white.opacity(0.25) : Color.white.opacity(0.05),
+                            in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         }
         .buttonStyle(GuideButtonStyle())
         .focused($isFocused)
     }
 }
 #endif
+
+/// Time header label look. Classic: every label medium weight in the
+/// secondary text color. Broadcast: hour labels bold in the primary color,
+/// half-hour labels 85% size in the tertiary color, so the ruler reads in
+/// hour blocks.
+private struct GuideTimeLabelTier {
+    let sizeFactor: CGFloat
+    let weight: Font.Weight
+    let color: Color
+
+    @MainActor
+    init(broadcast: Bool, date: Date) {
+        guard broadcast else {
+            sizeFactor = 1; weight = .medium; color = Color.contrastText(.textSecondary)
+            return
+        }
+        if Calendar.current.component(.minute, from: date) == 0 {
+            sizeFactor = 1; weight = .bold; color = Color.contrastText(.textPrimary)
+        } else {
+            sizeFactor = 0.85; weight = .medium; color = Color.contrastText(.textTertiary)
+        }
+    }
+}
 
 // MARK: - Guide Button Style (tvOS)
 // Emby-style: NO scale on focus, just color change handled by the cell itself.
@@ -11290,6 +11415,10 @@ struct GuideCanvasSlot: Equatable {
     /// Grid x of the cell's leading edge and its drawn width.
     let x: CGFloat
     let width: CGFloat
+    /// The instant at the leading edge and the grid scale (Broadcast's
+    /// elapsed shade ends at (now - start) * pointsPerSecond).
+    var start: Date = .distantPast
+    var pointsPerSecond: CGFloat = 0
 }
 
 /// Everything one cell draws. Equal models draw the same pixels.
@@ -11306,6 +11435,10 @@ struct GuideCanvasCellModel: Equatable {
     /// frame by the row view.
     let infoAllowed: Bool
     let timeText: String
+    /// Broadcast: points of the airing cell already gone (shaded), else 0.
+    var elapsed: CGFloat = 0
+    /// Broadcast: the program has ended (its text draws dimmer).
+    var hasEnded: Bool = false
 }
 
 /// Row-wide drawing inputs. A change re-renders every cell of the row.
@@ -11399,10 +11532,14 @@ struct GuideCanvasRow: View {
     private func models(now: Date) -> [GuideCanvasCellModel] {
         _ = staging.isStaging
         let reminders = ReminderManager.shared
+        let broadcast = GuideStyle(stored: guideStyleRaw) == .broadcast
         return slots.map { slot in
             let p = slot.prog
             let live = p.start <= now && p.end > now
             let future = p.start > now
+            let elapsed = broadcast && live
+                ? min(slot.width, max(0, CGFloat(now.timeIntervalSince(slot.start)) * slot.pointsPerSecond).rounded())
+                : 0
             return GuideCanvasCellModel(
                 prog: p, x: slot.x, width: slot.width, isLive: live,
                 canReplay: channel.canReplay(start: p.start, end: p.end, now: now),
@@ -11414,7 +11551,9 @@ struct GuideCanvasRow: View {
                     title: p.title, start: p.start, end: p.end),
                 infoAllowed: programInfoInGuide
                     && GuideProgramInfoButton.shows(mode: programInfoButtonMode, isLive: live),
-                timeText: timeText(p))
+                timeText: timeText(p),
+                elapsed: elapsed,
+                hasEnded: broadcast && p.end <= now)
         }
     }
 
@@ -11669,6 +11808,8 @@ final class GuideCanvasRowView: UIView, GuideHScrollListener, UIContextMenuInter
     private final class Cell {
         var model: GuideCanvasCellModel
         let container = CALayer()
+        /// Broadcast: the shade over the elapsed part of the airing cell.
+        let shade = CALayer()
         let text = CALayer()
         let info = CALayer()
         /// Left clip and text width the current bitmap was drawn for.
@@ -11689,6 +11830,10 @@ final class GuideCanvasRowView: UIView, GuideHScrollListener, UIContextMenuInter
     private var viewportWidth: CGFloat = 0
     private var style: GuideCanvasStyle?
     private var palette: GuideCanvasPalette?
+    /// Broadcast gutter on each tile's trailing and bottom edge (0 in Classic).
+    private var gutter: CGFloat { style?.broadcast == true ? GuideStyle.broadcast.cellGap : 0 }
+    /// Height of a cell's tile: the row less the Broadcast bottom gutter.
+    private var cellHeight: CGFloat { max(1, rowHeight - gutter) }
     private weak var scroll: GuideHScroll?
     private var offset: CGFloat
     private var settleWork: DispatchWorkItem?
@@ -11775,6 +11920,8 @@ final class GuideCanvasRowView: UIView, GuideHScrollListener, UIContextMenuInter
                 if redraw { render(cell, sync: false) }
             } else {
                 let cell = Cell(model: m)
+                cell.shade.backgroundColor = UIColor.black.withAlphaComponent(0.22).cgColor
+                cell.container.addSublayer(cell.shade)
                 for l in [cell.text, cell.info] {
                     l.contentsGravity = .topLeft
                     l.contentsScale = currentScale
@@ -11878,14 +12025,14 @@ final class GuideCanvasRowView: UIView, GuideHScrollListener, UIContextMenuInter
     private func layoutContainer(_ cell: Cell) {
         guard let style, var palette else { return }
         let m = cell.model
-        // Broadcast leaves a small gutter around each cell so the guide reads
-        // as separate rounded tiles. Text is laid out inside the container,
-        // so the container just shrinks by the gap.
-        let gap = style.broadcast ? GuideStyle.broadcast.cellGap : 0
-        cell.container.frame = CGRect(x: m.x - originX + gap, y: gap,
-                                      width: max(1, m.width - 2 * gap), height: rowHeight - 2 * gap)
+        // Broadcast leaves a gutter on each cell's trailing and bottom edge so
+        // the guide reads as separate rounded tiles, the same 2 pt both ways
+        // (the old inset on all four sides was undone horizontally by
+        // layoutPins, leaving 1 pt between cells and 5 pt between rows).
+        cell.container.frame = CGRect(x: m.x - originX, y: 0,
+                                      width: max(1, m.width - gutter), height: cellHeight)
         if style.broadcast, let radius = GuideStyle.broadcast.cellRadius {
-            cell.container.cornerRadius = max(0, min(radius, min(m.width, rowHeight) * LogoCorners.maxRadiusFraction))
+            cell.container.cornerRadius = max(0, min(radius, min(m.width, cellHeight) * LogoCorners.maxRadiusFraction))
             cell.container.cornerCurve = .continuous
             cell.container.borderWidth = 0
         } else {
@@ -11907,6 +12054,9 @@ final class GuideCanvasRowView: UIView, GuideHScrollListener, UIContextMenuInter
             fill = m.isLive ? palette.liveFill : palette.cardFill
         }
         cell.container.backgroundColor = fill
+        cell.shade.isHidden = m.elapsed <= 0
+        cell.text.opacity = m.hasEnded ? 0.58 : 1
+        cell.shade.frame = CGRect(x: 0, y: 0, width: min(m.elapsed, max(1, m.width - gutter)), height: cellHeight)
         cell.info.contents = palette.infoImage
     }
 
@@ -11971,7 +12121,7 @@ final class GuideCanvasRowView: UIView, GuideHScrollListener, UIContextMenuInter
     }
 
     private func textWidth(_ m: GuideCanvasCellModel, clip: CGFloat) -> CGFloat {
-        let visible = m.width + liveExtension(m) - clip
+        let visible = m.width - gutter + liveExtension(m) - clip
         // Lay out for the widest the pinned text can get while the airing
         // cell stays extended, so a drag only crops the bitmap.
         let w = m.isLive ? max(visible, Self.liveMinVisibleWidth) : visible
@@ -11982,7 +12132,7 @@ final class GuideCanvasRowView: UIView, GuideHScrollListener, UIContextMenuInter
         for cell in cells.values {
             let m = cell.model
             let ext = liveExtension(m)
-            let frameWidth = m.width + ext
+            let frameWidth = max(1, m.width - gutter) + ext
             if cell.container.frame.width != frameWidth {
                 cell.container.frame.size.width = frameWidth
             }
@@ -11992,7 +12142,7 @@ final class GuideCanvasRowView: UIView, GuideHScrollListener, UIContextMenuInter
             let visibleTextWidth = max(0, frameWidth - clip - 2 * Self.paddingH)
             let shownWidth = min(cell.renderedWidth, visibleTextWidth)
             let frame = CGRect(x: clip + Self.paddingH, y: Self.paddingV,
-                               width: shownWidth, height: max(0, rowHeight - 2 * Self.paddingV))
+                               width: shownWidth, height: max(0, cellHeight - 2 * Self.paddingV))
             if cell.text.frame != frame {
                 cell.text.frame = frame
                 cell.text.masksToBounds = true
@@ -12003,7 +12153,7 @@ final class GuideCanvasRowView: UIView, GuideHScrollListener, UIContextMenuInter
                 // Bottom-right corner of the cell (Logan 2026-10-07): clear of
                 // the description, which the text layout keeps out of this box.
                 let f = CGRect(x: frameWidth - Self.infoInset - Self.infoSide,
-                               y: rowHeight - Self.infoInset - Self.infoSide,
+                               y: cellHeight - Self.infoInset - Self.infoSide,
                                width: Self.infoSide, height: Self.infoSide)
                 if cell.info.frame != f { cell.info.frame = f }
             }
@@ -12059,7 +12209,7 @@ final class GuideCanvasRowView: UIView, GuideHScrollListener, UIContextMenuInter
     private func makeSpec(_ m: GuideCanvasCellModel, clip: CGFloat, reserveInfo: Bool) -> GuideCanvasRenderSpec? {
         guard let style, let palette, drawWidth(m) >= Self.minWidthForText else { return nil }
         let width = textWidth(m, clip: clip)
-        let height = rowHeight - 2 * Self.paddingV
+        let height = cellHeight - 2 * Self.paddingV
         guard width >= 4, height > 0 else { return nil }
         let p = m.prog
         let gs = style.guideScale
@@ -12091,8 +12241,8 @@ final class GuideCanvasRowView: UIView, GuideHScrollListener, UIContextMenuInter
         // Info box in text-image coordinates (the image starts at clip + 8).
         var reserve: CGRect? = nil
         if reserveInfo {
-            let boxLeftInCell = m.width - Self.infoInset - Self.infoSide - 4
-            let boxTopInCell = rowHeight - Self.infoInset - Self.infoSide - 2
+            let boxLeftInCell = m.width - gutter - Self.infoInset - Self.infoSide - 4
+            let boxTopInCell = cellHeight - Self.infoInset - Self.infoSide - 2
             let x = boxLeftInCell - (clip + Self.paddingH)
             if x < width { reserve = CGRect(x: max(0, x), y: boxTopInCell - Self.paddingV,
                                             width: width - max(0, x), height: height) }

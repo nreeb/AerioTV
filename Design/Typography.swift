@@ -1133,19 +1133,12 @@ enum GuideStyle: String, CaseIterable {
     #if os(tvOS)
     var cellRadius: CGFloat? { self == .broadcast ? 16 : nil }
     #else
-    var cellRadius: CGFloat? { self == .broadcast ? 10 : nil }
+    var cellRadius: CGFloat? { self == .broadcast ? 8 : nil }
     #endif
-    /// Gap kept around each cell, in points.
-    var cellGap: CGFloat { self == .broadcast ? 2 : 0 }
-
-    /// Picking Broadcast moves the app to the Primetime theme, its default, but
-    /// only from the untouched AerioTV default: a theme the user chose stays.
-    @MainActor
-    static func adoptDefaultTheme(for stored: String) {
-        guard GuideStyle(stored: stored) == .broadcast,
-              ThemeManager.shared.selectedTheme == .aerio else { return }
-        ThemeManager.shared.selectedTheme = .primetime
-    }
+    /// iPhone / iPad: gutter each tile keeps on its trailing and bottom edge,
+    /// in points (not scaled by Guide Size). On top of the grid's 1 pt cell
+    /// and row gaps it leaves the tiles a clean 2 pt apart both ways.
+    var cellGap: CGFloat { self == .broadcast ? 1 : 0 }
 }
 
 
