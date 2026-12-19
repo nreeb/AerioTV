@@ -94,25 +94,38 @@ enum UITestMediaFixture {
     }
     static var tmdbImages: String { value("uiTestTMDBImages") ?? "https://image.tmdb.org" }
 
+    static var active: Bool { value("uiTestPlexServer") != nil || value("uiTestSeerr") != nil }
+
+    /// The CI build is unsigned, and an unsigned simulator app cannot use the
+    /// Keychain, so while the mock is active the media sign-ins live in memory.
+    final class Secrets: @unchecked Sendable {
+        private let lock = NSLock()
+        private var items: [String: String] = [:]
+        func get(_ k: String) -> String? { lock.lock(); defer { lock.unlock() }; return items[k] }
+        func set(_ k: String, _ v: String?) { lock.lock(); items[k] = v; lock.unlock() }
+    }
+    static let secrets = Secrets()
+    static func handles(_ key: String) -> Bool { active && key.hasPrefix("mediaserver.") }
+
     static func seedIfRequested() {
         let pms = value("uiTestPlexServer"), seerr = value("uiTestSeerr")
         guard pms != nil || seerr != nil else { return }
+        secrets.set(MediaServerSecretKey.plexAccount, "mock-account-token")
+        if pms != nil { secrets.set(MediaServerSecretKey.plexServer, "mock-server-token") }
+        if seerr != nil { secrets.set(MediaServerSecretKey.seerrSession, "connect.sid=s%3Amock-session") }
         let d = UserDefaults.standard
         let key = "mediaServer.config.v1"
         var c = d.data(forKey: key).flatMap { try? JSONDecoder().decode(MediaServerConfig.self, from: $0) }
             ?? MediaServerConfig()
-        _ = KeychainHelper.save("mock-account-token", for: MediaServerSecretKey.plexAccount)
         c.plexAccountName = "Test Account"
         c.plexAccountHasPass = true
         if let pms {
-            _ = KeychainHelper.save("mock-server-token", for: MediaServerSecretKey.plexServer)
             c.plexServerId = "mock-server"
             c.plexServerName = "Test Plex"
             c.plexConnections = [PlexConnection(uri: pms, local: true, relay: false)]
             c.plexLibraries = nil
         }
         if let seerr {
-            _ = KeychainHelper.save("connect.sid=s%3Amock-session", for: MediaServerSecretKey.seerrSession)
             c.seerrURL = seerr
             c.seerrHomeURL = nil
         }
@@ -137,6 +150,19 @@ enum UITestMediaFixture {
           'static var logoBase: String { "\\(UITestMediaFixture.tmdbImages)/t/p/w300" }', "tmdb logos")
     patch(BA, 'static let backdropBase = "https://image.tmdb.org/t/p/w780"',
           'static var backdropBase: String { "\\(UITestMediaFixture.tmdbImages)/t/p/w780" }', "tmdb backdrops")
+    KC = "Shared/KeychainHelper.swift"
+    patch(KC, "    static func save(_ value: String, for key: String, synchronizable: Bool = false) -> Bool {\n",
+          "    static func save(_ value: String, for key: String, synchronizable: Bool = false) -> Bool {\n"
+          "        if UITestMediaFixture.handles(key) { UITestMediaFixture.secrets.set(key, value); return true }\n",
+          "keychain save (in memory for media keys)")
+    patch(KC, "    static func load(key: String, synchronizable: Bool = false) -> String? {\n",
+          "    static func load(key: String, synchronizable: Bool = false) -> String? {\n"
+          "        if UITestMediaFixture.handles(key) { return UITestMediaFixture.secrets.get(key) }\n",
+          "keychain load (in memory for media keys)")
+    patch(KC, "    static func delete(_ key: String, synchronizable: Bool = false) -> Bool {\n",
+          "    static func delete(_ key: String, synchronizable: Bool = false) -> Bool {\n"
+          "        if UITestMediaFixture.handles(key) { UITestMediaFixture.secrets.set(key, nil); return true }\n",
+          "keychain delete (in memory for media keys)")
     patch("Features/MediaServer/PlexTabHost.swift", "@State private var view = MediaSubTab.forYou",
           '@State private var view = MediaSubTab(rawValue: UITestMediaFixture.value("uiTestMediaSubTab") ?? "") ?? .forYou',
           "media first view")
