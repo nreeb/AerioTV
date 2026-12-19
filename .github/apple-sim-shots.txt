@@ -1,0 +1,4 @@
+# Settings recommender + search
+settings-root | -settingsPage root
+recommended-settings | -settingsPage recommended
+general | -settingsPage general
