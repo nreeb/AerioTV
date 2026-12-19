@@ -29,9 +29,9 @@ name: Apple Simulation
 # Screenshots: the app is launched with a fake playlist and TV guide served from
 # the runner, then screenshotted on each screen listed in the optional
 # `.github/apple-sim-shots.txt` (also sim-branch only), one per line:
-#     <name> | <launch arguments>
+#     <name> | <launch arguments> [| ios or tvos, to shoot on one platform only]
 #     e.g.  guide-broadcast | -defaultLiveTVView guide -guide.style broadcast
-# Without that file it shots the Live TV guide and list. The PNGs are pushed to
+# Without that file it shoots the Live TV guide (and the list, iPhone only). The PNGs are pushed to
 # this fork's `ci-screenshots` branch under <branch>/<run id>/, and the run's
 # summary page shows them with Markdown ready to paste into a pull request.
 #
@@ -300,14 +300,18 @@ jobs:
           if [ -f .github/apple-sim-shots.txt ]; then LIST=.github/apple-sim-shots.txt
           else
             LIST=/tmp/default-shots.txt
+            # Apple TV has no Live TV list view, so the list shot is iPhone only.
             printf '%s\n' 'livetv-guide | -defaultTab livetv -defaultLiveTVView guide' \
-                          'livetv-list | -defaultTab livetv -defaultLiveTVView list' > "$LIST"
+                          'livetv-list | -defaultTab livetv -defaultLiveTVView list | ios' > "$LIST"
           fi
           echo "Screens:"; cat "$LIST"
           grep -vE '^\s*(#|$)' "$LIST" > /tmp/shots.txt
           # Read the list on fd 3 so simctl cannot swallow it from stdin.
-          while IFS='|' read -r NAME ARGS <&3; do
+          PLAT=$(echo "${{ matrix.platform }}" | tr 'A-Z' 'a-z')
+          while IFS='|' read -r NAME ARGS ONLY <&3; do
             NAME=$(echo "$NAME" | xargs | tr -c 'A-Za-z0-9._\n-' '-')
+            ONLY=$(echo "$ONLY" | xargs | tr 'A-Z' 'a-z')
+            if [ -n "$ONLY" ] && [ "$ONLY" != "$PLAT" ]; then echo "skip $NAME on $PLAT (only $ONLY)"; continue; fi
             xcrun simctl terminate "$UDID" "$BID" 2>/dev/null || true
             # shellcheck disable=SC2086
             eval "set -- $ARGS"
