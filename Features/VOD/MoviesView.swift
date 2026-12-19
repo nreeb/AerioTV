@@ -428,6 +428,15 @@ struct MoviesView: View {
     /// A request card picked in the grid: its request page, or the media server's page.
     @State private var requestPage: SeerrTitle?
     @State private var requestServerPage: ServerItem?
+    /// The titles only Plex has (Android's server rows), as tiles for the library grid.
+    @State private var plexCards: [VODDisplayItem] = []
+    /// Bumps when Plex's library list changes.
+    @State private var plexLibraryTick = 0
+    /// The library with the Plex-only tiles in their sorted places; until it lands the
+    /// playlist's part shows alone.
+    @State private var libraryMerged: MediaGridList?
+    /// Plex-only titles matching the query, for the search results.
+    @State private var plexSearchCards: (query: String, items: [VODDisplayItem]) = ("", [])
     /// Search hits from the request server that neither the playlist nor the media server has,
     /// as grid cards, for the query they answer.
     @State private var searchCards: (query: String, items: [VODDisplayItem]) = ("", [])
@@ -565,6 +574,10 @@ struct MoviesView: View {
     /// For You's badges, on the grid while it shows search results or a filter.
     private func searchBadge(_ item: VODDisplayItem) -> String? {
         if RequestCards.isCard(item) { return RequestCards.title(of: item).map(RequestCards.note) }
+        // Android LibraryBadges: a Plex-only tile says so where a search or filter mixes sources.
+        if PlexCards.isCard(item) {
+            return isSearching || collectionActive || brandActive ? SourceBadge.of(onPlex: true, inPlaylist: false) : nil
+        }
         // A download shows on any page of the grid.
         return MediaServerManager.shared.downloadTag(item)
             ?? (isSearching || collectionActive || brandActive ? MediaServerManager.shared.libraryBadge(item) : nil)
@@ -729,6 +742,25 @@ struct MoviesView: View {
                 if !collectionBuilding, collectionList != nil, collectionBuiltCount != count { collectionRebuild += 1 }
             }
             .task(id: collectionOthersKey) { await loadCollectionOthers() }
+            .onReceive(MediaServerManager.shared.$plexMovies) { _ in if kind == .movie { plexLibraryTick += 1 } }
+            .onReceive(MediaServerManager.shared.$plexShows) { _ in if kind == .series { plexLibraryTick += 1 } }
+            .task(id: plexCardsKey) { await loadPlexCards() }
+            .task(id: libraryMergeKey) {
+                // Like the collection's merge: the windowed list is read off the main thread.
+                let list = derived.library
+                let cards = plexCards
+                guard libraryTakesPlexCards, !cards.isEmpty else {
+                    libraryMerged = nil
+                    return
+                }
+                let sort = sortOrderRaw
+                let merged = await Task.detached(priority: .userInitiated) {
+                    MediaGridList.merged(list, others: cards, sortRaw: sort)
+                }.value
+                guard !Task.isCancelled else { return }
+                libraryMerged = merged
+            }
+            .task(id: "plex|\(searchText)|\(selectedProviderID ?? 0)|\(plexCards.count)") { loadPlexSearchCards() }
             .task(id: "\(searchText)|\(MediaServerManager.shared.mayRequest)") { await loadSearchCards() }
             .task(id: "named|\(searchText)|\(hiddenKeys.count)") { await loadNamedCards() }
             .task(id: collectionMergeKey) {
@@ -1604,6 +1636,51 @@ struct MoviesView: View {
         }
     }
 
+    private var plexCardsKey: String {
+        "\(plexLibraryTick)|\(vodStore.catalogRevision)|\(vodStore.catalogKey ?? "")|\(mediaSubTab != nil)|\(MediaServerManager.shared.plexConnected)"
+    }
+
+    /// The Plex-only tiles join the library's own order only unfiltered: they carry no genre and
+    /// are never hidden.
+    private var libraryTakesPlexCards: Bool {
+        selectedGenre == nil && !showingHiddenOnly
+    }
+
+    private var libraryMergeKey: String {
+        "\(ObjectIdentifier(derived.library))|\(plexCards.count)|\(plexCards.first?.id ?? "")|\(sortOrderRaw)|\(libraryTakesPlexCards)"
+    }
+
+    /// The titles Plex has and the playlist does not (Android `serverOnly`), one tile each. Only
+    /// beside a playlist with views up: with no playlist, the Plex library is the page itself.
+    private func loadPlexCards() async {
+        let m = MediaServerManager.shared
+        guard m.plexConnected, mediaSubTab != nil else {
+            if !plexCards.isEmpty { plexCards = [] }
+            return
+        }
+        let movies = kind == .movie
+        let only = await playlistLookup.serverOnly(m.plexTitles(movies: movies), movies: movies)
+        guard !Task.isCancelled else { return }
+        let cards = PlexCards.cards(only)
+        if cards.map(\.id) != plexCards.map(\.id) { plexCards = cards }
+    }
+
+    /// The Plex-only tiles whose title holds every word of the query; none for a provider pick,
+    /// which only the playlist answers.
+    private func loadPlexSearchCards() {
+        let q = searchText.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty, selectedProviderID == nil, !plexCards.isEmpty else {
+            if !plexSearchCards.items.isEmpty { plexSearchCards = ("", []) }
+            return
+        }
+        let words = LibraryTitle.clean(q).split(separator: " ").map(String.init)
+        let hits = plexCards.filter { card in
+            let name = LibraryTitle.clean(card.name)
+            return words.allSatisfy { name.contains($0) }
+        }
+        plexSearchCards = (searchText, hits)
+    }
+
     /// The request server's titles for `c` that the playlist has by id.
     private func taggedIDs(for c: SeasonalCollection) -> Set<String> {
         collectionTagged?.collection == c ? collectionTagged?.ids ?? [] : []
@@ -1943,6 +2020,9 @@ struct MoviesView: View {
             return MediaGridList(list)
         }
         if brandActive { return MediaGridList(brandItems ?? []) }
+        if libraryTakesPlexCards, !plexCards.isEmpty, let merged = libraryMerged, merged.base === derived.library {
+            return merged
+        }
         return MediaGridList(derived.library)
     }
 
@@ -1955,11 +2035,12 @@ struct MoviesView: View {
         let q = searchText
         let cards = searchCards.query == q ? searchCards.items : []
         let named = namedCards.query == q ? namedCards.items : []
-        guard !cards.isEmpty || !named.isEmpty else { return base }
-        let key = "\(q)|\(base.count)|\(base.first?.id ?? "")|\(base.last?.id ?? "")|\(cards.count)|\(named.count)|\(sortOrderRaw)"
+        let plex = plexSearchCards.query == q ? plexSearchCards.items : []
+        guard !cards.isEmpty || !named.isEmpty || !plex.isEmpty else { return base }
+        let key = "\(q)|\(base.count)|\(base.first?.id ?? "")|\(base.last?.id ?? "")|\(cards.count)|\(named.count)|\(plex.count)|\(sortOrderRaw)"
         if searchGridCache.key == key { return searchGridCache.items }
         var seen = Set<String>()
-        let all = base + RequestCards.extras(owned: base, found: cards) + named
+        let all = base + plex + RequestCards.extras(owned: base + plex, found: cards) + named
         let items = RequestCards.sorted(all.filter { seen.insert($0.id).inserted }, sortRaw: sortOrderRaw)
         searchGridCache.key = key
         searchGridCache.items = items
@@ -2027,9 +2108,16 @@ struct MoviesView: View {
         }
     }
 
-    /// A grid poster: a playlist title opens its page, a request card its request page.
+    /// A grid poster: a playlist title opens its page, a request card its request page, a Plex
+    /// tile the Plex page.
     @ViewBuilder private func gridPoster(_ item: VODDisplayItem, width: CGFloat? = nil) -> some View {
-        if RequestCards.isCard(item) {
+        if PlexCards.isCard(item) {
+            Button { requestServerPage = PlexCards.item(of: item) } label: {
+                // Plex's art, with Plex's headers: never the playlist server's.
+                VODPosterCard(item: item, headers: MediaServerManager.shared.plexImageHeaders, badge: searchBadge(item))
+                    .frame(width: width)
+            }
+        } else if RequestCards.isCard(item) {
             Button { openCard(item) } label: {
                 VODPosterCard(item: item, headers: dispatcharrHeaders, badge: searchBadge(item))
                     .frame(width: width)
@@ -2044,7 +2132,9 @@ struct MoviesView: View {
 
     /// The long-press menu of a grid poster.
     @ViewBuilder private func gridMenu(_ item: VODDisplayItem) -> some View {
-        if RequestCards.isCard(item) {
+        if PlexCards.isCard(item) {
+            Button { requestServerPage = PlexCards.item(of: item) } label: { Label("Details", systemImage: "info.circle") }
+        } else if RequestCards.isCard(item) {
             Button { openCard(item) } label: { Label("Details", systemImage: "info.circle") }
         } else {
             watchlistMenuButton(item)
@@ -3093,9 +3183,9 @@ struct MoviesView: View {
                             debugLog("[RAIL] movies jump \(letter) id=\(found ?? "nil") pitch=\(geometryBox.rowPitch) width=\(geometryBox.gridWidth) gridTop=\(geometryBox.gridTopVisible) offset=\(geometryBox.contentOffsetY)")
                             guard let id = found,
                                   let index = Int(id.dropFirst("grid-row-".count)),
-                                  index < libraryMovies.count else { return }
+                                  index < gridList.count else { return }
                             // One row read for the landing title, not a scan.
-                            let itemID = libraryMovies[index].id
+                            let itemID = gridList[index].id
                             if geometryBox.rowPitch > 0, geometryBox.gridWidth > 0 {
                                 #if os(tvOS)
                                 let cols = tvGridColumns
@@ -3275,11 +3365,24 @@ struct MoviesView: View {
     }
 
     /// Letters that have at least one title in the library grid (cached).
-    private var railLetters: Set<String> { collectionActive || brandActive ? [] : derived.railLetters }
+    private var railLetters: Set<String> {
+        if collectionActive || brandActive { return [] }
+        if let merged = mergedLibrary { return merged.railLetters }
+        return derived.railLetters
+    }
+
+    /// The library with the Plex-only tiles in it, while it is the grid.
+    private var mergedLibrary: MediaGridList? {
+        guard !isSearching, !collectionActive, !brandActive, libraryTakesPlexCards, !plexCards.isEmpty,
+              let merged = libraryMerged, merged.base === derived.library else { return nil }
+        return merged
+    }
 
     /// Grid row id of the first title in this letter's bucket (cached).
     private func firstGridID(for letter: String) -> String? {
-        collectionActive || brandActive ? nil : derived.firstGridID[letter]
+        if collectionActive || brandActive { return nil }
+        if let merged = mergedLibrary { return merged.firstAnchorByLetter[letter] }
+        return derived.firstGridID[letter]
     }
 
     private var sectionSpacing: CGFloat {

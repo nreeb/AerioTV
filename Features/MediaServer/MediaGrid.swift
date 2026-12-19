@@ -79,6 +79,51 @@ import Foundation
     }
 }
 
+/// Titles only Plex has, as tiles in the playlist's grids (Android's server rows in the catalog):
+/// one tile per title, sorted with the rest, drawn through Plex and opening the Plex page. A tile
+/// is a stand-in item (`MoviesHeroPage.plexStandIn`), so `VODPosterCard` loads its art from Plex
+/// with Plex's headers.
+@MainActor enum PlexCards {
+    nonisolated private static let prefix = "plexlib:"
+
+    nonisolated static func isCard(_ item: VODDisplayItem) -> Bool { item.id.hasPrefix(prefix) }
+
+    /// The Plex titles behind the tiles made here, by tile id.
+    private static var items: [String: ServerItem] = [:]
+
+    /// The Plex title a tile stands for.
+    static func item(of card: VODDisplayItem) -> ServerItem? { items[card.id] }
+
+    static func card(_ item: ServerItem) -> VODDisplayItem {
+        let id = prefix + item.ratingKey
+        if items.count > 20_000 { items.removeAll() }
+        items[id] = item
+        let poster = MediaServerManager.shared.plexPoster(item.thumb, width: 300)
+        let year = item.year.map(String.init) ?? ""
+        let added = item.addedAt > 0 ? Date(timeIntervalSince1970: TimeInterval(item.addedAt)) : nil
+        if item.type == .show {
+            var show = VODSeries(
+                id: id, name: item.title, posterURL: poster, backdropURL: nil,
+                rating: "", plot: item.summary ?? "", genre: "", releaseDate: year,
+                cast: "", director: "", categoryID: "", categoryName: "",
+                serverID: MoviesHeroPage.plexStandIn, seasons: [], episodeCount: 0)
+            show.tmdbID = item.tmdbId ?? ""
+            show.addedAt = added
+            return VODDisplayItem(series: show)
+        }
+        var movie = VODMovie(
+            id: id, name: item.title, posterURL: poster, backdropURL: nil,
+            rating: "", plot: item.summary ?? "", genre: "", releaseDate: year, duration: "",
+            cast: "", director: "", imdbID: "", categoryID: "", categoryName: "",
+            streamURL: nil, containerExtension: "", serverID: MoviesHeroPage.plexStandIn)
+        movie.tmdbID = item.tmdbId ?? ""
+        movie.addedAt = added
+        return VODDisplayItem(movie: movie)
+    }
+
+    static func cards(_ items: [ServerItem]) -> [VODDisplayItem] { items.map(card) }
+}
+
 /// A grid's list: a playlist list (the windowed catalog, or search results) with added titles in
 /// their sorted places. Reading a title reads only that title.
 final class MediaGridList: RandomAccessCollection, Equatable, @unchecked Sendable {
@@ -90,19 +135,46 @@ final class MediaGridList: RandomAccessCollection, Equatable, @unchecked Sendabl
     private let libraryAt: (Int) -> VODDisplayItem
     private let others: [VODDisplayItem]
     private let order: MergedOrder
+    /// The library's rail letters, when it is the windowed catalog.
+    private let libraryBuckets: [UInt8]?
 
     private init(base: AnyObject?, libraryCount: Int, libraryAt: @escaping (Int) -> VODDisplayItem,
-                 others: [VODDisplayItem], order: MergedOrder) {
+                 others: [VODDisplayItem], order: MergedOrder, libraryBuckets: [UInt8]? = nil) {
         self.base = base
         self.libraryAt = libraryAt
         self.others = others
         self.order = order
+        self.libraryBuckets = libraryBuckets
     }
 
     convenience init(_ library: VODWindowList) {
         self.init(base: library, libraryCount: library.count, libraryAt: { library[$0] }, others: [],
-                  order: MergedOrder(libraryCount: library.count, finalAt: []))
+                  order: MergedOrder(libraryCount: library.count, finalAt: []), libraryBuckets: library.buckets)
     }
+
+    /// The alphabet rail's first anchor per letter, over the merged order: the library's letters
+    /// come from its buckets and the added titles' from their names, so no row is read.
+    lazy var firstAnchorByLetter: [String: String] = {
+        guard let buckets = libraryBuckets else { return [:] }
+        var out: [String: String] = [:]
+        var k = 0
+        for position in 0..<order.count {
+            let letter: String
+            if k < order.finalAt.count && order.finalAt[k] == position {
+                letter = AlphabetRail.bucket(for: others[k].name)
+                k += 1
+            } else {
+                let at = position - k
+                guard at < buckets.count else { continue }
+                letter = String(UnicodeScalar(buckets[at]))
+            }
+            if out[letter] == nil { out[letter] = VODWindowList.anchorID(position) }
+        }
+        return out
+    }()
+
+    /// Letters the rail offers.
+    var railLetters: Set<String> { Set(firstAnchorByLetter.keys) }
 
     convenience init(_ items: [VODDisplayItem]) {
         self.init(base: nil, libraryCount: items.count, libraryAt: { items[$0] }, others: [],
@@ -122,7 +194,7 @@ final class MediaGridList: RandomAccessCollection, Equatable, @unchecked Sendabl
             MediaSortFacts.compare(RequestCards.facts(library[l]), added[o], sortRaw: sortRaw)
         }
         return MediaGridList(base: library, libraryCount: library.count, libraryAt: { library[$0] },
-                             others: sorted, order: order)
+                             others: sorted, order: order, libraryBuckets: library.buckets)
     }
 
     var startIndex: Int { 0 }
