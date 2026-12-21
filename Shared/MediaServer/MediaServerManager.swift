@@ -705,7 +705,14 @@ final class MediaServerManager: ObservableObject {
     /// Reads every server's libraries, all at once. A server that does not answer keeps the titles
     /// it had and holds up none of the others. `changed` says what is to be read is not what a read
     /// already under way asked for, so another follows it.
+    ///
+    /// Runs in a task of its own: the page that asked may go away meanwhile, and a read cancelled
+    /// with it would count as a library with nothing in it.
     func reloadLibrary(changed: Bool = false) async {
+        await Task { await self.readLibrary(changed: changed) }.value
+    }
+
+    private func readLibrary(changed: Bool) async {
         guard serverConnected else { return }
         guard !libraryLoading else { readAgain = readAgain || changed; return }
         let profile = scope
