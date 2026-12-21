@@ -20,6 +20,9 @@ SOURCES=(
     "$SRC/PlexPlaybackRules.swift"
     "$SRC/PlexMediaSession.swift"
     "$SRC/MediaServerSession.swift"
+    "$SRC/ServerRef.swift"
+    "$SRC/MultiServerLibrary.swift"
+    "$SRC/ServerWatch.swift"
     "$SRC/SeerrModels.swift"
     "$SRC/SeerrParser.swift"
     "$SRC/SeerrAddress.swift"
@@ -49,6 +52,9 @@ TESTS=(
     PlexClientTests.swift
     SeerrClientTests.swift
     SessionTests.swift
+    MultiServerTests.swift
+    EmbyShareTests.swift
+    ServerWatchTests.swift
     TransportTests.swift
     ParserTests.swift
     SharedFixtureTests.swift

@@ -3,29 +3,10 @@ import Foundation
 import SwiftUI
 import UIKit
 
-// The app's single owner of the Plex and Seerr connections: sign-in, the server's library, what
+// The app's single owner of the media server and Seerr connections: sign-in, the libraries, what
 // is being watched, requests and what has arrived. Everything is off until the person connects
 // something: with nothing connected no network call is made. All network runs off the main actor
 // (the clients are plain async structs); this class only holds the results.
-
-/// One Continue Watching entry from Plex: a partly watched movie, or the show an episode belongs to.
-struct PlexContinueEntry: Identifiable, Equatable {
-    /// The movie or episode to resume.
-    let item: ServerItem
-    var isShow: Bool { item.type == .episode }
-    var id: String { isShow ? ContinueHide.showKey(item.showKey ?? item.ratingKey) : ContinueHide.movieKey(item.ratingKey) }
-    var title: String { isShow ? (item.showTitle ?? item.title) : item.title }
-    var thumb: String? { isShow ? (item.showThumb ?? item.thumb) : item.thumb }
-    var subtitle: String? {
-        guard isShow else { return nil }
-        if let s = item.season, let e = item.episode { return "S\(s) E\(e)" }
-        return item.title
-    }
-    var progress: Double {
-        guard item.durationMs > 0 else { return 0 }
-        return min(1, max(0, Double(item.viewOffsetMs) / Double(item.durationMs)))
-    }
-}
 
 struct DiscoverRow: Identifiable, Equatable {
     let id: String
@@ -46,6 +27,8 @@ final class MediaServerManager: ObservableObject {
     /// Servers to pick from after signing in with more than one.
     @Published private(set) var serversToPick: [PlexServer] = []
     @Published private(set) var link: PlexLink?
+    /// Every server's titles, one entry each. The two lists below are what it shows.
+    private(set) var library = MultiServerLibrary()
     @Published private(set) var plexMovies: [ServerItem] = [] { didSet { movieCopyIndex = nil } }
     @Published private(set) var plexShows: [ServerItem] = [] { didSet { showCopyIndex = nil } }
     /// The two lists above indexed once, for badging a long list card by card (PlexCopyIndex).
@@ -69,7 +52,10 @@ final class MediaServerManager: ObservableObject {
     @Published private(set) var plexWatch: [PlexWatch] = []
     private var plexWatchLoaded = false
     @Published private(set) var libraryLoading = false
-    @Published private(set) var availableLibraries: [ServerLibrary] = []
+    /// Each server's libraries, by `ServerRef` tag.
+    @Published private(set) var serverLibraries: [String: [ServerLibrary]] = [:]
+    /// The Plex server's.
+    var availableLibraries: [ServerLibrary] { serverLibraries[ServerRef.plexTag] ?? [] }
     @Published private(set) var continueEntries: [PlexContinueEntry] = []
     @Published private(set) var recentlyAdded: [ServerItem] = []
     @Published private(set) var isSigningIn = false
@@ -92,10 +78,22 @@ final class MediaServerManager: ObservableObject {
     private var dismissedKeys = Set<String>()
     private var hidden: [String: Int64] = [:]
     private var hiddenOrder: [String] = []
-    private var pending: [PendingReports.Report] = []
+    /// What each server last said is next or part way, and has recently added, by tag.
+    private var onDeck: [String: [ServerItem]] = [:]
+    private var recents: [String: [ServerItem]] = [:]
+    /// Moves when a server's sign-in, server or libraries change, so an answer to the old one is dropped.
+    private var serverTurns: [String: Int] = [:]
+    /// A change arrived while the libraries were being read: read them once more.
+    private var readAgain = false
+    private lazy var watch = ServerWatch(ServerWatch.Host(
+        library: { [weak self] in self?.library ?? MultiServerLibrary() },
+        session: { [weak self] tag in await self?.session(tag: tag) },
+        serverIds: { [weak self] in self?.reportIds ?? [:] },
+        nowMs: { Int64(Date().timeIntervalSince1970 * 1000) },
+        save: { [weak self] in self?.savePending($0) }))
     private var requestNames: [String: RequestedTitle] = [:]
     private var requestsCheckedAt: Date?
-    /// "movie:123" to when Plex last saw it watched, in ms. Presence means the title is on the server.
+    /// "movie:123" to when a server last saw it watched, in ms. Presence means the title is on the server.
     private var tmdbOnServer: [String: Int64] = [:]
     private var seerrSession: String?
     private var applyingShared = false
@@ -144,11 +142,15 @@ final class MediaServerManager: ObservableObject {
         loadStored()
         link = nil
         serversToPick = []
+        for tag in Set(serverLibraries.keys).union(setUpTags) { serverTurns[tag, default: 0] += 1 }
+        library = MultiServerLibrary()
+        onDeck = [:]
+        recents = [:]
         continueEntries = []
         plexMovies = []
         plexShows = []
         recentlyAdded = []
-        availableLibraries = []
+        serverLibraries = [:]
         libraryLoaded = false
         tmdbOnServer = [:]
         discoverMovies = []
@@ -183,7 +185,7 @@ final class MediaServerManager: ObservableObject {
         let saved = defaults.data(forKey: scoped(Self.hiddenKey)).flatMap { try? JSONDecoder().decode(HiddenState.self, from: $0) }
         hidden = saved?.hidden ?? [:]
         hiddenOrder = saved?.order ?? []
-        pending = PendingReports.decode(defaults.string(forKey: scoped(Self.pendingKey)))
+        watch.reset(pending: PendingReports.decode(defaults.string(forKey: scoped(Self.pendingKey))))
         readyBoard = defaults.data(forKey: scoped(Self.boardKey))
             .flatMap { try? JSONDecoder().decode(ReadyBoard.self, from: $0) } ?? ReadyBoard()
         dismissedKeys = Set(readyBoard.dismissed)
@@ -214,7 +216,17 @@ final class MediaServerManager: ObservableObject {
     /// With neither connected the tabs and rows this feature adds stay hidden. The request server
     /// counts only for a profile that may use it: a Kids profile with only a request server gets
     /// no views (Android parity).
-    var anyConnected: Bool { plexConnected || mayRequest }
+    var anyConnected: Bool { serverConnected || mayRequest }
+    /// A media server, of any kind, is set up and signed in to.
+    var serverConnected: Bool { !setUpTags.isEmpty }
+    /// The `ServerRef` tags of the servers set up, in the order they are offered.
+    var setUpTags: [String] { plexConnected ? [ServerRef.plexTag] : [] }
+    /// The id each server's held reports are filed under.
+    private var reportIds: [String: String] {
+        var ids: [String: String] = [:]
+        for tag in setUpTags { ids[tag] = tag == ServerRef.plexTag ? config.plexServerId : tag }
+        return ids
+    }
     var route: ServerRoute? { link.map { PlexAccess.route($0.connection) } }
     var plexSignedIn: Bool { plexAccountToken != nil }
 
@@ -312,7 +324,7 @@ final class MediaServerManager: ObservableObject {
     private func saveHidden() {
         if let data = try? JSONEncoder().encode(HiddenState(hidden: hidden, order: hiddenOrder)) { defaults.set(data, forKey: scoped(Self.hiddenKey)) }
     }
-    private func savePending() { defaults.set(PendingReports.encode(pending), forKey: scoped(Self.pendingKey)) }
+    private func savePending(_ list: [PendingReports.Report]) { defaults.set(PendingReports.encode(list), forKey: scoped(Self.pendingKey)) }
     private func saveBoard() {
         var b = readyBoard
         b.dismissed = Array(Set(b.dismissed).union(dismissedKeys))
@@ -399,13 +411,13 @@ final class MediaServerManager: ObservableObject {
             $0.plexChangedAt = stamp
         }
         link = nil
-        resetLibrary()
+        forgetTitles(of: ServerRef.plexTag)
         guard await ensureLink() != nil else {
             message = "Could not reach \(server.name). Check that it is on and try again."
             return
         }
         recordPlex()
-        await reloadLibrary()
+        await reloadLibrary(changed: true)
     }
 
     func signOutPlex() {
@@ -426,7 +438,7 @@ final class MediaServerManager: ObservableObject {
         }
         link = nil
         serversToPick = []
-        resetLibrary()
+        forgetTitles(of: ServerRef.plexTag)
         recordRemoved([SharedSetup.plex, SharedSetup.seerr])
     }
 
@@ -440,15 +452,35 @@ final class MediaServerManager: ObservableObject {
         serversToPick = servers
     }
 
-    private func resetLibrary() {
-        plexMovies = []
-        plexShows = []
-        continueEntries = []
-        recentlyAdded = []
-        libraryLoaded = false
-        availableLibraries = []
-        tmdbOnServer = [:]
-        defaults.removeObject(forKey: scoped(Self.indexKey))
+    /// Drops what is shown from one server: it was signed out of, or another one took its place.
+    private func forgetTitles(of tag: String) {
+        serverTurns[tag, default: 0] += 1
+        library.keepOnly(Set(library.servers.map(\.tag)).subtracting([tag]))
+        onDeck[tag] = nil
+        recents[tag] = nil
+        serverLibraries[tag] = nil
+        publishLibrary()
+        publishRecents()
+        rebuildContinue()
+        libraryLoaded = !library.servers.isEmpty
+        if libraryLoaded {
+            indexForRequests()
+        } else {
+            tmdbOnServer = [:]
+            defaults.removeObject(forKey: scoped(Self.indexKey))
+        }
+    }
+
+    /// Shows what the library holds now. A list that did not change is left alone, so reading the
+    /// same titles again after a launch or a minute redraws nothing.
+    private func publishLibrary() {
+        if plexMovies != library.movies { plexMovies = library.movies }
+        if plexShows != library.shows { plexShows = library.shows }
+    }
+
+    private func publishRecents() {
+        let all = recents.keys.sorted(by: ServerRef.tagPrecedes).flatMap { recents[$0] ?? [] }
+        if recentlyAdded != all { recentlyAdded = all }
     }
 
     private func currentServer() -> PlexServer? {
@@ -471,17 +503,17 @@ final class MediaServerManager: ObservableObject {
         return found
     }
 
-    // MARK: Plex library
+    // MARK: The servers' libraries
 
     func setLibraries(_ keys: [String]?) {
         let stamp = now()
         update { $0.plexLibraries = keys; $0.plexChangedAt = stamp }
         recordPlex()
-        Task { await reloadLibrary() }
+        Task { await reloadLibrary(changed: true) }
     }
 
     func loadLibraryIfNeeded() async {
-        guard plexConnected, !libraryLoaded, !libraryLoading else { return }
+        guard serverConnected, !libraryLoaded, !libraryLoading else { return }
         await reloadLibrary()
     }
 
@@ -493,42 +525,44 @@ final class MediaServerManager: ObservableObject {
         await reloadLibrary()
     }
 
-    func reloadLibrary() async {
-        guard plexConnected, !libraryLoading else { return }
+    /// Reads every server's libraries, all at once. A server that does not answer keeps the titles
+    /// it had and holds up none of the others. `changed` says what is to be read is not what a read
+    /// already under way asked for, so another follows it.
+    func reloadLibrary(changed: Bool = false) async {
+        guard serverConnected else { return }
+        guard !libraryLoading else { readAgain = readAgain || changed; return }
         let profile = scope
         libraryReadAt = Date()
         libraryLoading = true
-        defer { libraryLoading = false }
-        guard let server = await session() else { return }
-        guard let libs = await server.libraries() else { return }
-        availableLibraries = libs
-        let wanted: Set<String>? = config.plexLibraries.map { Set($0) }
-        var movies: [ServerItem] = []
-        var shows: [ServerItem] = []
-        var complete = true
-        for lib in libs where wanted == nil || wanted!.contains(lib.key) {
-            var start = 0
-            while true {
-                guard let page = await server.libraryPage(lib.key, start: start, size: 200) else { complete = false; break }
-                if lib.type == .movie {
-                    movies += page.items.filter { $0.type == .movie }
-                } else {
-                    shows += page.items.filter { $0.type == .show }
-                }
-                start += 200
-                if start >= page.totalSize || page.items.isEmpty { break }
+        defer {
+            libraryLoading = false
+            if readAgain {
+                readAgain = false
+                Task { await self.reloadLibrary() }
             }
         }
-        // The profile changed while Plex answered: this list is the other profile's, and one
-        // without Plex must never show it. Read again for the profile in use now.
+        let turns = serverTurns
+        let current: (String) -> Bool = { [weak self] tag in
+            guard let self else { return false }
+            return self.scope == profile && self.serverTurns[tag] == turns[tag]
+        }
+        var answered = false
+        await ServerLibraryReader.each(setUpTags, session: { [weak self] in await self?.session(tag: $0) }) { server in
+            await ServerLibraryReader.read(server) { [weak self] libraries in
+                await self?.noteLibraries(libraries, of: server.tag, profile: profile)
+            }
+        } take: { tag, rows in
+            // The profile or the server changed while it answered: this list is the other one's.
+            guard current(tag) else { return }
+            answered = true
+            if self.library.take(rows) { self.publishLibrary() }
+        }
+        // One without this server must never show it. Read again for the profile in use now.
         guard scope == profile else {
             Task { await self.loadLibraryIfNeeded() }
             return
         }
-        // A read that broke off must not replace a whole one.
-        if libraryLoaded && !complete { return }
-        plexMovies = movies
-        plexShows = shows
+        guard answered else { return }
         libraryLoaded = true
         indexForRequests()
         await refreshContinue()
@@ -536,34 +570,41 @@ final class MediaServerManager: ObservableObject {
         await sendPending()
     }
 
+    private func noteLibraries(_ libraries: [ServerLibrary], of tag: String, profile: String) {
+        guard scope == profile, setUpTags.contains(tag), serverLibraries[tag] != libraries else { return }
+        serverLibraries[tag] = libraries
+    }
+
     func refreshContinue() async {
         let profile = scope
-        guard plexConnected, let server = await session(), let onDeck = await server.onDeck(), scope == profile else { return }
-        var entries: [String: PlexContinueEntry] = [:]
-        func add(_ item: ServerItem) {
-            let entry = PlexContinueEntry(item: item)
-            if let old = entries[entry.id], old.item.lastViewedAt >= item.lastViewedAt { return }
-            entries[entry.id] = entry
+        let turns = serverTurns
+        await ServerLibraryReader.each(setUpTags, session: { [weak self] in await self?.session(tag: $0) }) { server in
+            await server.onDeck()
+        } take: { tag, items in
+            guard self.scope == profile, self.serverTurns[tag] == turns[tag] else { return }
+            self.onDeck[tag] = items
+            self.rebuildContinue()
         }
-        // Partly watched movies come with the library; episodes come from On Deck.
-        for m in plexMovies where m.viewOffsetMs > 0 && m.viewCount == 0 { add(m) }
-        // On Deck also holds the next unwatched episode of a show being watched, so the show stays on the row.
-        for i in onDeck { add(i) }
-        continueEntries = entries.values
-            .filter { ContinueHide.visible(lastViewedAt: $0.item.lastViewedAt, hiddenAt: hidden[$0.id]) }
-            .sorted { $0.item.lastViewedAt > $1.item.lastViewedAt }
+    }
+
+    private func rebuildContinue() {
+        let row = ServerContinue.entries(library, onDeck: onDeck) {
+            ContinueHide.visible(lastViewedAt: $0.item.lastViewedAt, hiddenAt: hidden[$0.id])
+        }
+        if continueEntries != row { continueEntries = row }
     }
 
     func refreshRecentlyAdded() async {
         let profile = scope
-        guard plexConnected, let server = await session() else { return }
-        let keys: Set<String>? = config.plexLibraries.map { Set($0) }
-        var all: [ServerItem] = []
-        for lib in availableLibraries where keys == nil || keys!.contains(lib.key) {
-            all += await server.recentlyAdded(libraryKey: lib.key) ?? []
+        let turns = serverTurns
+        let known = serverLibraries
+        await ServerLibraryReader.each(setUpTags, session: { [weak self] in await self?.session(tag: $0) }) { server in
+            await ServerLibraryReader.recent(server, libraries: known[server.tag] ?? [])
+        } take: { tag, items in
+            guard self.scope == profile, self.serverTurns[tag] == turns[tag] else { return }
+            self.recents[tag] = items
+            self.publishRecents()
         }
-        guard scope == profile else { return }
-        recentlyAdded = all
     }
 
     /// Takes a title out of Continue Watching on this device. Nothing is sent to Plex.
@@ -592,23 +633,27 @@ final class MediaServerManager: ObservableObject {
 
     // MARK: Playback and watch state
 
-    /// The server being used, or nil when there is none or it has not been reached yet.
-    var currentSession: (any MediaServerSession)? {
-        guard let link, let token = plexServerToken, let serverId = config.plexServerId else { return nil }
-        return PlexMediaSession(client: plexClient, link: link, token: token, serverId: serverId, libraryKeys: config.plexLibraries)
+    /// The server a title is on, by its `ServerRef` key, or nil when it is not set up or has not
+    /// been reached yet.
+    func currentSession(for key: String) -> TaggedSession? { currentSession(tag: ServerRef.tag(of: key)) }
+
+    func currentSession(tag: String) -> TaggedSession? {
+        guard tag == ServerRef.plexTag, let link, let token = plexServerToken, let serverId = config.plexServerId else { return nil }
+        return TaggedSession(PlexMediaSession(client: plexClient, link: link, token: token, serverId: serverId,
+                                              libraryKeys: config.plexLibraries))
     }
 
     /// The same, reaching the server first when needed.
-    func session() async -> (any MediaServerSession)? {
-        guard await ensureLink() != nil else { return nil }
-        return currentSession
+    func session(for key: String) async -> TaggedSession? { await session(tag: ServerRef.tag(of: key)) }
+
+    func session(tag: String) async -> TaggedSession? {
+        guard tag == ServerRef.plexTag, await ensureLink() != nil else { return nil }
+        return currentSession(tag: tag)
     }
 
-    // MARK: Playback and watch state
-
-    /// The address and headers to play one title, or nil when the server cannot be reached.
+    /// The address and headers to play one title, or nil when its server cannot be reached.
     func playbackSource(for item: ServerItem, transcode: Bool, sessionId: String, maxKbps: Int = 20_000) async -> (url: URL, headers: [String: String])? {
-        guard let server = await session() else { return nil }
+        guard let server = await session(for: item.ratingKey) else { return nil }
         let url = transcode
             ? server.transcodeURL(ratingKey: item.ratingKey, maxKbps: maxKbps, sessionId: sessionId)
             : item.partKey.flatMap { server.playbackURL(partKey: $0) }
@@ -616,97 +661,84 @@ final class MediaServerManager: ObservableObject {
     }
 
     /// The full record of a movie or episode (with its file), as the library list may lack it.
-    func fullItem(_ ratingKey: String) async -> ServerItem? { await session()?.item(ratingKey) }
+    func fullItem(_ ratingKey: String) async -> ServerItem? { await session(for: ratingKey)?.item(ratingKey) }
 
-    func episodes(of show: ServerItem) async -> [ServerItem] { await session()?.episodes(showKey: show.ratingKey) ?? [] }
-
-    /// Tells Plex where this account is. A failed report is kept and sent later (newest per title).
-    func report(_ item: ServerItem, state: String, positionMs: Int64, durationMs: Int64) async {
-        await report(ratingKey: item.ratingKey, state: state, positionMs: positionMs, durationMs: durationMs)
+    func episodes(of show: ServerItem) async -> [ServerItem] {
+        await session(for: show.ratingKey)?.episodes(showKey: show.ratingKey) ?? []
     }
 
-    /// The same by rating key, for a playlist copy of a title the server also has.
-    func report(ratingKey: String, state: String, positionMs: Int64, durationMs: Int64) async {
-        guard plexConnected, let serverId = config.plexServerId else { return }
-        guard let server = await session() else {
-            if state == "stopped" { keep(serverId, ratingKey, positionMs, durationMs, watched: nil) }
-            return
-        }
-        let ok = await server.timeline(ratingKey, state: state, positionMs: positionMs, durationMs: durationMs)
+    /// Tells every server that has the title where this account is. The report takes its place in
+    /// line at once, so call it as things happen. One that fails is kept and sent later (newest per title).
+    func report(_ title: WatchedTitle, state: String, positionMs: Int64, durationMs: Int64) {
+        guard setUpTags.contains(ServerRef.tag(of: title.key)) else { return }
+        let sent = watch.report(title, state: state, positionMs: positionMs, durationMs: durationMs)
         guard state == "stopped" else { return }
-        if ok {
-            if WatchRules.isWatched(positionMs: positionMs, durationMs: durationMs) {
-                _ = await server.markWatched(ratingKey, watched: true)
-            }
-            pending = PendingReports.without(pending, serverId: serverId, ratingKey: ratingKey)
-            savePending()
-        } else {
-            keep(serverId, ratingKey, positionMs, durationMs, watched: nil)
-        }
+        Task { await sent.value; await self.refreshContinue() }
+    }
+
+    func markWatched(_ title: WatchedTitle, watched: Bool) async {
+        guard setUpTags.contains(ServerRef.tag(of: title.key)) else { return }
+        await watch.mark(title, watched: watched).value
         await refreshContinue()
     }
 
-    func markWatched(_ item: ServerItem, watched: Bool) async {
-        await markWatched(ratingKey: item.ratingKey, durationMs: item.durationMs, watched: watched)
-    }
-
-    func markWatched(ratingKey: String, durationMs: Int64, watched: Bool) async {
-        guard plexConnected, let serverId = config.plexServerId, let server = await session() else { return }
-        let ok = await server.markWatched(ratingKey, watched: watched)
-        if !ok { keep(serverId, ratingKey, 0, durationMs, watched: watched) }
-        await refreshContinue()
-    }
-
-    private func keep(_ serverId: String, _ ratingKey: String, _ pos: Int64, _ dur: Int64, watched: Bool?) {
-        let report = PendingReports.Report(serverId: serverId, ratingKey: ratingKey, positionMs: pos, durationMs: dur, watched: watched, atMs: nowMs())
-        pending = PendingReports.add(pending, report)
-        savePending()
-    }
-
-    /// Sends what could not be sent before, unless Plex has seen the title since.
+    /// Sends what could not be sent before, unless the server has seen the title since.
     private func sendPending() async {
-        guard let serverId = config.plexServerId, let server = await session() else { return }
-        for r in pending where r.serverId == serverId {
-            let seen = (plexMovies + continueEntries.map(\.item)).first { $0.ratingKey == r.ratingKey }?.lastViewedAt ?? 0
-            if !PendingReports.isStale(r, serverSeenSec: seen, nowMs: nowMs()) {
-                if let w = r.watched {
-                    _ = await server.markWatched(r.ratingKey, watched: w)
-                } else {
-                    _ = await server.timeline(r.ratingKey, state: "stopped", positionMs: r.positionMs, durationMs: r.durationMs)
-                }
-            }
-            pending = PendingReports.without(pending, serverId: r.serverId, ratingKey: r.ratingKey)
-        }
-        savePending()
+        await watch.sendPending { key in self.plexLibraryItem(ratingKey: key)?.lastViewedAt ?? 0 }
     }
 
-    /// What this account has watched of each Plex item, for a playlist copy to resume from.
+    /// What this account has watched of each server title, for a playlist copy to resume from.
     func plexLibraryItem(ratingKey: String) -> ServerItem? {
-        plexMovies.first { $0.ratingKey == ratingKey } ?? continueEntries.first { $0.item.ratingKey == ratingKey }?.item
+        library.find(ratingKey, isMovie: true) ?? continueEntries.first { $0.item.ratingKey == ratingKey }?.item
     }
 
-    /// The title in the Plex library with this TMDB id, if any.
+    /// The title in the media server library with this TMDB id, if any.
     func plexItem(tmdbId: Int, isMovie: Bool) -> ServerItem? {
         let id = String(tmdbId)
         return (isMovie ? plexMovies : plexShows).first { $0.tmdbId == id }
     }
 
+    /// Each server's own list of movies or shows.
+    func titleLists(isMovie: Bool) -> [[ServerItem]] { library.servers.map { isMovie ? $0.movies : $0.shows } }
+
+    /// The episodes of a show as each server that has it lists them, asked for at once.
+    func episodeLists(show key: String) async -> [[ServerItem]] {
+        let shows = library.copies(of: key, isMovie: false).map(\.ratingKey)
+        let byTag = Dictionary(shows.map { (ServerRef.tag(of: $0), $0) }) { first, _ in first }
+        var lists: [String: [ServerItem]] = [:]
+        await ServerLibraryReader.each(shows.map(ServerRef.tag), session: { [weak self] in await self?.session(tag: $0) }) { server in
+            guard let show = byTag[server.tag] else { return nil }
+            return await server.episodes(showKey: show)
+        } take: { tag, items in
+            lists[tag] = items
+        }
+        return shows.compactMap { lists[ServerRef.tag(of: $0)] }
+    }
+
+    /// Every server's copy of a title, in the order they are offered. Just the title with one server.
+    func copies(of item: ServerItem) -> [ServerItem] {
+        let all = library.copies(of: item.ratingKey, isMovie: item.type == .movie)
+        return all.isEmpty ? [item] : all
+    }
+
     private func indexForRequests() {
-        var map: [String: Int64] = [:]
-        for m in plexMovies {
-            if let id = m.tmdbId, let t = Int(id) { map[requestKey(tmdbId: t, isMovie: true)] = m.lastViewedAt * 1000 }
-        }
-        for s in plexShows {
-            if let id = s.tmdbId, let t = Int(id) { map[requestKey(tmdbId: t, isMovie: false)] = s.lastViewedAt * 1000 }
-        }
+        // A server that has not answered yet still has what it had when last read.
+        let whole = Set(library.servers.map(\.tag)).isSuperset(of: setUpTags)
+        let map = library.watchIndex(over: whole ? [:] : storedIndex())
+        guard tmdbOnServer != map else { return }
         tmdbOnServer = map
         persistIndex()
     }
 
-    /// What the server had when it was last read, kept so a check made while the app is closed
-    /// still knows what arrived since.
+    private func storedIndex() -> [String: Int64] {
+        defaults.data(forKey: scoped(Self.indexKey)).flatMap { try? JSONDecoder().decode([String: Int64].self, from: $0) } ?? [:]
+    }
+
+    /// What the servers had when last read, kept so a check made while the app is closed still
+    /// knows what arrived since. Written only when it changed.
     private func persistIndex() {
-        if let data = try? JSONEncoder().encode(tmdbOnServer) { defaults.set(data, forKey: scoped(Self.indexKey)) }
+        guard storedIndex() != tmdbOnServer, let data = try? JSONEncoder().encode(tmdbOnServer) else { return }
+        defaults.set(data, forKey: scoped(Self.indexKey))
     }
 
     /// A check made while the app is closed: the newest additions are read and added to what was
@@ -714,12 +746,14 @@ final class MediaServerManager: ObservableObject {
     func checkRequestsInBackground() async {
         // Audio or picture in picture can be playing while the app is in the background.
         guard seerrConnected, mayWorkInBackground else { return }
-        if plexConnected {
-            if tmdbOnServer.isEmpty,
-               let data = defaults.data(forKey: scoped(Self.indexKey)),
-               let saved = try? JSONDecoder().decode([String: Int64].self, from: data) { tmdbOnServer = saved }
-            if availableLibraries.isEmpty, let server = await session() {
-                availableLibraries = await server.libraries() ?? []
+        if serverConnected {
+            if tmdbOnServer.isEmpty { tmdbOnServer = storedIndex() }
+            let profile = scope
+            await ServerLibraryReader.each(setUpTags.filter { serverLibraries[$0] == nil },
+                                           session: { [weak self] in await self?.session(tag: $0) }) { server in
+                await server.libraries()
+            } take: { tag, libraries in
+                self.noteLibraries(libraries, of: tag, profile: profile)
             }
             await refreshRecentlyAdded()
             for item in recentlyAdded {
@@ -934,17 +968,13 @@ final class MediaServerManager: ObservableObject {
 
     /// What the server added in the last month, as the movie or show to open.
     func newArrivals(movies: Bool) async -> [(item: ServerItem, label: String)] {
-        guard plexConnected, let server = await session(), let libraries = await server.libraries() else { return [] }
-        let wanted = server.libraryKeys.map { Set($0) }
-        var added: [ServerItem] = []
-        for lib in libraries where lib.type == (movies ? .movie : .show) && (wanted == nil || wanted!.contains(lib.key)) {
-            added += (movies ? await server.recentlyAdded(libraryKey: lib.key) : await server.recentEpisodes(libraryKey: lib.key)) ?? []
+        var added: [String: [ServerItem]] = [:]
+        await ServerLibraryReader.each(setUpTags, session: { [weak self] in await self?.session(tag: $0) }) { server in
+            await ServerLibraryReader.arrivals(server, movies: movies)
+        } take: { tag, items in
+            added[tag] = items
         }
-        let now = Int64(Date().timeIntervalSince1970)
-        let library = movies ? plexMovies : plexShows
-        return RecentArrivals.of(added, nowSec: now, max: 20).compactMap { arrival in
-            library.first { $0.ratingKey == arrival.ratingKey }.map { ($0, arrival.label) }
-        }
+        return library.arrivals(added, movies: movies, nowSec: now(), max: 20)
     }
 
     func detail(tmdbId: Int, isMovie: Bool) async -> SeerrDetail? {
@@ -1028,7 +1058,7 @@ final class MediaServerManager: ObservableObject {
 
     /// The app opened or came back to the front: look again.
     func appBecameActive() async {
-        if plexConnected {
+        if serverConnected {
             await sendPending()
             if libraryLoaded { await refreshContinue() }
         }
@@ -1150,7 +1180,7 @@ final class MediaServerManager: ObservableObject {
         let libs: [String]? = account.libraries.map { Array($0).sorted() }
         if libs != config.plexLibraries {
             update { $0.plexLibraries = libs }
-            Task { await reloadLibrary() }
+            Task { await reloadLibrary(changed: true) }
         }
         update { $0.plexChangedAt = remoteAt }
         // The request server signs in with the Plex account, so it waits for one.
@@ -1208,7 +1238,7 @@ final class MediaServerManager: ObservableObject {
         let libs: [String]? = wanted.libraries.map { Array($0).sorted() }
         if libs != config.plexLibraries {
             update { $0.plexLibraries = libs }
-            Task { await reloadLibrary() }
+            Task { await reloadLibrary(changed: true) }
         }
     }
 
@@ -1234,7 +1264,7 @@ final class MediaServerManager: ObservableObject {
             $0.playlistWatch = watch
         }
         link = nil
-        resetLibrary()
+        forgetTitles(of: ServerRef.plexTag)
     }
 }
 

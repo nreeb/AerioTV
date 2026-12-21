@@ -2333,7 +2333,7 @@ struct VODDetailView: View {
 
     /// Lets Plex, when connected, find its copy of this title so progress is reported and resumed.
     private func noteMediaServerOpened() {
-        guard MediaServerManager.shared.plexConnected else { return }
+        guard MediaServerManager.shared.serverConnected else { return }
         switch item.type {
         case .movie:
             let movie = fullMovie ?? item.movie

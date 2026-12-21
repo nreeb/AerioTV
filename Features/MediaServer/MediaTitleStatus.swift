@@ -72,8 +72,9 @@ extension MediaServerManager {
         // A name alone must also agree on the year.
         guard year != nil else { return nil }
         let named = library.filter { $0.year == year && LibraryTitle.clean($0.title) == clean }
-        // One film under that name, and not one that says it is another.
-        guard named.count == 1, let hit = named.first else { return nil }
+        // One film under that name on its server, and not one that says it is another.
+        guard let hit = named.first,
+              named.filter({ ServerRef.tag(of: $0.ratingKey) == ServerRef.tag(of: hit.ratingKey) }).count == 1 else { return nil }
         if let tmdbId, !tmdbId.isEmpty, let theirs = hit.tmdbId, theirs != tmdbId { return nil }
         return hit
     }

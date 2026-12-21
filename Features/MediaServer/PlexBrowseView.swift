@@ -89,7 +89,7 @@ struct PlexBrowseView: View {
                 Button {
                     playing = PlexPlayTarget(item: entry.item, startMs: entry.item.viewOffsetMs)
                 } label: {
-                    MSPosterCard(imageURL: m.plexPoster(entry.thumb), headers: m.plexImageHeaders,
+                    MSPosterCard(imageURL: m.plexPoster(entry.thumb), headers: m.serverImageHeaders(m.plexPoster(entry.thumb)),
                                  title: entry.title, subtitle: entry.subtitle, note: SourceBadge.of(onPlex: true, inPlaylist: false),
                                  progress: entry.progress)
                 }
@@ -132,12 +132,12 @@ struct PlexBrowseView: View {
     }
 
     private func showItem(for entry: PlexContinueEntry) -> ServerItem {
-        m.plexShows.first { $0.ratingKey == entry.item.showKey } ?? entry.item
+        entry.item.showKey.flatMap { m.library.find($0, isMovie: false) } ?? entry.item
     }
 
     private func posterButton(_ item: ServerItem) -> some View {
         Button { detail = item } label: {
-            MSPosterCard(imageURL: m.plexPoster(item.thumb), headers: m.plexImageHeaders,
+            MSPosterCard(imageURL: m.plexPoster(item.thumb), headers: m.serverImageHeaders(m.plexPoster(item.thumb)),
                          title: item.title, subtitle: item.year.map(String.init),
                          note: SourceBadge.of(onPlex: true, inPlaylist: false))
         }
@@ -245,7 +245,7 @@ struct PlexDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 DetailHeader(
-                    art: DetailArt(url: m.plexPoster(item.thumb, width: 600), headers: m.plexImageHeaders),
+                    art: DetailArt(url: m.plexPoster(item.thumb, width: 600), headers: m.serverImageHeaders(m.plexPoster(item.thumb, width: 600))),
                     title: item.title, meta: meta, rating: nil, plot: item.summary,
                     badges: [DetailCopy.sourceBadge(onServer: true, inPlaylist: playlistCopy != nil)],
                     plays: plays, status: nil, actions: actions, firstFocus: $firstFocused)
