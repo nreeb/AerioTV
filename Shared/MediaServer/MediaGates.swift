@@ -32,6 +32,22 @@ enum RequestPolling {
     static func mayRun(playing: Bool) -> Bool { !playing }
 }
 
+/// When the titles only a media server has are listed among the playlist's own.
+enum ServerTiles {
+    /// Asked for only with a server set up, views up, and the playlist's catalog known: until then
+    /// every title would look like one only the server has.
+    static func wanted(serverConnected: Bool, hasViews: Bool, catalog: String?) -> Bool {
+        serverConnected && hasViews && catalog != nil
+    }
+
+    /// They join once the list on screen is the current catalog's: alone they would fill the grid,
+    /// and the playlist's titles would then replace them on screen. They carry no genre and are
+    /// never hidden, so a filtered list has none.
+    static func join(filtered: Bool, listed: String?, catalog: String?) -> Bool {
+        !filtered && listed != nil && listed == catalog
+    }
+}
+
 /// The holiday shortcut beside the views is that holiday's switch: off it opens Library filtered
 /// to the holiday, on (the holiday is the filter) it fills in, shows a cross, and clears the
 /// filter. It stays on screen either way, so focus on tvOS is never left without a button.
@@ -58,15 +74,16 @@ enum PlaySourceLabel {
 /// What a Continue Watching entry's actions say. With a media server or request server set up
 /// (`named`) each one says where it plays from; without one there is only the playlist to name.
 enum ContinueLabels {
-    static func play(server: Bool, resuming: Bool, named: Bool) -> String {
+    /// `server` is the name of the server it plays from; nil for the playlist's own copy.
+    static func play(server: String?, resuming: Bool, named: Bool) -> String {
         let verb = resuming ? "Resume" : "Play"
-        if server { return "\(verb) from Plex" }
+        if let server { return "\(verb) from \(server)" }
         return named ? "\(verb) from Playlist" : verb
     }
 
     /// The start-over action, named the same way.
-    static func fromBeginning(server: Bool, named: Bool) -> String {
-        if server { return "Play from Beginning on Plex" }
+    static func fromBeginning(server: String?, named: Bool) -> String {
+        if let server { return "Play from Beginning on \(server)" }
         return named ? "Play from Beginning in Playlist" : "Play from Beginning"
     }
 }

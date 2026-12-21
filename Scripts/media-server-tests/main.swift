@@ -4,6 +4,8 @@ import Foundation
 
 // check, eq and FakeTransport live in Harness.swift; the newer suites are in their own files.
 
+startWatchdog(seconds: 240)
+
 // MARK: PlexParser (PlexParserTest)
 
 let pinBody = #"{"id":42,"code":"ABCD"}"#
@@ -299,6 +301,20 @@ check(!SeasonMarking.allWatched(["a", "b"], marks: ["a": seen]), "one not starte
 check(!SeasonMarking.allWatched([], marks: [:]), "an empty season is not watched")
 eq(SeasonMarking.label(season: 2, allWatched: false), "Mark Season 2 as Watched", "season label")
 eq(SeasonMarking.label(season: 2, allWatched: true), "Mark Season 2 as Unwatched", "season label back")
+func aCopy(_ key: String, position: Int64 = 0, watched: Bool = false) -> SeasonCopy {
+    SeasonCopy(key: key, durationMs: 9, positionMs: position, watched: watched)
+}
+let season = [aCopy("a"), aCopy("b", watched: true), aCopy("c", position: 5), aCopy("d", position: 5, watched: true)]
+eq(SeasonMarking.toSend(season, watched: true).map(\.key), ["a", "c", "d"], "marking watched: what is not finished on that server")
+eq(SeasonMarking.toSend(season, watched: false).map(\.key), ["b", "c", "d"], "marking unwatched: what was started or seen there")
+let episodeLists = [[anEpisode("11", of: "1", 1, 1, views: 1), anEpisode("12", of: "1", 1, 2)],
+                    [anEpisode("emby-a1:21", of: "emby-a1:2", 1, 1, offset: 7), anEpisode("emby-a1:22", of: "emby-a1:2", 1, 2), anEpisode("emby-a1:23", of: "emby-a1:2", 1, 2)],
+                    [anEpisode("jellyfin-b2:31", of: "jellyfin-b2:3", 2, 1)]]
+eq(EpisodeMarks.copies(episodeLists, season: 1, episode: 1),
+   [SeasonCopy(key: "11", durationMs: 40 * 60_000, positionMs: 0, watched: true),
+    SeasonCopy(key: "emby-a1:21", durationMs: 40 * 60_000, positionMs: 7, watched: false)], "each server's copy of an episode, with its state")
+eq(EpisodeMarks.copies(episodeLists, season: 1, episode: 2).map(\.key), ["12"], "a number a server lists twice is left out for that server")
+eq(EpisodeMarks.copies(episodeLists, season: 3, episode: 1), [], "an episode no server has")
 
 // MARK: DiscoverBadge (DiscoverBadgeTest)
 
@@ -388,16 +404,21 @@ check(ServerMarks.merge(local: nil, server: .init(positionMs: 0, durationMs: 1, 
 
 // MARK: StripEntry (TvShowRowFocusTest)
 
-func seen(_ at: Int64, finished: Bool = true) -> WatchMark {
+func watchedAt(_ at: Int64, finished: Bool = true) -> WatchMark {
     WatchMark(positionMs: 0, durationMs: 9_000, isFinished: finished, updatedMs: at)
 }
 let strip = ["e1", "e2", "e3", "e4"]
 check(StripEntry.id(in: strip, marks: [:]) == nil, "strip entry: nothing watched")
-eq(StripEntry.id(in: strip, marks: ["e3": seen(90), "e1": seen(50)]), "e4", "strip entry: unwatched ones before it")
-eq(StripEntry.id(in: strip, marks: ["e3": seen(50), "e1": seen(90)]), "e2", "strip entry: went back to an earlier one")
-eq(StripEntry.id(in: strip, marks: ["e2": seen(90, finished: false)]), "e2", "strip entry: part way through")
-eq(StripEntry.id(in: strip, marks: ["e3": seen(50), "e2": seen(50)]), "e4", "strip entry: marked together")
-eq(StripEntry.id(in: strip, marks: ["e4": seen(50)]), "e4", "strip entry: nothing after it")
+eq(StripEntry.id(in: strip, marks: ["e3": watchedAt(90), "e1": watchedAt(50)]), "e4", "strip entry: unwatched ones before it")
+eq(StripEntry.id(in: strip, marks: ["e3": watchedAt(50), "e1": watchedAt(90)]), "e2", "strip entry: went back to an earlier one")
+eq(StripEntry.id(in: strip, marks: ["e2": watchedAt(90, finished: false)]), "e2", "strip entry: part way through")
+eq(StripEntry.id(in: strip, marks: ["e3": watchedAt(50), "e2": watchedAt(50)]), "e4", "strip entry: marked together")
+eq(StripEntry.id(in: strip, marks: ["e4": watchedAt(50)]), "e4", "strip entry: nothing after it")
+// A mark any server holds steers the strip too, also one with no time on it.
+let heldElsewhere = ServerMarks.merge(local: nil, server: ServerMarks.Server(positionMs: 0, durationMs: 9_000, viewCount: 1, seenSec: 0))
+eq(StripEntry.id(in: strip, marks: ["e2": heldElsewhere!]), "e3", "strip entry: watched on a server only")
+let newerElsewhere = ServerMarks.merge(local: watchedAt(50), server: ServerMarks.Server(positionMs: 3_000, durationMs: 9_000, viewCount: 0, seenSec: 1))
+eq(StripEntry.id(in: strip, marks: ["e1": watchedAt(60), "e3": newerElsewhere!]), "e3", "strip entry: part way on a server, newer than here")
 
 eq(BadgeKind.of("Plex + Playlist"), .available, "badge: both is available")
 eq(DiscoverBadge.of(status: .partiallyAvailable, download: nil), "Partly on Plex", "badge partly")
@@ -578,9 +599,9 @@ check(PlexWatchMatch.pick(wl, title: "Heat", year: 1995, isMovie: false, tmdbId:
 
 // MARK: First-run media server step
 
-check(MediaSetupRules.shows(childOnly: false, plexConnected: false), "setup step shows on a new adult device")
-check(!MediaSetupRules.shows(childOnly: true, plexConnected: false), "setup step skipped on a child-only device")
-check(!MediaSetupRules.shows(childOnly: false, plexConnected: true), "setup step skipped when already connected")
+check(MediaSetupRules.shows(childOnly: false, connected: false), "setup step shows on a new adult device")
+check(!MediaSetupRules.shows(childOnly: true, connected: false), "setup step skipped on a child-only device")
+check(!MediaSetupRules.shows(childOnly: false, connected: true), "setup step skipped when already connected")
 check(!MediaSetupRules.asksSameAccount(adultProfiles: 1), "one adult: no account question")
 check(MediaSetupRules.asksSameAccount(adultProfiles: 2), "two adults: the account question")
 eq(MediaSetupRules.onSeerrPort("https://192-168-1-5.abc123.plex.direct:32400"), "http://192.168.1.5:5055", "a plex.direct name gives its home address")
@@ -650,12 +671,12 @@ eq(PlaySourceLabel.resume(server: "Plex", positionMs: 5_000), "Resume from Plex"
 eq(PlaySourceLabel.resume(server: "Plex", positionMs: 0), "Play from Plex", "continue: an unstarted title plays from Plex")
 eq(PlaySourceLabel.resume(server: "Plex", positionMs: 5_000, season: 1, episode: 2), "Resume S1 E2 from Plex", "continue: an episode names itself and the server")
 eq(PlaySourceLabel.resume(server: "Plex", positionMs: 0, season: 2, episode: 1), "Play S2 E1 from Plex", "continue: the next episode plays from Plex")
-eq(ContinueLabels.play(server: true, resuming: true, named: true), "Resume from Plex", "continue: a Plex entry names Plex")
-eq(ContinueLabels.play(server: false, resuming: true, named: true), "Resume from Playlist", "continue: a playlist entry names the playlist with a server set up")
-eq(ContinueLabels.play(server: false, resuming: false, named: false), "Play", "continue: without a server there is nothing to name")
-eq(ContinueLabels.fromBeginning(server: true, named: true), "Play from Beginning on Plex", "continue: start over on Plex")
-eq(ContinueLabels.fromBeginning(server: false, named: true), "Play from Beginning in Playlist", "continue: start over in the playlist")
-eq(ContinueLabels.fromBeginning(server: false, named: false), "Play from Beginning", "continue: start over, unnamed")
+eq(ContinueLabels.play(server: "Plex", resuming: true, named: true), "Resume from Plex", "continue: a Plex entry names Plex")
+eq(ContinueLabels.play(server: nil, resuming: true, named: true), "Resume from Playlist", "continue: a playlist entry names the playlist with a server set up")
+eq(ContinueLabels.play(server: nil, resuming: false, named: false), "Play", "continue: without a server there is nothing to name")
+eq(ContinueLabels.fromBeginning(server: "Plex", named: true), "Play from Beginning on Plex", "continue: start over on Plex")
+eq(ContinueLabels.fromBeginning(server: nil, named: true), "Play from Beginning in Playlist", "continue: start over in the playlist")
+eq(ContinueLabels.fromBeginning(server: nil, named: false), "Play from Beginning", "continue: start over, unnamed")
 
 let newerStamp = CollectionCacheKey.stamp(playlistKey: "p", kind: "m", count: 133_444, newest: 901)
 check(CollectionCacheKey.isCurrent(builtA, stamp: speedStamp), "a built list from this catalog is kept")
@@ -767,11 +788,28 @@ try? FileManager.default.removeItem(at: diskDir)
 
 let ported = checks
 await plexClientTests()
+print("plexClientTests done, \(checks) checks")
 await seerrClientTests()
+print("seerrClientTests done, \(checks) checks")
 await sessionTests()
+print("sessionTests done, \(checks) checks")
+await multiServerTests()
+print("multiServerTests done, \(checks) checks")
+await serverWatchTests()
+print("serverWatchTests done, \(checks) checks")
 await transportTests()
+print("transportTests done, \(checks) checks")
 parserRobustnessTests()
 sharedFixtureTests()
+embyShareTests()
+await embyTests()
+print("embyTests done, \(checks) checks")
+await embySignInTests()
+print("embySignInTests done, \(checks) checks")
+await jellyfinTests()
+await jellyfinSignInTests()
+await serverMixTests()
+print("Jellyfin and server mixes done, \(checks) checks")
 syncTests()
 logicTests()
 print("\(ported) checks ported from Android, \(checks - ported) in the wider suite")

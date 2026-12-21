@@ -282,6 +282,12 @@ private func requestTests() {
     let board2 = ReadyBoard(waiting: ["tv:5"], ready: [], dismissed: [], notOnServerChecks: ["tv:5": 3])
     let roundTrip = try? JSONDecoder().decode(ReadyBoard.self, from: JSONEncoder().encode(board2))
     eq(roundTrip, board2, "the board round trips")
+    check(ServerTiles.wanted(serverConnected: true, hasViews: true, catalog: "a"), "a server's own titles are asked for")
+    check(!ServerTiles.wanted(serverConnected: false, hasViews: true, catalog: "a") && !ServerTiles.wanted(serverConnected: true, hasViews: false, catalog: "a"), "not without a server or its views")
+    check(!ServerTiles.wanted(serverConnected: true, hasViews: true, catalog: nil), "nor before the playlist's catalog is known")
+    check(ServerTiles.join(filtered: false, listed: "a", catalog: "a"), "they join the current list")
+    check(!ServerTiles.join(filtered: false, listed: nil, catalog: nil) && !ServerTiles.join(filtered: false, listed: "a", catalog: "b"), "not one still being built")
+    check(!ServerTiles.join(filtered: true, listed: "a", catalog: "a"), "nor a filtered one")
     eq(RequestPolling.maxNotOnServerChecks, 20, "checks before leaving a title alone")
     eq(RequestPolling.count(["movie:1": 4], requests: [open(1, .notOnServerYet), open(1, .notOnServerYet)]), ["movie:1": 5], "one count per check, not per request")
 }
@@ -382,13 +388,14 @@ private func setupTests() {
     eq(MediaSetupRules.candidates(synced: "http://192.168.1.5:5055", plexConnections: [PlexConnection(uri: "http://192.168.1.5:32400", local: true, relay: false)],
                                   dispatcharrURL: "http://192.168.1.5"), ["http://192.168.1.5:5055"], "the same address once")
     check(!MediaSetupRules.asksSameAccount(adultProfiles: 0), "no adults")
-    eq(MediaSetupCopy.plexLine("Basement"), "Plex: Basement", "done: Plex line")
+    eq(MediaSetupCopy.serverLine(.plex, "Basement"), "Plex: Basement", "done: Plex line")
     eq(MediaSetupCopy.foundLine("http://192.168.1.5:5055"), "Request server found at http://192.168.1.5:5055", "found line")
     eq(MediaSetupCopy.finishTitle(server: ""), "Your home uses Plex. Sign in to finish.", "an empty server name")
     let words = [MediaSetupCopy.title, MediaSetupCopy.body, MediaSetupCopy.signIn, MediaSetupCopy.skip, MediaSetupCopy.laterHint,
                  MediaSetupCopy.codeLead, MediaSetupCopy.codeLeadQr, MediaSetupCopy.waiting, MediaSetupCopy.cancel, MediaSetupCopy.pickServer,
                  MediaSetupCopy.doneTitle, MediaSetupCopy.looking, MediaSetupCopy.useIt, MediaSetupCopy.notNow, MediaSetupCopy.addressLabel,
-                 MediaSetupCopy.connect, MediaSetupCopy.notFoundTV, MediaSetupCopy.notFoundPhone, MediaSetupCopy.sameAccountQuestion,
+                 MediaSetupCopy.connect, MediaSetupCopy.notFoundTV, MediaSetupCopy.notFoundPhone, MediaSetupCopy.sameAccountQuestion(others: false), MediaSetupCopy.sameAccountQuestion(others: true),
+                 MediaSetupCopy.signInAlso(.emby), MediaSetupCopy.requestsOn(.emby), MediaSetupCopy.password(.emby), MediaSetupCopy.passwordNote(.emby),
                  MediaSetupCopy.sameAccount, MediaSetupCopy.ownAccounts, MediaSetupCopy.done, MediaSetupCopy.tryAgain, MediaSetupCopy.connecting]
     check(words.allSatisfy { !$0.isEmpty && !$0.contains("  ") }, "setup words are all there")
     eq(MediaSetupCopy.signIn, "Sign In to Plex", "the same sign-in words as Android")
