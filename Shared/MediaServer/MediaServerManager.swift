@@ -706,10 +706,9 @@ final class MediaServerManager: ObservableObject {
     /// it had and holds up none of the others. `changed` says what is to be read is not what a read
     /// already under way asked for, so another follows it.
     ///
-    /// Runs in a task of its own: the page that asked may go away meanwhile, and a read cancelled
-    /// with it would count as a library with nothing in it.
+    /// The page that asked may go away meanwhile; the read still finishes.
     func reloadLibrary(changed: Bool = false) async {
-        await Task { await self.readLibrary(changed: changed) }.value
+        await ServerLibraryReader.toTheEnd { await self.readLibrary(changed: changed) }
     }
 
     private func readLibrary(changed: Bool) async {
@@ -737,7 +736,7 @@ final class MediaServerManager: ObservableObject {
             }
         } take: { tag, rows in
             // The profile or the server changed while it answered: this list is the other one's.
-            guard current(tag) else { return }
+            guard current(tag), !rows.saysNothing else { return }
             answered = true
             if self.library.take(rows) { self.publishLibrary() }
         }

@@ -279,6 +279,33 @@ func libraryOf(_ servers: [FakeServer]) async -> MultiServerLibrary {
     }
     eq(order, ["plex", "emby-a1"], "the quick answer is used before the slow one comes")
 
+    // MARK: A read whose page goes away
+
+    // A cancelled request gets no answer, as in the app. The page leaves while the first titles are asked for.
+    for kept in [false, true] {
+        let asking = Gate(2), left = Gate(2)
+        let server = FakeServer(movies: [aMovie("1"), aMovie("2")], delay: { if $0 == "page m 0" { await asking.arrive(); await left.arrive() } })
+        let session = CancellableSession(inner: server)
+        let got = Answer()
+        let page = Task { @MainActor in
+            if kept { await ServerLibraryReader.toTheEnd { got.rows = await ServerLibraryReader.read(TaggedSession(session)) } }
+            else { got.rows = await ServerLibraryReader.read(TaggedSession(session)) }
+        }
+        await asking.arrive()
+        page.cancel()
+        await left.arrive()
+        await page.value
+        guard let rows = got.rows else { check(false, "the read ended"); continue }
+        var shown = MultiServerLibrary()
+        eq(rows.saysNothing, !kept, kept ? "a read runs to its end after its page left" : "a read cancelled with its page says nothing")
+        eq(shown.take(rows), kept, kept ? "and is shown" : "so it is not kept as an empty library")
+        eq(shown.servers.count, kept ? 1 : 0, kept ? "with the server read" : "and the server still counts as not read")
+        eq(shown.movies.map(\.ratingKey), kept ? ["1", "2"] : [], "with the titles it got")
+    }
+    var bare = MultiServerLibrary()
+    check(bare.take(ServerRows(tag: "plex", libraries: [], movies: [], shows: [])) && bare.servers.count == 1, "a server that really has nothing is taken")
+    check(!ServerRows(tag: "plex", libraries: [], movies: [aMovie("1")], shows: [], complete: false).saysNothing, "part of a library is better than none")
+
     // MARK: Arrivals
 
     let now: Int64 = 10_000_000
@@ -351,6 +378,35 @@ actor Gate {
             await withCheckedContinuation { waiting.append($0) }
         }
     }
+}
+
+@MainActor private final class Answer { var rows: ServerRows? }
+
+/// Gives no answer to a call whose task was cancelled, as the network does.
+private struct CancellableSession: MediaServerSession {
+    let inner: FakeServer
+    var kind: ServerKind { inner.kind }
+    var serverId: String { inner.serverId }
+    var libraryKeys: [String]? { inner.libraryKeys }
+    var route: ServerRoute { inner.route }
+    var serverHasPass: Bool { inner.serverHasPass }
+    var baseURL: String { inner.baseURL }
+    var playbackHeaders: [String: String] { inner.playbackHeaders }
+    private func ask<T: Sendable>(_ call: () async -> T?) async -> T? { let answer = await call(); return Task.isCancelled ? nil : answer }
+    func libraries() async -> [ServerLibrary]? { await ask { await inner.libraries() } }
+    func libraryPage(_ key: String, start: Int, size: Int) async -> ServerPage? { await ask { await inner.libraryPage(key, start: start, size: size) } }
+    func item(_ ratingKey: String) async -> ServerItem? { nil }
+    func episodes(showKey: String) async -> [ServerItem]? { nil }
+    func onDeck() async -> [ServerItem]? { nil }
+    func recentlyAdded(libraryKey: String) async -> [ServerItem]? { nil }
+    func recentEpisodes(libraryKey: String) async -> [ServerItem]? { nil }
+    func introMarker(_ ratingKey: String) async -> IntroMarker? { nil }
+    func timeline(_ ratingKey: String, state: String, positionMs: Int64, durationMs: Int64) async -> Bool { false }
+    func markWatched(_ ratingKey: String, watched: Bool) async -> Bool { false }
+    func playbackURL(partKey: String) -> URL? { nil }
+    func transcodeURL(ratingKey: String, maxKbps: Int, sessionId: String) -> URL? { nil }
+    func posterURL(thumb: String, width: Int) -> URL? { nil }
+    func fixFor(cannotPlayHere: Bool, httpStatus: Int, alreadyTranscoding: Bool) -> ServerFix? { nil }
 }
 
 /// Lists its libraries but never answers with a page.

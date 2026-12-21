@@ -13,6 +13,9 @@ struct ServerRows: Sendable, Equatable {
     let shows: [ServerItem]
     /// False when the read broke off part way.
     var complete = true
+
+    /// A read that broke off before any title came says nothing about what the server holds.
+    var saysNothing: Bool { !complete && movies.isEmpty && shows.isEmpty }
 }
 
 struct MultiServerLibrary: Sendable, Equatable {
@@ -23,9 +26,11 @@ struct MultiServerLibrary: Sendable, Equatable {
     private(set) var shows: [ServerItem] = []
 
     /// Takes one server's answer, touching only that server's rows. A read that broke off never
-    /// replaces an earlier one. Returns whether anything changed.
+    /// replaces an earlier one, and one without a single title is not taken at all: it would show
+    /// as a server with nothing on it. Returns whether anything changed.
     @discardableResult
     mutating func take(_ rows: ServerRows) -> Bool {
+        if rows.saysNothing { return false }
         if let at = servers.firstIndex(where: { $0.tag == rows.tag }) {
             if !rows.complete || servers[at] == rows { return false }
             servers[at] = rows
@@ -143,6 +148,13 @@ struct MultiServerLibrary: Sendable, Equatable {
 /// Reads from the servers. Each server's own calls come in turn; the servers are asked side by side.
 enum ServerLibraryReader {
     static let pageSize = 200
+
+    /// Does `work` to its end, also when whoever asked is cancelled: the page that wanted the
+    /// library may go away while it is read, and that must not break the read off.
+    @MainActor
+    static func toTheEnd(_ work: @escaping @MainActor () async -> Void) async {
+        await Task { await work() }.value
+    }
 
     /// Asks every server the same thing at once, reaching it first when needed, and hands over each
     /// answer as it comes: a server that is slow or silent holds up none of the others.
