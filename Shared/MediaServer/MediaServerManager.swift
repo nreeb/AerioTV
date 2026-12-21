@@ -657,6 +657,27 @@ final class MediaServerManager: ObservableObject {
         await refreshContinue()
     }
 
+    /// A season's episodes, one after another. Plex is not asked again once two in a row fail:
+    /// what it did not take is kept and sent later.
+    func markWatched(_ copies: [(ratingKey: String, durationMs: Int64)], watched: Bool) async {
+        guard plexConnected, let serverId = config.plexServerId else { return }
+        let server = await session()
+        var failed = 0
+        for copy in copies {
+            var ok = false
+            if let server, failed < 2 { ok = await server.markWatched(copy.ratingKey, watched: watched) }
+            failed = ok ? 0 : failed + 1
+            if ok {
+                pending = PendingReports.without(pending, serverId: serverId, ratingKey: copy.ratingKey)
+            } else {
+                pending = PendingReports.add(pending, PendingReports.Report(
+                    serverId: serverId, ratingKey: copy.ratingKey, positionMs: 0, durationMs: copy.durationMs, watched: watched, atMs: nowMs()))
+            }
+        }
+        savePending()
+        await refreshContinue()
+    }
+
     private func keep(_ serverId: String, _ ratingKey: String, _ pos: Int64, _ dur: Int64, watched: Bool?) {
         let report = PendingReports.Report(serverId: serverId, ratingKey: ratingKey, positionMs: pos, durationMs: dur, watched: watched, atMs: nowMs())
         pending = PendingReports.add(pending, report)
