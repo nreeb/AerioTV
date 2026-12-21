@@ -7397,6 +7397,8 @@ struct EPGGuideView: View {
             }
         }
         .onAppear {
+            // The guide has rows on screen: the launch splash can go.
+            LaunchSplash.release("guide rows drawn")
             LiveCensus.rowAppeared()
             guideStore.prefetchIfNeeded(channel: channel, servers: servers)
         }
