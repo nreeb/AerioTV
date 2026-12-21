@@ -376,6 +376,25 @@ eq(ServerMarks.merge(local: nil, server: .init(positionMs: 600_000, durationMs: 
 eq(ServerMarks.merge(local: localMark, server: .init(positionMs: 600_000, durationMs: 1_800_000, viewCount: 0, seenSec: 5_000)), localMark,
    "marks: a different cut keeps this device's position")
 check(ServerMarks.merge(local: nil, server: .init(positionMs: 0, durationMs: 1, viewCount: 0, seenSec: 5)) == nil, "marks: nothing to draw")
+
+// MARK: StripEntry (TvShowRowFocusTest)
+
+func seen(_ at: Int64, finished: Bool = true) -> WatchMark {
+    WatchMark(positionMs: 0, durationMs: 9_000, isFinished: finished, updatedMs: at)
+}
+let strip = ["e1", "e2", "e3", "e4"]
+check(StripEntry.id(in: strip, marks: [:]) == nil, "strip entry: nothing watched")
+eq(StripEntry.id(in: strip, marks: ["e3": seen(90), "e1": seen(50)]), "e4", "strip entry: unwatched ones before it")
+eq(StripEntry.id(in: strip, marks: ["e3": seen(50), "e1": seen(90)]), "e2", "strip entry: went back to an earlier one")
+eq(StripEntry.id(in: strip, marks: ["e2": seen(90, finished: false)]), "e2", "strip entry: part way through")
+eq(StripEntry.id(in: strip, marks: ["e3": seen(50), "e2": seen(50)]), "e4", "strip entry: marked together")
+eq(StripEntry.id(in: strip, marks: ["e4": seen(50)]), "e4", "strip entry: nothing after it")
+// A mark any server holds steers the strip too, also one with no time on it.
+let heldElsewhere = ServerMarks.merge(local: nil, server: ServerMarks.Server(positionMs: 0, durationMs: 9_000, viewCount: 1, seenSec: 0))
+eq(StripEntry.id(in: strip, marks: ["e2": heldElsewhere!]), "e3", "strip entry: watched on a server only")
+let newerElsewhere = ServerMarks.merge(local: seen(50), server: ServerMarks.Server(positionMs: 3_000, durationMs: 9_000, viewCount: 0, seenSec: 1))
+eq(StripEntry.id(in: strip, marks: ["e1": seen(60), "e3": newerElsewhere!]), "e3", "strip entry: part way on a server, newer than here")
+
 eq(BadgeKind.of("Plex + Playlist"), .available, "badge: both is available")
 eq(DiscoverBadge.of(status: .partiallyAvailable, download: nil), "Partly on Plex", "badge partly")
 eq(DiscoverBadge.of(status: .pending, download: nil), "Requested", "badge requested")
