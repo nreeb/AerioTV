@@ -147,13 +147,32 @@ final class MediaPlaylistWatch: ObservableObject {
         guard enabled else { return }
         unknown.remove(vodID)
         guard let target = target(for: vodID, vodType: episodes[vodID] != nil ? "episode" : "movie") else { return }
+        settle(vodID, watched: watched)
+        let key = target.ratingKey, dur = target.serverDurationMs
+        Task { await manager.markWatched(ratingKey: key, durationMs: dur, watched: watched) }
+    }
+
+    /// A whole season marked at once: the server's copies of its episodes that are not so already.
+    func seasonMarked(vodIDs: [String], watched: Bool) {
+        guard enabled else { return }
+        let copies: [(ratingKey: String, durationMs: Int64)] = vodIDs.compactMap { id in
+            guard let seen = episodes[id], seen.positionMs > 0 || seen.watched != watched else { return nil }
+            return (ratingKey: seen.ratingKey, durationMs: seen.durationMs)
+        }
+        for id in vodIDs { settle(id, watched: watched) }
+        guard !copies.isEmpty else { return }
+        Task { await manager.markWatched(copies, watched: watched) }
+    }
+
+    /// Nothing more is reported of the last playback, and the position read earlier no longer
+    /// holds. The link to the server's copy stays, so the episode can be marked back or played.
+    private func settle(_ vodID: String, watched: Bool) {
         targets[vodID] = nil
         stopTasks[vodID]?.cancel()
         stopTasks[vodID] = nil
-        // The position read earlier no longer holds.
-        episodes[vodID] = nil
-        let key = target.ratingKey, dur = target.serverDurationMs
-        Task { await manager.markWatched(ratingKey: key, durationMs: dur, watched: watched) }
+        guard let seen = episodes[vodID] else { return }
+        episodes[vodID] = Seen(ratingKey: seen.ratingKey, positionMs: 0, durationMs: seen.durationMs,
+                               atSec: Int64(Date().timeIntervalSince1970), watched: watched)
     }
 
     private func target(for vodID: String, vodType: String) -> Target? {
