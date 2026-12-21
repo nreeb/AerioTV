@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Unit tests for the media server code (Shared/MediaServer, Networking/MediaServer): the cases
 # ported from the Android app, the title and sync fixtures shared with Android and Roku
-# (fixtures/), every Plex and Seerr call over a fake network, the real transport against a local
+# (fixtures/), every Plex, Emby and Seerr call over a fake network, the real transport against a local
 # server, and parser robustness. The repo has no unit-test target, so this compiles the shipping
 # sources directly with swiftc and runs them on macOS: once optimized, as the app ships, then
 # instrumented for the coverage gate (coverage_gate.py; MIN_COVERAGE overrides the bar).
@@ -21,6 +21,8 @@ SOURCES=(
     "$SRC/PlexMediaSession.swift"
     "$SRC/MediaServerSession.swift"
     "$SRC/ServerRef.swift"
+    "$SRC/EmbyModels.swift"
+    "$SRC/EmbyParser.swift"
     "$SRC/MultiServerLibrary.swift"
     "$SRC/ServerWatch.swift"
     "$SRC/SeerrModels.swift"
@@ -43,6 +45,7 @@ SOURCES=(
     "$NET/MediaTransport.swift"
     "$NET/PlexClient.swift"
     "$NET/SeerrClient.swift"
+    "$NET/EmbyClient.swift"
     ../../Models/SeasonalCollection.swift
     ../../Shared/Dsync/DsyncJSON.swift
 )
@@ -54,6 +57,7 @@ TESTS=(
     SessionTests.swift
     MultiServerTests.swift
     EmbyShareTests.swift
+    EmbyTests.swift
     ServerWatchTests.swift
     TransportTests.swift
     ParserTests.swift
