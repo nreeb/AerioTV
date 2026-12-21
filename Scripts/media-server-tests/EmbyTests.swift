@@ -140,6 +140,9 @@ private func embyRulesTests() {
         ("https://example.com/media/Emby", "https://example.com/media"), ("[fd00::1]", "http://[fd00::1]:8096"), ("nas", "http://nas:8096"),
         ("http://user:pass@nas:1", "http://nas:1"),
     ] { eq(EmbyAddress.normalize(typed), address, "address typed as \(typed)") }
+    eq(EmbyAddress.normalize("http://[fd00::5]:8096/"), "http://[fd00::5]:8096", "an IPv6 address keeps its brackets")
+    eq(EmbyParser.page(#"{"Items":[]}"#), ServerPage(items: [], totalSize: 0), "a page with no total counts what it holds")
+    eq(EmbyParser.connectServers(#"[{"SystemId":"s","AccessKey":"k","Url":"https://e.example.test"}]"#)?.first?.name, "Emby", "a server with no name")
     for bad in ["", "   ", "/", "ftp://nas", "my server", "http://", "/emby"] { check(EmbyAddress.normalize(bad) == nil, "not an address: \(bad)") }
     eq(EmbyClient.base("http://nas:8096/"), "http://nas:8096/emby", "the API root")
     eq(EmbyClient.base("http://nas:8096/Emby"), "http://nas:8096/Emby", "given with the root")

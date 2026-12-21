@@ -44,4 +44,13 @@ func embyShareTests() {
     // An older app merging a document keeps the parts it does not know.
     let merged = SharedSetup.merge(doc, SharedSetup.with([:], part: SharedSetup.plex, value: SharedSetup.plexEntry(choice, changedAt: 3)))
     check(SharedSetup.embyOf(merged) == choice && SharedSetup.plexOf(merged) == choice, "each server's part stands by itself")
+
+    // Parts a later app may add, in both documents: kept whole, whatever they hold, in either order.
+    let older: SharedSetup.Doc = ["later": ["a": 1, "b": 2, "changedAt": 1], "flag": "x", "kind": "x"]
+    let newer: SharedSetup.Doc = ["later": ["a": 3, "changedAt": 2], "flag": "y", "kind": ["changedAt": 2]]
+    let one = SharedSetup.merge(older, newer), other = SharedSetup.merge(newer, older)
+    check(NSDictionary(dictionary: one).isEqual(to: other), "the order of two documents does not matter for unknown parts")
+    eq((one["later"] as? [String: Any])?["a"] as? Int, 3, "the newer change of an unknown part")
+    eq((one["later"] as? [String: Any])?["b"] as? Int, 2, "with the fields only the older one has")
+    eq(one["flag"] as? String, "y", "a part that is not an object is still one of the two")
 }

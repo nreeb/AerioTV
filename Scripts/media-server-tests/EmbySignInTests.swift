@@ -13,6 +13,12 @@ import Foundation
     continueCopiesTests()
 }
 
+/// Lets a made-up network leave the sign-in while it is being asked something.
+@MainActor private final class Door {
+    var leaving: () -> Void = {}
+    func leave() { leaving() }
+}
+
 /// A sign-in under test, and what it handed over.
 @MainActor private final class SignInProbe {
     let net: FakeTransport
@@ -141,6 +147,21 @@ import Foundation
         let failing = SignInProbe(net)
         await failing.after { $0.startConnect() }
         check(failing.model.error == message && failing.kept.isEmpty && !failing.model.busy, "Emby Connect: \(what)")
+    }
+
+    // Leaving while any one question is out: its late answer signs nobody in and asks nothing more.
+    for (method, path) in [("POST", "/service/pin"), ("GET", "/service/pin"), ("POST", "/service/pin/authenticate"), ("GET", "/service/servers"), ("GET", "/Connect/Exchange")] {
+        let door = Door()
+        let inner = network(servers: one)
+        let net = FakeTransport { req in
+            if req.method == method && pathOf(req.url).hasSuffix(path) { await door.leave() }
+            return await inner.reply(req)
+        }
+        let leaving = SignInProbe(net)
+        door.leaving = { leaving.model.cancel() }
+        await leaving.after { $0.startConnect() }
+        check(leaving.kept.isEmpty && leaving.model.step == .idle && leaving.model.error == nil && !leaving.model.busy, "left during \(method) \(path)")
+        check(net.last.map { $0.method == method && pathOf($0.url).hasSuffix(path) } == true, "nothing is asked after \(method) \(path)")
     }
 
     // Leaving while the code waits stops the asking.
