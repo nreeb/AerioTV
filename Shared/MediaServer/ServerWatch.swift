@@ -103,19 +103,63 @@ final class ServerWatch {
         }
     }
 
+    /// A season's copies, each server's one after another and every server at once. Once a server
+    /// has failed twice running, the rest of its copies are held, not tried one by one. Waits for
+    /// anything already asked about those titles, so the last choice is the one that stands.
+    @discardableResult
+    func markSeason(_ copies: [SeasonCopy], watched: Bool) -> Task<Void, Never> {
+        line(copies.map(\.key)) { [weak self] in
+            guard let self else { return }
+            let session = self.host.session
+            let byServer = Dictionary(grouping: copies) { ServerRef.tag(of: $0.key) }
+            let answers: [(SeasonCopy, Bool)] = await withTaskGroup(of: [(SeasonCopy, Bool)].self) { group in
+                for (tag, list) in byServer {
+                    group.addTask {
+                        let server = await session(tag)
+                        var failures = 0
+                        var out: [(SeasonCopy, Bool)] = []
+                        for copy in list {
+                            var ok = false
+                            if let server, failures < SeasonMarking.failuresBeforeHolding {
+                                ok = await server.markWatched(copy.key, watched: watched)
+                            }
+                            failures = ok ? 0 : failures + 1
+                            out.append((copy, ok))
+                        }
+                        return out
+                    }
+                }
+                var out: [(SeasonCopy, Bool)] = []
+                for await part in group { out += part }
+                return out
+            }
+            for (copy, ok) in answers {
+                if ok { self.release(copy.key) } else { self.keep(copy.key, 0, copy.durationMs, watched: watched) }
+            }
+        }
+    }
+
     /// Runs `work` after everything already asked for about `key`.
     private func line(_ key: String, _ work: @escaping @MainActor () async -> Void) -> Task<Void, Never> {
+        line([key], work)
+    }
+
+    /// Runs `work` after everything already asked for about any of `keys`.
+    private func line(_ keys: [String], _ work: @escaping @MainActor () async -> Void) -> Task<Void, Never> {
         nextId += 1
         let id = nextId
-        let before = tails[key]?.task
+        let keys = Array(Set(keys))
+        let before = keys.compactMap { tails[$0]?.task }
         let task = Task { @MainActor [weak self] in
-            await before?.value
+            for earlier in before { await earlier.value }
             await work()
-            guard let self, self.tails[key]?.id == id else { return }
-            self.tails[key] = nil
-            self.reports[key] = nil
+            guard let self else { return }
+            for key in keys where self.tails[key]?.id == id {
+                self.tails[key] = nil
+                self.reports[key] = nil
+            }
         }
-        tails[key] = (id, task)
+        for key in keys { tails[key] = (id, task) }
         return task
     }
 

@@ -902,6 +902,16 @@ final class MediaServerManager: ObservableObject {
         await refreshContinue()
     }
 
+    /// A whole season of a playlist show: each server's copies that are not so already, every
+    /// server at once. One server's failure stops none of the others.
+    func markSeason(_ copies: [SeasonCopy], watched: Bool) async {
+        let tags = setUpTags
+        let mine = copies.filter { tags.contains(ServerRef.tag(of: $0.key)) }
+        guard !mine.isEmpty else { return }
+        await watch.markSeason(mine, watched: watched).value
+        await refreshContinue()
+    }
+
     /// Sends what could not be sent before, unless the server has seen the title since.
     private func sendPending() async {
         await watch.sendPending { key in self.plexLibraryItem(ratingKey: key)?.lastViewedAt ?? 0 }

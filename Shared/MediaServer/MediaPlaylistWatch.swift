@@ -28,6 +28,8 @@ final class MediaPlaylistWatch: ObservableObject {
         let atSec: Int64
         var watched = false
         var episode: WatchedTitle.Episode? = nil
+        /// Every server's copy of the episode, as read when its show's page opened.
+        var copies: [SeasonCopy] = []
     }
 
     struct EpisodeRef {
@@ -81,12 +83,14 @@ final class MediaPlaylistWatch: ObservableObject {
         guard let showKey = link(id: seriesID, title: title, year: year, tmdb: tmdbId, isMovie: false) else { return }
         Task { [weak self] in
             guard let self else { return }
-            let marks = EpisodeMarks.latest(await self.manager.episodeLists(show: showKey))
+            let lists = await self.manager.episodeLists(show: showKey)
+            let marks = EpisodeMarks.latest(lists)
             for ref in refs {
                 guard let m = marks[EpisodeMarks.key(season: ref.season, episode: ref.episode)] else { continue }
                 self.episodes[ref.videoId] = Seen(ratingKey: m.ratingKey, positionMs: m.viewOffsetMs,
                                                   durationMs: m.durationMs, atSec: m.lastViewedAt, watched: m.viewCount > 0,
-                                                  episode: WatchedTitle(m).episode)
+                                                  episode: WatchedTitle(m).episode,
+                                                  copies: EpisodeMarks.copies(lists, season: ref.season, episode: ref.episode))
             }
         }
     }
@@ -157,13 +161,32 @@ final class MediaPlaylistWatch: ObservableObject {
         guard enabled else { return }
         unknown.remove(vodID)
         guard let target = target(for: vodID, vodType: episodes[vodID] != nil ? "episode" : "movie") else { return }
+        settle(vodID, watched: watched)
+        // Every server that has it, through the title's own copy.
+        let title = target.title
+        Task { await manager.markWatched(title, watched: watched) }
+    }
+
+    /// A whole season marked at once: the server's copies of its episodes that are not so already.
+    func seasonMarked(vodIDs: [String], watched: Bool) {
+        guard enabled else { return }
+        // Every server's copy, as read when the page opened: no server is asked again first.
+        let copies = SeasonMarking.toSend(vodIDs.flatMap { episodes[$0]?.copies ?? [] }, watched: watched)
+        for id in vodIDs { settle(id, watched: watched) }
+        guard !copies.isEmpty else { return }
+        Task { await manager.markSeason(copies, watched: watched) }
+    }
+
+    /// Nothing more is reported of the last playback, and the position read earlier no longer
+    /// holds. The link to the server's copy stays, so the episode can be marked back or played.
+    private func settle(_ vodID: String, watched: Bool) {
         targets[vodID] = nil
         stopTasks[vodID]?.cancel()
         stopTasks[vodID] = nil
-        // The position read earlier no longer holds.
-        episodes[vodID] = nil
-        let title = target.title
-        Task { await manager.markWatched(title, watched: watched) }
+        guard let seen = episodes[vodID] else { return }
+        episodes[vodID] = Seen(ratingKey: seen.ratingKey, positionMs: 0, durationMs: seen.durationMs,
+                               atSec: Int64(Date().timeIntervalSince1970), watched: watched, episode: seen.episode,
+                               copies: seen.copies.map { SeasonCopy(key: $0.key, durationMs: $0.durationMs, positionMs: 0, watched: watched) })
     }
 
     private func target(for vodID: String, vodType: String) -> Target? {
