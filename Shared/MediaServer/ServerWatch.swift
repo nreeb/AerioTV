@@ -94,7 +94,7 @@ final class ServerWatch {
     func mark(_ title: WatchedTitle, watched: Bool) -> Task<Void, Never> {
         line(title.key) { [weak self] in
             guard let self else { return }
-            let answers = await self.tell(await self.copies(title)) { copy, session in
+            let answers = await self.tell(await self.copies(title, remember: false)) { copy, session in
                 await session.markWatched(copy.key, watched: watched)
             }
             for (copy, ok) in answers {
@@ -122,7 +122,7 @@ final class ServerWatch {
     private func send(_ title: WatchedTitle, state: String, positionMs: Int64, durationMs: Int64) async {
         let stopped = state == "stopped"
         let watched = stopped && WatchRules.isWatched(positionMs: positionMs, durationMs: durationMs)
-        let all = await copies(title)
+        let all = await copies(title, remember: true)
         let sameLength = all.filter {
             !$0.checksLength || WatchRules.sameLength(playingMs: durationMs, serverMs: $0.durationMs)
         }
@@ -162,8 +162,9 @@ final class ServerWatch {
         }
     }
 
-    /// The title's own copy, then every other server's.
-    private func copies(_ title: WatchedTitle) async -> [Copy] {
+    /// The title's own copy, then every other server's. Only a playback remembers them, until its
+    /// stop: a mark made from a title's page has no end that would let go of them again.
+    private func copies(_ title: WatchedTitle, remember: Bool) async -> [Copy] {
         let own = Copy(key: title.key, durationMs: title.durationMs, checksLength: title.checksLength)
         let library = host.library()
         guard library.servers.count > 1 else { return [own] }
@@ -171,7 +172,7 @@ final class ServerWatch {
         guard let episode = title.episode else {
             let found = library.others(of: title.key, isMovie: true)
                 .map { Copy(key: $0.ratingKey, durationMs: $0.durationMs, checksLength: true) }
-            others[title.key] = found
+            if remember { others[title.key] = found }
             return [own] + found
         }
         let session = host.session
@@ -191,7 +192,7 @@ final class ServerWatch {
         }
         let found = answers.compactMap(\.copy)
         // A server that did not answer is asked again with the next report.
-        if answers.allSatisfy(\.answered) { others[title.key] = found }
+        if remember && answers.allSatisfy(\.answered) { others[title.key] = found }
         return [own] + found
     }
 
