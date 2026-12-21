@@ -269,6 +269,7 @@ private func serverWordsTests() {
     eq([SourceBadge.plex, SourceBadge.partPlex, SourceBadge.both, DetailCopy.getOnServer, MediaServerCopy.search(movies: true), MediaServerCopy.search(movies: false)],
        ["On Plex", "Partly on Plex", "Plex + Playlist", "Get on Plex", "Search Plex Movies", "Search Plex Shows"], "Plex alone reads as it always has")
     eq(MediaServerCopy.nothingHere, "Nothing from Plex is shown here. Check which libraries are chosen in Settings, Media Server.", "and so does an empty library")
+    eq(SourceBadge.card(onServer: true, standIn: true, emby: false), "Plex + Playlist", "a stand-in's badge with Plex alone is as it was")
     ServerNaming.setUp([.emby], requests: .emby)
     eq([SourceBadge.plex, SourceBadge.both, DetailCopy.sourceBadge(onServer: false, inPlaylist: false), DetailCopy.getOnServer, MediaServerCopy.search(movies: true)],
        ["On Emby", "Emby + Playlist", "Not on Emby yet", "Get on Emby", "Search Emby Movies"], "Emby alone")
@@ -276,6 +277,9 @@ private func serverWordsTests() {
     ServerNaming.setUp([.plex, .emby], requests: nil)
     eq([SourceBadge.plex, SourceBadge.both, DetailCopy.getOnServer, MediaServerCopy.search(movies: true), MediaServerCopy.search(movies: false)],
        ["On Media Server", "Media Server + Playlist", "Request", "Search Movies", "Search TV Shows"], "several servers name none")
+    eq([SourceBadge.card(onServer: true, standIn: true, emby: true), SourceBadge.card(onServer: true, standIn: false, emby: true),
+        SourceBadge.card(onServer: false, standIn: false, emby: true)],
+       ["On Media Server", "Media Server + Playlist", "In Playlist"], "a card for a title only servers have does not claim a playlist copy")
     check(MediaServerCopy.nothingHere.hasPrefix("Nothing from your media servers"), "nor does an empty library")
     ServerNaming.setUp([.plex, .emby], requests: .plex)
     eq(DetailCopy.getOnServer, "Get on Plex", "a request names its server when that is known")
