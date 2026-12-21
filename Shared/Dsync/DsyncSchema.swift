@@ -19,6 +19,9 @@ enum DsyncKey: String, CaseIterable, Sendable {
          settings, remoteMap, radioDefault, collections, profiles, tmdbKey,
          /// Plex and Seerr setup without sign-ins (schema section 4.14). Base user only; no toggle.
          mediaServers,
+         /// Each profile's sign-ins to servers other than Plex (schema section 4.15). A category of its
+         /// own, so an app from before it never applies one or copies it elsewhere. No toggle.
+         mediaServerAccounts,
          /// DVR recording resume points: see RecProgressRow. Gated by the Watch Progress toggle.
          recProgress
 
@@ -35,7 +38,7 @@ enum DsyncKey: String, CaseIterable, Sendable {
         case .reminders: return .reminders
         case .watchlist, .hiddenTitles: return .watchlist
         case .hiddenGroups, .groupOrder, .settings, .remoteMap, .radioDefault: return .preferences
-        case .profiles, .tmdbKey, .mediaServers: return nil
+        case .profiles, .tmdbKey, .mediaServers, .mediaServerAccounts: return nil
         }
     }
 
@@ -838,7 +841,7 @@ enum DsyncMerge {
 /// Pending-write and dirty-key rules (section 7).
 enum DsyncGate {
     /// Keys merged row by row with the server copy when this device has an unsent change.
-    static let ROW_MERGE_KEYS: Set<DsyncKey> = [.favorites, .recents, .progress, .collections, .reminders, .recProgress, .mediaServers]
+    static let ROW_MERGE_KEYS: Set<DsyncKey> = [.favorites, .recents, .progress, .collections, .reminders, .recProgress, .mediaServers, .mediaServerAccounts]
 
     /// Reminders union by identity (channelId, start); local row first.
     static func remindersUnion(_ local: [ReminderRow], _ remote: [ReminderRow]) -> [ReminderRow] {
@@ -1054,7 +1057,7 @@ enum DsyncCoexistence {
     /// with a category maps; an unmapped one traps, never a default.
     static func cloudFileFor(_ key: DsyncKey) -> DsyncCategory? {
         switch key {
-        case .profiles, .tmdbKey, .mediaServers: return nil
+        case .profiles, .tmdbKey, .mediaServers, .mediaServerAccounts: return nil
         case .remoteMap, .radioDefault: return .preferences
         // Recording rows already ride the iCloud Watch Progress snapshot.
         case .recProgress: return .watchProgress
@@ -1183,37 +1186,69 @@ enum DsyncManual {
 /// known here: a category or data copy comes back without `apiKey` (its other
 /// members kept), and a bucket copy without its tmdbKey category, so no
 /// digest ever reaches a write. A clear ("") is no secret and stays as is.
-/// A profile's Plex token in a saved copy is only its digest; the token itself is in the Keychain
-/// under that digest (`save` / `load`), wherever in the copy the `plexAccount` object sits.
-enum DsyncPlexSecret {
-    static let DIGEST = "tokenSha256"
+/// The secrets of a profile's media server sign-in in a saved copy are only their digests; the
+/// values are in the Keychain under those (`save` / `load`), wherever in the copy the sign-in sits.
+enum DsyncAccountSecret {
+    /// What is a secret in each sign-in part.
+    private static let SECRETS = ["plexAccount": ["token"], "embyAccount": ["token", "address", "seerrSession"],
+                                  "jellyfinAccount": ["token", "address", "seerrSession"]]
+    private static let DIGEST_SUFFIX = "Sha256"
+    /// A sign-in kept whole in the Keychain: the only member of what is saved in its place.
+    private static let WHOLE = "signInSha256"
 
-    static func redact(_ o: DsyncObject, save: (_ digest: String, _ token: String) -> Void) -> DsyncObject {
-        walk(o) { account in
-            guard let token = account["token"]?.asStr, !token.isEmpty else { return account }
-            let digest = DsyncSecretCache.digest(token)
-            save(digest, token)
-            return DsyncObject(account.entries.map { $0.0 == "token" ? (DIGEST, .string(digest)) : $0 })
+    /// [name] is the store key of the copy; one of the sign-ins' category may hold only its parts.
+    static func redact(_ o: DsyncObject, name: String = "", save: (_ digest: String, _ token: String) -> Void) -> DsyncObject {
+        walk(o, isAccounts(name)) { account, secrets in
+            guard let secrets else {
+                // From a server this version does not know: which members are secret cannot be told.
+                let text = DsyncJSONEncoder.encode(account)
+                let digest = DsyncSecretCache.digest(text)
+                save(digest, text)
+                return DsyncObject([(WHOLE, .string(digest))])
+            }
+            return DsyncObject(account.entries.map { name, value in
+                guard secrets.contains(name), let secret = value.asStr, !secret.isEmpty else { return (name, value) }
+                let digest = DsyncSecretCache.digest(secret)
+                save(digest, secret)
+                return (name + DIGEST_SUFFIX, .string(digest))
+            })
         }
     }
 
-    /// An account whose token is gone is left out, so it is never sent without one.
-    static func restore(_ o: DsyncObject, load: (_ digest: String) -> String?) -> DsyncObject {
-        walk(o) { account in
-            guard let digest = account[DIGEST]?.asStr else { return account }
-            guard let token = load(digest) else { return nil }
-            return DsyncObject(account.entries.map { $0.0 == DIGEST ? ("token", .string(token)) : $0 })
+    /// An account with a secret that is gone is left out, so it is never sent without one.
+    static func restore(_ o: DsyncObject, name: String = "", load: (_ digest: String) -> String?) -> DsyncObject {
+        walk(o, isAccounts(name)) { account, secrets in
+            // Also for a server this version knows: an earlier one may have kept its sign-in whole.
+            if let digest = account[WHOLE]?.asStr { return load(digest).flatMap { DsyncJSONParser.parseObject($0) } }
+            guard let secrets else { return account }
+            var out: [(String, DsyncJSON)] = []
+            for (name, value) in account.entries {
+                guard let secret = secrets.first(where: { $0 + DIGEST_SUFFIX == name }), let digest = value.asStr else {
+                    out.append((name, value))
+                    continue
+                }
+                guard let kept = load(digest) else { return nil }
+                out.append((secret, .string(kept)))
+            }
+            return DsyncObject(out)
         }
     }
 
-    private static func walk(_ o: DsyncObject, _ change: (DsyncObject) -> DsyncObject?) -> DsyncObject {
+    private static func isAccounts(_ name: String) -> Bool { name.hasSuffix("|" + DsyncKey.mediaServerAccounts.suffix) }
+
+    /// [accounts] is inside the sign-ins' category, where every part is a sign-in; one not in
+    /// [SECRETS] is changed with no list of its secrets. A sign-out holds none and stays as it is.
+    private static func walk(_ o: DsyncObject, _ accounts: Bool, _ change: (DsyncObject, [String]?) -> DsyncObject?) -> DsyncObject {
         var out: [(String, DsyncJSON)] = []
         for (key, value) in o.entries {
             guard let child = value.asObject else { out.append((key, value)); continue }
-            if key == "plexAccount" {
-                if let changed = change(child) { out.append((key, .object(changed))) }
+            if let secrets = SECRETS[key] {
+                if let changed = change(child, secrets) { out.append((key, .object(changed))) }
+            } else if accounts, key != "data" {
+                if child["removed"] == .bool(true) { out.append((key, value)); continue }
+                if let changed = change(child, nil) { out.append((key, .object(changed))) }
             } else {
-                out.append((key, .object(walk(child, change))))
+                out.append((key, .object(walk(child, accounts || key == DsyncKey.mediaServerAccounts.suffix, change))))
             }
         }
         return DsyncObject(out)

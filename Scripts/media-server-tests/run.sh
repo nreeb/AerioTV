@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Unit tests for the media server code (Shared/MediaServer, Networking/MediaServer): the cases
 # ported from the Android app, the title and sync fixtures shared with Android and Roku
-# (fixtures/), every Plex and Seerr call over a fake network, the real transport against a local
+# (fixtures/), every Plex, Emby, Jellyfin and Seerr call over a fake network, the real transport against a local
 # server, and parser robustness. The repo has no unit-test target, so this compiles the shipping
 # sources directly with swiftc and runs them on macOS: once optimized, as the app ships, then
 # instrumented for the coverage gate (coverage_gate.py; MIN_COVERAGE overrides the bar).
@@ -20,6 +20,20 @@ SOURCES=(
     "$SRC/PlexPlaybackRules.swift"
     "$SRC/PlexMediaSession.swift"
     "$SRC/MediaServerSession.swift"
+    "$SRC/ServerRef.swift"
+    "$SRC/UserServer.swift"
+    "$SRC/MediaBrowserParser.swift"
+    "$SRC/EmbyModels.swift"
+    "$SRC/EmbyParser.swift"
+    "$SRC/ServerSignInModel.swift"
+    "$SRC/EmbySignInModel.swift"
+    "$SRC/JellyfinModels.swift"
+    "$SRC/JellyfinParser.swift"
+    "$SRC/JellyfinSignInModel.swift"
+    "$SRC/SeerrConnector.swift"
+    "$SRC/ServerWatchlist.swift"
+    "$SRC/MultiServerLibrary.swift"
+    "$SRC/ServerWatch.swift"
     "$SRC/SeerrModels.swift"
     "$SRC/SeerrParser.swift"
     "$SRC/SeerrAddress.swift"
@@ -40,6 +54,8 @@ SOURCES=(
     "$NET/MediaTransport.swift"
     "$NET/PlexClient.swift"
     "$NET/SeerrClient.swift"
+    "$NET/EmbyClient.swift"
+    "$NET/JellyfinClient.swift"
     ../../Models/SeasonalCollection.swift
     ../../Shared/Dsync/DsyncJSON.swift
 )
@@ -49,6 +65,14 @@ TESTS=(
     PlexClientTests.swift
     SeerrClientTests.swift
     SessionTests.swift
+    MultiServerTests.swift
+    EmbyShareTests.swift
+    EmbyTests.swift
+    EmbySignInTests.swift
+    JellyfinTests.swift
+    JellyfinSignInTests.swift
+    ServerMixTests.swift
+    ServerWatchTests.swift
     TransportTests.swift
     ParserTests.swift
     SharedFixtureTests.swift
@@ -72,4 +96,4 @@ if ! LLVM_PROFILE_FILE="$OUT/cov.profraw" "$OUT/media_server_cov" > "$OUT/cov-ru
 fi
 tail -1 "$OUT/cov-run.log"
 xcrun llvm-profdata merge -sparse "$OUT/cov.profraw" -o "$OUT/cov.profdata"
-python3 coverage_gate.py "$OUT/media_server_cov" "$OUT/cov.profdata" "${MIN_COVERAGE:-98}" "${SOURCES[@]}"
+python3 coverage_gate.py "$OUT/media_server_cov" "$OUT/cov.profdata" "${MIN_COVERAGE:-98.5}" "${SOURCES[@]}"
