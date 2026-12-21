@@ -1,0 +1,306 @@
+name: Apple Simulation
+
+# FORK-ONLY (nreeb/AerioTV). This file lives ONLY on the `AppleSimulation`
+# branch and on throwaway `sim/*` branches made from it. It must never be on
+# `main` or on any branch that is offered to the parent repository
+# (jonzey231/AerioTV).
+#
+# How to test a feature branch on Apple hardware + simulators:
+#
+#   git fetch origin
+#   git checkout -B sim/my-feature origin/my-feature   # throwaway copy of the feature
+#   git checkout origin/AppleSimulation -- .github/workflows/apple-simulation.yml .github/apple-sim
+#   git commit -m "Apple Simulation (fork-only, do not merge)"
+#   git push -f origin sim/my-feature                   # pushing starts the run
+#
+# (Copying just this file, rather than merging the branch, keeps the sim branch
+# identical to the feature apart from this one file, whatever the feature is
+# based on. The "Run Apple Simulations" skill does these steps for you.)
+#
+# Then watch it under the repository's Actions tab. Open pull requests from
+# `my-feature`, never from `sim/my-feature`, and delete the sim branch when done
+# (git push origin --delete sim/my-feature).
+#
+# What it does: on the Xcode 27 macOS runner it runs the pure-logic tests in
+# Scripts/*-tests, then builds the Debug app for the iOS and tvOS simulators,
+# boots the newest iPhone and Apple TV simulator, installs and launches the app,
+# and fails if the app is not still running after a short wait (a smoke test).
+#
+# Screenshots: the app is launched with a fake playlist and TV guide served from
+# the runner, then screenshotted on each screen listed in the optional
+# `.github/apple-sim-shots.txt` (also sim-branch only), one per line:
+#     <name> | <launch arguments> [| ios or tvos, to shoot on one platform only]
+#     e.g.  guide-broadcast | -defaultLiveTVView guide -guide.style broadcast
+# Without that file it shoots the Live TV guide (and the list, iPhone only). The PNGs are pushed to
+# this fork's `ci-screenshots` branch under <branch>/<run id>/, and the run's
+# summary page shows them with Markdown ready to paste into a pull request.
+#
+# Test data: .github/apple-sim/ (also fork-only, copied onto sim branches with
+# this file) holds a fake playlist + guide (fake_tv.py) and a fake Plex and
+# Seerr (fake_media.py). inject_hooks.py adds CI-only Swift hooks to the
+# runner's checkout just before building, so the app starts with the playlist
+# and, on branches that have the Plex/Seerr code, signed in to both mocks.
+# The hooks are never committed anywhere. On those branches the default
+# screenshots add Movies (For You, Library, Browse) and TV Shows (For You).
+#
+# No `uses:` anywhere, same as the fork's other harnesses: checkout is plain git
+# with the run's own token in an HTTP header.
+
+on:
+  push:
+    branches: ['AppleSimulation', 'sim/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write   # only to push screenshots to the ci-screenshots branch
+
+concurrency:
+  group: apple-simulation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Logic tests
+    # Belt and braces: even if this file ever reached another repository, it
+    # would not run there.
+    if: github.repository_owner == 'nreeb'
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - &checkout
+        name: Check out
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Token in a header, not the URL, so nothing is saved to the keychain
+          # (a saved github.com entry makes SwiftPM hang on a keychain prompt).
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64)
+          git -c credential.helper= -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" \
+            clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git log --oneline -1
+          while security delete-internet-password -s github.com >/dev/null 2>&1; do :; done
+      - &xcode
+        name: Pick Xcode
+        run: |
+          CHOSEN=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$CHOSEN" ]; then sudo xcode-select -s "$CHOSEN/Contents/Developer"; fi
+          xcodebuild -version
+      - name: Run Scripts/*-tests
+        run: |
+          FAILED=""
+          for t in Scripts/*-tests/run.sh; do
+            echo "::group::$t"
+            zsh "$t" || FAILED="$FAILED $t"
+            echo "::endgroup::"
+          done
+          if [ -n "$FAILED" ]; then echo "FAILED:$FAILED"; exit 1; fi
+
+  simulate:
+    name: ${{ matrix.platform }} simulator
+    if: github.repository_owner == 'nreeb'
+    runs-on: xcode-27
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: iOS
+            scheme: Aerio_iOS
+            sdk: iphonesimulator
+            device: iPhone        # newest iPhone simulator on the runner
+            wait: 45
+          - platform: tvOS
+            scheme: Aerio_tvOS
+            sdk: appletvsimulator
+            device: Apple TV 4K   # newest Apple TV 4K simulator on the runner
+            wait: 75
+    steps:
+      - *checkout
+      - *xcode
+
+      - name: Install pods
+        run: pod install
+
+      - name: Find the simulator
+        id: sim
+        run: |
+          UDID=$(python3 - <<'PY'
+          import json, re, subprocess
+          data = json.loads(subprocess.check_output(
+              ["xcrun", "simctl", "list", "devices", "available", "-j"]))
+          plat, prefix = "${{ matrix.platform }}", "${{ matrix.device }}"
+          def ver(rt):
+              m = re.search(r"\.%s-([\d-]+)$" % plat, rt)
+              return [int(x) for x in m.group(1).split("-")] if m else None
+          best = None
+          for rt, devices in data["devices"].items():
+              v = ver(rt)
+              if v is None:
+                  continue
+              for d in devices:
+                  if d["name"].startswith(prefix):
+                      num = [int(x) for x in re.findall(r"\d+", d["name"])]
+                      key = (v, num)
+                      if best is None or key > best[0]:
+                          best = (key, d["udid"], d["name"], rt)
+          if best:
+              import sys
+              print(f"{best[2]} on {best[3]}", file=sys.stderr)
+              print(best[1])
+          PY
+          )
+          if [ -z "$UDID" ]; then
+            echo "No ${{ matrix.device }} simulator found. Available:"
+            xcrun simctl list devices available
+            exit 1
+          fi
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+
+      - name: Add the CI test hooks (runner copy only, never committed)
+        run: python3 .github/apple-sim/inject_hooks.py
+
+      - name: Build
+        run: |
+          set +e
+          # A pseudo-terminal makes xcodebuild print line by line.
+          script -q /dev/null xcodebuild \
+            -workspace Aerio.xcworkspace -scheme "${{ matrix.scheme }}" \
+            -configuration Debug -sdk ${{ matrix.sdk }} \
+            -destination "platform=${{ matrix.platform }} Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            -skipPackagePluginValidation -skipMacroValidation build 2>&1 \
+            | tee build.log \
+            | grep --line-buffered -E "error:|BUILD (SUCCEEDED|FAILED)" | cut -c1-200
+          if grep -q "BUILD SUCCEEDED" build.log; then exit 0; fi
+          echo "---- distinct compiler errors ----"
+          grep -E "error:" build.log | sed 's|^.*/work/[^/]*/[^/]*/||' | sort -u | head -40
+          tail -n 20 build.log
+          exit 1
+
+      - name: Start the fake servers (playlist, guide, Plex, Seerr)
+        run: |
+          python3 .github/apple-sim/fake_tv.py fixtures http://127.0.0.1:8080
+          (cd fixtures && nohup python3 -m http.server 8080 > ../server.log 2>&1 &)
+          nohup python3 -u .github/apple-sim/fake_media.py --plextv 8091 --pms 8092 --seerr 8093 > media.log 2>&1 &
+          for u in 8080/test.m3u 8091/api/v2/user 8092/library/sections 8093/api/v1/status; do
+            curl -fsS --retry 20 --retry-delay 1 --retry-connrefused -o /dev/null "http://127.0.0.1:$u" && echo "up: $u"
+          done
+          # Launch arguments every launch gets: the test playlist, and (on branches
+          # that have Plex/Seerr code) a signed-in fake Plex and Seerr.
+          echo 'SIM_ARGS=-uiTestM3U http://127.0.0.1:8080/test.m3u -uiTestEPG http://127.0.0.1:8080/test.xml -uiTestPlexServer http://127.0.0.1:8092 -uiTestSeerr http://127.0.0.1:8093 -uiTestPlexTV http://127.0.0.1:8091 -uiTestTMDBImages http://127.0.0.1:8091/tmdb -whatsNew.permanentlyDisabled YES -hasCompletedOnboarding YES' >> "$GITHUB_ENV"
+
+      - name: Boot, install and launch
+        id: app
+        run: |
+          UDID=${{ steps.sim.outputs.udid }}
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          APP=$(find build/Build/Products -maxdepth 2 -name "*.app" ! -name "*TopShelf*" | head -1)
+          BID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
+          echo "app: $APP ($BID)"
+          echo "bid=$BID" >> "$GITHUB_OUTPUT"
+          xcrun simctl install "$UDID" "$APP"
+          # shellcheck disable=SC2086
+          xcrun simctl launch "$UDID" "$BID" $SIM_ARGS
+          sleep ${{ matrix.wait }}
+          if xcrun simctl spawn "$UDID" launchctl list | grep -q "UIKitApplication:$BID"; then
+            echo "App is still running after ${{ matrix.wait }}s on the ${{ matrix.platform }} simulator."
+          else
+            echo "::error::App is not running after ${{ matrix.wait }}s (crashed or exited)."
+            echo "---- recent crash reports ----"
+            ls -t ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -i aerio | head -3 | while read f; do
+              head -n 80 ~/Library/Logs/DiagnosticReports/"$f"
+            done
+            exit 1
+          fi
+
+      - name: Screenshots
+        run: |
+          UDID=${{ steps.sim.outputs.udid }}
+          BID=${{ steps.app.outputs.bid }}
+          mkdir -p shots
+          if [ -f .github/apple-sim-shots.txt ]; then LIST=.github/apple-sim-shots.txt
+          else
+            LIST=/tmp/default-shots.txt
+            # Apple TV has no Live TV list view, so the list shot is iPhone only.
+            printf '%s\n' 'livetv-guide | -defaultTab livetv -defaultLiveTVView guide' \
+                          'livetv-list | -defaultTab livetv -defaultLiveTVView list | ios' > "$LIST"
+            if grep -qx media .apple-sim-hooks 2>/dev/null; then
+              printf '%s\n' 'movies-foryou | -defaultTab movies -uiTestMediaSubTab "For You"' \
+                            'movies-library | -defaultTab movies -uiTestMediaSubTab Library' \
+                            'movies-browse | -defaultTab movies -uiTestMediaSubTab Browse' \
+                            'tvshows-foryou | -defaultTab tvshows -uiTestMediaSubTab "For You"' >> "$LIST"
+            fi
+          fi
+          echo "Screens:"; cat "$LIST"
+          grep -vE '^\s*(#|$)' "$LIST" > /tmp/shots.txt
+          # Read the list on fd 3 so simctl cannot swallow it from stdin.
+          PLAT=$(echo "${{ matrix.platform }}" | tr 'A-Z' 'a-z')
+          while IFS='|' read -r NAME ARGS ONLY <&3; do
+            NAME=$(echo "$NAME" | xargs | tr -c 'A-Za-z0-9._\n-' '-')
+            ONLY=$(echo "$ONLY" | xargs | tr 'A-Z' 'a-z')
+            if [ -n "$ONLY" ] && [ "$ONLY" != "$PLAT" ]; then echo "skip $NAME on $PLAT (only $ONLY)"; continue; fi
+            xcrun simctl terminate "$UDID" "$BID" 2>/dev/null || true
+            # shellcheck disable=SC2086
+            eval "set -- $ARGS"
+            # shellcheck disable=SC2086
+            xcrun simctl launch "$UDID" "$BID" $SIM_ARGS "$@" < /dev/null
+            sleep ${{ matrix.wait }}
+            for attempt in 1 2 3 4 5; do
+              if xcrun simctl io "$UDID" screenshot "shots/${{ matrix.platform }}-$NAME.png"; then break; fi
+              echo "screenshot attempt $attempt failed; waiting"; sleep 20
+            done
+          done 3< /tmp/shots.txt
+          ls -la shots
+          echo "::group::What the app asked the fake Plex / Seerr (misses are calls the mock does not answer)"
+          grep -E 'MISS|ERROR' media.log | sort | uniq -c | sort -rn | head -40 || true
+          echo "----"; tail -n 60 media.log
+          echo "::endgroup::"
+
+      - name: Publish screenshots
+        if: always() && steps.app.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls shots/*.png >/dev/null 2>&1 || { echo "No screenshots to publish."; exit 0; }
+          BR="${GITHUB_REF_NAME#sim/}"; BR="${BR//\//-}"
+          DIR="$BR/$GITHUB_RUN_ID"
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64)
+          G() { git -c credential.helper= -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" "$@"; }
+          URL="https://github.com/${GITHUB_REPOSITORY}.git"
+          rm -rf /tmp/pub && mkdir /tmp/pub && cd /tmp/pub
+          git init -q
+          git config user.name "apple-simulation"
+          git config user.email "apple-simulation@users.noreply.github.com"
+          # The iOS and tvOS jobs both push here; retry on a race.
+          for attempt in 1 2 3 4 5 6; do
+            if G fetch -q --depth 1 "$URL" ci-screenshots 2>/dev/null; then
+              git checkout -q -B ci-screenshots FETCH_HEAD
+            else
+              git checkout -q --orphan ci-screenshots
+              git rm -rqf . 2>/dev/null || true
+              printf '%s\n' "Screenshots from the fork-only Apple Simulation workflow." \
+                "Never merge this branch anywhere." > README.md
+              git add README.md
+            fi
+            mkdir -p "$DIR"; cp "$GITHUB_WORKSPACE"/shots/*.png "$DIR/"
+            git add "$DIR"
+            git commit -q -m "Screenshots: $GITHUB_REF_NAME ${{ matrix.platform }} (run $GITHUB_RUN_ID, ${GITHUB_SHA::7})"
+            if G push -q "$URL" ci-screenshots; then break; fi
+            echo "push raced; retrying"; sleep $((attempt * 3))
+          done
+          {
+            echo "### ${{ matrix.platform }} screenshots"
+            echo
+            echo "Paste into a pull request:"
+            echo
+            echo '```markdown'
+            for f in "$DIR"/*.png; do
+              echo "![$(basename "$f" .png)](https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/ci-screenshots/$f)"
+            done
+            echo '```'
+            echo
+            for f in "$DIR"/*.png; do
+              echo "<img src=\"https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/ci-screenshots/$f\" width=\"360\" alt=\"$(basename "$f" .png)\">"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
