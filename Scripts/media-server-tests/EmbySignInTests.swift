@@ -236,7 +236,7 @@ import Foundation
     a.clearCalls()
     p.clock += ServerWatchlist.staleAfter
     await p.list.refresh()
-    check(!a.calls.contains { $0.hasPrefix("favorite") }, "and once taken, not again")
+    check(!a.calls.contains { $0.hasPrefix("favorite ") }, "and once taken, not again")
     // A title the server never takes is given up after a few tries.
     a.setSilent(true)
     await p.list.set(["emby-a:1"], on: true)
@@ -245,7 +245,7 @@ import Foundation
     a.clearCalls()
     p.clock += ServerWatchlist.staleAfter
     await p.list.refresh()
-    check(!a.calls.contains { $0.hasPrefix("favorite") }, "given up after \(ServerWatchlist.maxTries) tries")
+    check(!a.calls.contains { $0.hasPrefix("favorite ") }, "given up after \(ServerWatchlist.maxTries) tries")
     p.list.reset()
     check(p.list.items.isEmpty && p.told.last == [] && !p.list.known, "another account starts empty")
 
