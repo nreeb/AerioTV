@@ -1670,8 +1670,7 @@ struct MoviesView: View {
     /// are never hidden. Not before the playlist's own list is there: alone they filled the grid
     /// with only Plex's titles, which the playlist's then replaced on screen.
     private var libraryTakesPlexCards: Bool {
-        selectedGenre == nil && !showingHiddenOnly
-            && listedCatalog != nil && listedCatalog == vodStore.catalogKey
+        ServerTiles.join(filtered: selectedGenre != nil || showingHiddenOnly, listed: listedCatalog, catalog: vodStore.catalogKey)
     }
 
     private var libraryMergeKey: String {
@@ -1683,7 +1682,7 @@ struct MoviesView: View {
     /// Until its catalog is known every title would look like one only Plex has.
     private func loadPlexCards() async {
         let m = MediaServerManager.shared
-        guard m.serverConnected, mediaSubTab != nil, vodStore.catalogKey != nil else {
+        guard ServerTiles.wanted(serverConnected: m.serverConnected, hasViews: mediaSubTab != nil, catalog: vodStore.catalogKey) else {
             if !plexCards.isEmpty { plexCards = [] }
             return
         }

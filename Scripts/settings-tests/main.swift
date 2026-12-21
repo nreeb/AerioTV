@@ -203,6 +203,9 @@ do {
     check(titles("dvr").contains("DVR"), "the DVR page shows when visible")
     check(titles("buffer size", visible: child) == ["Buffer Size"], "a visible page's rows still show")
     // Stable order within a rank.
+    for name in ["plex", "emby", "jellyfin", "seerr"] {
+        check(S.search(name, platform: .mobile).contains { $0.page == .mediaServer }, "\(name) finds Media Server")
+    }
     let logos = S.search("show channel logos", platform: .tv)
     eq(logos.map(\.page), [.liveTV, .player], "same title on two pages: index order")
     // Limit.
