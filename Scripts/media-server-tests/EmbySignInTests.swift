@@ -281,6 +281,15 @@ private func serverWordsTests() {
     eq(DetailCopy.getOnServer, "Get on Plex", "a request names its server when that is known")
     check(["On Plex", "Emby + Playlist", "On Media Server"].allSatisfy(SourceBadge.namesServer) && !SourceBadge.namesServer("In Playlist"), "which badges are a server's")
 
+    for on in [false, true] {
+        let plexOnly = MediaServerCopy.ownAccounts(on: on, emby: false), withEmby = MediaServerCopy.ownAccounts(on: on, emby: true)
+        eq(plexOnly.title, "Separate Plex account for each profile", "without Emby the setting names Plex")
+        eq(plexOnly.note, on ? "Each profile signs in to Plex on its own, with its own watch history." : "All profiles use the same Plex sign-in.",
+           "and so does its note")
+        eq(withEmby.title, "Separate media server account for each profile", "with Emby it names media servers")
+        eq(withEmby.note, on ? "Each profile signs in to your media servers on its own, with its own watch history."
+                             : "All profiles use the same media server sign-ins.", "and so does its note")
+    }
     eq(MediaServerCopy.subtitle(plex: true, emby: true, seerr: true), "Plex, Emby and Seerr", "settings row: all")
     eq(MediaServerCopy.subtitle(plex: false, emby: true, seerr: false), "Emby", "settings row: Emby")
     eq(MediaServerCopy.subtitle(plex: false, emby: true, seerr: true), "Emby and Seerr", "settings row: Emby and requests")

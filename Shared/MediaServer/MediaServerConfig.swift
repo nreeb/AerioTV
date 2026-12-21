@@ -112,6 +112,18 @@ enum MediaServerCopy {
         }
     }
 
+    /// The setting that gives each profile its own sign-ins, and its note. It names Plex until Emby
+    /// is connected, whose sign-in it covers too.
+    static func ownAccounts(on: Bool, emby: Bool) -> (title: String, note: String) {
+        guard emby else {
+            return ("Separate Plex account for each profile",
+                    on ? "Each profile signs in to Plex on its own, with its own watch history." : "All profiles use the same Plex sign-in.")
+        }
+        return ("Separate media server account for each profile",
+                on ? "Each profile signs in to your media servers on its own, with its own watch history."
+                   : "All profiles use the same media server sign-ins.")
+    }
+
     /// The library page with nothing to show, and the search field over it.
     static var nothingHere: String {
         ServerNaming.isSeveral ? "Nothing from your media servers is shown here. Check which libraries are chosen in Settings, Media Server."

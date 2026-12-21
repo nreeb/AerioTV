@@ -46,16 +46,16 @@ struct MediaServerSettingsView: View {
 
     @ViewBuilder private var profilesSection: some View {
         if hasOtherProfiles {
+            let copy = MediaServerCopy.ownAccounts(on: m.perProfile, emby: m.embyConnected)
             Section {
-                Toggle("Separate Plex account for each profile", isOn: Binding(get: { m.perProfile }, set: { m.setPerProfile($0) }))
+                Toggle(copy.title, isOn: Binding(get: { m.perProfile }, set: { m.setPerProfile($0) }))
                 if m.perProfile && (m.plexSignedIn || m.embyConnected) {
                     Button("Apply to All Profiles") { m.applyToAllProfiles() }
                 }
             } header: {
                 Text("Profiles")
             } footer: {
-                Text(m.perProfile ? "Each profile signs in to Plex on its own, with its own watch history."
-                                  : "All profiles use the same Plex sign-in.")
+                Text(copy.note)
             }
         }
     }
