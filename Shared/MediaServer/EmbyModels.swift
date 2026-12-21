@@ -12,7 +12,7 @@ struct EmbyServerInfo: Sendable, Equatable {
 }
 
 /// A user listed on the server's sign-in screen (`/Users/Public`).
-struct EmbyUser: Sendable, Equatable, Identifiable {
+struct EmbyServerUser: Sendable, Equatable, Identifiable {
     let id: String
     let name: String
     let hasPassword: Bool

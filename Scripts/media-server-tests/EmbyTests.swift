@@ -57,7 +57,7 @@ private func embyParserTests() {
     eq(EmbyParser.serverInfo(#"{"Id":"a","LocalAddress":"http://old:8096"}"#), EmbyServerInfo(id: "a", name: "Emby", version: nil, localAddress: "http://old:8096"),
        "an older server gives one address")
     check(EmbyParser.serverInfo(#"{"ServerName":"x"}"#) == nil, "no id, no server")
-    eq(EmbyParser.users(emby("users-public")), [EmbyUser(id: "user-1", name: "alex", hasPassword: true), EmbyUser(id: "user-2", name: "kids", hasPassword: false)], "users")
+    eq(EmbyParser.users(emby("users-public")), [EmbyServerUser(id: "user-1", name: "alex", hasPassword: true), EmbyServerUser(id: "user-2", name: "kids", hasPassword: false)], "users")
     eq(EmbyParser.users(#"[{"Id":"1"},{"Name":"x"},5]"#), [], "rows that name nobody are skipped")
     let signIn = EmbyParser.signIn(emby("authenticate"))
     eq(signIn, EmbySignIn(token: "token-secret", userId: "user-1", userName: "alex", serverId: serverKey), "sign-in")
@@ -346,13 +346,13 @@ private func embyConnectTests() async {
         Dictionary(net.requests.map { (pathOf($0.url).split(separator: "/").last.map(String.init) ?? "", 1) }, uniquingKeysWith: +)
     }
     let net = library(movies: 5_000, shows: 1_000)
-    let emby = TaggedSession(session(net))
+    let one = TaggedSession(session(net))
     var lib = MultiServerLibrary()
-    lib.take(await ServerLibraryReader.read(emby)!)
+    lib.take(await ServerLibraryReader.read(one)!)
     eq(counts(net), ["Views": 1, "Items": 30], "an Emby refresh asks once per page")
     check(lib.movies.count == 5_000 && lib.shows.count == 1_000, "and reads every title")
     let firstCost = net.requests.count
-    let again = await ServerLibraryReader.read(emby)!
+    let again = await ServerLibraryReader.read(one)!
     eq(net.requests.count - firstCost, 31, "an unchanged one reads the pages again")
     check(!lib.take(again), "and changes nothing, so nothing is redrawn or written")
 

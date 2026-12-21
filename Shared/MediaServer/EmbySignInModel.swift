@@ -12,7 +12,7 @@ final class EmbySignInModel: ObservableObject {
         case idle
         case choosing
         case address
-        case users(EmbyServer, [EmbyUser])
+        case users(EmbyServer, [EmbyServerUser])
         /// `userName` is nil when the name has to be typed too.
         case password(EmbyServer, userName: String?)
         case code(String)
@@ -57,7 +57,7 @@ final class EmbySignInModel: ObservableObject {
     }
 
     /// A user with no password signs in at once; otherwise the password is asked for.
-    func pick(_ server: EmbyServer, _ user: EmbyUser) {
+    func pick(_ server: EmbyServer, _ user: EmbyServerUser) {
         if user.hasPassword { show(.password(server, userName: user.name)) } else { signIn(server, userName: user.name, password: "") }
     }
 
@@ -181,7 +181,7 @@ enum EmbyCopy {
     static let startAgain = "Start again for a new code."
     static func unreachable(_ server: String) -> String { "Could not reach \(server). Check that it is on, then try again." }
 
-    static func user(_ user: EmbyUser) -> String { user.hasPassword ? "Password needed" : "No password" }
+    static func user(_ user: EmbyServerUser) -> String { user.hasPassword ? "Password needed" : "No password" }
 
     /// What the page says under a step, or nil.
     static func hint(_ step: EmbySignInModel.Step, signedIn: Bool) -> String? {

@@ -272,7 +272,7 @@ private func serverWordsTests() {
     let steps: [EmbySignInModel.Step] = [.idle, .choosing, .address, .users(server, []), .password(server, userName: nil), .code("1")]
     check(Set(steps.compactMap { EmbyCopy.hint($0, signedIn: false) }).count == 6, "each step says what to do")
     check(EmbyCopy.hint(.idle, signedIn: true) == nil && EmbyCopy.hint(.connectServers([]), signedIn: false) == nil, "or nothing")
-    check(EmbyCopy.user(EmbyUser(id: "1", name: "a", hasPassword: true)) == "Password needed" && EmbyCopy.user(EmbyUser(id: "1", name: "a", hasPassword: false)) == "No password", "users")
+    check(EmbyCopy.user(EmbyServerUser(id: "1", name: "a", hasPassword: true)) == "Password needed" && EmbyCopy.user(EmbyServerUser(id: "1", name: "a", hasPassword: false)) == "No password", "users")
     check([EmbyCopy.signIn, EmbyCopy.connectSignIn, EmbyCopy.enterAddress].allSatisfy { !$0.isEmpty }, "buttons")
 
     eq(LibraryChoice.toggled("a", on: false, chosen: nil, all: ["a", "b"]), ["b"], "one library off")

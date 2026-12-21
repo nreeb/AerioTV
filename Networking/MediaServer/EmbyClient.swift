@@ -34,7 +34,7 @@ struct EmbyClient: Sendable {
     }
 
     /// The users the server shows on its sign-in screen; nil when it did not answer.
-    func publicUsers(_ address: String) async -> [EmbyUser]? {
+    func publicUsers(_ address: String) async -> [EmbyServerUser]? {
         await ok("GET", "\(Self.base(address))/Users/Public", token: nil).flatMap(EmbyParser.users)
     }
 

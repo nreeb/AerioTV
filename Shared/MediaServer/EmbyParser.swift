@@ -14,10 +14,10 @@ enum EmbyParser {
         return EmbyServerInfo(id: id, name: o.str("ServerName") ?? "Emby", version: o.str("Version"), localAddress: local)
     }
 
-    static func users(_ body: String) -> [EmbyUser]? {
+    static func users(_ body: String) -> [EmbyServerUser]? {
         rows(body)?.compactMap { u in
             guard let id = u.str("Id"), let name = u.str("Name") else { return nil }
-            return EmbyUser(id: id, name: name, hasPassword: u.flag("HasPassword"))
+            return EmbyServerUser(id: id, name: name, hasPassword: u.flag("HasPassword"))
         }
     }
 
