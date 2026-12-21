@@ -1666,9 +1666,11 @@ struct MoviesView: View {
     }
 
     /// The Plex-only tiles join the library's own order only unfiltered: they carry no genre and
-    /// are never hidden.
+    /// are never hidden. Not before the playlist's own list is there: alone they filled the grid
+    /// with only Plex's titles, which the playlist's then replaced on screen.
     private var libraryTakesPlexCards: Bool {
         selectedGenre == nil && !showingHiddenOnly
+            && listedCatalog != nil && listedCatalog == vodStore.catalogKey
     }
 
     private var libraryMergeKey: String {
@@ -1677,9 +1679,10 @@ struct MoviesView: View {
 
     /// The titles Plex has and the playlist does not (Android `serverOnly`), one tile each. Only
     /// beside a playlist with views up: with no playlist, the Plex library is the page itself.
+    /// Until its catalog is known every title would look like one only Plex has.
     private func loadPlexCards() async {
         let m = MediaServerManager.shared
-        guard m.plexConnected, mediaSubTab != nil else {
+        guard m.plexConnected, mediaSubTab != nil, vodStore.catalogKey != nil else {
             if !plexCards.isEmpty { plexCards = [] }
             return
         }
