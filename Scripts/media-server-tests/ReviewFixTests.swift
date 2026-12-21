@@ -229,7 +229,7 @@ private func addressCopyTests() {
 @MainActor private func unsentOnceTests() async {
     // Two refreshes at once send a change the server did not take once, not twice.
     let server = FakeServer(.emby, id: "emby-a", delay: { call in
-        if call.hasPrefix("favorite") { try? await Task.sleep(nanoseconds: 50_000_000) }
+        if call.hasPrefix("favorite ") { try? await Task.sleep(nanoseconds: 50_000_000) }
     })
     let list = ServerWatchlist(ServerWatchlist.Host(
         tags: { ["emby-a"] }, session: { _ in TaggedSession(server) },
@@ -242,5 +242,5 @@ private func addressCopyTests() {
     let two = Task { await list.refresh() }
     await one.value
     await two.value
-    eq(server.calls.filter { $0.hasPrefix("favorite") }, ["favorite 1 true"], "sent once")
+    eq(server.calls.filter { $0.hasPrefix("favorite ") }, ["favorite 1 true"], "sent once")
 }
