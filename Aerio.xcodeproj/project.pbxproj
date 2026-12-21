@@ -39,6 +39,7 @@
 		A1RCLI00000000000000B001 /* CastLaunchIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1RCLI00000000000000F001 /* CastLaunchIntent.swift */; };
 		A1RCLI00000000000000B002 /* CastLaunchIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1RCLI00000000000000F001 /* CastLaunchIntent.swift */; };
 		A1RDP0000000000000000B01 /* RewindDiskPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1RDP0000000000000000F01 /* RewindDiskPolicy.swift */; };
+		A1PFC0000000000000000B01 /* PlaybackFailureCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1PFC0000000000000000F01 /* PlaybackFailureCategory.swift */; };
 		A1R97E4D2C14EFFBDA110A4D /* TSLANAudioRewriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1R8ABB50566B8495C3C8231 /* TSLANAudioRewriter.swift */; };
 		A1RHEVC00000000000000002 /* TSLANHEVCDelivery.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1RHEVC00000000000000001 /* TSLANHEVCDelivery.swift */; };
 		5B11801E8D7B1330A0EA0F6E /* MultiviewCompositor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D76CB0DDDCB8645B547021D /* MultiviewCompositor.swift */; };
@@ -49,6 +50,7 @@
 		A1R8CEDC79EEAEB1C433DB60 /* AudioOnlySampleClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1R8AC0C10C4A1B2C3D4E5F6 /* AudioOnlySampleClock.swift */; };
 		A1R9RG000000000000000B02 /* ResumeGatePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1R9RG000000000000000F01 /* ResumeGatePolicy.swift */; };
 		A1RDP0000000000000000B02 /* RewindDiskPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1RDP0000000000000000F01 /* RewindDiskPolicy.swift */; };
+		A1PFC0000000000000000B02 /* PlaybackFailureCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1PFC0000000000000000F01 /* PlaybackFailureCategory.swift */; };
 		A1R8CEDC79EEAEB1C433DB5F /* TSLANAudioRewriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1R8ABB50566B8495C3C8231 /* TSLANAudioRewriter.swift */; };
 		A1RHEVC00000000000000003 /* TSLANHEVCDelivery.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1RHEVC00000000000000001 /* TSLANHEVCDelivery.swift */; };
 		A1R8CEDC79EEAEB1C433DC6A /* TSHLSPlaylist.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1R8ABB50566B8495C3C8342 /* TSHLSPlaylist.swift */; };
@@ -229,6 +231,8 @@
 		A1B2C3D4E5F67890C10C0001 /* ClockFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F67890C10C0003 /* ClockFormat.swift */; };
 		A1B2C3D4E5F67890C10C0002 /* ClockFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F67890C10C0003 /* ClockFormat.swift */; };
 		A1B2C3D4E5F67890C4A10001 /* ChannelNumberEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F67890C4A10003 /* ChannelNumberEntry.swift */; };
+		A1CDD0000000000000000B01 /* ChannelDigitDeduper.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1CDD0000000000000000F01 /* ChannelDigitDeduper.swift */; };
+		A1CDD0000000000000000B02 /* ChannelDigitDeduper.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1CDD0000000000000000F01 /* ChannelDigitDeduper.swift */; };
 		A1B2C3D4E5F67890C4A10002 /* ChannelNumberEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F67890C4A10003 /* ChannelNumberEntry.swift */; };
 		A1B2C3D4E5F67890CAFE0001 /* TVPressGesture.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F67890CAFE0003 /* TVPressGesture.swift */; };
 		A1B2C3D4E5F67890CAFE0002 /* TVPressGesture.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F67890CAFE0003 /* TVPressGesture.swift */; };
@@ -487,6 +491,7 @@
 		A1R9RG000000000000000F01 /* ResumeGatePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResumeGatePolicy.swift; sourceTree = "<group>"; };
 		A1RCLI00000000000000F001 /* CastLaunchIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CastLaunchIntent.swift; sourceTree = "<group>"; };
 		A1RDP0000000000000000F01 /* RewindDiskPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewindDiskPolicy.swift; sourceTree = "<group>"; };
+		A1PFC0000000000000000F01 /* PlaybackFailureCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackFailureCategory.swift; sourceTree = "<group>"; };
 		A1R8ABB50566B8495C3C8231 /* TSLANAudioRewriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TSLANAudioRewriter.swift; sourceTree = "<group>"; };
 		A1RHEVC00000000000000001 /* TSLANHEVCDelivery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TSLANHEVCDelivery.swift; sourceTree = "<group>"; };
 		9D76CB0DDDCB8645B547021D /* MultiviewCompositor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiviewCompositor.swift; sourceTree = "<group>"; };
@@ -607,6 +612,7 @@
 		A1B2C3D4E5F67890C0A90003 /* CompanionNowPlaying.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CompanionNowPlaying.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F67890C10C0003 /* ClockFormat.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ClockFormat.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F67890C4A10003 /* ChannelNumberEntry.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ChannelNumberEntry.swift; sourceTree = "<group>"; };
+		A1CDD0000000000000000F01 /* ChannelDigitDeduper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChannelDigitDeduper.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F67890CAFE0003 /* TVPressGesture.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TVPressGesture.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F67890D1C00003 /* PlayerInfoCardSettings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlayerInfoCardSettings.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F67890E7A70003 /* EventTimeParser.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EventTimeParser.swift; sourceTree = "<group>"; };
@@ -1245,6 +1251,7 @@
 				A1R8AC0C10C4A1B2C3D4E5F6 /* AudioOnlySampleClock.swift */,
 				A1R9RG000000000000000F01 /* ResumeGatePolicy.swift */,
 				A1RDP0000000000000000F01 /* RewindDiskPolicy.swift */,
+				A1PFC0000000000000000F01 /* PlaybackFailureCategory.swift */,
 				A1R8ABB50566B8495C3C8231 /* TSLANAudioRewriter.swift */,
 				A1RHEVC00000000000000001 /* TSLANHEVCDelivery.swift */,
 				9D76CB0DDDCB8645B547021D /* MultiviewCompositor.swift */,
@@ -1285,6 +1292,7 @@
 				A1B2C3D4E5F67890E7A70003 /* EventTimeParser.swift */,
 				A1B2C3D4E5F67890C0A90003 /* CompanionNowPlaying.swift */,
 				D5C0DA7A0000000000000F00 /* Dsync */,
+				A1CDD0000000000000000F01 /* ChannelDigitDeduper.swift */,
 				A1B2C3D4E5F67890C4A10003 /* ChannelNumberEntry.swift */,
 				A1B2C3D4E5F67890E9600030 /* EPGText.swift */,
 				B1C2D3E4F5A67890ACE00003 /* AudioSessionRefCount.swift */,
@@ -1602,6 +1610,7 @@
 				A1R8CEDC79EEAEB1C433DB60 /* AudioOnlySampleClock.swift in Sources */,
 				A1R9RG000000000000000B02 /* ResumeGatePolicy.swift in Sources */,
 				A1RDP0000000000000000B02 /* RewindDiskPolicy.swift in Sources */,
+				A1PFC0000000000000000B02 /* PlaybackFailureCategory.swift in Sources */,
 				A1R8CEDC79EEAEB1C433DB5F /* TSLANAudioRewriter.swift in Sources */,
 				A1RHEVC00000000000000003 /* TSLANHEVCDelivery.swift in Sources */,
 				5B11801E8D7B1330A0EA0F6E /* MultiviewCompositor.swift in Sources */,
@@ -1735,6 +1744,7 @@
 				D5C0DA7A000000000000010A /* DsyncManagerRules.swift in Sources */,
 				D5C0DA7A0000000000000109 /* DispatcharrAppDataClient.swift in Sources */,
 				A1B2C3D4E5F67890C4A10001 /* ChannelNumberEntry.swift in Sources */,
+				A1CDD0000000000000000B01 /* ChannelDigitDeduper.swift in Sources */,
 				A1B2C3D4E5F67890E9600010 /* EPGText.swift in Sources */,
 				B1C2D3E4F5A67890ACE00001 /* AudioSessionRefCount.swift in Sources */,
 				B1C2D3E4F5A67890ACE0A002 /* RemoteInputLogger.swift in Sources */,
@@ -1807,6 +1817,7 @@
 				A1R97E4D2C14EFFBDA110A4E /* AudioOnlySampleClock.swift in Sources */,
 				A1R9RG000000000000000B01 /* ResumeGatePolicy.swift in Sources */,
 				A1RDP0000000000000000B01 /* RewindDiskPolicy.swift in Sources */,
+				A1PFC0000000000000000B01 /* PlaybackFailureCategory.swift in Sources */,
 				A1R97E4D2C14EFFBDA110A4D /* TSLANAudioRewriter.swift in Sources */,
 				A1RHEVC00000000000000002 /* TSLANHEVCDelivery.swift in Sources */,
 				4EDBB7B772510A4904D83395 /* MultiviewCompositor.swift in Sources */,
@@ -1943,6 +1954,7 @@
 				D5C0DA7A000000000000020A /* DsyncManagerRules.swift in Sources */,
 				D5C0DA7A0000000000000209 /* DispatcharrAppDataClient.swift in Sources */,
 				A1B2C3D4E5F67890C4A10002 /* ChannelNumberEntry.swift in Sources */,
+				A1CDD0000000000000000B02 /* ChannelDigitDeduper.swift in Sources */,
 				A1B2C3D4E5F67890E9600020 /* EPGText.swift in Sources */,
 				B1C2D3E4F5A67890ACE00002 /* AudioSessionRefCount.swift in Sources */,
 				B1C2D3E4F5A67890ACE0A003 /* RemoteInputLogger.swift in Sources */,
