@@ -197,7 +197,10 @@ struct MoviesView: View {
         guard let p = pendingDerived else { return }
         pendingDerived = nil
         // Only if nothing newer has been requested since it was computed.
-        if p.key == libraryKey { derived = p.value }
+        if p.key == libraryKey {
+            derived = p.value
+            listedCatalog = p.key.catalogKey
+        }
     }
 
     private func searchLibrary(_ query: String, providerID: Int?) {
@@ -288,6 +291,8 @@ struct MoviesView: View {
     /// Result held while the grid must not rebuild, with the key it was
     /// computed for (a newer key drops it rather than applying stale order).
     @State private var pendingDerived: (key: LibraryKey, value: LibraryDerived)?
+    /// The catalog `derived` was made from, saved or current.
+    @State private var listedCatalog: String?
     /// Rail top edge. Written only while the rail rides with the grid; once
     /// parked the value stops changing, so scrolling the grid costs no
     /// body re-evaluation. nil until the grid is first measured.
@@ -806,6 +811,21 @@ struct MoviesView: View {
                 let genre = selectedGenre == MoviesView.hiddenPillLabel ? nil : selectedGenre
                 let hiddenIDs = hiddenKeys
                 let onlyHidden = showingHiddenOnly
+                let catalog = vodStore.catalogKey
+                // The first list of a catalog: its last order now, then the
+                // current one, which takes a whole-catalog scan.
+                if let catalog, catalog != listedCatalog,
+                   let saved = await vodStore.savedLibrary(kind: kind, hiddenGroups: hidden,
+                                                           hiddenTitleKeys: hiddenIDs, genre: genre,
+                                                           onlyHidden: onlyHidden, sortRaw: sortOrderRaw) {
+                    guard !Task.isCancelled else { return }
+                    let recent = await vodStore.recentlyAdded(kind: kind, hiddenGroups: hidden,
+                                                              hiddenTitleKeys: hiddenIDs)
+                    guard !Task.isCancelled else { return }
+                    derived = LibraryDerived(library: saved, recentlyAdded: recent)
+                    pendingDerived = nil
+                    listedCatalog = catalog
+                }
                 let list = await vodStore.library(kind: kind, hiddenGroups: hidden,
                                                   hiddenTitleKeys: hiddenIDs, genre: genre,
                                                   onlyHidden: onlyHidden, sortRaw: sortOrderRaw)
@@ -831,6 +851,7 @@ struct MoviesView: View {
                 } else {
                     derived = result
                     pendingDerived = nil
+                    listedCatalog = catalog
                 }
             }
             .onChange(of: hiddenPillAvailable) { _, has in
@@ -1645,9 +1666,11 @@ struct MoviesView: View {
     }
 
     /// The Plex-only tiles join the library's own order only unfiltered: they carry no genre and
-    /// are never hidden.
+    /// are never hidden. Not before the playlist's own list is there: alone they filled the grid
+    /// with only Plex's titles, which the playlist's then replaced on screen.
     private var libraryTakesPlexCards: Bool {
         selectedGenre == nil && !showingHiddenOnly
+            && listedCatalog != nil && listedCatalog == vodStore.catalogKey
     }
 
     private var libraryMergeKey: String {
@@ -1656,9 +1679,10 @@ struct MoviesView: View {
 
     /// The titles Plex has and the playlist does not (Android `serverOnly`), one tile each. Only
     /// beside a playlist with views up: with no playlist, the Plex library is the page itself.
+    /// Until its catalog is known every title would look like one only Plex has.
     private func loadPlexCards() async {
         let m = MediaServerManager.shared
-        guard m.plexConnected, mediaSubTab != nil else {
+        guard m.plexConnected, mediaSubTab != nil, vodStore.catalogKey != nil else {
             if !plexCards.isEmpty { plexCards = [] }
             return
         }

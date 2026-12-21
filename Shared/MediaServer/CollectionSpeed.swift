@@ -88,7 +88,12 @@ final class CollectionDiskCache: @unchecked Sendable {
     let dir: URL
     private let lock = NSLock()
 
-    init(dir: URL) { self.dir = dir }
+    private let keep: Int
+
+    init(dir: URL, keep: Int = filesKeep) {
+        self.dir = dir
+        self.keep = keep
+    }
 
     /// One file per key; the full key is stored inside to rule out a clash.
     static func fileName(_ key: String) -> String {
@@ -137,7 +142,7 @@ final class CollectionDiskCache: @unchecked Sendable {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let file = dir.appendingPathComponent(Self.fileName(key))
         guard (try? out.write(to: file, options: .atomic)) != nil else { return }
-        prune(keep: Self.filesKeep)
+        prune(keep: keep)
     }
 
     /// Keeps the `keep` newest files: older ones were built for a catalog that has since changed.
