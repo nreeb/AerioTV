@@ -150,7 +150,8 @@ import Foundation
     }
 
     // Leaving while any one question is out: its late answer signs nobody in and asks nothing more.
-    for (method, path) in [("POST", "/service/pin"), ("GET", "/service/pin"), ("POST", "/service/pin/authenticate"), ("GET", "/service/servers"), ("GET", "/Connect/Exchange")] {
+    for (method, path) in [("POST", "/service/pin"), ("GET", "/service/pin"), ("POST", "/service/pin/authenticate"), ("GET", "/service/servers"),
+                           ("GET", "/System/Info/Public"), ("GET", "/Connect/Exchange")] {
         let door = Door()
         let inner = network(servers: one)
         let net = FakeTransport { req in

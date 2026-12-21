@@ -49,7 +49,7 @@ struct EmbyClient: Sendable {
     func connectExchange(_ address: String, server: EmbyConnectServer, account: EmbyConnectAccount) async -> EmbySignIn? {
         let base = Self.base(address)
         guard let own = await ok("GET", "\(base)/Connect/Exchange?format=json&ConnectUserId=\(enc(account.userId))", token: server.accessKey)
-            .flatMap(EmbyParser.connectExchanged) else { return nil }
+            .flatMap(EmbyParser.connectExchanged), !Task.isCancelled else { return nil }
         let name = await ok("GET", "\(base)/Users/\(enc(own.userId))", token: own.token).flatMap(EmbyParser.userName) ?? ""
         return EmbySignIn(token: own.token, userId: own.userId, userName: name, serverId: server.id)
     }
@@ -193,6 +193,8 @@ extension EmbyClient {
     func join(_ server: EmbyConnectServer, account: EmbyConnectAccount) async -> (server: EmbyServer, signIn: EmbySignIn)? {
         for address in [server.localAddress, server.remoteAddress].compactMap({ $0.flatMap(EmbyAddress.normalize) }) {
             guard let info = await serverInfo(address), info.id.lowercased() == server.id.lowercased() else { continue }
+            // The person left meanwhile: do not sign in behind their back.
+            if Task.isCancelled { return nil }
             guard let signIn = await connectExchange(address, server: server, account: account) else { return nil }
             return (EmbyServer(id: server.id, name: server.name, address: address), signIn)
         }
