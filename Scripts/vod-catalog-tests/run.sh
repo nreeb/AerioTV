@@ -16,5 +16,7 @@ xcrun swiftc -swift-version 6 -O -D VOD_CATALOG_TESTS -o "$OUT/vod_catalog_tests
     ../../Shared/MediaServer/SweepLaneMark.swift \
     ../../Shared/MediaServer/CollectionSpeed.swift \
     ../../Shared/MediaServer/ServerModels.swift \
+    ../../Shared/MediaServer/PlaybackQuality.swift \
+    ../../Shared/MediaServer/MediaServerSession.swift \
     ../../Shared/MediaServer/ServerRef.swift(N)
 "$OUT/vod_catalog_tests"
