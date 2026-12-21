@@ -260,8 +260,6 @@ private func seerrWithEmbyTests() async {
     eq(await SeerrClient(transport: refusing, baseURL: "http://a").signIn(user: "a", password: "b"), .refused, "a refusal")
     check(await SeerrClient(transport: refusing, baseURL: "http://a").mediaServerType() == nil, "no answer to go by")
 }
-    check(Set(why).count == 5 && why[2] == "The server did not accept this Emby account.", "each refusal says why")
-}
 
 private func serverWordsTests() {
     defer { ServerNaming.setUp([.plex], requests: nil) }
