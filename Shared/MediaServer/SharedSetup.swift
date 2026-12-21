@@ -2,7 +2,9 @@ import Foundation
 
 /// The media server setup that travels between devices: the `mediaServers` category of Dispatcharr
 /// Sync (docs/DispatcharrSyncSchema.md section 4.14). No sign-ins and nothing platform-specific:
-/// Dispatcharr Sync adds a profile's Plex sign-in beside it (`plexAccount`), never stored here.
+/// Dispatcharr Sync adds a profile's Plex sign-in beside it (`plexAccount`), and carries its
+/// sign-ins to other servers in a category of their own (`embyAccount`, `jellyfinAccount`, section
+/// 4.15). None is ever stored here.
 /// Each part carries the time it was last changed (Unix seconds), so the newest change wins part by
 /// part and a disconnect stays disconnected. Fields this version does not know are kept.
 /// Ported from the Android app (core/media/share/SharedSetup.kt).
@@ -13,15 +15,30 @@ enum SharedSetup {
     static let seerr = "seerr"
     static let perProfile = "perProfile"
     static let plexAccount = "plexAccount"
+    /// Which sign-in the request server takes, beside `seerr`, which older apps rewrite without it.
+    static let seerrSignIn = "seerrSignIn"
+    /// The server and library choice of each kind, and its sign-in.
+    static func part(_ kind: ServerKind) -> String { kind.id }
+    static func accountPart(_ kind: ServerKind) -> String { kind.id + "Account" }
     private static let changed = "changedAt"
     private static let removedKey = "removed"
-    private static let known: [String: Set<String>] = [
+    private static let known: [String: Set<String>] = {
+        var out = shared
+        for kind in ServerKind.userKinds {
+            out[part(kind)] = ["serverId", "serverName", "libraries", removedKey, changed]
+            out[accountPart(kind)] = ["token", "userId", "userName", "serverId", "serverName", "address", "libraries",
+                                      "seerrSession", removedKey, changed]
+        }
+        return out
+    }()
+    private static let shared: [String: Set<String>] = [
         "plex": ["serverId", "serverName", "libraries", removedKey, changed],
         "seerr": ["url", removedKey, changed],
         // Per device on Apple as on Android; an older copy may still hold them and they are kept.
         "notifyReady": ["on", changed],
         "playlistWatch": ["on", changed],
         "perProfile": ["on", changed],
+        "seerrSignIn": ["kind", changed],
         "plexAccount": ["token", "name", "hasPass", "serverId", "libraries", removedKey, changed],
     ]
 
@@ -48,6 +65,48 @@ enum SharedSetup {
         let libs = (part["libraries"] as? [Any])?.compactMap { $0 as? String }
         return Account(token: token, name: part.str("name") ?? "", hasPass: part["hasPass"] as? Bool ?? false,
                        serverId: part.str("serverId"), libraries: libs.map(Set.init))
+    }
+
+    /// One profile's sign-in to a server with its own users as it travels: the token the server returned (never a password),
+    /// the server's address, and the request server's session when that was signed in to with it.
+    struct UserAccount: Equatable, CustomStringConvertible {
+        let token: String
+        let userId: String
+        let userName: String
+        let serverId: String
+        let serverName: String
+        let address: String
+        let libraries: Set<String>?
+        var seerrSession: String? = nil
+
+        /// Never print the token, the address or the session.
+        var description: String { "UserAccount(server \(serverId))" }
+    }
+
+    static func userAccountEntry(_ value: UserAccount, changedAt: Int64) -> Doc {
+        var o: Doc = ["token": value.token, "userId": value.userId, "userName": value.userName,
+                      "serverId": value.serverId, "serverName": value.serverName, "address": value.address,
+                      changed: changedAt]
+        if let libs = value.libraries { o["libraries"] = libs.sorted() }
+        if let session = value.seerrSession { o["seerrSession"] = session }
+        return o
+    }
+
+    /// nil for a sign-out, or a part missing what a sign-in needs.
+    static func userAccount(_ part: Doc, _ kind: ServerKind) -> UserAccount? {
+        if part[removedKey] as? Bool == true { return nil }
+        guard let token = part.str("token"), let user = part.str("userId"),
+              let server = part.str("serverId"), let address = part.str("address") else { return nil }
+        let libs = (part["libraries"] as? [Any])?.compactMap { $0 as? String }
+        return UserAccount(token: token, userId: user, userName: part.str("userName") ?? "", serverId: server,
+                           serverName: part.str("serverName") ?? kind.label, address: address,
+                           libraries: libs.map(Set.init), seerrSession: part.str("seerrSession"))
+    }
+
+    /// Whether another device's sign-in (or sign-out) is taken over this one's: it is newer, or
+    /// nothing was ever set here.
+    static func takes(remoteAt: Int64, localAt: Int64, signedInHere: Bool) -> Bool {
+        remoteAt > localAt || (!signedInHere && localAt == 0)
     }
 
     static func changedAt(_ part: Doc) -> Int64 { stamp(part) }
@@ -86,6 +145,8 @@ enum SharedSetup {
         if let libs = value.libraries { o["libraries"] = libs.sorted() }
         return o
     }
+
+    static func seerrSignInEntry(kind: String, changedAt: Int64) -> Doc { ["kind": kind, changed: changedAt] }
 
     static func seerrEntry(url: String, changedAt: Int64) -> Doc { ["url": url, changed: changedAt] }
     static func removedEntry(changedAt: Int64) -> Doc { [removedKey: true, changed: changedAt] }
@@ -136,15 +197,35 @@ enum SharedSetup {
 
     static func isRemoved(_ doc: Doc, part: String) -> Bool { (doc[part] as? Doc)?[removedKey] as? Bool == true }
 
-    static func plexOf(_ doc: Doc) -> Plex? {
-        if isRemoved(doc, part: plex) { return nil }
-        guard let o = doc[plex] as? Doc, let id = o.str("serverId") else { return nil }
+    static func plexOf(_ doc: Doc) -> Plex? { choice(doc, part: plex) }
+
+    /// The server and library choice of any kind; each has the same fields as Plex's.
+    static func serverOf(_ doc: Doc, _ kind: ServerKind) -> Plex? { choice(doc, part: part(kind)) }
+
+    /// "Plex", "Emby" or "Jellyfin"; nil when not known (Plex). A kind older than the `seerr` part was written
+    /// for an earlier request server, by an app that does not write kinds.
+    static func seerrKind(_ doc: Doc) -> String? {
+        guard let part = doc[seerrSignIn] as? Doc else { return nil }
+        if stamp(part) < ((doc[seerr] as? Doc).map(stamp) ?? 0) { return nil }
+        return part.str("kind")
+    }
+
+    private static func choice(_ doc: Doc, part: String) -> Plex? {
+        if isRemoved(doc, part: part) { return nil }
+        guard let o = doc[part] as? Doc, let id = o.str("serverId") else { return nil }
         let libs = (o["libraries"] as? [Any])?.compactMap { $0 as? String }
         return Plex(serverId: id, serverName: o.str("serverName") ?? "", libraries: libs.map(Set.init))
     }
 
     static func seerrURL(_ doc: Doc) -> String? {
         isRemoved(doc, part: seerr) ? nil : (doc[seerr] as? Doc)?.str("url")
+    }
+
+    /// Whether a shared request server is another one than this device's: at another address, or at
+    /// the same one signed in to with another server. A setup written before kinds says nothing
+    /// about them.
+    static func changesSeerr(url: String, kind: String?, fromURL: String?, kind here: String?) -> Bool {
+        url != fromURL || (kind != nil && kind != (here ?? ServerKind.plex.label))
     }
 
     static func equal(_ a: Doc, _ b: Doc) -> Bool { text(a) == text(b) }

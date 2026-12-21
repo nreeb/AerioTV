@@ -1,19 +1,25 @@
 import SwiftUI
 
-/// Settings > Media Server: Plex sign-in and server, the request server (Seerr), and which Plex
-/// libraries to show. With nothing connected the rest of the app is unchanged.
+/// Settings > Media Server: each server's sign-in and libraries, and the request server (Seerr).
+/// With nothing connected the rest of the app is unchanged.
 struct MediaServerSettingsView: View {
     @ObservedObject private var m = MediaServerManager.shared
     @State private var address = ""
     @State private var home = ""
     @State private var connecting = false
+    /// Held only while its field is on screen; never saved or logged.
+    @State private var requestPassword = ""
     @State private var confirmSignOut = false
+    @StateObject private var emby = MediaServerManager.shared.signInModel(.emby)
+    @StateObject private var jellyfin = MediaServerManager.shared.signInModel(.jellyfin)
 
     var body: some View {
         List {
             profilesSection
             plexSection
-            if m.plexConnected { seerrSection }
+            UserServerSections(emby)
+            UserServerSections(jellyfin)
+            if m.serverConnected { seerrSection }
             if m.plexConnected && !m.availableLibraries.isEmpty { librariesSection }
             if let text = m.message {
                 Section { Text(text).foregroundStyle(.orange) }
@@ -25,11 +31,16 @@ struct MediaServerSettingsView: View {
             home = m.config.seerrHomeURL ?? ""
         }
         .task { await m.loadLibraryIfNeeded() }
+        // Leaving the page stops waiting for a code.
+        .onDisappear {
+            emby.leave()
+            jellyfin.leave()
+        }
         .confirmationDialog("Sign out of Plex?", isPresented: $confirmSignOut, titleVisibility: .visible) {
             Button("Sign Out", role: .destructive) { m.signOutPlex() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This also disconnects the request server on this device.")
+            if m.config.seerrURL == nil || m.config.seerrViaPlex { Text("This also disconnects the request server on this device.") }
         }
     }
 
@@ -43,16 +54,16 @@ struct MediaServerSettingsView: View {
 
     @ViewBuilder private var profilesSection: some View {
         if hasOtherProfiles {
+            let copy = MediaServerCopy.ownAccounts(on: m.perProfile, others: m.othersConnected)
             Section {
-                Toggle("Separate Plex account for each profile", isOn: Binding(get: { m.perProfile }, set: { m.setPerProfile($0) }))
-                if m.perProfile && m.plexSignedIn {
+                Toggle(copy.title, isOn: Binding(get: { m.perProfile }, set: { m.setPerProfile($0) }))
+                if m.perProfile && (m.plexSignedIn || m.othersConnected) {
                     Button("Apply to All Profiles") { m.applyToAllProfiles() }
                 }
             } header: {
                 Text("Profiles")
             } footer: {
-                Text(m.perProfile ? "Each profile signs in to Plex on its own, with its own watch history."
-                                  : "All profiles use the same Plex sign-in.")
+                Text(copy.note)
             }
         }
     }
@@ -110,7 +121,7 @@ struct MediaServerSettingsView: View {
             if m.config.seerrConnected {
                 row("Server Address", m.config.seerrURL ?? "")
                 if let h = m.config.seerrHomeURL { row("Home Network Address", h) }
-                row("Status", m.seerrSignedIn ? "Connected" : "Not signed in")
+                row("Status", m.seerrSignedIn ? "Connected" : m.seerrNeedsPassword ? "Sign-in needed" : "Not signed in")
                 Toggle("Notify Me When Ready", isOn: Binding(
                     get: { m.config.notifyReady },
                     set: { on in
@@ -118,6 +129,14 @@ struct MediaServerSettingsView: View {
                         if on { Task { await MediaRequestBackground.requestPermission() } }
                         MediaRequestBackground.update()
                     }))
+                if let kind = m.seerrPasswordKind, m.seerrNeedsPassword {
+                    SecureField("\(kind.label) Password", text: $requestPassword)
+                    Button(connecting ? "Connecting" : "Sign In with \(kind.label)") {
+                        let password = takePassword()
+                        connect { await m.renewSeerr(password: password) }
+                    }
+                    .disabled(connecting)
+                }
                 Button("Disconnect", role: .destructive) { m.disconnectSeerr() }
             } else {
                 TextField("Server Address", text: $address)
@@ -132,19 +151,31 @@ struct MediaServerSettingsView: View {
                     .textInputAutocapitalization(.never)
                     .keyboardType(.URL)
                     #endif
-                Button(connecting ? "Connecting" : "Connect") {
-                    connecting = true
-                    Task {
-                        await m.connectSeerr(address: address, home: home)
-                        connecting = false
-                    }
+                let kind = m.seerrPasswordKind
+                if let kind { SecureField("\(kind.label) Password", text: $requestPassword) }
+                Button(connecting ? "Connecting" : kind.map { "Sign In with \($0.label)" } ?? "Connect") {
+                    let password = takePassword()
+                    connect { await m.connectSeerr(address: address, home: home, with: kind ?? .plex, password: password) }
                 }
                 .disabled(connecting || address.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         } header: {
             Text("Seerr")
         } footer: {
-            Text(MediaServerCopy.seerrFooter)
+            Text(MediaServerCopy.seerrFooter(via: m.seerrPasswordKind))
+        }
+    }
+
+    private func takePassword() -> String {
+        defer { requestPassword = "" }
+        return requestPassword
+    }
+
+    private func connect(_ work: @escaping @MainActor () async -> Void) {
+        connecting = true
+        Task {
+            await work()
+            connecting = false
         }
     }
 
@@ -169,20 +200,10 @@ struct MediaServerSettingsView: View {
     }
 
     private func toggle(_ lib: ServerLibrary, on: Bool) {
-        var keys = Set(m.config.plexLibraries ?? m.availableLibraries.map(\.key))
-        if on { keys.insert(lib.key) } else { keys.remove(lib.key) }
-        // Everything chosen is stored as "all", so a library added later shows up by itself.
-        let all = Set(m.availableLibraries.map(\.key))
-        m.setLibraries(keys == all ? nil : keys.sorted())
+        m.setLibraries(LibraryChoice.toggled(lib.key, on: on, chosen: m.config.plexLibraries, all: m.availableLibraries.map(\.key)))
     }
 
-    private func row(_ title: String, _ value: String) -> some View {
-        HStack {
-            Text(title)
-            Spacer()
-            Text(value).foregroundStyle(.secondary).lineLimit(1)
-        }
-    }
+    private func row(_ title: String, _ value: String) -> some View { MSInfoRow(title: title, value: value) }
 }
 
 extension MediaServerManager {

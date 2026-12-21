@@ -88,7 +88,7 @@ enum SettingsSearchIndex {
         pageEntry(.liveTV, ["guide", "epg", "channels"]),
         pageEntry(.player, ["playback", "video"]),
         pageEntry(.moviesTV, ["vod", "movies", "series", "shows"]),
-        pageEntry(.mediaServer, ["plex", "seerr", "overseerr", "library", "server"]),
+        pageEntry(.mediaServer, ["plex", "emby", "jellyfin", "seerr", "overseerr", "library", "server"]),
         pageEntry(.dvr, ["recordings", "record"]),
         pageEntry(.appearance, ["theme", "look", "display"]),
         pageEntry(.general, ["startup", "network"]),
