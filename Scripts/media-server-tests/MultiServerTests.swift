@@ -325,6 +325,15 @@ func libraryOf(_ servers: [FakeServer]) async -> MultiServerLibrary {
     eq(newLibrary.arrivals(["plex": [aMovie("404", added: now)]], movies: true, nowSec: now, max: 20).count, 0, "an arrival not in the library yet waits")
     check(await ServerLibraryReader.arrivals(TaggedSession(off), movies: true) == nil, "a silent server has no arrivals")
 
+    // The Recently Added row.
+    let onPlex = [aMovie("1", tmdb: "5", added: 50), aMovie("2", added: 40), aMovie("3", tmdb: "", added: 40), aShow("9", tmdb: "5")]
+    let onEmby = [aMovie("emby-a1:50", tmdb: "5", added: 60), aMovie("emby-a1:51", added: 45), aMovie("emby-a1:51", added: 45)]
+    eq(MultiServerLibrary.recents(["plex": onPlex, "emby-a1": onEmby]).map(\.ratingKey), ["emby-a1:50", "emby-a1:51", "2", "3", "9"],
+       "recently added on two servers: newest first, a title on both once, a movie and a show with one id both")
+    eq(MultiServerLibrary.recents(["plex": Array(onPlex.reversed())]), Array(onPlex.reversed()), "Plex alone keeps its own list and order")
+    eq(MultiServerLibrary.recents(["plex": onPlex, "emby-a1": []]), onPlex, "a server that added nothing changes nothing")
+    eq(MultiServerLibrary.recents([:]).count, 0, "no server, no row")
+
     // MARK: Continue Watching
 
     let p = FakeServer(movies: [aMovie("1", tmdb: "5", offset: 9, seen: 10), aMovie("2", offset: 9, seen: 50), aMovie("3", offset: 9, views: 1, seen: 99)],

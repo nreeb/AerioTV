@@ -135,6 +135,21 @@ struct MultiServerLibrary: Sendable, Equatable {
         }
     }
 
+    /// The titles the servers added lately (`added` by tag) as one row. One server's list stays as it
+    /// sent it; from several the newest comes first, and a title added on two of them is listed once.
+    static func recents(_ added: [String: [ServerItem]]) -> [ServerItem] {
+        let lists = added.keys.sorted(by: ServerRef.tagPrecedes).compactMap { added[$0] }.filter { !$0.isEmpty }
+        guard lists.count > 1 else { return lists.first ?? [] }
+        var seen = Set<String>()
+        return lists.flatMap { $0 }.enumerated()
+            .sorted { $0.element.addedAt != $1.element.addedAt ? $0.element.addedAt > $1.element.addedAt : $0.offset < $1.offset }
+            .map(\.element)
+            .filter { item in
+                let id = item.tmdbId.flatMap { $0.isEmpty ? nil : "tmdb:\($0)" } ?? item.ratingKey
+                return seen.insert("\(item.type.rawValue)|\(id)").inserted
+            }
+    }
+
     /// The copy of a movie watched last on any server, which says where to resume. A copy of
     /// another length says nothing about this one.
     func lastWatched(movie key: String) -> ServerItem? {

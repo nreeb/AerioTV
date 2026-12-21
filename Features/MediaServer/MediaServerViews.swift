@@ -108,6 +108,9 @@ struct MSBadge: View {
         Text(note)
             .font(.system(size: size, weight: .bold))
             .lineLimit(1)
+            // "Media Server + Playlist" shrinks to fit a narrow poster rather than losing its end;
+            // a badge that fits is drawn at full size.
+            .minimumScaleFactor(0.75)
             .foregroundStyle(colors.ink)
             .padding(.horizontal, h).padding(.vertical, v)
             .background(colors.fill, in: Capsule())

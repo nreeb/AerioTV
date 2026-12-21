@@ -656,7 +656,7 @@ final class MediaServerManager: ObservableObject {
     }
 
     private func publishRecents() {
-        let all = recents.keys.sorted(by: ServerRef.tagPrecedes).flatMap { recents[$0] ?? [] }
+        let all = MultiServerLibrary.recents(recents)
         if recentlyAdded != all { recentlyAdded = all }
     }
 
