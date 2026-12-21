@@ -99,18 +99,21 @@ import Foundation
     // MARK: Order
 
     let gate = Gate(2)
-    let slow = FakeServer(movies: [aMovie("1", tmdb: "5")], delay: { if $0 == "playing 1 1" { await gate.arrive() } })
+    let asked = Counter()
+    let slow = FakeServer(movies: [aMovie("1", tmdb: "5")], delay: { if $0 == "playing 1 1" { asked.bump(); await gate.arrive() } })
     let queue = await WatchRig([slow])
+    // The first is under way before the rest are made.
+    let under = queue.watch.report(film, state: "playing", positionMs: 1, durationMs: 100 * minute)
+    for _ in 0..<2_000 where asked.value == 0 { try? await Task.sleep(nanoseconds: 1_000_000) }
     let tasks = [
-        queue.watch.report(film, state: "playing", positionMs: 1, durationMs: 100 * minute),
+        under,
         queue.watch.report(film, state: "playing", positionMs: 2, durationMs: 100 * minute),
         queue.watch.report(film, state: "paused", positionMs: 3, durationMs: 100 * minute),
         queue.watch.report(film, state: "stopped", positionMs: 4, durationMs: 100 * minute),
     ]
-    // The first is under way before the rest are allowed to catch up.
-    for _ in 0..<50 { await Task.yield() }
     await gate.arrive()
     for task in tasks { await task.value }
+    eq(slow.calls.first, "playing 1 1", "what was under way finishes")
     eq(slow.calls.last, "stopped 1 4", "nothing follows the stop")
     check(!slow.calls.contains("playing 1 2") && !slow.calls.contains("paused 1 3"), "what was overtaken while waiting is dropped")
     slow.clearCalls()

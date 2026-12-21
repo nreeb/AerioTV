@@ -4,6 +4,8 @@ import Foundation
 
 // check, eq and FakeTransport live in Harness.swift; the newer suites are in their own files.
 
+startWatchdog(seconds: 240)
+
 // MARK: PlexParser (PlexParserTest)
 
 let pinBody = #"{"id":42,"code":"ABCD"}"#
@@ -742,16 +744,24 @@ try? FileManager.default.removeItem(at: diskDir)
 
 let ported = checks
 await plexClientTests()
+print("plexClientTests done, \(checks) checks")
 await seerrClientTests()
+print("seerrClientTests done, \(checks) checks")
 await sessionTests()
+print("sessionTests done, \(checks) checks")
 await multiServerTests()
+print("multiServerTests done, \(checks) checks")
 await serverWatchTests()
+print("serverWatchTests done, \(checks) checks")
 await transportTests()
+print("transportTests done, \(checks) checks")
 parserRobustnessTests()
 sharedFixtureTests()
 embyShareTests()
 await embyTests()
+print("embyTests done, \(checks) checks")
 await embySignInTests()
+print("embySignInTests done, \(checks) checks")
 syncTests()
 logicTests()
 print("\(ported) checks ported from Android, \(checks - ported) in the wider suite")
