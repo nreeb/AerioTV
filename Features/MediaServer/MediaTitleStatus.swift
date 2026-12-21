@@ -5,8 +5,12 @@ import SwiftUI
 /// it stands. Ported from the Android app (ondemand/TitleDetailParts.kt, mediaserver/RequestCopy.kt).
 @MainActor
 final class PlaylistTitleSources: ObservableObject {
-    /// Plex's episode to play next of a show it has, and whether it continues part way.
-    @Published private(set) var serverNext: (item: ServerItem, resuming: Bool)?
+    /// The episode each server that has the show would play next, and whether it continues part
+    /// way, in the order servers are offered.
+    var serverNext: [(item: ServerItem, resuming: Bool)] { shows.compactMap { nextOf[$0] } }
+    @Published private var nextOf: [String: (item: ServerItem, resuming: Bool)] = [:]
+    /// The show's key on each server that has it.
+    private var shows: [String] = []
     /// A request's state for a title Plex lacks: Request, Requested or Downloading. Nil when there is
     /// nothing to offer or say.
     @Published private(set) var requestAction: TitleAction?
@@ -21,10 +25,13 @@ final class PlaylistTitleSources: ObservableObject {
     func load(isMovie: Bool, title: String, year: Int?, tmdbId: String?, watching: Bool) async {
         await m.loadLibraryIfNeeded()
         let copy = m.plexCopy(isMovie: isMovie, title: title, year: year, tmdbId: tmdbId)
-        if !isMovie, let copy {
-            serverNext = PlexNextEpisode.pick(await m.episodes(of: copy))
-        } else {
-            serverNext = nil
+        let copies = isMovie ? [] : copy.map { m.copies(of: $0) } ?? []
+        shows = copies.map(\.ratingKey)
+        if copies.isEmpty { nextOf = [:] }
+        let manager = m
+        await withTaskGroup(of: (String, [ServerItem]).self) { group in
+            for show in copies { group.addTask { (show.ratingKey, await manager.episodes(of: show)) } }
+            for await (key, episodes) in group { nextOf[key] = PlexNextEpisode.pick(episodes) }
         }
         guard m.seerrConnected else {
             requestAction = nil

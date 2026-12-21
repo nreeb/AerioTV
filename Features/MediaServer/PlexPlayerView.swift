@@ -105,7 +105,7 @@ final class PlexPlaybackController: ObservableObject {
         let manager = MediaServerManager.shared
         guard let source = await manager.playbackSource(for: item, transcode: transcode, sessionId: sessionId,
                                                   maxKbps: quality.maxKbps ?? 20_000) else {
-            failure = "Plex could not be reached. Check that the server is on and try again."
+            failure = "\(ServerRef.label(of: item.ratingKey)) could not be reached. Check that the server is on and try again."
             starting = false
             return
         }
@@ -151,7 +151,7 @@ final class PlexPlaybackController: ObservableObject {
             failure = text
             starting = false
         case nil:
-            failure = "This title could not be played. Check the connection to Plex and try again."
+            failure = "This title could not be played. Check the connection to \(ServerRef.label(of: item.ratingKey)) and try again."
             starting = false
         }
     }

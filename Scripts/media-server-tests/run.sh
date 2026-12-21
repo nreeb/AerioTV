@@ -23,6 +23,8 @@ SOURCES=(
     "$SRC/ServerRef.swift"
     "$SRC/EmbyModels.swift"
     "$SRC/EmbyParser.swift"
+    "$SRC/EmbySignInModel.swift"
+    "$SRC/ServerWatchlist.swift"
     "$SRC/MultiServerLibrary.swift"
     "$SRC/ServerWatch.swift"
     "$SRC/SeerrModels.swift"
@@ -58,6 +60,7 @@ TESTS=(
     MultiServerTests.swift
     EmbyShareTests.swift
     EmbyTests.swift
+    EmbySignInTests.swift
     ServerWatchTests.swift
     TransportTests.swift
     ParserTests.swift

@@ -87,6 +87,16 @@ struct MultiServerLibrary: Sendable, Equatable {
         servers.count > 1 ? copies(of: key, isMovie: isMovie).filter { $0.ratingKey != key } : []
     }
 
+    /// The Continue Watching entries that stand for the title `key`: one for each server's copy,
+    /// with when that copy was last watched (`lastViewedAt` for the title's own).
+    func continueCopies(of key: String, isMovie: Bool, lastViewedAt: Int64, onDeck: [String: [ServerItem]]) -> [(id: String, lastViewedAt: Int64)] {
+        func id(_ key: String) -> String { isMovie ? ContinueHide.movieKey(key) : ContinueHide.showKey(key) }
+        return [(id(key), lastViewedAt)] + others(of: key, isMovie: isMovie).map { copy in
+            let episodes = isMovie ? [] : (onDeck[ServerRef.tag(of: copy.ratingKey)] ?? []).filter { $0.showKey == copy.ratingKey }
+            return (id(copy.ratingKey), episodes.map(\.lastViewedAt).reduce(copy.lastViewedAt, max))
+        }
+    }
+
     /// The title `key` as its own server has it.
     func find(_ key: String, isMovie: Bool) -> ServerItem? {
         guard let rows = servers.first(where: { $0.tag == ServerRef.tag(of: key) }) else { return nil }

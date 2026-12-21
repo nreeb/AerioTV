@@ -855,8 +855,9 @@ struct MoviesView: View {
             .onChange(of: hasLoadedLibrary) { _, loaded in if loaded { enrichArt() } }
             .onChange(of: TMDBArtCache.shared.version) { _, _ in heroPages = heroPages.map { applyBackdrop($0) } }
             .onChange(of: watchlistKey) { _, _ in refreshWatchlistItems() }
-            .task { await MediaServerManager.shared.refreshPlexWatchlist() }
+            .task { await MediaServerManager.shared.refreshWatchlists() }
             .onReceive(MediaServerManager.shared.$plexWatch) { _ in adoptPlexWatchlist() }
+            .onReceive(MediaServerManager.shared.$serverWatch.dropFirst()) { _ in adoptPlexWatchlist() }
             .onChange(of: libraryCount) { _, _ in adoptPlexWatchlist() }
             .onChange(of: dispatcharrHeadersKey) { _, _ in refreshDispatcharrHeaders() }
             .onAppear {
@@ -3958,12 +3959,12 @@ struct MoviesView: View {
     private func continueMenu(_ page: MoviesHeroPage, named: Bool) -> some View {
         Button { heroDetails(page) } label: { Label("Details", systemImage: "info.circle") }
         Button { heroPrimary(page) } label: {
-            Label(ContinueLabels.play(server: page.playsOnPlex, resuming: page.hasProgress, named: named),
+            Label(ContinueLabels.play(server: page.serverName, resuming: page.hasProgress, named: named),
                   systemImage: "play.fill")
         }
         if page.hasProgress {
             Button { heroFromStart(page) } label: {
-                Label(ContinueLabels.fromBeginning(server: page.playsOnPlex, named: named), systemImage: "gobackward")
+                Label(ContinueLabels.fromBeginning(server: page.serverName, named: named), systemImage: "gobackward")
             }
         }
         if !page.plexOnly {
@@ -4294,6 +4295,8 @@ struct MoviesHeroPage: Identifiable {
     var plexOnly: Bool { plex != nil && item.serverID == MoviesHeroPage.plexStandIn }
     /// Plays through Plex: a title only Plex has, and a show's episode, which is Plex's own.
     var playsOnPlex: Bool { plex != nil && (plexOnly || plex?.isShow == true) }
+    /// The server it plays from; nil when it plays from the playlist.
+    var serverName: String? { playsOnPlex ? plex?.serverName : nil }
     /// The serverID carried by stand-ins for the server's own titles.
     static let plexStandIn = UUID(uuidString: ServerOnlyMarks.standInServerID)!
 }

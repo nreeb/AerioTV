@@ -7,7 +7,7 @@ private let serverKey = "8d3c2f6a9b1e4c7d"
 private func emby(_ name: String) -> String { fixtureText("emby/\(name).json") }
 
 /// Answers every Emby call the app makes from the fixtures.
-private func embyServer(_ override: @escaping @Sendable (MediaHTTPRequest) -> MediaHTTPResponse? = { _ in nil }) -> FakeTransport {
+func embyServer(_ override: @escaping @Sendable (MediaHTTPRequest) -> MediaHTTPResponse? = { _ in nil }) -> FakeTransport {
     FakeTransport { req in
         if let answer = override(req) { return answer }
         let path = pathOf(req.url).replacingOccurrences(of: "/emby", with: "", options: .anchored)

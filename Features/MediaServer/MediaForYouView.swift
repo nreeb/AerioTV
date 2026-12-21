@@ -224,7 +224,7 @@ struct MediaForYouRows: View {
                         playing = PlexPlayTarget(item: entry.item, startMs: entry.item.viewOffsetMs)
                     }
                     if entry.item.viewOffsetMs > 0 {
-                        Button(ContinueLabels.fromBeginning(server: true, named: true)) {
+                        Button(ContinueLabels.fromBeginning(server: entry.serverName, named: true)) {
                             playing = PlexPlayTarget(item: entry.item, startMs: 0)
                         }
                     }
