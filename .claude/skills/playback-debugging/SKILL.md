@@ -24,6 +24,7 @@ it happened; the log. The log setting must be on before the problem happens.
 | Slow start | Waiting for the old connection, server start, first key frame, or buffer gate | TUNE lines from `TuneTimeline`, `ResumeGatePolicy` |
 | Freezes every few seconds | Feed comes in bursts, or is slower than real time. These need opposite answers | `FeedRatePolicy`, HOLDBACK lines |
 | Freezes, then restarts | A watchdog ended it; or the clock ran with no new frames | `AVPStallWatchdog`, AVP-FREEZE lines |
+| A movie freezes, then jumps ahead | The server would not send that part; a new session, then skips | `VodDeadSpot`, RECOVER lines |
 | Black after returning to the app | Pipeline is ended in background and must be rebuilt | `quiesceForBackground` |
 | Black after a channel change | Teardown acted on the new channel's values | saved session keys, `LiveChannelRetention` |
 | Sound, no picture | HEVC or HDR format, or an audio-only stream | TS-REMUX lines, `LiveFMP4Remuxer`, `AudioOnlySampleClock` |
