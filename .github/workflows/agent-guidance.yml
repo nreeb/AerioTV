@@ -1,0 +1,22 @@
+# Fork only. Fails when the agent guidance names code that no longer exists. No Mac needed.
+name: Agent guidance
+
+on:
+  push:
+    branches: [EnhancedMain, upstream/media-server]
+  pull_request:
+    branches: [EnhancedMain, upstream/media-server]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  guidance:
+    if: github.repository_owner == 'nreeb'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 Scripts/guidance-tests/check_guidance.py
+      - run: python3 Scripts/media-server-tests/server_marks_guard.py .
