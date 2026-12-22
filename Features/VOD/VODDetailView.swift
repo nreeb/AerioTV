@@ -426,7 +426,7 @@ struct VODDetailView: View {
             for copy in serverCopies {
                 let resuming = copy.viewOffsetMs > 0 && copy.viewCount == 0
                 plays.append(DetailPlay(
-                    label: "Play from \(ServerRef.label(of: copy.ratingKey))",
+                    label: PlaySourceLabel.resume(server: ServerRef.label(of: copy.ratingKey), positionMs: copy.viewOffsetMs),
                     detail: resuming ? DetailCopy.timeLeft(positionMs: copy.viewOffsetMs, durationMs: copy.durationMs) : nil,
                     progress: resuming ? DetailCopy.progress(positionMs: copy.viewOffsetMs, durationMs: copy.durationMs) : nil
                 ) { plexPlaying = PlexPlayTarget(item: copy, startMs: copy.viewOffsetMs) })
@@ -450,7 +450,7 @@ struct VODDetailView: View {
             for copy in serverCopies {
                 let resuming = copy.viewOffsetMs > 0 && copy.viewCount == 0
                 plays.append(DetailPlay(
-                    label: "Play from \(ServerRef.label(of: copy.ratingKey))",
+                    label: PlaySourceLabel.resume(server: ServerRef.label(of: copy.ratingKey), positionMs: copy.viewOffsetMs),
                     detail: resuming ? DetailCopy.timeLeft(positionMs: copy.viewOffsetMs, durationMs: copy.durationMs) : nil,
                     progress: resuming ? DetailCopy.progress(positionMs: copy.viewOffsetMs, durationMs: copy.durationMs) : nil
                 ) { plexPlaying = PlexPlayTarget(item: copy, startMs: copy.viewOffsetMs) })
@@ -589,6 +589,11 @@ struct VODDetailView: View {
     private var titleSourcesKey: String {
         let requests = mediaServer.openRequests.map { "\($0.title.key)\($0.percent ?? -1)" }.joined(separator: ",")
         return "\(titleTMDBID ?? "")|\(mediaServer.libraryLoaded)|\(mediaServer.plexMovies.count)|\(mediaServer.plexShows.count)|\(mediaServer.severalRead)|\(requests)|\(isWatching)"
+    }
+
+    private func loadTitleSources() async {
+        await titleSources.load(isMovie: item.type == .movie, title: titleName, year: titleYear,
+                                tmdbId: titleTMDBID, watching: isWatching)
     }
 
     #if os(iOS)
@@ -834,8 +839,7 @@ struct VODDetailView: View {
             await loadRelatedIfNeeded()
         }
         .task(id: titleSourcesKey) {
-            await titleSources.load(isMovie: item.type == .movie, title: titleName, year: titleYear,
-                                    tmdbId: titleTMDBID, watching: isWatching)
+            await loadTitleSources()
         }
         .onAppear { watchlisted = WatchlistManager.contains(item) }
         .onChange(of: seasonSeatKey) { _, _ in seatSelectedSeason() }
@@ -1801,12 +1805,8 @@ struct VODDetailView: View {
                                       isFinished: wp.isFinished,
                                       updatedMs: Int64(wp.updatedAt.timeIntervalSince1970 * 1000))
         }
-        for season in fullSeries?.seasons ?? [] {
-            for ep in season.episodes {
-                guard let server = playlistWatch.serverMark(ep.id),
-                      let merged = ServerMarks.merge(local: map[ep.id], server: server) else { continue }
-                map[ep.id] = merged
-            }
+        for (id, server) in playlistWatch.serverMarks((fullSeries?.seasons ?? []).flatMap { $0.episodes.map(\.id) }) {
+            if let merged = ServerMarks.merge(local: map[id], server: server) { map[id] = merged }
         }
         return map
     }
@@ -2709,19 +2709,28 @@ extension VODDetailView {
                 .padding(.top, 8)
         }
         if serverEpisodesFailed, let serverKey, fullSeries?.seasons.isEmpty ?? true {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("\(ServerRef.label(of: serverKey)) did not answer, so the episodes could not be shown.")
-                    .scaledFont(.callout).foregroundColor(Color.contrastText(.textSecondary))
-                Button("Retry") {
-                    Task {
-                        mediaServer.retryServer(of: serverKey)
-                        await loadServerTitle(serverKey)
-                    }
-                }
+            noAnswer("\(ServerRef.label(of: serverKey)) did not answer, so the episodes could not be shown.") {
+                mediaServer.retryServer(of: serverKey)
+                await loadServerTitle(serverKey)
             }
-            .padding(.horizontal, usesTVMovieLayout ? 56 : 16)
-            .padding(.vertical, 12)
         }
+        // Another server that has the show: without its episodes it has no play button above.
+        let silent = titleSources.silent.filter { ServerRef.tag(of: $0) != serverTag }
+        if let text = MediaServerCopy.noAnswer(silent.map(ServerRef.tag(of:)), "episodes") {
+            noAnswer(text) {
+                silent.forEach { mediaServer.retryServer(of: $0) }
+                await loadTitleSources()
+            }
+        }
+    }
+
+    private func noAnswer(_ text: String, retry: @escaping @MainActor () async -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(text).scaledFont(.callout).foregroundColor(Color.contrastText(.textSecondary))
+            Button("Retry") { Task { await retry() } }
+        }
+        .padding(.horizontal, usesTVMovieLayout ? 56 : 16)
+        .padding(.vertical, 12)
     }
 }
 
