@@ -1,0 +1,42 @@
+# Builds the app for the iOS and tvOS simulators. Started by hand from the Actions tab, because
+# GitHub has few machines with this Xcode and a job can wait long for one. Needs no secrets or
+# signing, so it also runs in a fork that has Actions turned on.
+name: Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulators:
+    name: iOS and tvOS simulator builds
+    runs-on: xcode-27
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick the newest Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)/Contents/Developer"
+          xcodebuild -version
+      - name: Install pods
+        run: pod install
+      - name: Build for iOS
+        run: &build |
+          set -o pipefail
+          xcodebuild -workspace Aerio.xcworkspace -scheme "$SCHEME" -configuration Debug -sdk "$SDK" \
+            -destination "generic/platform=$PLATFORM Simulator" -derivedDataPath build ARCHS=arm64 \
+            CODE_SIGNING_ALLOWED=NO -skipPackagePluginValidation -skipMacroValidation build \
+            | tee "build-$PLATFORM.log" | grep -E 'error:|BUILD (SUCCEEDED|FAILED)'
+        env: { SCHEME: Aerio_iOS, SDK: iphonesimulator, PLATFORM: iOS }
+      - name: Build for tvOS
+        if: ${{ !cancelled() }}
+        run: *build
+        env: { SCHEME: Aerio_tvOS, SDK: appletvsimulator, PLATFORM: tvOS }
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: build-logs
+          path: build-*.log
+          retention-days: 7
