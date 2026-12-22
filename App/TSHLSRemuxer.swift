@@ -7800,10 +7800,6 @@ struct AVPlayerMultiviewTile: View {
         return value
     }
 
-    /// Every mpv-fallback trigger routes through here. With the mpv
-    /// engine disabled (test flag, see PlaybackFeatureFlags), the
-    /// failure stays ON SCREEN instead of being silently rescued - the
-    /// whole point of the no-mpv field test is to see what breaks.
     /// A frozen movie or episode: restart through a new server session, then
     /// further ahead (VodDeadSpot). True when a restart is under way.
     /// Recordings are left to the normal retry.
@@ -7862,6 +7858,10 @@ struct AVPlayerMultiviewTile: View {
         }
     }
 
+    /// Every mpv-fallback trigger routes through here. With the mpv
+    /// engine disabled (test flag, see PlaybackFeatureFlags), the
+    /// failure stays ON SCREEN instead of being silently rescued - the
+    /// whole point of the no-mpv field test is to see what breaks.
     private func failOrFallback(_ reason: String) {
         #if os(iOS)
         // Quiesced (or mid-quiesce) for background: any error racing the
