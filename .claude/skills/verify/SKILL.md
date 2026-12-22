@@ -13,6 +13,7 @@ from the app, and a script per area compiles those files with `swiftc` and runs 
 |---|---|
 | Any computer with Python | `python Scripts/guidance-tests/check_guidance.py`, `Scripts/media-server-tests/server_marks_guard.py` (run it from its own folder), `Scripts/audio-only-ts-check/tscheck.py` (reads TS files you give it) |
 | Mac, or Linux with Swift | `Scripts/m3u-parser-tests/run.sh` |
+| The fork's CI (Linux, any pull request into EnhancedMain) | Every `run.sh` but `cast-hls-proxy-tests` (`.github/workflows/logic-tests.yml`) |
 | Mac with Xcode | Every other `run.sh`, any app build, simulators |
 | A real device | HDR, AirPlay, Cast, memory limits, tvOS remote focus, real stream servers |
 
