@@ -58,7 +58,7 @@ python Scripts/guidance-tests/check_guidance.py
 git diff --check
 ```
 
-These need a Mac with Xcode:
+These need a Mac with Xcode, or the Logic tests check that CI runs on Linux for each pull request:
 
 ```
 zsh Scripts/media-server-tests/run.sh

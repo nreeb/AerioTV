@@ -344,8 +344,8 @@ the app does not have. `Scripts/media-server-tests/fixtures/emby/README.md` and
 
 ## 9. Tests
 
-`Scripts/media-server-tests/run.sh` compiles the real sources with the tests and needs a Mac with
-Xcode. It builds twice, once optimized and once for coverage. The media-server-mocks skill explains
+`Scripts/media-server-tests/run.sh` compiles the real sources with the tests. It needs a Mac with
+Xcode; CI runs it on Linux (`.github/workflows/logic-tests.yml`). It builds twice, once optimized and once for coverage. The media-server-mocks skill explains
 how to add to it.
 
 | Runs anywhere with Python | What it holds |

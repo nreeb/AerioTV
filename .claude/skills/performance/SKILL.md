@@ -12,8 +12,20 @@ Run the checks on the untouched code and keep what they print. These are your "b
 zsh Scripts/performance-tests/run.sh
 zsh Scripts/media-server-tests/run.sh
 ```
-Both need macOS with Xcode. With no Mac at hand, say in the pull request that they were not run, or
-run them on a Mac in CI.
+With no Mac at hand, let CI run them: the Logic tests workflow runs both on Linux for every pull request
+into EnhancedMain.
+
+## What to run when
+Run the cheapest check that can show the problem, and no more.
+
+| Check | Cost | Run it |
+|---|---|---|
+| Request limits and growth checks | Minutes, on Linux | Every change to app code; CI does |
+| App build and simulators | A scarce Mac: an hour or more of waiting | Once, when the work is finished, if it changes Swift the logic tests do not compile, or how a screen looks. Not for docs, guidance, CI or test-only changes |
+| Instruments | A person at a Mac | The change is meant to make start-up, scrolling or memory better, or adds work there |
+
+Do not repeat a Mac run after each commit, and never start a second while one is waiting. If you skip a
+check, say which and why in the pull request.
 
 ## After
 Run the same commands. Then:
