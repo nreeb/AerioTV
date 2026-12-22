@@ -707,6 +707,35 @@ final class VODCatalogStore: @unchecked Sendable {
         }
     }
 
+    /// Lightweight (id, category, year, rating) rows for "Recommended for
+    /// You": no payload decode, so scoring a large library stays cheap.
+    /// Titles in a hidden category group are left out.
+    func recommendationPool(playlistKey: String, kind: VODItemType,
+                            hiddenGroups: Set<String>, limit: Int = 20000) async -> [RecoTitle] {
+        await offMain { [weak self] in
+            guard let self, self.ensureOpen() != nil else { return [] }
+            var sql = "SELECT itemKey, category, year, ratingValue FROM vod_title "
+                + "WHERE playlistKey = ? AND kind = ? AND category IS NOT NULL"
+            var args: [Bound] = [.text(playlistKey), .text(self.kindCode(kind))]
+            let groups = Array(hiddenGroups.prefix(Self.maxBind))
+            if !groups.isEmpty {
+                sql += " AND category NOT IN (\(Self.placeholders(groups.count)))"
+                args += groups.map { Bound.text($0) }
+            }
+            sql += " LIMIT \(max(1, limit))"
+            var out: [RecoTitle] = []
+            self.query(sql, args) { stmt in
+                guard let id = self.text(stmt, 0) else { return }
+                let tags = Recommendations.tokens(self.text(stmt, 1))
+                guard !tags.isEmpty else { return }
+                let year = sqlite3_column_type(stmt, 2) == SQLITE_NULL ? nil : Int(sqlite3_column_int64(stmt, 2))
+                let rating = sqlite3_column_type(stmt, 3) == SQLITE_NULL ? nil : sqlite3_column_double(stmt, 3)
+                out.append(RecoTitle(key: id, tags: tags, year: year, rating: rating))
+            }
+            return out
+        }
+    }
+
     // MARK: - Lookups
 
     /// Titles by their provider id, for the Continue Watching hero, the
