@@ -26,4 +26,6 @@ paths:
 - Playlists and XMLTV are read as streams from a file. `M3UParser.parse(content:)` holds the whole text: for
   small text only. A 538 MB playlist exists, and holding one in memory gets the app killed.
 - Focus on tvOS: keep per-move values in `GuideFocusScratch`, not in State. Each State write redraws the grid.
+- A reminder follows a program that moved: `MovedReminders` has the rule, and Android and Roku have the same
+  one. `followMovedReminders` runs only after a whole load is committed. A load with holes must not call it.
 - Background refresh waits for `AppSettleGate`, and holds while a channel is starting.

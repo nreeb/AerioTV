@@ -35,6 +35,7 @@ Run `zsh Scripts/<name>/run.sh`. Read the last lines: most must end with ALL TES
 | `Networking/PlaylistParsers.swift`, attribute reading | m3u-parser-tests (that block only) |
 | `Shared/XMLTVDateFastPath.swift` | xmltv-date-tests |
 | `Shared/EPGDayDiff.swift` | epg-diff-tests |
+| `Shared/MovedReminders.swift` | reminder-tests |
 | `Shared/GuideLaunchBatches.swift` | guide-batch-tests |
 | `Shared/StandardFiller.swift`, `Shared/CatchupHistoryLimit.swift`, `Shared/GuideStorage.swift` | filler-tests, history-tests, storage-tests |
 | `Shared/LiveSearchMatcher.swift` | search-tests |
