@@ -7,6 +7,7 @@ cd "$(dirname "$0")"
 OUT=$(mktemp -d)
 xcrun swiftc -swift-version 6 -O -o "$OUT/performance_tests" main.swift Stubs.swift \
     ../../Networking/PlaylistParsers.swift \
+    ../../Shared/XMLTVDateFastPath.swift \
     ../../Shared/EPGDayDiff.swift \
     ../../Shared/LiveSearchMatcher.swift \
     ../../Shared/MediaServer/TitleMatcher.swift
