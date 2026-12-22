@@ -40,6 +40,10 @@ struct WatchedTitle: Sendable, Equatable {
 /// still waiting when something newer is reported is dropped: a late one can never follow the
 /// "stopped" and leave the server showing the title as playing. A stop or a mark a server did not
 /// take is kept and sent later. The rules are the Android app's (core/media/MediaServerWatch.kt).
+///
+/// Every report belongs to the account in use when it was made (`From`). When the profile changes
+/// before it is sent, it is never sent to the next one's account: a stop or a mark is held for the
+/// account it was made for.
 @MainActor
 final class ServerWatch {
     /// What this needs from the app.
@@ -52,6 +56,8 @@ final class ServerWatch {
         var nowMs: @MainActor () -> Int64
         /// The held reports changed.
         var save: @MainActor ([PendingReports.Report]) -> Void
+        /// Changes the reports held for an account that is not the one in use now.
+        var amend: @MainActor (_ owner: String, _ change: ([PendingReports.Report]) -> [PendingReports.Report]) -> Void = { _, _ in }
     }
 
     private struct Copy: Sendable {
@@ -60,7 +66,18 @@ final class ServerWatch {
         let checksLength: Bool
     }
 
+    /// The account a report was made for, and what was known of its servers then.
+    private struct From: Sendable {
+        let owner: String
+        let library: MultiServerLibrary
+        let serverIds: [String: String]
+        /// The other servers' copies already found, when the title is playing.
+        let known: [Copy]?
+    }
+
     private let host: Host
+    /// Whose servers are in use now, as `reset` named it.
+    private var owner = ""
     /// Watch state a server has not taken yet.
     private(set) var pending: [PendingReports.Report] = []
     /// The last thing under way for each title, and how many reports it has had.
@@ -73,9 +90,24 @@ final class ServerWatch {
     init(_ host: Host) { self.host = host }
 
     /// Another profile or another account: what was found for the last one is not this one's.
-    func reset(pending: [PendingReports.Report]) {
+    /// What is still on its way for the last one stays its own.
+    func reset(pending: [PendingReports.Report], owner: String = "") {
         self.pending = pending
+        self.owner = owner
         others = [:]
+    }
+
+    private func from(_ key: String? = nil) -> From {
+        From(owner: owner, library: host.library(), serverIds: host.serverIds(), known: key.flatMap { others[$0] })
+    }
+
+    private func isCurrent(_ from: From) -> Bool { from.owner == owner }
+
+    /// The session for a server's tag, or nil when it does not answer or belongs to another account by now.
+    private func reach(_ tag: String, _ from: From) async -> TaggedSession? {
+        guard isCurrent(from) else { return nil }
+        let found = await host.session(tag)
+        return isCurrent(from) ? found : nil
     }
 
     /// `state` is "playing", "paused" or "stopped". The report takes its place in line before this returns.
@@ -83,22 +115,24 @@ final class ServerWatch {
     func report(_ title: WatchedTitle, state: String, positionMs: Int64, durationMs: Int64) -> Task<Void, Never> {
         let number = (reports[title.key] ?? 0) + 1
         reports[title.key] = number
+        let from = self.from(title.key)
         return line(title.key) { [weak self] in
             guard let self else { return }
-            if state != "stopped" && self.reports[title.key] != number { return }
-            await self.send(title, state: state, positionMs: positionMs, durationMs: durationMs)
+            if state != "stopped" && (self.reports[title.key] != number || !self.isCurrent(from)) { return }
+            await self.send(title, state: state, positionMs: positionMs, durationMs: durationMs, from)
         }
     }
 
     @discardableResult
     func mark(_ title: WatchedTitle, watched: Bool) -> Task<Void, Never> {
-        line(title.key) { [weak self] in
+        let from = self.from(title.key)
+        return line(title.key) { [weak self] in
             guard let self else { return }
-            let answers = await self.tell(await self.copies(title, remember: false)) { copy, session in
+            let answers = await self.tell(await self.copies(title, remember: false, from), from) { copy, session in
                 await session.markWatched(copy.key, watched: watched)
             }
             for (copy, ok) in answers {
-                if ok { self.release(copy.key) } else { self.keep(copy.key, 0, copy.durationMs, watched: watched) }
+                if ok { self.release(copy.key, from) } else { self.keep(copy.key, 0, copy.durationMs, watched: watched, from) }
             }
         }
     }
@@ -108,14 +142,14 @@ final class ServerWatch {
     /// anything already asked about those titles, so the last choice is the one that stands.
     @discardableResult
     func markSeason(_ copies: [SeasonCopy], watched: Bool) -> Task<Void, Never> {
-        line(copies.map(\.key)) { [weak self] in
+        let from = self.from()
+        return line(copies.map(\.key)) { [weak self] in
             guard let self else { return }
-            let session = self.host.session
             let byServer = Dictionary(grouping: copies) { ServerRef.tag(of: $0.key) }
             let answers: [(SeasonCopy, Bool)] = await withTaskGroup(of: [(SeasonCopy, Bool)].self) { group in
                 for (tag, list) in byServer {
                     group.addTask {
-                        let server = await session(tag)
+                        let server = await self.reach(tag, from)
                         var failures = 0
                         var out: [(SeasonCopy, Bool)] = []
                         for copy in list {
@@ -134,7 +168,7 @@ final class ServerWatch {
                 return out
             }
             for (copy, ok) in answers {
-                if ok { self.release(copy.key) } else { self.keep(copy.key, 0, copy.durationMs, watched: watched) }
+                if ok { self.release(copy.key, from) } else { self.keep(copy.key, 0, copy.durationMs, watched: watched, from) }
             }
         }
     }
@@ -163,40 +197,39 @@ final class ServerWatch {
         return task
     }
 
-    private func send(_ title: WatchedTitle, state: String, positionMs: Int64, durationMs: Int64) async {
+    private func send(_ title: WatchedTitle, state: String, positionMs: Int64, durationMs: Int64, _ from: From) async {
         let stopped = state == "stopped"
         let watched = stopped && WatchRules.isWatched(positionMs: positionMs, durationMs: durationMs)
-        let all = await copies(title, remember: true)
+        let all = await copies(title, remember: true, from)
         let sameLength = all.filter {
             !$0.checksLength || WatchRules.sameLength(playingMs: durationMs, serverMs: $0.durationMs)
         }
         let positionCounts = Set(sameLength.map(\.key))
-        let answers = await tell(watched ? all : sameLength) { copy, session in
+        let answers = await tell(watched ? all : sameLength, from) { copy, session in
             guard positionCounts.contains(copy.key) else { return await session.markWatched(copy.key, watched: true) }
             guard await session.timeline(copy.key, state: state, positionMs: positionMs, durationMs: durationMs) else { return false }
             if watched { _ = await session.markWatched(copy.key, watched: true) }
             return true
         }
         guard stopped else { return }
-        others[title.key] = nil
+        if isCurrent(from) { others[title.key] = nil }
         for (copy, ok) in answers {
             if ok {
-                release(copy.key)
+                release(copy.key, from)
             } else if positionCounts.contains(copy.key) {
-                keep(copy.key, positionMs, durationMs, watched: nil)
+                keep(copy.key, positionMs, durationMs, watched: nil, from)
             } else {
-                keep(copy.key, 0, copy.durationMs, watched: true)
+                keep(copy.key, 0, copy.durationMs, watched: true, from)
             }
         }
     }
 
     /// Tells every copy's server at once. A server that does not answer holds up none of the others.
-    private func tell(_ copies: [Copy], _ say: @escaping @Sendable (Copy, TaggedSession) async -> Bool) async -> [(Copy, Bool)] {
-        let session = host.session
-        return await withTaskGroup(of: (Copy, Bool).self) { group in
+    private func tell(_ copies: [Copy], _ from: From, _ say: @escaping @Sendable (Copy, TaggedSession) async -> Bool) async -> [(Copy, Bool)] {
+        await withTaskGroup(of: (Copy, Bool).self) { group in
             for copy in copies {
                 group.addTask {
-                    guard let server = await session(ServerRef.tag(of: copy.key)) else { return (copy, false) }
+                    guard let server = await self.reach(ServerRef.tag(of: copy.key), from) else { return (copy, false) }
                     return (copy, await say(copy, server))
                 }
             }
@@ -208,23 +241,22 @@ final class ServerWatch {
 
     /// The title's own copy, then every other server's. Only a playback remembers them, until its
     /// stop: a mark made from a title's page has no end that would let go of them again.
-    private func copies(_ title: WatchedTitle, remember: Bool) async -> [Copy] {
+    private func copies(_ title: WatchedTitle, remember: Bool, _ from: From) async -> [Copy] {
         let own = Copy(key: title.key, durationMs: title.durationMs, checksLength: title.checksLength)
-        let library = host.library()
+        let library = isCurrent(from) ? host.library() : from.library
         guard library.servers.count > 1 else { return [own] }
-        if let known = others[title.key] { return [own] + known }
+        if let known = isCurrent(from) ? others[title.key] : from.known { return [own] + known }
         guard let episode = title.episode else {
             let found = library.others(of: title.key, isMovie: true)
                 .map { Copy(key: $0.ratingKey, durationMs: $0.durationMs, checksLength: true) }
-            if remember { others[title.key] = found }
+            if remember && isCurrent(from) { others[title.key] = found }
             return [own] + found
         }
-        let session = host.session
         let shows = library.others(of: episode.showKey, isMovie: false).map(\.ratingKey)
         let answers: [(answered: Bool, copy: Copy?)] = await withTaskGroup(of: (answered: Bool, copy: Copy?).self) { group in
             for show in shows {
                 group.addTask {
-                    guard let list = await session(ServerRef.tag(of: show))?.episodes(showKey: show) else { return (false, nil) }
+                    guard let list = await self.reach(ServerRef.tag(of: show), from)?.episodes(showKey: show) else { return (false, nil) }
                     let hits = list.filter { $0.season == episode.season && $0.episode == episode.number }
                     guard hits.count == 1 else { return (true, nil) }
                     return (true, Copy(key: hits[0].ratingKey, durationMs: hits[0].durationMs, checksLength: true))
@@ -236,22 +268,38 @@ final class ServerWatch {
         }
         let found = answers.compactMap(\.copy)
         // A server that did not answer is asked again with the next report.
-        if remember && answers.allSatisfy(\.answered) { others[title.key] = found }
+        if remember && isCurrent(from) && answers.allSatisfy(\.answered) { others[title.key] = found }
         return [own] + found
     }
 
     // MARK: Reports held for later
 
-    private func keep(_ key: String, _ positionMs: Int64, _ durationMs: Int64, watched: Bool?) {
-        guard let serverId = host.serverIds()[ServerRef.tag(of: key)] else { return }
-        pending = PendingReports.add(pending, PendingReports.Report(
-            serverId: serverId, ratingKey: key, positionMs: positionMs, durationMs: durationMs, watched: watched, atMs: host.nowMs()))
+    /// The ids reports are filed under: what is signed in now, or what was for another account.
+    private func ids(_ from: From) -> [String: String] { isCurrent(from) ? host.serverIds() : from.serverIds }
+
+    private func hold(_ reports: [PendingReports.Report], _ from: From) {
+        guard !reports.isEmpty else { return }
+        guard isCurrent(from) else {
+            host.amend(from.owner) { reports.reduce($0, PendingReports.add) }
+            return
+        }
+        pending = reports.reduce(pending, PendingReports.add)
         host.save(pending)
     }
 
-    private func release(_ key: String) { drop { $0.ratingKey == key } }
+    private func keep(_ key: String, _ positionMs: Int64, _ durationMs: Int64, watched: Bool?, _ from: From) {
+        guard let serverId = ids(from)[ServerRef.tag(of: key)] else { return }
+        hold([PendingReports.Report(serverId: serverId, ratingKey: key, positionMs: positionMs, durationMs: durationMs,
+                                    watched: watched, atMs: host.nowMs())], from)
+    }
 
-    private func drop(_ gone: (PendingReports.Report) -> Bool) {
+    private func release(_ key: String, _ from: From) { drop(from) { $0.ratingKey == key } }
+
+    private func drop(_ from: From, _ gone: (PendingReports.Report) -> Bool) {
+        guard isCurrent(from) else {
+            host.amend(from.owner) { held in held.filter { !gone($0) } }
+            return
+        }
         let left = pending.filter { !gone($0) }
         guard left.count != pending.count else { return }
         pending = left
@@ -265,14 +313,14 @@ final class ServerWatch {
         let ids = host.serverIds()
         guard !pending.isEmpty, !ids.isEmpty else { return }
         let now = host.nowMs()
-        drop { ids[ServerRef.tag(of: $0.ratingKey)] != $0.serverId
+        let from = self.from()
+        drop(from) { ids[ServerRef.tag(of: $0.ratingKey)] != $0.serverId
             || PendingReports.isStale($0, serverSeenSec: seenSec($0.ratingKey), nowMs: now) }
         let held = pending
-        let session = host.session
         let sent: [PendingReports.Report] = await withTaskGroup(of: [PendingReports.Report].self) { group in
             for (tag, reports) in Dictionary(grouping: held, by: { ServerRef.tag(of: $0.ratingKey) }) {
                 group.addTask {
-                    guard let server = await session(tag) else { return [] }
+                    guard let server = await self.reach(tag, from) else { return [] }
                     var done: [PendingReports.Report] = []
                     for r in reports {
                         let ok = if let watched = r.watched {
@@ -290,6 +338,6 @@ final class ServerWatch {
             return out
         }
         // Only the very reports sent: one made while these were going out stays.
-        drop { sent.contains($0) }
+        drop(from) { sent.contains($0) }
     }
 }
