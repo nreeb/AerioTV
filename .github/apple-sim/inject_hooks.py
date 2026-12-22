@@ -13,6 +13,7 @@ Hooks (all read launch arguments; a `-key value` pair lands in UserDefaults):
             -uiTestPlexTV <url>      plex.tv / clients / discover calls go there
             -uiTestTMDBImages <url>  TMDB poster/backdrop/logo images come from there
             -uiTestMediaSubTab For You|Library|Browse   first view of Movies / TV Shows
+  title     -uiTestOpenTitle server:<key>|servermovie:<key>|playlist:<key>   open one title page
 
 Writes the names of the applied hooks to .apple-sim-hooks (one per line).
 """
@@ -166,6 +167,69 @@ enum UITestMediaFixture {
     patch("Features/MediaServer/PlexTabHost.swift", "@State private var view = MediaSubTab.forYou",
           '@State private var view = MediaSubTab(rawValue: UITestMediaFixture.value("uiTestMediaSubTab") ?? "") ?? .forYou',
           "media first view")
+
+# ---------------------------------------------------------------- title page
+# -uiTestOpenTitle server:<key> | servermovie:<key> | playlist:<show key>
+# Opens one title page over the Movies / TV Shows tab once the fake Plex library is read:
+# a title only Plex has (the same page a playlist title uses), or a playlist show made from the
+# fake Plex show of that key (the fake M3U playlist has no shows; this is the only way to put a
+# playlist show on screen). Needs the server-only title page (ServerTitleItems).
+if "media" in applied and pathlib.Path("Features/MediaServer/ServerTitlePage.swift").exists():
+    if patch("Features/MediaServer/PlexTabHost.swift",
+             "            .onChange(of: isSelected) { _, selected in\n                if !selected { view = .forYou }\n            }\n",
+             "            .onChange(of: isSelected) { _, selected in\n                if !selected { view = .forYou }\n            }\n"
+             "            .modifier(UITestTitleOpener())\n", "title page"):
+        append("Features/MediaServer/PlexTabHost.swift", '''
+
+/// CI only (added by the fork's Apple Simulation workflow, never committed).
+struct UITestTitleOpener: ViewModifier {
+    @Query private var servers: [ServerConnection]
+    @State private var page: VODDisplayItem?
+    @State private var isPlaying = false
+    @State private var asked = false
+
+    func body(content: Content) -> some View {
+        content
+            .fullScreenCover(item: $page) { item in
+                NavigationStack { VODDetailView(item: item, isPlaying: $isPlaying) }
+            }
+            .task {
+                guard !asked, let what = UITestMediaFixture.value("uiTestOpenTitle") else { return }
+                asked = true
+                for _ in 0..<90 {
+                    if let item = await item(what) { page = item; return }
+                    try? await Task.sleep(for: .seconds(1))
+                }
+            }
+    }
+
+    private func item(_ what: String) async -> VODDisplayItem? {
+        let parts = what.split(separator: ":", maxSplits: 1).map(String.init)
+        guard parts.count == 2 else { return nil }
+        let m = MediaServerManager.shared
+        guard let title = m.library.find(parts[1], isMovie: parts[0] == "servermovie") else { return nil }
+        if parts[0] != "playlist" { return ServerTitleItems.item(title) }
+        guard let server = servers.first(where: { $0.isActive }) ?? servers.first,
+              let episodes = await m.episodes(of: title) else { return nil }
+        let id = "ci-\\(title.ratingKey)"
+        let seasons = ServerShowSource.seasons(episodes).map { season in
+            VODSeason(id: "\\(id)-\\(season.number)", seasonNumber: season.number, episodes: season.episodes.map { ep in
+                VODEpisode(id: "ci-\\(ep.ratingKey)", seriesID: id, title: ep.title, seasonNumber: season.number,
+                           episodeNumber: ep.episode ?? 0, plot: ep.summary ?? "", duration: "45 min",
+                           posterURL: nil, streamURL: URL(string: "http://127.0.0.1:1/ci.mp4"),
+                           containerExtension: "mp4", serverID: server.id)
+            })
+        }
+        let series = VODSeries(
+            id: id, name: title.title, posterURL: nil, backdropURL: nil, rating: "7.9",
+            plot: title.summary ?? "", genre: "Drama", releaseDate: title.year.map(String.init) ?? "",
+            cast: "", director: "", categoryID: "1", categoryName: "Test Shows", serverID: server.id,
+            seasons: seasons, episodeCount: episodes.count)
+        return VODDisplayItem(series: series)
+    }
+}
+''')
+        applied.append("title page")
 
 pathlib.Path(".apple-sim-hooks").write_text("\n".join(applied) + "\n")
 print("applied:", ", ".join(applied) or "none")
