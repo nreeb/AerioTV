@@ -8,7 +8,6 @@ sudo apt-get update -qq
 sudo apt-get install -y -qq zsh libsqlite3-dev > /dev/null
 (cd "$here/stubs" && swift build -c release)
 lib="$(cd "$here/stubs" && swift build -c release --show-bin-path)"
-ls "$lib" "$lib/Modules" 2>/dev/null | head -40 || true
 tools="$RUNNER_TEMP/logic-linux"
 mkdir -p "$tools/bin" "$tools/sqlite"
 cat > "$tools/sqlite/module.modulemap" <<'M'
