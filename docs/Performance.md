@@ -15,8 +15,8 @@ scrolling a grid or the guide, opening a title, pressing Play, a playlist or lib
 | Guidance check | Docs, rules, skills or agents that no longer match the code | `Scripts/guidance-tests/run.sh` | Yes |
 | Instruments | Start-up, frames, memory | By hand | No |
 
-The app has no unit-test target, so these scripts compile the shipping sources on a Mac. Nothing runs
-them when the app is built: run them before a pull request.
+The app has no unit-test target, so these scripts compile the shipping sources, on a Mac or, in CI, on
+Linux. Nothing runs them when the app is built. CI runs them on each pull request into EnhancedMain.
 
 Prefer an exact count over a timing whenever a count can express the rule: it gives the same answer
 everywhere.
