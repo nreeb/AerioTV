@@ -144,33 +144,91 @@ final class ServerWatch {
     func markSeason(_ copies: [SeasonCopy], watched: Bool) -> Task<Void, Never> {
         let from = self.from()
         return line(copies.map(\.key)) { [weak self] in
+            await self?.send(copies, watched: watched, from)
+        }
+    }
+
+    /// A season of a show opened from a server, on every server that has it. Each server's episodes
+    /// are read once, and only those not yet as asked are sent, as `markSeason` sends them.
+    @discardableResult
+    func markAll(_ titles: [WatchedTitle], watched: Bool) -> Task<Void, Never> {
+        let from = self.from()
+        return line(titles.map(\.key)) { [weak self] in
             guard let self else { return }
-            let byServer = Dictionary(grouping: copies) { ServerRef.tag(of: $0.key) }
-            let answers: [(SeasonCopy, Bool)] = await withTaskGroup(of: [(SeasonCopy, Bool)].self) { group in
-                for (tag, list) in byServer {
-                    group.addTask {
-                        let server = await self.reach(tag, from)
-                        var failures = 0
-                        var out: [(SeasonCopy, Bool)] = []
-                        for copy in list {
-                            var ok = false
-                            if let server, failures < SeasonMarking.failuresBeforeHolding {
-                                ok = await server.markWatched(copy.key, watched: watched)
-                            }
-                            failures = ok ? 0 : failures + 1
-                            out.append((copy, ok))
+            await self.send(await self.unlike(titles, watched: watched, from), watched: watched, from)
+        }
+    }
+
+    private func send(_ copies: [SeasonCopy], watched: Bool, _ from: From) async {
+        let byServer = Dictionary(grouping: copies) { ServerRef.tag(of: $0.key) }
+        let answers: [(SeasonCopy, Bool)] = await withTaskGroup(of: [(SeasonCopy, Bool)].self) { group in
+            for (tag, list) in byServer {
+                group.addTask {
+                    let server = await self.reach(tag, from)
+                    var failures = 0
+                    var out: [(SeasonCopy, Bool)] = []
+                    for copy in list {
+                        var ok = false
+                        if let server, failures < SeasonMarking.failuresBeforeHolding {
+                            ok = await server.markWatched(copy.key, watched: watched)
                         }
-                        return out
+                        failures = ok ? 0 : failures + 1
+                        out.append((copy, ok))
                     }
+                    return out
                 }
-                var out: [(SeasonCopy, Bool)] = []
-                for await part in group { out += part }
-                return out
             }
-            for (copy, ok) in answers {
-                if ok { self.release(copy.key, from) } else { self.keep(copy.key, 0, copy.durationMs, watched: watched, from) }
+            var out: [(SeasonCopy, Bool)] = []
+            for await part in group { out += part }
+            return out
+        }
+        let took = Set(answers.filter(\.1).map(\.0.key))
+        drop(from) { took.contains($0.ratingKey) }
+        let ids = self.ids(from), now = host.nowMs()
+        // Held together, so they are saved once.
+        hold(answers.filter { !$0.1 }.compactMap { copy, _ in
+            ids[ServerRef.tag(of: copy.key)].map {
+                PendingReports.Report(serverId: $0, ratingKey: copy.key, positionMs: 0, durationMs: copy.durationMs, watched: watched, atMs: now)
+            }
+        }, from)
+    }
+
+    /// The servers' copies of these episodes that are not yet as they should be. An episode's own
+    /// copy is told even when its server does not list it now, so that one can be held.
+    private func unlike(_ titles: [WatchedTitle], watched: Bool, _ from: From) async -> [SeasonCopy] {
+        let library = isCurrent(from) ? host.library() : from.library
+        var lists: [String: [ServerItem]] = [:]
+        for show in Set(titles.compactMap { $0.episode?.showKey }) {
+            let shows = Set([show] + library.others(of: show, isMovie: false).map(\.ratingKey))
+            await withTaskGroup(of: (String, [ServerItem]?).self) { group in
+                for key in shows {
+                    group.addTask { (key, await self.reach(ServerRef.tag(of: key), from)?.episodes(showKey: key)) }
+                }
+                for await (key, items) in group { lists[key] = items }
             }
         }
+        var out: [SeasonCopy] = []
+        for title in titles {
+            let own = SeasonCopy(key: title.key, durationMs: title.durationMs, positionMs: 0, watched: !watched)
+            guard let episode = title.episode else {
+                out += await copies(title, remember: false, from).map {
+                    SeasonCopy(key: $0.key, durationMs: $0.durationMs, positionMs: 0, watched: !watched)
+                }
+                continue
+            }
+            let shows = [episode.showKey] + library.others(of: episode.showKey, isMovie: false).map(\.ratingKey)
+            for show in shows {
+                let hits = (lists[show] ?? []).filter { $0.season == episode.season && $0.episode == episode.number }
+                guard hits.count == 1 else {
+                    if show == episode.showKey { out.append(own) }
+                    continue
+                }
+                let hit = hits[0]
+                out.append(SeasonCopy(key: hit.ratingKey, durationMs: hit.durationMs, positionMs: hit.viewOffsetMs,
+                                      watched: hit.viewCount > 0))
+            }
+        }
+        return SeasonMarking.toSend(out, watched: watched)
     }
 
     /// Runs `work` after everything already asked for about `key`.
