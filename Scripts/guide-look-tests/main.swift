@@ -45,4 +45,24 @@ do {
           "11:30 AM - 12:30 PM", "the zone passed in decides the half of the day")
 }
 
+// MARK: - GuideNowLine: where the now line crosses a cell
+
+do {
+    let start = Date(timeIntervalSince1970: 1_797_897_600)
+    // 240 points an hour.
+    let pps: CGFloat = 240.0 / 3600.0
+    func x(_ minutes: Double, width: CGFloat = 240) -> CGFloat? {
+        GuideNowLine.x(now: start.addingTimeInterval(minutes * 60), cellStart: start,
+                       pointsPerSecond: pps, cellWidth: width)
+    }
+    check(x(0) == 0, "now at the cell's start: its leading edge")
+    check(abs((x(15) ?? -1) - 60) < 0.001, "a quarter of an hour in: 60 points")
+    check(x(-1) == nil, "now before the cell: not in it")
+    check(x(60) == nil, "now at the cell's end: the next cell's")
+    check(x(30, width: 100) == nil, "now past the drawn width (the gap): not in it")
+    check(GuideNowLine.x(now: start, cellStart: start, pointsPerSecond: 0, cellWidth: 240) == nil,
+          "no scale: no line")
+    check(GuideNowLine.width == 2, "a 2 point rule")
+}
+
 if failures == 0 { print("ALL TESTS PASSED") } else { print("\(failures) FAILED"); exit(1) }

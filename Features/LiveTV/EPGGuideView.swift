@@ -6506,13 +6506,19 @@ struct EPGGuideView: View {
                         }
                         #endif
                     }
-                    .overlay(alignment: .topLeading) {
-                        // The overlay spans the whole stack, which on iPad
+                    // BEHIND the rows, not over them: laid over the grid it
+                    // struck through every airing title (2026-12-22). Here
+                    // it fills the gaps between rows; each row draws it again
+                    // under its cells (programRow) and the cell it crosses
+                    // draws it over its fill and under its text
+                    // (GuideNowLine). All three tick on the minute.
+                    .background(alignment: .topLeading) {
+                        // The layer spans the whole stack, which on iPad
                         // includes the bottom-pill clearance spacer: with a
                         // one-row group the now line ran down that empty
                         // space (Logan 2026-10-12). Stop it at the rows.
                         GeometryReader { stack in
-                            TimelineView(.periodic(from: .now, by: 60)) { context in
+                            TimelineView(.everyMinute) { context in
                                 GuideHOffsetReader(scroll: hScroll) { liveOffset in
                                     timeIndicatorLine(screenWidth: geo.size.width, now: context.date,
                                                       offset: liveOffset)
@@ -8675,6 +8681,18 @@ struct EPGGuideView: View {
         ZStack(alignment: .leading) {
             Color.appBackground.opacity(0.5)
 
+            // The now line of this row, under its cells: it shows in the gaps
+            // between cells and across a row with no guide data. The row is
+            // in grid coordinates, so no scroll offset here.
+            TimelineView(.everyMinute) { context in
+                Rectangle()
+                    .fill(Color.statusLive)
+                    .frame(width: GuideNowLine.width)
+                    .frame(maxHeight: .infinity)
+                    .offset(x: xOffset(for: context.date))
+            }
+            .allowsHitTesting(false)
+
             let progs = guideStore.programs[channel.id] ?? []
 
             // Only this reader re-runs when the viewport crosses a half-hour
@@ -10289,6 +10307,21 @@ private struct GuideProgramButton: View {
         // Program Cells is on (GH #87).
         .frame(width: width, height: rowHeight, alignment: guideStyle == .broadcast ? .leading : .topLeading)
         #if os(tvOS)
+        // The now line where it crosses this cell: over the fill, under the
+        // text (GuideNowLine). Only a cell that has not ended can hold it.
+        .background(alignment: .leading) {
+            if let start = drawnStart, pointsPerSecond > 0, prog.end > Date() {
+                TimelineView(.everyMinute) { context in
+                    if let x = GuideNowLine.x(now: context.date, cellStart: start,
+                                              pointsPerSecond: pointsPerSecond, cellWidth: width) {
+                        Color.statusLive
+                            .frame(width: GuideNowLine.width)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                            .offset(x: x)
+                    }
+                }
+            }
+        }
         // Broadcast: the part of the airing program already gone is shaded,
         // between the fill and the text (not on the focused cell).
         .background(alignment: .leading) {
@@ -11955,6 +11988,9 @@ struct GuideCanvasCellModel: Equatable {
     var elapsed: CGFloat = 0
     /// Broadcast: the program has ended (its text draws dimmer).
     var hasEnded: Bool = false
+    /// The now line's x from the cell's leading edge (`GuideNowLine`), or -1
+    /// when now is not inside this cell.
+    var nowX: CGFloat = -1
 }
 
 /// Row-wide drawing inputs. A change re-renders every cell of the row.
@@ -12069,7 +12105,11 @@ struct GuideCanvasRow: View {
                     && GuideProgramInfoButton.shows(mode: programInfoButtonMode, isLive: live),
                 timeText: timeText(p),
                 elapsed: elapsed,
-                hasEnded: broadcast && p.end <= now)
+                hasEnded: broadcast && p.end <= now,
+                nowX: live
+                    ? (GuideNowLine.x(now: now, cellStart: slot.start, pointsPerSecond: slot.pointsPerSecond,
+                                      cellWidth: slot.width).map { $0.rounded() } ?? -1)
+                    : -1)
         }
     }
 
@@ -12326,6 +12366,9 @@ final class GuideCanvasRowView: UIView, GuideHScrollListener, UIContextMenuInter
         let container = CALayer()
         /// Broadcast: the shade over the elapsed part of the airing cell.
         let shade = CALayer()
+        /// The now line where it crosses this cell: over the fill and the
+        /// shade, under the text.
+        let nowLine = CALayer()
         let text = CALayer()
         let info = CALayer()
         /// Left clip and text width the current bitmap was drawn for.
@@ -12438,6 +12481,8 @@ final class GuideCanvasRowView: UIView, GuideHScrollListener, UIContextMenuInter
                 let cell = Cell(model: m)
                 cell.shade.backgroundColor = UIColor.black.withAlphaComponent(0.22).cgColor
                 cell.container.addSublayer(cell.shade)
+                cell.nowLine.backgroundColor = UIColor(Color.statusLive).cgColor
+                cell.container.addSublayer(cell.nowLine)
                 for l in [cell.text, cell.info] {
                     l.contentsGravity = .topLeft
                     l.contentsScale = currentScale
@@ -12573,6 +12618,8 @@ final class GuideCanvasRowView: UIView, GuideHScrollListener, UIContextMenuInter
         cell.shade.isHidden = m.elapsed <= 0
         cell.text.opacity = m.hasEnded ? 0.58 : 1
         cell.shade.frame = CGRect(x: 0, y: 0, width: min(m.elapsed, max(1, m.width - gutter)), height: cellHeight)
+        cell.nowLine.isHidden = m.nowX < 0
+        cell.nowLine.frame = CGRect(x: max(0, m.nowX), y: 0, width: GuideNowLine.width, height: cellHeight)
         cell.info.contents = palette.infoImage
     }
 
