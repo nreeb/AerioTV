@@ -1803,11 +1803,16 @@ final class ChannelStore: ObservableObject {
     /// Silent channel re-pull for a resume: the list on screen stays up
     /// (load only shows the spinner when there is nothing cached) and the
     /// fetch replaces it when it lands.
+    /// A conditional refresh's changed download, handed to fetchM3U so the
+    /// playlist is not fetched twice. Set and cleared within one load.
+    private var preParsedM3U: (url: String, channels: [M3UChannel])?
+
     func refreshChannelsQuietly(servers: [ServerConnection]) async {
         guard let server = servers.first(where: { $0.isActive }) ?? servers.first,
               server.id == currentChannelServerID, !channels.isEmpty else { return }
         loadTask?.cancel()
-        let task = Task { await load(server: server) }
+        // Unattended: a plain M3U URL is fetched conditionally (Android 8cf35038).
+        let task = Task { await load(server: server, conditional: true) }
         loadTask = task
         await task.value
     }
@@ -2184,9 +2189,13 @@ final class ChannelStore: ObservableObject {
 
     // MARK: - Private Loader
 
-    private func load(server: ServerConnection) async {
+    /// `conditional`: an unattended refresh over a list already on screen. A
+    /// plain M3U URL then sends its stored ETag / Last-Modified, and a 304
+    /// keeps the current list (Android 8cf35038). A user refresh never sets it.
+    private func load(server: ServerConnection, conditional: Bool = false) async {
         // Only show a full-screen spinner when there is nothing cached yet.
         isLoading = channels.isEmpty
+        let conditionalM3U = conditional && !channels.isEmpty
         error = nil
         let start = Date()
 
@@ -2246,6 +2255,22 @@ final class ChannelStore: ObservableObject {
             guard !Task.isCancelled else { isLoading = false; return }
             do {
                 debugLog("🔷 ChannelStore.load: calling fetchChannels attempt \(attempt)")
+                if conditionalM3U, type == .m3uPlaylist,
+                   XtreamCodesAPI.credentials(fromGetPhpURL: baseURL) == nil,
+                   let url = URL(string: baseURL) {
+                    guard let parsed = try await M3UParser.fetchAndParseIfChanged(url: url) else {
+                        // 304: the list on screen stands. Counts as a refresh.
+                        guard !Task.isCancelled else { isLoading = false; return }
+                        Self.noteChannelRefresh(serverID: serverID)
+                        error = nil
+                        isLoading = false
+                        return
+                    }
+                    // Changed: fetchM3U below builds from this download
+                    // instead of fetching the playlist a second time.
+                    preParsedM3U = (baseURL, parsed)
+                }
+                defer { preParsedM3U = nil }
                 let (items, groups) = try await fetchChannels(
                     type: type, baseURL: baseURL,
                     username: username, password: password,
@@ -3250,7 +3275,13 @@ final class ChannelStore: ObservableObject {
         // across. M3UParser.fetchAndParse already does the streaming download,
         // charset detection and the empty-body / HTTP guards this inline copy
         // was duplicating by hand.
-        let parsed = try await M3UParser.fetchAndParse(url: url)
+        let parsed: [M3UChannel]
+        if let pre = preParsedM3U, pre.url == baseURL {
+            preParsedM3U = nil
+            parsed = pre.channels
+        } else {
+            parsed = try await M3UParser.fetchAndParse(url: url)
+        }
         var groups: [String] = []
         for ch in parsed {
             if !ch.groupTitle.isEmpty && !groups.contains(ch.groupTitle) { groups.append(ch.groupTitle) }
@@ -3434,6 +3465,18 @@ final class ChannelStore: ObservableObject {
         debugLog("🔷 ChannelStore.fetchDispatcharr: launching concurrent fetches")
         async let groupsFetch   = dAPI.getChannelGroups()
         async let channelsFetch = dAPI.getChannels()
+        // The account read (whoami) and the chosen profile's membership do not
+        // depend on the channel list, so they overlap it instead of costing a
+        // round trip each after it (Android 58e820e9). Failure rules are the
+        // ones below: a failed whoami falls back to the stored snapshot, the
+        // chosen profile fails open, the account filter fails closed.
+        async let meFetch: DispatcharrUser? = try? dAPI.fetchCurrentUser()
+        let selectedProfileForFetch = activeServer?.dispatcharrSelectedProfileID
+        async let selectedFetch: (ids: Set<Int>?, error: String?)? = {
+            guard let id = selectedProfileForFetch else { return nil }
+            do { return (Set(try await dAPI.fetchChannelProfileChannelIDs(profileID: id)), nil) }
+            catch { return (nil, error.localizedDescription) }
+        }()
 
         let dGroups: [DispatcharrChannelGroup]
         do {
@@ -3466,7 +3509,7 @@ final class ChannelStore: ObservableObject {
         // Verified against the live server: /api/accounts/users/me/ returns
         // channel_profiles for X-API-Key auth (kids=[44], admin=[]).
         var effectiveProfileIDs = channelProfileIDs
-        if let user = try? await dAPI.fetchCurrentUser() {
+        if let user = await meFetch {
             effectiveProfileIDs = user.channelProfiles
             // The default profile's account for this playlist (ProfileHostHold).
             if let server = activeServer, server.id == serverID, ProfileOverlay.values(server.id.uuidString) == nil {
@@ -3500,11 +3543,19 @@ final class ChannelStore: ObservableObject {
         // showing everything unfiltered. A profile that decodes to an
         // empty allow-set is respected literally (it enables no channels).
         if !effectiveProfileIDs.isEmpty {
-            var allowedIDs = Set<Int>()
-            for profileID in effectiveProfileIDs {
-                let ids = try await dAPI.fetchChannelProfileChannelIDs(profileID: profileID)
-                allowedIDs.formUnion(ids)
-                debugLog("🔷 ChannelStore.fetchDispatcharr: profile \(profileID) -> \(ids.count) channel ids")
+            // Every profile's membership at once; any failure throws (fail
+            // closed) and cancels the rest.
+            let profileIDsToRead = effectiveProfileIDs
+            let allowedIDs: Set<Int> = try await withThrowingTaskGroup(of: (Int, [Int]).self) { group in
+                for profileID in profileIDsToRead {
+                    group.addTask { (profileID, try await dAPI.fetchChannelProfileChannelIDs(profileID: profileID)) }
+                }
+                var union = Set<Int>()
+                for try await (profileID, ids) in group {
+                    union.formUnion(ids)
+                    debugLog("🔷 ChannelStore.fetchDispatcharr: profile \(profileID) -> \(ids.count) channel ids")
+                }
+                return union
             }
             let before = dChannels.count
             dChannels = dChannels.filter { allowedIDs.contains($0.id) }
@@ -3518,14 +3569,13 @@ final class ChannelStore: ObservableObject {
         // convenience selection, so it fails OPEN: a membership-fetch
         // error logs and keeps the current list instead of failing the
         // whole load or blanking the lineup.
-        if let selectedProfileID = activeServer?.dispatcharrSelectedProfileID {
-            do {
-                let ids = Set(try await dAPI.fetchChannelProfileChannelIDs(profileID: selectedProfileID))
+        if let selectedProfileID = selectedProfileForFetch, let selected = await selectedFetch {
+            if let ids = selected.ids {
                 let before = dChannels.count
                 dChannels = dChannels.filter { ids.contains($0.id) }
                 debugLog("🔷 ChannelStore.fetchDispatcharr: selected profile \(selectedProfileID) filter \(before) -> \(dChannels.count) channels")
-            } catch {
-                debugLog("🔷 ChannelStore.fetchDispatcharr: selected profile \(selectedProfileID) fetch failed, keeping all channels (fail-open): \(error.localizedDescription)")
+            } else {
+                debugLog("🔷 ChannelStore.fetchDispatcharr: selected profile \(selectedProfileID) fetch failed, keeping all channels (fail-open): \(selected.error ?? "unknown")")
             }
         }
 
@@ -5824,6 +5874,7 @@ struct MainTabView: View {
                 refreshGuideIfStale(reason: "foreground")
                 return
             }
+            await ViewingState.awaitViewingOver("resume playlist refresh")
             debugLog("[REFRESH] resume: last refresh \(ageText) > interval \(intervalMins); refreshing")
             await channelStore.refreshChannelsQuietly(servers: servers)
             // The guide keeps its own freshness rule.
@@ -5942,7 +5993,12 @@ struct MainTabView: View {
         debugLog("🔄 Guide refresh (\(reason)): EPG stale (>\(Int(staleAfter / 60))m old), forcing channels + guide refresh")
         let servers = allServers
         let ctx = modelContext
-        Task { await channelStore.forceRefresh(servers: servers, modelContext: ctx, userInitiated: false) }
+        Task {
+            // Low-memory Apple TV: the stored guide stays on screen while
+            // anything plays (Android e927bd4c).
+            await ViewingState.awaitViewingOver("stale guide refresh (\(reason))")
+            await channelStore.forceRefresh(servers: servers, modelContext: ctx, userInitiated: false)
+        }
     }
 
     /// Looks for a stray Setting Up cover a few times after its state went
