@@ -13087,12 +13087,18 @@ enum GuideCanvasRenderer {
         let y = (H - titleH) / 2
         let white = UIColor.white.cgColor
         // Chips first, so the title leaves room for them (only on a cell wide enough).
+        // The same chip as the other cells, the banner and the sheets
+        // (EpgBadgeStyle); this was a full pill until 2026-12-22.
+        let chipPadH = EpgBadgeStyle.padH(compact: true, tv: false)
         struct Chip { let line: CTLine; let width: CGFloat; let fill: CGColor }
         var chips: [Chip] = []
         if s.size.width >= 110 {
             for (label, color) in s.flags {
                 let line = CTLineCreateWithAttributedString(attr(label, s.flagFont, white))
-                chips.append(Chip(line: line, width: CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)) + 10, fill: color))
+                chips.append(Chip(line: line,
+                                  width: EpgBadgeStyle.chipWidth(
+                                    textWidth: CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)), padH: chipPadH),
+                                  fill: color))
             }
         }
         let chipsWidth = chips.reduce(0) { $0 + $1.width + 4 }
@@ -13121,16 +13127,17 @@ enum GuideCanvasRenderer {
             c.fillEllipse(in: CGRect(x: x, y: y + (titleH - s.dotSide) / 2, width: s.dotSide, height: s.dotSide))
         }
         var right = avail(s, top: y, h: titleH)
-        let chipH = s.flagFont.lineHeight + 4
+        let chipH = EpgBadgeStyle.chipHeight(textHeight: s.flagFont.lineHeight,
+                                             padV: EpgBadgeStyle.padV(compact: true, tv: false))
         for chip in chips.reversed() {
             right -= chip.width
             let rect = CGRect(x: right, y: (H - chipH) / 2, width: chip.width, height: chipH)
             c.setFillColor(chip.fill)
-            c.addPath(UIBezierPath(roundedRect: rect, cornerRadius: chipH / 2).cgPath)
+            c.addPath(UIBezierPath(roundedRect: rect, cornerRadius: EpgBadgeStyle.corner).cgPath)
             c.fillPath()
             c.saveGState()
             c.textMatrix = .identity
-            c.translateBy(x: rect.minX + 5, y: rect.minY + (chipH - s.flagFont.lineHeight) / 2 + s.flagFont.ascender)
+            c.translateBy(x: rect.minX + chipPadH, y: rect.minY + (chipH - s.flagFont.lineHeight) / 2 + s.flagFont.ascender)
             c.scaleBy(x: 1, y: -1)
             c.textPosition = .zero
             CTLineDraw(chip.line, c)
@@ -13258,13 +13265,14 @@ enum GuideCanvasRenderer {
     private nonisolated static func drawBadges(_ s: GuideCanvasRenderSpec, top: CGFloat, height: CGFloat, in c: CGContext) {
         var x: CGFloat = 0
         let limit = avail(s, top: top, h: height)
+        let padH = EpgBadgeStyle.padH(compact: true, tv: false)
         func pill(_ text: String, font: UIFont, textColor: CGColor, fill: CGColor?, stroke: CGColor?) -> Bool {
             let line = CTLineCreateWithAttributedString(attr(text, font, textColor))
             let tw = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
-            let w = tw + 6
+            let w = EpgBadgeStyle.chipWidth(textWidth: tw, padH: padH)
             guard x + w <= limit else { return false }
             let rect = CGRect(x: x, y: top, width: w, height: height)
-            let path = UIBezierPath(roundedRect: rect, cornerRadius: 3).cgPath
+            let path = UIBezierPath(roundedRect: rect, cornerRadius: EpgBadgeStyle.corner).cgPath
             if let fill {
                 c.setFillColor(fill)
                 c.addPath(path)
@@ -13273,12 +13281,12 @@ enum GuideCanvasRenderer {
             if let stroke {
                 c.setStrokeColor(stroke)
                 c.setLineWidth(1)
-                c.addPath(UIBezierPath(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), cornerRadius: 3).cgPath)
+                c.addPath(UIBezierPath(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), cornerRadius: EpgBadgeStyle.corner).cgPath)
                 c.strokePath()
             }
             c.saveGState()
             c.textMatrix = .identity
-            c.translateBy(x: x + 3, y: top + (height - font.lineHeight) / 2 + font.ascender)
+            c.translateBy(x: x + padH, y: top + (height - font.lineHeight) / 2 + font.ascender)
             c.scaleBy(x: 1, y: -1)
             c.textPosition = .zero
             CTLineDraw(line, c)
