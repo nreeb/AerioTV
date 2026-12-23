@@ -28,6 +28,7 @@ it happened; the log. The log setting must be on before the problem happens.
 | Black after returning to the app | Pipeline is ended in background and must be rebuilt | `quiesceForBackground` |
 | Black after a channel change | Teardown acted on the new channel's values | saved session keys, `LiveChannelRetention` |
 | Sound, no picture | HEVC or HDR format, or an audio-only stream | TS-REMUX lines, `LiveFMP4Remuxer`, `AudioOnlySampleClock` |
+| "Unable to Play" card with Retry on a live channel | Sound with no picture after two fresh pipelines; the card waits, by design | `NoPictureLadder`, AVP-WATCHDOG and AVP-NO-MPV lines |
 | No start with a system proxy or VPN | Local address sent through the proxy | `HLSDelivery`, `PlayerRelay` |
 | Nothing plays at launch | The PIN screen is up, by design | `PlayerSession.refusedByLaunchLock(_:)` |
 | AirPlay: receiver shows one frame or nothing | It was given a local address, or a format it does not take | `AirPlayTileDelivery`, `AirPlayMidPlayHold`, `AirPlayReceiverResolver` |

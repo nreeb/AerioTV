@@ -6209,6 +6209,10 @@ struct AVPlayerMultiviewTile: View {
     /// 3.6min went straight to the card). Two fresh pipelines before
     /// giving up absorbs a one-time flip AND a flip-back.
     @State private var mismatchAutoRetries = 0
+    /// Fresh pipelines already spent on "sound, no picture" for this tune
+    /// (NoPictureLadder). Back to 0 on a channel change, Retry, and a
+    /// picture with a known size.
+    @State private var noPictureRetries = 0
     /// Recovery from a part of a movie the server will not send.
     @State private var vodDeadSpot = VodDeadSpot()
     /// The movie's address with a new server session, once one was needed.
@@ -6780,6 +6784,7 @@ struct AVPlayerMultiviewTile: View {
             redirectHLSTarget = nil
             forceHLSStartedAt = nil
             mismatchAutoRetries = 0
+            noPictureRetries = 0
             vodDeadSpot = VodDeadSpot()
             vodFreshSessionURL = nil
             vodSkipNoticeDue = false
@@ -6954,6 +6959,13 @@ struct AVPlayerMultiviewTile: View {
     /// A live tile is never permanently abandoned (review 2026-09-11
     /// section 2 proposal 3). Cancelled by `teardownToken` on teardown
     /// or a channel change, so nothing survives the tile.
+    ///
+    /// One exception, decided in failOrFallback before this is reached:
+    /// sound with no picture (NoPictureLadder). A stream this device cannot
+    /// draw fails the same way on every open, so each lap of this retry
+    /// played seconds of sound under "Reconnecting...". That one ends in a
+    /// card with Retry and does not retry by itself. A 404 keeps its card
+    /// as before.
     private func scheduleStandingRetry(_ reason: String, serverReason: String? = nil) {
         let delay = standingRetries < Self.standingRetryDelays.count
             ? Self.standingRetryDelays[standingRetries] : 60
@@ -7359,6 +7371,7 @@ struct AVPlayerMultiviewTile: View {
         teardownToken = UUID()
         resetFailoverWalk()
         mismatchAutoRetries = 0
+        noPictureRetries = 0
         serverBusyRetries = 0
         channelStoppingRetries = 0
         channelStoppingWaited = 0
@@ -7375,6 +7388,7 @@ struct AVPlayerMultiviewTile: View {
         resetFailoverWalk()
         cleanEndPolicy.reset()
         mismatchAutoRetries = 0
+        noPictureRetries = 0
         serverBusyRetries = 0
         channelStoppingRetries = 0
         channelStoppingWaited = 0
@@ -7553,9 +7567,13 @@ struct AVPlayerMultiviewTile: View {
         if failoverStartedAt == nil { failoverStartedAt = Date() }
         debugLog(String(format: "[FAILOVER] channel=%@ no bytes for %.0fs (budget %.0fs); "
             + "walking to the next stream", channelName, silentSeconds, firstByteBudget))
+        let walkSession = teardownToken
         Task { @MainActor in
-            defer { failoverInFlight = false }
-            await stepFailover(server: server, channelPK: pk, channelUUID: uuid)
+            // A step that outlived its session (channel change, Retry, tile
+            // gone) leaves the flag alone: every session change clears it,
+            // and by now it may belong to a walk the new channel started.
+            defer { if walkSession == teardownToken { failoverInFlight = false } }
+            await stepFailover(server: server, channelPK: pk, channelUUID: uuid, session: walkSession)
         }
     }
 
@@ -7565,16 +7583,28 @@ struct AVPlayerMultiviewTile: View {
     /// swaps the upstream in place behind the proxy connection (see
     /// DispatcharrAPI.changeStream), so tearing it down here would only
     /// cost us the connection and revert the channel to its default.
+    ///
+    /// `walkToken` is the `teardownToken` of the tune the step was started
+    /// for, captured by the caller before its Task ran. The step waits on
+    /// the network three times (stream list, status read, change_stream);
+    /// after each wait it checks the token before it writes walk state,
+    /// shows a status line, schedules a start or sends change_stream. A
+    /// viewer who changed channel during the status read used to have the
+    /// OLD channel's stream switched on the server (which moves everyone
+    /// watching it) and the old channel's stream id written into the new
+    /// channel's walk.
     @MainActor
     private func stepFailover(server: ServerConnection, channelPK: Int, channelUUID: String,
+                              session walkToken: UUID,
                               serverReason: String? = nil,
                               restartPipeline: Bool = false) async {
         guard let api = SwitchStreamFlow.makeAPI(server: server) else {
             debugLog("[FAILOVER] channel=\(channelName) no Dispatcharr API; staying on the retry path")
-            if restartPipeline { scheduleStandingRetry(firstByteDeadlineText, serverReason: serverReason) }
+            if restartPipeline, walkToken == teardownToken {
+                scheduleStandingRetry(firstByteDeadlineText, serverReason: serverReason)
+            }
             return
         }
-        let walkToken = teardownToken
         // Every status line in the walk quotes the server's reason when we
         // have one (the 503 entry point) and says nothing about a cause
         // when we do not (the silent-stream entry point).
@@ -7587,7 +7617,12 @@ struct AVPlayerMultiviewTile: View {
         } else {
             guard let fetched = try? await api.getChannelStreams(channelID: channelPK) else {
                 debugLog("[FAILOVER] channel=\(channelName) stream list unavailable; staying on the retry path")
-                if restartPipeline, walkToken == teardownToken {
+                // The status line belongs to the tune showing now.
+                guard walkToken == teardownToken else {
+                    debugLog("[FAILOVER] channel=\(channelName) walk ended at stream list: tile gone or channel changed")
+                    return
+                }
+                if restartPipeline {
                     scheduleStandingRetry(firstByteDeadlineText, serverReason: serverReason)
                     return
                 }
@@ -7619,7 +7654,11 @@ struct AVPlayerMultiviewTile: View {
         // is keyed by id, so we resolve the id by status and fall back to
         // the highest-priority entry when the read does not land in 3 s.
         if failoverCurrentStreamID == nil {
-            failoverCurrentStreamID = await currentStreamID(api: api, channelUUID: channelUUID) ?? ids[0]
+            let seeded = await currentStreamID(api: api, channelUUID: channelUUID) ?? ids[0]
+            // Up to 3 s passed: nothing below (walk state, change_stream)
+            // may run for a channel the viewer left, or after bytes arrived.
+            guard walkStillWanted(token: walkToken, restartPipeline: restartPipeline, at: "status read") else { return }
+            failoverCurrentStreamID = seeded
         }
         if let current = failoverCurrentStreamID { failoverTriedStreamIDs.insert(current) }
         let startIndex = failoverCurrentStreamID.flatMap { ids.firstIndex(of: $0) } ?? 0
@@ -7647,7 +7686,11 @@ struct AVPlayerMultiviewTile: View {
         } catch {
             debugLog("[FAILOVER] channel=\(channelName) change_stream to id=\(target) failed: "
                 + error.localizedDescription)
-            if restartPipeline, walkToken == teardownToken {
+            guard walkToken == teardownToken else {
+                debugLog("[FAILOVER] channel=\(channelName) walk ended at change_stream: tile gone or channel changed")
+                return
+            }
+            if restartPipeline {
                 scheduleStandingRetry(firstByteDeadlineText, serverReason: serverReason)
                 return
             }
@@ -7775,9 +7818,11 @@ struct AVPlayerMultiviewTile: View {
         if failoverStartedAt == nil { failoverStartedAt = Date() }
         stop()
         showStatus(serverReason: serverReason, tail: "Trying another stream...")
+        let walkSession = teardownToken
         Task { @MainActor in
-            defer { failoverInFlight = false }
-            await stepFailover(server: server, channelPK: pk, channelUUID: uuid,
+            // See handleNoFirstByte: a stale step leaves the flag alone.
+            defer { if walkSession == teardownToken { failoverInFlight = false } }
+            await stepFailover(server: server, channelPK: pk, channelUUID: uuid, session: walkSession,
                                serverReason: serverReason, restartPipeline: true)
         }
     }
@@ -8282,6 +8327,40 @@ struct AVPlayerMultiviewTile: View {
             onEngineFallback(reason)
             return
         }
+        // Sound with no picture on a live tile (Android parity 2026-12-22,
+        // NoPictureLadder): two fresh pipelines, then a card that waits
+        // for Retry or a channel change. Never the standing retry below: a
+        // stream this device cannot draw fails the same way on every open,
+        // and each lap played seconds of sound under "Reconnecting...".
+        if !isVOD, !isDVR, catchup == nil, tileError == nil, !tileStopped,
+           let step = NoPictureLadder.next(reason: reason, attempts: noPictureRetries) {
+            switch step {
+            case .freshPipeline:
+                noPictureRetries += 1
+                debugLog("[AVP-MV] sound, no picture (\(reason)); fresh pipeline "
+                    + "\(noPictureRetries)/\(NoPictureLadder.freshPipelines) channel=\(channelName)")
+                // Never retained: start() would adopt the same pipeline back.
+                stop(allowRetain: false)
+                statusText = "Retrying..."
+                let token = teardownToken
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                    guard token == teardownToken else {
+                        debugLog("[AVP-MV] stale no-picture retry dropped (channel changed or tile gone)")
+                        return
+                    }
+                    start()
+                }
+            case .card:
+                debugLog("[AVP-NO-MPV] live '\(channelName)' still has sound and no picture after "
+                    + "\(noPictureRetries) fresh pipelines; card, no automatic retry")
+                // The copy of every other decode failure; the notice card
+                // is the one with Retry and no retry of its own.
+                let text = PlaybackFailure.text(for: .decodeFailed, content: .channel)
+                showLiveStopNotice(LiveStopNotice(kind: .noPicture, title: text.title, message: text.message),
+                                   reason: reason)
+            }
+            return
+        }
         // Live ingest 404: the channel's stream UUID is GONE server-side
         // (Dispatcharr removed or rotated the channel - PGA/event
         // streams are torn down when coverage ends, and the app's
@@ -8312,7 +8391,8 @@ struct AVPlayerMultiviewTile: View {
         // falls into the slow standing retry instead of the terminal card
         // (review 2026-09-11 section 2 proposal 3). A 404 means the
         // channel is gone server-side, which no amount of retrying fixes,
-        // so that one keeps its card.
+        // so that one keeps its card. Sound with no picture never gets
+        // here either: NoPictureLadder above ends it in the notice card.
         if !isVOD, !isDVR, catchup == nil, tileError == nil, !tileStopped,
            !reason.contains("HTTP 404") {
             debugLog("[AVP-NO-MPV] live '\(channelName)' exhausted fast retries (\(reason)); "
@@ -10100,6 +10180,8 @@ struct AVPlayerMultiviewTile: View {
             .removeDuplicates()
             .sink { size in
                 guard size.width > 0, size.height > 0 else { return }
+                // A picture with a size: the no-picture ladder starts over.
+                if noPictureRetries != 0 { noPictureRetries = 0 }
                 let t0 = Date()
                 MultiviewStore.shared.registerVideoAspect(size.width / size.height, for: tileID)
                 let ms = Int(Date().timeIntervalSince(t0) * 1000)
