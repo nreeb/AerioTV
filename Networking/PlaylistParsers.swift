@@ -1,6 +1,27 @@
 import Foundation
 import Compression
 
+// MARK: - M3U Download
+
+/// What the server calls one version of a playlist.
+struct M3UListVersion: Equatable, Sendable {
+    let etag: String?
+    let lastModified: String?
+
+    /// nil when the server names no version, so the next load is a full one.
+    init?(_ http: HTTPURLResponse) {
+        etag = http.value(forHTTPHeaderField: "ETag")
+        lastModified = http.value(forHTTPHeaderField: "Last-Modified")
+        if (etag ?? "").isEmpty && (lastModified ?? "").isEmpty { return nil }
+    }
+}
+
+struct M3UDownload {
+    /// nil: unchanged since the version asked about.
+    let channels: [M3UChannel]?
+    let version: M3UListVersion?
+}
+
 // MARK: - M3U Parsed Channel
 struct M3UChannel: Identifiable {
     var id = UUID()
@@ -205,11 +226,25 @@ struct M3UParser {
     }()
 
     static func fetchAndParse(url: URL) async throws -> [M3UChannel] {
+        // Without a known version there is always a list.
+        try await download(url: url).channels ?? []
+    }
+
+    /// The playlist, or nil `channels` when the server says it is still the
+    /// `known` version (HTTP 304), so nothing was sent or parsed.
+    static func download(url: URL, known: M3UListVersion? = nil) async throws -> M3UDownload {
         // GH #26: download to disk + line-stream the parse (see parseFile).
-        let (tempURL, response) = try await session.download(from: url)
+        var request = URLRequest(url: url)
+        if let etag = known?.etag { request.setValue(etag, forHTTPHeaderField: "If-None-Match") }
+        if let modified = known?.lastModified { request.setValue(modified, forHTTPHeaderField: "If-Modified-Since") }
+        let (tempURL, response) = try await session.download(for: request)
         defer { try? FileManager.default.removeItem(at: tempURL) }
         guard let http = response as? HTTPURLResponse else {
             throw APIError.invalidResponse
+        }
+        if let known, http.statusCode == 304 {
+            debugLog("📺 M3U unchanged (304); keeping the current channel list")
+            return M3UDownload(channels: nil, version: known)
         }
         guard (200...299).contains(http.statusCode) else {
             // Keep the status code: ChannelStore's retry loop only retries
@@ -230,7 +265,7 @@ struct M3UParser {
         if http.statusCode == 204 || bytes == 0 {
             throw APIError.emptyResponse(http.statusCode)
         }
-        return try parseFile(at: tempURL)
+        return M3UDownload(channels: try parseFile(at: tempURL), version: M3UListVersion(http))
     }
 
 }

@@ -1800,6 +1800,11 @@ final class ChannelStore: ObservableObject {
         UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: channelRefreshKey(serverID))
     }
 
+    /// The version of the M3U list on screen. Set only when a list is shown,
+    /// never at download: a canceled load must not make the next one believe
+    /// the new list is already up. In memory, as every launch loads in full.
+    private var shownM3U: (serverID: UUID, url: String, version: M3UListVersion)?
+
     /// Silent channel re-pull for a resume: the list on screen stays up
     /// (load only shows the spinner when there is nothing cached) and the
     /// fetch replaces it when it lands.
@@ -1807,7 +1812,7 @@ final class ChannelStore: ObservableObject {
         guard let server = servers.first(where: { $0.isActive }) ?? servers.first,
               server.id == currentChannelServerID, !channels.isEmpty else { return }
         loadTask?.cancel()
-        let task = Task { await load(server: server) }
+        let task = Task { await load(server: server, unattended: true) }
         loadTask = task
         await task.value
     }
@@ -2184,7 +2189,9 @@ final class ChannelStore: ObservableObject {
 
     // MARK: - Private Loader
 
-    private func load(server: ServerConnection) async {
+    /// `unattended`: a plain M3U URL may answer "unchanged" and is then not
+    /// downloaded again. A refresh the user asks for always loads in full.
+    private func load(server: ServerConnection, unattended: Bool = false) async {
         // Only show a full-screen spinner when there is nothing cached yet.
         isLoading = channels.isEmpty
         error = nil
@@ -2246,18 +2253,26 @@ final class ChannelStore: ObservableObject {
             guard !Task.isCancelled else { isLoading = false; return }
             do {
                 debugLog("🔷 ChannelStore.load: calling fetchChannels attempt \(attempt)")
+                var m3u: M3UDownload?
+                if type == .m3uPlaylist, XtreamCodesAPI.credentials(fromGetPhpURL: baseURL) == nil,
+                   let url = URL(string: baseURL) {
+                    let shown = shownM3U.flatMap { $0.serverID == serverID && $0.url == baseURL ? $0.version : nil }
+                    m3u = try await M3UParser.download(url: url, known: unattended && !channels.isEmpty ? shown : nil)
+                }
                 let (items, groups) = try await fetchChannels(
                     type: type, baseURL: baseURL,
                     username: username, password: password,
                     apiKey: apiKey, serverID: serverID,
                     epgURL: epgURL,
                     authMode: authMode, userAgent: userAgent,
-                    dispatcharrChannelProfileIDs: channelProfileIDs
+                    dispatcharrChannelProfileIDs: channelProfileIDs,
+                    m3u: m3u
                 )
                 debugLog("🔷 ChannelStore.load: fetchChannels returned \(items.count) items")
                 guard !Task.isCancelled else { isLoading = false; return }
                 channels      = items
                 orderedGroups = groups
+                shownM3U = m3u?.version.map { (serverID, baseURL, $0) }
                 error = nil
                 debugLog("🔷 ChannelStore.load: published \(items.count) channels")
                 Self.noteChannelRefresh(serverID: serverID)
@@ -3195,7 +3210,8 @@ final class ChannelStore: ObservableObject {
         epgURL: String = "",
         authMode: DispatcharrAuthHeaderMode = .xapikey,
         userAgent: String = DeviceInfo.defaultUserAgent,
-        dispatcharrChannelProfileIDs: [Int] = []
+        dispatcharrChannelProfileIDs: [Int] = [],
+        m3u: M3UDownload? = nil
     ) async throws -> ([ChannelDisplayItem], [String]) {
         switch type {
         case .m3uPlaylist:
@@ -3222,7 +3238,7 @@ final class ChannelStore: ObservableObject {
                     return try await fetchM3U(baseURL: baseURL, epgURL: epgURL)
                 }
             }
-            return try await fetchM3U(baseURL: baseURL, epgURL: epgURL)
+            return try await fetchM3U(baseURL: baseURL, epgURL: epgURL, download: m3u)
         case .xtreamCodes:
             return try await fetchXtream(baseURL: baseURL, username: username, password: password)
         case .dispatcharrAPI:
@@ -3240,7 +3256,10 @@ final class ChannelStore: ObservableObject {
 
     // MARK: - M3U
 
-    private func fetchM3U(baseURL: String, epgURL: String = "") async throws -> ([ChannelDisplayItem], [String]) {
+    /// `download`: the playlist when `load` already has it. Unchanged, the
+    /// channels on screen are kept and only what is on now is brought up to date.
+    private func fetchM3U(baseURL: String, epgURL: String = "",
+                          download: M3UDownload? = nil) async throws -> ([ChannelDisplayItem], [String]) {
         guard let url = URL(string: baseURL) else { throw APIError.invalidURL }
         // Download to disk and line-stream the parse. This used to buffer the
         // WHOLE body as Data and then build a String of it (UTF-16, ~2x again)
@@ -3250,7 +3269,9 @@ final class ChannelStore: ObservableObject {
         // across. M3UParser.fetchAndParse already does the streaming download,
         // charset detection and the empty-body / HTTP guards this inline copy
         // was duplicating by hand.
-        let parsed = try await M3UParser.fetchAndParse(url: url)
+        let loaded: M3UDownload
+        if let download { loaded = download } else { loaded = try await M3UParser.download(url: url) }
+        let parsed = loaded.channels ?? []
         var groups: [String] = []
         for ch in parsed {
             if !ch.groupTitle.isEmpty && !groups.contains(ch.groupTitle) { groups.append(ch.groupTitle) }
@@ -3290,6 +3311,20 @@ final class ChannelStore: ObservableObject {
             if !ch.tvgID.isEmpty { item.tvgID = ch.tvgID }
             item.isRadio = ch.isRadio
             return item
+        }
+        if loaded.channels == nil {
+            items = channels
+            groups = orderedGroups
+            // What ended while the app was away is no longer on.
+            let now = Date()
+            for idx in items.indices {
+                guard let end = items[idx].currentProgramEnd, end <= now else { continue }
+                items[idx].currentProgram = nil
+                items[idx].currentProgramDescription = nil
+                items[idx].currentProgramStart = nil
+                items[idx].currentProgramEnd = nil
+                items[idx].currentProgramCategory = nil
+            }
         }
 
         // Apply EPG data to items and pre-populate EPGCache.
