@@ -8873,7 +8873,7 @@ struct EPGGuideView: View {
         }
         return GuideCellPinReader(scroll: hScroll, cellX: x, cellWidth: width, isLive: isLive,
                                   previousLive: previousLive,
-                                  minVisible: Self.liveMinVisibleWidth) { leadingClip, extra in
+                                  minVisible: Self.liveMinVisibleWidth) { leadingClip, extra, raise in
         GuideProgramButton(
             prog: prog, channelItem: channelItem, width: width + extra, rowHeight: rowHeight,
             leadingClip: leadingClip,
@@ -8885,7 +8885,8 @@ struct EPGGuideView: View {
             sidebarOpen: sidebarOpen,
             compact: previewMode,
             drawnStart: clampedStart,
-            pointsPerSecond: pixelsPerHour / 3600
+            pointsPerSecond: pixelsPerHour / 3600,
+            onSliverFocus: raise
         )
         .equatable()
         }
@@ -9918,6 +9919,9 @@ private struct GuideProgramButton: View {
     /// grid scale, so the now line sits (now - drawnStart) * pointsPerSecond in.
     var drawnStart: Date? = nil
     var pointsPerSecond: CGFloat = 0
+    /// A cell too narrow for text took or lost focus: the host raises it
+    /// over its neighbors while its label tile is up (`FocusedSliver`).
+    var onSliverFocus: ((Bool) -> Void)? = nil
     /// Fires the moment this cell takes focus (Channel Preview banner).
     #endif
     // Access ReminderManager directly, @ObservedObject on a singleton
@@ -10120,7 +10124,14 @@ private struct GuideProgramButton: View {
             // Deliberately empty: the cell's background still draws, so the
             // programme remains visible as a block on the timeline and stays
             // focusable/selectable. Details are available on selection.
+            #if os(tvOS)
+            // Drawn as an overlay so this view's own frame, which is what
+            // the focus engine sees, is exactly what it was.
             Color.clear
+                .overlay(alignment: .leading) { narrowCellFace }
+            #else
+            Color.clear
+            #endif
         } else {
         VStack(alignment: .leading, spacing: 2) {
             #if os(tvOS)
@@ -10363,6 +10374,46 @@ private struct GuideProgramButton: View {
         }
     }
 
+    #if os(tvOS)
+    /// A cell below the text floor: its fill as a block on the timeline, and
+    /// while it has focus a ringed label tile wide enough for its title, over
+    /// its neighbors (`FocusedSliver`). Drawing only.
+    @ViewBuilder
+    private var narrowCellFace: some View {
+        if FocusedSliver.needsLabel(focused: isFocused, cellWidth: width, textFloor: minWidthForText) {
+            let tileMin = FocusedSliver.minWidth(cellWidth: width, textFloor: minWidthForText)
+            let radius: CGFloat = guideStyle.cellRadius ?? (roundedGuideCorners ? LogoCorners.guideRadius : 0)
+            let tileShape = RoundedRectangle(
+                cornerRadius: max(0, min(radius, min(tileMin, rowHeight) * LogoCorners.maxRadiusFraction)),
+                style: .continuous)
+            Text(guideStyle == .broadcast ? broadcastTitle : prog.title)
+                .scaledFont(.system(size: 26, weight: .semibold))
+                .foregroundColor(focusInk)
+                .lineLimit(1)
+                .padding(.horizontal, FocusedSliver.padding)
+                .padding(.vertical, 6)
+                .frame(minWidth: tileMin, maxWidth: FocusedSliver.maxWidth, alignment: .leading)
+                .fixedSize(horizontal: true, vertical: false)
+                .frame(height: rowHeight, alignment: guideStyle == .broadcast ? .center : .top)
+                // Opaque first: the focus fill is translucent, and the
+                // neighbors' titles would read through the tile.
+                .background(cellBackground, in: tileShape)
+                .background(Color.appBackground, in: tileShape)
+                .overlay {
+                    ZStack {
+                        if studio == nil { Color.white.opacity(0.20) }
+                        tileShape.strokeBorder(studio == nil ? Color.white : Color.accentPrimary, lineWidth: 4)
+                    }
+                }
+                .clipShape(tileShape)
+        } else {
+            cellShape
+                .fill(cellBackground)
+                .frame(width: width, height: rowHeight)
+        }
+    }
+    #endif
+
     private var reminderKey: String {
         ReminderManager.programKey(channelName: channelItem.name, title: prog.title, start: prog.start)
     }
@@ -10554,6 +10605,10 @@ private struct GuideProgramButton: View {
             .focusable(!sidebarOpen)
             .focused($isFocused)
             .focused(focusedProgramID, equals: prog.id)
+            // A narrow cell's label tile must draw over the next cell.
+            .onChange(of: isFocused) { _, focused in
+                if width < minWidthForText { onSliverFocus?(focused) }
+            }
             .onTapGesture {
                 // Multiview staging owns Select regardless of the map: the
                 // staging flow has no other way to pile channels.
@@ -11922,11 +11977,16 @@ struct GuideCellPinReader<Content: View>: View {
     /// Grid x and width of the previous cell in the row when it is airing.
     let previousLive: (x: CGFloat, width: CGFloat)?
     let minVisible: CGFloat
-    @ViewBuilder let content: (_ clip: CGFloat, _ extra: CGFloat) -> Content
+    @ViewBuilder let content: (_ clip: CGFloat, _ extra: CGFloat, _ raise: @escaping (Bool) -> Void) -> Content
+    /// The cell is narrow and focused: its label tile draws over every
+    /// neighbor, the extended airing cell included (`FocusedSliver`).
+    @State private var raised = false
     var body: some View {
         let (clip, extra) = pins(viewLeft: -scroll.offset)
-        content(clip, extra)
-            .zIndex(extra > 0 ? 1 : 0)
+        content(clip, extra) { up in
+            if raised != up { raised = up }
+        }
+        .zIndex(raised ? 2 : (extra > 0 ? 1 : 0))
     }
 
     private func pins(viewLeft: CGFloat) -> (CGFloat, CGFloat) {
