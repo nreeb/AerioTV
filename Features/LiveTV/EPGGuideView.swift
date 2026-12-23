@@ -8609,7 +8609,7 @@ struct EPGGuideView: View {
                 let tier = GuideTimeLabelTier(broadcast: guideIsBroadcast, date: date)
                 VStack(spacing: 0) {
                     #if os(tvOS)
-                    Text(timeFormatter.string(from: date).lowercased())
+                    Text(timeFormatter.string(from: date))
                         .scaledFont(.system(size: 20 * tier.sizeFactor, weight: tier.weight).subtext())
                         .foregroundColor(tier.color)
                     #else
@@ -8619,7 +8619,7 @@ struct EPGGuideView: View {
                     // font while the row / column dimensions stretch,
                     // producing oversized headers at 0.75x and
                     // undersized ones at 1.5x (R3 review finding).
-                    Text(timeFormatter.string(from: date).lowercased())
+                    Text(timeFormatter.string(from: date))
                         .scaledFont(.system(size: 10 * guideScale * tier.sizeFactor, weight: tier.weight).subtext())
                         .foregroundColor(tier.color)
                     #endif
@@ -10186,7 +10186,7 @@ private struct GuideProgramButton: View {
             // description left this row a partial sliver that .clipped()
             // cut through the badges (Logan 2026-08-07 screenshot).
             HStack(spacing: 4) {
-                Text("\(shortTimeFormatter.string(from: prog.start)) - \(shortTimeFormatter.string(from: prog.end))")
+                Text(ClockFormat.range(prog.start, prog.end))
                     .scaledFont(.system(size: 17))
                     .foregroundColor(isFocused ? focusInkSecondary(0.6) : Color.contrastText(.textTertiary))
                 if showEpgBadges && width >= minWidthForBadges {
@@ -10260,7 +10260,7 @@ private struct GuideProgramButton: View {
                     .foregroundColor(Color.contrastText(.textSecondary))
                     .lineLimit(nil)
             }
-            Text("\(shortTimeFormatter.string(from: prog.start)) - \(shortTimeFormatter.string(from: prog.end))")
+            Text(ClockFormat.range(prog.start, prog.end))
                 .scaledFont(.system(size: 9 * guideScale).subtext())
                 .foregroundColor(Color.contrastText(.textTertiary))
                 .layoutPriority(1)
@@ -12015,7 +12015,7 @@ struct GuideCanvasRow: View {
     @State private var showNewCollectionAlert = false
     @State private var newCollectionName = ""
 
-    /// "h:mm - h:mm" strings, shared by every row. Keyed by the two
+    /// "h:mm - h:mm a" strings (`ClockFormat.range`), shared by every row. Keyed by the two
     /// instants; dropped when the clock format changes.
     private static var timeCache: [String: String] = [:]
     private static var timeCacheFormat = ""
@@ -12028,7 +12028,7 @@ struct GuideCanvasRow: View {
         }
         let key = "\(p.start.timeIntervalSinceReferenceDate)|\(p.end.timeIntervalSinceReferenceDate)"
         if let s = Self.timeCache[key] { return s }
-        let s = "\(shortTimeFormatter.string(from: p.start)) - \(shortTimeFormatter.string(from: p.end))"
+        let s = ClockFormat.range(p.start, p.end)
         Self.timeCache[key] = s
         return s
     }
