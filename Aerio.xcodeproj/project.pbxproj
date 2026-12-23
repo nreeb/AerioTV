@@ -38,6 +38,7 @@
 		A1R9RG000000000000000B01 /* ResumeGatePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1R9RG000000000000000F01 /* ResumeGatePolicy.swift */; };
 		A1FRP0000000000000000B01 /* FeedRatePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FRP0000000000000000F01 /* FeedRatePolicy.swift */; };
 		A15030AD00000000000000B1 /* Live503WalkHold.swift in Sources */ = {isa = PBXBuildFile; fileRef = A15030AD00000000000000F1 /* Live503WalkHold.swift */; };
+		A1409C7D00000000000000B1 /* NoPictureLadder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1409C7D00000000000000F1 /* NoPictureLadder.swift */; };
 		A1RCLI00000000000000B001 /* CastLaunchIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1RCLI00000000000000F001 /* CastLaunchIntent.swift */; };
 		A1RCLI00000000000000B002 /* CastLaunchIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1RCLI00000000000000F001 /* CastLaunchIntent.swift */; };
 		A1RDP0000000000000000B01 /* RewindDiskPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1RDP0000000000000000F01 /* RewindDiskPolicy.swift */; };
@@ -53,6 +54,7 @@
 		A1R9RG000000000000000B02 /* ResumeGatePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1R9RG000000000000000F01 /* ResumeGatePolicy.swift */; };
 		A1FRP0000000000000000B02 /* FeedRatePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FRP0000000000000000F01 /* FeedRatePolicy.swift */; };
 		A15030AD00000000000000B2 /* Live503WalkHold.swift in Sources */ = {isa = PBXBuildFile; fileRef = A15030AD00000000000000F1 /* Live503WalkHold.swift */; };
+		A1409C7D00000000000000B2 /* NoPictureLadder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1409C7D00000000000000F1 /* NoPictureLadder.swift */; };
 		A1RDP0000000000000000B02 /* RewindDiskPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1RDP0000000000000000F01 /* RewindDiskPolicy.swift */; };
 		A1PFC0000000000000000B02 /* PlaybackFailureCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1PFC0000000000000000F01 /* PlaybackFailureCategory.swift */; };
 		A1R8CEDC79EEAEB1C433DB5F /* TSLANAudioRewriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1R8ABB50566B8495C3C8231 /* TSLANAudioRewriter.swift */; };
@@ -663,6 +665,7 @@
 		A1R9RG000000000000000F01 /* ResumeGatePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResumeGatePolicy.swift; sourceTree = "<group>"; };
 		A1FRP0000000000000000F01 /* FeedRatePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedRatePolicy.swift; sourceTree = "<group>"; };
 		A15030AD00000000000000F1 /* Live503WalkHold.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Live503WalkHold.swift; sourceTree = "<group>"; };
+		A1409C7D00000000000000F1 /* NoPictureLadder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoPictureLadder.swift; sourceTree = "<group>"; };
 		A1RCLI00000000000000F001 /* CastLaunchIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CastLaunchIntent.swift; sourceTree = "<group>"; };
 		A1RDP0000000000000000F01 /* RewindDiskPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewindDiskPolicy.swift; sourceTree = "<group>"; };
 		A1PFC0000000000000000F01 /* PlaybackFailureCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackFailureCategory.swift; sourceTree = "<group>"; };
@@ -1521,6 +1524,7 @@
 				A1R9RG000000000000000F01 /* ResumeGatePolicy.swift */,
 				A1FRP0000000000000000F01 /* FeedRatePolicy.swift */,
 				A15030AD00000000000000F1 /* Live503WalkHold.swift */,
+				A1409C7D00000000000000F1 /* NoPictureLadder.swift */,
 				A1RDP0000000000000000F01 /* RewindDiskPolicy.swift */,
 				A1PFC0000000000000000F01 /* PlaybackFailureCategory.swift */,
 				A1R8ABB50566B8495C3C8231 /* TSLANAudioRewriter.swift */,
@@ -2044,6 +2048,7 @@
 				A1R9RG000000000000000B02 /* ResumeGatePolicy.swift in Sources */,
 				A1FRP0000000000000000B02 /* FeedRatePolicy.swift in Sources */,
 				A15030AD00000000000000B2 /* Live503WalkHold.swift in Sources */,
+				A1409C7D00000000000000B2 /* NoPictureLadder.swift in Sources */,
 				A1RDP0000000000000000B02 /* RewindDiskPolicy.swift in Sources */,
 				A1PFC0000000000000000B02 /* PlaybackFailureCategory.swift in Sources */,
 				A1R8CEDC79EEAEB1C433DB5F /* TSLANAudioRewriter.swift in Sources */,
@@ -2337,6 +2342,7 @@
 				A1R9RG000000000000000B01 /* ResumeGatePolicy.swift in Sources */,
 				A1FRP0000000000000000B01 /* FeedRatePolicy.swift in Sources */,
 				A15030AD00000000000000B1 /* Live503WalkHold.swift in Sources */,
+				A1409C7D00000000000000B1 /* NoPictureLadder.swift in Sources */,
 				A1RDP0000000000000000B01 /* RewindDiskPolicy.swift in Sources */,
 				A1PFC0000000000000000B01 /* PlaybackFailureCategory.swift in Sources */,
 				A1R97E4D2C14EFFBDA110A4D /* TSLANAudioRewriter.swift in Sources */,

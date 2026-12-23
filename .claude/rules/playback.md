@@ -31,6 +31,10 @@ paths:
 - One stream walk step runs at a time. A 503 that arrives while a step is in flight is held, never dropped
   (`Live503WalkHold`): it ended the ingest, so when the step ends the same URL is opened again or the 503
   recovery runs. A walk step returns how it ended; a new way out of the step returns one too.
+- A live tile that fails keeps trying on the standing retry (15 s, 30 s, then every 60 s). One exception:
+  sound with no picture (`NoPictureLadder`). Two fresh pipelines, then the `LiveStopNotice` card with Retry,
+  which never retries by itself: a stream this device cannot draw fails the same on every open, and each
+  retry played seconds of sound under "Reconnecting...". Do not send that reason to the standing retry.
 - Never give AVPlayer sign-in headers for another host: it sends them on after a redirect. Go through
   `PlayerRelay`. `RedirectAuthPolicy` allows the sign-in on the same host and port only.
 - On screen: only `PlaybackFailure` text. Raw errors, addresses and server HTML go to the log.
