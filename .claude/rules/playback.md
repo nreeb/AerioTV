@@ -21,6 +21,11 @@ paths:
   `LiveConnectionRegistry` `waitForRelease` or `waitForClosing`, never on the main thread. No extra probes.
 - Teardown uses the session's own saved values, not the view's current URL or item: the view may already
   show the next channel. Closures made in a view struct hold old values.
+- A recovery that waits before it tunes again (a delay, a countdown, a network call) takes the tile's
+  `teardownToken` before the wait and gives up when it changed. A channel change, Retry, a stop notice and
+  the tile going away each make a new one. In the stream walk every wait on the server is followed by
+  `walkStillWanted(token:restartPipeline:at:)` or a token check before walk state, a status line, a start
+  or change_stream: a late change_stream moves a channel the viewer already left.
 - Read a 503 body before acting. A limit (`LiveStopNotice`) stops and waits for Retry. "Stopping" retries
   the same URL. Only other explained 503s may change stream, and that moves everyone watching the channel.
 - Never give AVPlayer sign-in headers for another host: it sends them on after a redirect. Go through
