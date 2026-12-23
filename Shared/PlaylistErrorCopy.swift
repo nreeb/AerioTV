@@ -71,7 +71,8 @@ enum PlaylistErrorCopy {
     /// The fixed sentence for `kind`; `httpStatus` fills "(Error N)" where
     /// the kind has one.
     static func text(_ kind: Kind, httpStatus: Int? = nil) -> String {
-        let code = httpStatus.flatMap { (100...599).contains($0) ? " (Error \($0))" : nil } ?? ""
+        var code = ""
+        if let status = httpStatus, (100...599).contains(status) { code = " (Error \(status))" }
         switch kind {
         case .unreachable: return unreachableText
         case .timeout: return timeoutText

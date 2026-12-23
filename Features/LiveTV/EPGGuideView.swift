@@ -11983,10 +11983,11 @@ struct GuideCellPinReader<Content: View>: View {
     @State private var raised = false
     var body: some View {
         let (clip, extra) = pins(viewLeft: -scroll.offset)
-        content(clip, extra) { up in
+        let raise: (Bool) -> Void = { up in
             if raised != up { raised = up }
         }
-        .zIndex(raised ? 2 : (extra > 0 ? 1 : 0))
+        content(clip, extra, raise)
+            .zIndex(raised ? 2 : (extra > 0 ? 1 : 0))
     }
 
     private func pins(viewLeft: CGFloat) -> (CGFloat, CGFloat) {
