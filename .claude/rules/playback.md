@@ -28,6 +28,9 @@ paths:
   or change_stream: a late change_stream moves a channel the viewer already left.
 - Read a 503 body before acting. A limit (`LiveStopNotice`) stops and waits for Retry. "Stopping" retries
   the same URL. Only other explained 503s may change stream, and that moves everyone watching the channel.
+- One stream walk step runs at a time. A 503 that arrives while a step is in flight is held, never dropped
+  (`Live503WalkHold`): it ended the ingest, so when the step ends the same URL is opened again or the 503
+  recovery runs. A walk step returns how it ended; a new way out of the step returns one too.
 - Never give AVPlayer sign-in headers for another host: it sends them on after a redirect. Go through
   `PlayerRelay`. `RedirectAuthPolicy` allows the sign-in on the same host and port only.
 - On screen: only `PlaybackFailure` text. Raw errors, addresses and server HTML go to the log.

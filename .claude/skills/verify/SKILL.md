@@ -30,6 +30,7 @@ Run `zsh Scripts/<name>/run.sh`. Read the last lines: most must end with ALL TES
 | `Networking/CastHLSProxy/`, `App/TSLAN*`, `App/LiveFMP4Remuxer.swift`, `App/TSHLSPlaylist.swift` | cast-hls-proxy-tests |
 | `App/ResumeGatePolicy.swift`, `App/PlaybackFailureCategory.swift`, `App/RewindDiskPolicy.swift` | cast-hls-proxy-tests |
 | `App/FeedRatePolicy.swift` | feed-rate-tests |
+| `App/Live503WalkHold.swift` | live-503-walk-tests |
 | `App/AirPlayMidPlayHold.swift` | airplay-midplay-tests |
 | `App/CastLaunchIntent.swift` | cast-launch-tests |
 | `Shared/BlackoutLogic.swift` | blackout-tests |

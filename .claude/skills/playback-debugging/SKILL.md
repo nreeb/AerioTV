@@ -18,6 +18,7 @@ it happened; the log. The log setting must be on before the problem happens.
 |---|---|---|
 | Stream limit message | Our old connection still open, a Kept Live channel, another device, or a true limit | `LiveConnectionRegistry`, `LiveChannelRetention`, `DispatcharrConnectionLimit`, `LiveStopNotice` |
 | 503 on a quick return to a channel | The server is still stopping it. Same URL again is right; changing stream is wrong | `failOrFallback` in `App/TSHLSRemuxer.swift` |
+| "Reconnecting" that never ends after a 503 during a stream walk | The 503 was not handed to the walk step in flight | FAILOVER lines "held until the step ends", `Live503WalkHold` |
 | Other viewers' picture changed | Our app asked the server to change stream | `handle503Unavailable` and the FAILOVER lines |
 | 404 on a channel that was fine | Channel list is old, its id was replaced | channel refresh, `dispatcharrStreamURLs(base:uuid:)` |
 | 401 or a key message | Key held as refused, or the profile is held | `StreamKeyGate`, `DispatcharrRequestGate`, `Shared/Profiles/ProfileHostHold.swift` |

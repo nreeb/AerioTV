@@ -6419,6 +6419,9 @@ struct AVPlayerMultiviewTile: View {
     @State private var failoverSteps = 0
     @State private var failoverInFlight = false
     @State private var failoverStartedAt: Date?
+    /// A 503 that arrived while a walk step was in flight; the step's end
+    /// decides what happens to it (Live503WalkHold).
+    @State private var walk503Hold = Live503WalkHold()
     /// Display-mode switch deferred until the first frame is on screen
     /// (review section 1 proposal 6): the HDMI mode change used to land
     /// mid-tune and stalled the remuxer for 3.99 s on the session's worst
@@ -7323,6 +7326,7 @@ struct AVPlayerMultiviewTile: View {
         // Cancels every scheduled retry (standing, 503 ladders, deadlines).
         teardownToken = UUID()
         failoverInFlight = false
+        walk503Hold.reset()
         firstByteDeadlineToken = UUID()
         stop(allowRetain: false)
         statusText = nil
@@ -7483,6 +7487,7 @@ struct AVPlayerMultiviewTile: View {
         failoverCurrentStreamID = nil
         failoverSteps = 0
         failoverInFlight = false
+        walk503Hold.reset()
         failoverStartedAt = nil
         firstByteArmedAt = nil
         tuneStartedAt = nil
@@ -7555,11 +7560,49 @@ struct AVPlayerMultiviewTile: View {
             + "walking to the next stream", channelName, silentSeconds, firstByteBudget))
         let walkSession = teardownToken
         Task { @MainActor in
-            // A step that outlived its session (channel change, Retry, tile
-            // gone) leaves the flag alone: every session change clears it,
-            // and by now it may belong to a walk the new channel started.
-            defer { if walkSession == teardownToken { failoverInFlight = false } }
-            await stepFailover(server: server, channelPK: pk, channelUUID: uuid, session: walkSession)
+            let outcome = await stepFailover(server: server, channelPK: pk, channelUUID: uuid,
+                                             session: walkSession)
+            walkStepEnded(outcome, session: walkSession, restartedPipeline: false)
+        }
+    }
+
+    /// A walk step returned. Clears the in-flight flag and settles a 503
+    /// that arrived while the step was waiting on the server
+    /// (Live503WalkHold): that 503 ended the ingest, so either the same URL
+    /// is opened again (the step switched streams) or the 503 recovery runs
+    /// now (it could not).
+    ///
+    /// A step that outlived its session (channel change, Retry, tile gone)
+    /// touches nothing: every session change clears the flag and the held
+    /// 503, and by now both may belong to a walk the new channel started.
+    private func walkStepEnded(_ outcome: Live503WalkHold.StepOutcome, session: UUID,
+                               restartedPipeline: Bool) {
+        let current = session == teardownToken
+        if current { failoverInFlight = false }
+        let next = walk503Hold.stepEnded(
+            outcome, restartedPipeline: restartedPipeline, sessionCurrent: current,
+            tileBlocked: tileError != nil || progressStore.liveStopNotice != nil)
+        switch next {
+        case .nothing:
+            return
+        case .reopenSameURL:
+            debugLog("[FAILOVER] channel=\(channelName) 503 ended the ingest during the walk step; "
+                + "stream switched, opening the same URL again")
+            // The ingest is dead: never hand it to channel retention.
+            stop(allowRetain: false)
+            statusText = "Trying another stream..."
+            let token = teardownToken
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                guard token == teardownToken else {
+                    debugLog("[FAILOVER] post-switch start dropped (channel changed or tile gone)")
+                    return
+                }
+                start()
+            }
+        case .run503Recovery(let held):
+            debugLog("[FAILOVER] channel=\(channelName) 503 ended the ingest during the walk step; "
+                + "no switch, running the 503 recovery now")
+            handle503Unavailable(reason: held.reason, serverReason: held.serverReason)
         }
     }
 
@@ -7583,13 +7626,13 @@ struct AVPlayerMultiviewTile: View {
     private func stepFailover(server: ServerConnection, channelPK: Int, channelUUID: String,
                               session walkToken: UUID,
                               serverReason: String? = nil,
-                              restartPipeline: Bool = false) async {
+                              restartPipeline: Bool = false) async -> Live503WalkHold.StepOutcome {
         guard let api = SwitchStreamFlow.makeAPI(server: server) else {
             debugLog("[FAILOVER] channel=\(channelName) no Dispatcharr API; staying on the retry path")
-            if restartPipeline, walkToken == teardownToken {
-                scheduleStandingRetry(firstByteDeadlineText, serverReason: serverReason)
-            }
-            return
+            guard walkToken == teardownToken else { return .ended }
+            guard restartPipeline else { return .noSwitch }
+            scheduleStandingRetry(firstByteDeadlineText, serverReason: serverReason)
+            return .standingRetry
         }
         // Every status line in the walk quotes the server's reason when we
         // have one (the 503 entry point) and says nothing about a cause
@@ -7606,14 +7649,14 @@ struct AVPlayerMultiviewTile: View {
                 // The status line belongs to the tune showing now.
                 guard walkToken == teardownToken else {
                     debugLog("[FAILOVER] channel=\(channelName) walk ended at stream list: tile gone or channel changed")
-                    return
+                    return .ended
                 }
                 if restartPipeline {
                     scheduleStandingRetry(firstByteDeadlineText, serverReason: serverReason)
-                    return
+                    return .standingRetry
                 }
                 say("Reconnecting...")
-                return
+                return .noSwitch
             }
             ids = fetched.map(\.id)
             LiveFailoverStreamCache.store(ids, for: channelPK)
@@ -7625,15 +7668,15 @@ struct AVPlayerMultiviewTile: View {
         // scheduled (device 2026-11-04 10:39:23 to 10:52, no change_stream
         // ever sent). The token is the real "tile gone or channel changed"
         // signal.
-        guard walkStillWanted(token: walkToken, restartPipeline: restartPipeline, at: "stream list") else { return }
+        guard walkStillWanted(token: walkToken, restartPipeline: restartPipeline, at: "stream list") else { return .ended }
         guard ids.count >= 2 else {
             debugLog("[FAILOVER] channel=\(channelName) single stream; staying on the retry path")
             if restartPipeline {
                 scheduleStandingRetry(firstByteDeadlineText, serverReason: serverReason)
-                return
+                return .standingRetry
             }
             say("Reconnecting...")
-            return
+            return .noSwitch
         }
         // Seed "where are we" once. /status.url is the trustworthy field
         // (stream_id goes stale on the event path), but the streams list
@@ -7643,7 +7686,7 @@ struct AVPlayerMultiviewTile: View {
             let seeded = await currentStreamID(api: api, channelUUID: channelUUID) ?? ids[0]
             // Up to 3 s passed: nothing below (walk state, change_stream)
             // may run for a channel the viewer left, or after bytes arrived.
-            guard walkStillWanted(token: walkToken, restartPipeline: restartPipeline, at: "status read") else { return }
+            guard walkStillWanted(token: walkToken, restartPipeline: restartPipeline, at: "status read") else { return .ended }
             failoverCurrentStreamID = seeded
         }
         if let current = failoverCurrentStreamID { failoverTriedStreamIDs.insert(current) }
@@ -7662,7 +7705,7 @@ struct AVPlayerMultiviewTile: View {
             // streams all answered, none of them delivered. With a server
             // reason in hand, its own words stay in front of the user.
             if serverReason == nil { statusText = "Channel unavailable. Retrying..." }
-            return
+            return .standingRetry
         }
         failoverSteps += 1
         failoverTriedStreamIDs.insert(target)
@@ -7674,16 +7717,16 @@ struct AVPlayerMultiviewTile: View {
                 + error.localizedDescription)
             guard walkToken == teardownToken else {
                 debugLog("[FAILOVER] channel=\(channelName) walk ended at change_stream: tile gone or channel changed")
-                return
+                return .ended
             }
             if restartPipeline {
                 scheduleStandingRetry(firstByteDeadlineText, serverReason: serverReason)
-                return
+                return .standingRetry
             }
             say("Reconnecting...")
-            return
+            return .noSwitch
         }
-        guard walkStillWanted(token: walkToken, restartPipeline: restartPipeline, at: "change_stream") else { return }
+        guard walkStillWanted(token: walkToken, restartPipeline: restartPipeline, at: "change_stream") else { return .ended }
         failoverCurrentStreamID = target
         say("Trying another stream...")
         // No owner= field here: change_stream already logs the server's
@@ -7705,9 +7748,10 @@ struct AVPlayerMultiviewTile: View {
                 }
                 start()
             }
-            return
+            return .switched
         }
         armFirstByteDeadline(firstAttempt: false)
+        return .switched
     }
 
     // MARK: - Dispatcharr 503 reasons (Logan 2026-09-12)
@@ -7798,7 +7842,14 @@ struct AVPlayerMultiviewTile: View {
             scheduleStandingRetry(reason, serverReason: serverReason)
             return
         }
-        guard !failoverInFlight else { return }
+        guard !failoverInFlight else {
+            // Not dropped: this 503 ended the ingest the step in flight
+            // believes is still open, and nothing else would start it again.
+            walk503Hold.hold(reason: reason, serverReason: serverReason)
+            debugLog("[FAILOVER] 503 reason=\"\(serverReason)\" while a walk step is in flight; "
+                + "held until the step ends channel=\(channelName)")
+            return
+        }
         debugLog("[FAILOVER] 503 reason=\"\(serverReason)\" -> next stream channel=\(channelName)")
         failoverInFlight = true
         if failoverStartedAt == nil { failoverStartedAt = Date() }
@@ -7806,10 +7857,10 @@ struct AVPlayerMultiviewTile: View {
         showStatus(serverReason: serverReason, tail: "Trying another stream...")
         let walkSession = teardownToken
         Task { @MainActor in
-            // See handleNoFirstByte: a stale step leaves the flag alone.
-            defer { if walkSession == teardownToken { failoverInFlight = false } }
-            await stepFailover(server: server, channelPK: pk, channelUUID: uuid, session: walkSession,
-                               serverReason: serverReason, restartPipeline: true)
+            let outcome = await stepFailover(server: server, channelPK: pk, channelUUID: uuid,
+                                             session: walkSession,
+                                             serverReason: serverReason, restartPipeline: true)
+            walkStepEnded(outcome, session: walkSession, restartedPipeline: true)
         }
     }
 
