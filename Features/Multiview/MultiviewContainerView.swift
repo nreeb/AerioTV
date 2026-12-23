@@ -2726,7 +2726,8 @@ struct MultiviewContainerView: View {
         VStack {
             Spacer()
             HStack {
-                StreamInfoCardView(info: audioStore.streamInfo)
+                StreamInfoCardView(info: audioStore.streamInfo,
+                                   engine: store.audioTileID.flatMap { store.tileEngines[$0] })
                     .padding(.leading, 40)
                     .padding(.bottom, 32)
                 Spacer()
@@ -2765,7 +2766,8 @@ struct MultiviewContainerView: View {
     @ViewBuilder
     private func streamInfoCardWithCloseButton(audioStore: PlayerProgressStore) -> some View {
         ZStack(alignment: .topTrailing) {
-            StreamInfoCardView(info: audioStore.streamInfo)
+            StreamInfoCardView(info: audioStore.streamInfo,
+                                   engine: store.audioTileID.flatMap { store.tileEngines[$0] })
             Button {
                 withAnimation(.easeInOut(duration: 0.15)) {
                     showStreamInfo = false
