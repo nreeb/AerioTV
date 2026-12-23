@@ -27,6 +27,8 @@ paths:
   `PlayerRelay`. `RedirectAuthPolicy` allows the sign-in on the same host and port only.
 - On screen: only `PlaybackFailure` text. Raw errors, addresses and server HTML go to the log.
   `displayableServerReason(_:)` decides which server words may be shown.
+- The engine name ("AVPlayer · TS Remux") is not in the player chrome or on a tile. It is the PLAYER line of
+  `StreamInfoCardView`, read from `MultiviewStore.tileEngines`.
 - In the background the local servers stop with the app. Only a `BackgroundKeepalive` holder (AirPlay, Cast,
   CarPlay) keeps them. Change the audio session through `AudioSessionRefCount` only.
 - Kept Live channels hold real connections. Release them on every path that needs the server's last slot.

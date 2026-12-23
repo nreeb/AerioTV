@@ -38,6 +38,8 @@ Run `zsh Scripts/<name>/run.sh`. Read the last lines: most must end with ALL TES
 | `Shared/EPGDayDiff.swift` | epg-diff-tests |
 | `Shared/MovedReminders.swift` | reminder-tests |
 | `Shared/GuideLaunchBatches.swift` | guide-batch-tests |
+| `Shared/ClockFormat.swift`, `Shared/GuideLook.swift` | guide-look-tests |
+| `Shared/PlaylistErrorCopy.swift` | playlist-error-tests |
 | `Shared/StandardFiller.swift`, `Shared/CatchupHistoryLimit.swift`, `Shared/GuideStorage.swift` | filler-tests, history-tests, storage-tests |
 | `Shared/LiveSearchMatcher.swift` | search-tests |
 | `Shared/VODCatalogStore.swift`, `Models/SeasonalCollection.swift` | vod-catalog-tests, vod-collection-tests |
