@@ -397,13 +397,6 @@ struct ChannelListView: View {
         )
     }
 
-    /// The corner mini is 410 wide, 40 from the trailing edge. The strip
-    /// stays CENTERED and truncates instead of shifting (Logan
-    /// 2026-09-11), so the mini's column is kept clear by padding BOTH
-    /// sides equally.
-    private var hintStripSideInset: CGFloat {
-        nowPlaying.isActive && nowPlaying.isMinimized ? 462 : 40
-    }
     #endif
 
     // Docked group sidebar (Remote Control "Group Selection: Sidebar Menu",
@@ -1746,8 +1739,10 @@ struct ChannelListView: View {
                         // Hidden while the in-place Search covers the guide (tvOS
                         // review 2026-11-05: the strip showed over Search).
                         if showRemoteHints && !tabBarScrollState.isHidden && !searchOverlay.isUp {
-                            RemoteHintStrip(pairs: liveTVHintPairs)
-                                .padding(.horizontal, hintStripSideInset)
+                            // Side inset: clear of the corner mini only
+                            // while the mini shares this band (GuideHintStripSlot).
+                            GuideHintStripSlot(pairs: liveTVHintPairs,
+                                               miniActive: nowPlaying.isActive && nowPlaying.isMinimized)
                                 .padding(.top, previewMode ? -28 : 0)
                                 .padding(.bottom, 2)
                         }
@@ -7770,10 +7765,8 @@ final class ListScheduleCache: @unchecked Sendable {
     static func build(source: [GuideProgram], fallback: [EPGEntry],
                       catchupDays: Int, now: Date) -> ListSchedule {
         let cal = Calendar.current
-        // `Text(date, style: .time)` renders the short time style.
-        let timeFormatter = DateFormatter()
-        timeFormatter.dateStyle = .none
-        timeFormatter.timeStyle = .short
+        // One time style for the whole app (`ClockFormat.short`).
+        let timeFormatter = ClockFormat.short()
         // `DVRFormat.day` built a DateFormatter per call; same output with
         // one formatter per template.
         let monthDay = DateFormatter()

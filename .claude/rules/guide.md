@@ -29,3 +29,16 @@ paths:
 - A reminder follows a program that moved: `MovedReminders` has the rule, and Android and Roku have the same
   one. `followMovedReminders` runs only after a whole load is committed. A load with holes must not call it.
 - Background refresh waits for `AppSettleGate`, and holds while a channel is starting.
+- A time of day is written one way: `ClockFormat.short()` for one time, `ClockFormat.range(_:_:)` for a start
+  and an end ("6:00 - 7:00 AM", both markers only across noon or midnight). No screen builds its own pattern.
+- The now line never crosses text. It is drawn behind the rows, in each row under its cells, and in the cell
+  it crosses over the fill and under the text (`GuideNowLine`): the tvOS cell and the iOS canvas row each
+  have their own code for the last one.
+- A program flag is one chip everywhere: radius and padding come from `EpgBadgeStyle`, for `EPGFlagBadge` and
+  for the chips `GuideCanvasRenderer` draws.
+- tvOS: a cell under the text floor draws through an overlay, so the frame the focus engine sees stays as it
+  is. Focused, it shows a label tile (`FocusedSliver`). Do not give that cell a frame of its own.
+- A failed load, refresh or test shows a sentence from `PlaylistErrorCopy`, never the error's text or the
+  server's host. The raw text goes to `debugLog`. A new error type of the app conforms to `PlaylistErrorFacts`.
+- tvOS: the hint strip is inset for the corner mini only while the mini shares its band
+  (`GuideHintStripInset`). With Channel Preview on, the mini sits below the strip.
