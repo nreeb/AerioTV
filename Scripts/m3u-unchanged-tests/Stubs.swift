@@ -1,0 +1,17 @@
+// What Networking/PlaylistParsers.swift names from the rest of the app.
+
+import Foundation
+
+enum APIError: Error {
+    case invalidResponse
+    case serverError(Int)
+    case emptyResponse(Int)
+}
+
+func debugLog(_ message: @autoclosure () -> String) {}
+
+enum HTTPRouter {
+    static func download(for request: URLRequest, using session: URLSession) async throws -> (URL, URLResponse) {
+        throw APIError.invalidResponse
+    }
+}
