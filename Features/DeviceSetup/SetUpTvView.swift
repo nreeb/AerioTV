@@ -692,22 +692,28 @@ struct SetupHandoffRoot: ViewModifier {
     /// is landing: the profile that will be active is not settled yet.
     private var linkHeld: Bool { SetupGate.isLocked || profiles.switching }
 
-    func body(content: Content) -> some View {
-        content
+    func body(content: Content) -> some View { withLinks(withOffer(content)) }
+
+    private func withOffer(_ view: some View) -> some View {
+        view
             .onChange(of: scenePhase, initial: true) { _, phase in center.setForeground(phase == .active) }
             .onChange(of: servers.first(where: \.isActive)?.id, initial: true) { _, _ in
-                center.canOffer = SetupGate.canSetUpTv(servers.first(where: \.isActive))
+                center.canOffer = allowedNow
             }
             // Fix Login's card rule reads every playlist here (FixLogin.matchPlaylist).
             .onChange(of: serverIDs, initial: true) { _, _ in center.playlists = servers }
             // Admin or default profile only: a switch to a Child profile hides the offer.
             .onChange(of: profiles.activeRoleNow) { _, _ in
-                center.canOffer = SetupGate.canSetUpTv(servers.first(where: \.isActive))
+                center.canOffer = allowedNow
             }
             .onChange(of: profiles.activeProfileIds) { _, _ in
-                center.canOffer = SetupGate.canSetUpTv(servers.first(where: \.isActive))
+                center.canOffer = allowedNow
             }
-            .onOpenURL { url in
+    }
+
+    private var allowedNow: Bool { SetupGate.canSetUpTv(servers.first(where: \.isActive)) }
+
+    private func openSetupLink(_ url: URL) {
                 // aeriotv://setup from the system camera. Never log the URL.
                 guard url.scheme?.lowercased() == "aeriotv" else { return }
                 guard url.host?.lowercased() == "setup" else {
@@ -718,11 +724,15 @@ struct SetupHandoffRoot: ViewModifier {
                 // behind the launch PIN, or while a profile switch lands, it waits
                 // and is checked again for the profile then active (Android parity).
                 center.openLink(url.absoluteString,
-                                allowed: SetupGate.canSetUpTv(servers.first(where: \.isActive)),
+                                allowed: allowedNow,
                                 locked: linkHeld)
-            }
+    }
+
+    private func withLinks(_ view: some View) -> some View {
+        view
+            .onOpenURL { url in openSetupLink(url) }
             .onChange(of: linkHeld) { _, held in
-                if !held { center.unlocked(allowed: SetupGate.canSetUpTv(servers.first(where: \.isActive))) }
+                if !held { center.unlocked(allowed: allowedNow) }
             }
             .sheet(item: Binding(get: { center.presentedTarget }, set: { center.presentedTarget = $0 })) { t in
                 targetSheet(t)

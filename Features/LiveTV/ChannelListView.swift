@@ -5466,7 +5466,6 @@ struct ChannelRow: View {
     /// Replayable entries (inside the channel's archive window) carry the
     /// rewind badge and tap straight into catch-up playback; the rest are
     /// dimmed reference rows.
-    @ViewBuilder
     /// Program Info for one schedule entry (expanded row).
     private func presentProgramInfo(for entry: EPGEntry) {
         let start = entry.startTime ?? Date()
@@ -7189,11 +7188,7 @@ extension ChannelListView {
     struct LiveTVVerticalBarToolbar: ViewModifier {
         let owner: ChannelListView
         func body(content: Content) -> some View {
-            if #available(iOS 27.1, *), owner.verticalBar, owner.isPhoneIdiom {
-                content.toolbar { owner.verticalBarActions }
-            } else {
-                content
-            }
+            content
         }
     }
 
@@ -7202,6 +7197,7 @@ extension ChannelListView {
     /// Items overflow bottom to top into the system's own menu when the
     /// column is short; Search keeps the high priority, the avatar the low
     /// one. Icons take the bar's default (untinted) color, like the tab bar.
+#if false
     @available(iOS 27.1, *)
     @ToolbarContentBuilder
     fileprivate var verticalBarActions: some ToolbarContent {
@@ -7281,6 +7277,7 @@ extension ChannelListView {
         .axisBehavior(.verticalPreferred)
         .visibilityPriority(.low)
     }
+#endif
 }
 
 private struct PerIdiomSearchableModifier: ViewModifier {

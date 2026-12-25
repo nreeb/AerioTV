@@ -244,11 +244,7 @@ struct PhoneMediaPage: View {
     private struct PhoneMediaVerticalBarToolbar: ViewModifier {
         let actions: PhoneMediaPage
         func body(content: Content) -> some View {
-            if #available(iOS 27.1, *), actions.verticalBar {
-                content.toolbar { actions.verticalBarActions }
-            } else {
-                content
-            }
+            content
         }
     }
 
@@ -331,6 +327,7 @@ struct PhoneMediaPage: View {
     /// own menu when they do not fit (Apple Tech Talk 111462, "Design for
     /// iPhone Duo"). Search has the high visibility priority so it is the
     /// last to overflow. Labels carry titles for the overflow menu.
+#if false
     @available(iOS 27.1, *)
     @ToolbarContentBuilder
     private var verticalBarActions: some ToolbarContent {
@@ -356,6 +353,7 @@ struct PhoneMediaPage: View {
         }
     }
 
+#endif
     private func circle(_ systemImage: String) -> some View {
         Image(systemName: systemImage)
             .font(.system(size: 17, weight: .semibold))  // glyph in a fixed box: not text, stays fixed

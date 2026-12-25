@@ -11780,7 +11780,6 @@ extension EnvironmentValues {
     /// landscape; Apple Tech Talk 111462, "Design for iPhone Duo"). Read it
     /// inside a NavigationStack. Always false before iOS 27.1.
     var aerioVerticalBarActive: Bool {
-        if #available(iOS 27.1, *) { return toolbarVerticalEdge != nil }
         return false
     }
 }
@@ -11853,23 +11852,7 @@ private struct VerticalBarControlATVItem: ViewModifier {
     @ObservedObject private var model = VerticalBarControlATV.shared
     func body(content: Content) -> some View {
         Group {
-            if #available(iOS 27.1, *), vertical, model.available {
-                content.toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        // Primary color, like the unselected tab items.
-                        Button { model.open() } label: {
-                            Label("Control a TV", systemImage: "tv.and.mediabox")
-                        }
-                        .tint(.primary)
-                    }
-                    // Above every screen action: the owner's ask is that
-                    // this button always sits above the tab bar.
-                    .visibilityPriority(ToolbarItemVisibilityPriority(
-                        higherThan: ToolbarItemVisibilityPriority(higherThan: .high)))
-                }
-            } else {
-                content
-            }
+            content
         }
         .onChange(of: vertical, initial: true) { _, value in
             if model.verticalBarActive != value { model.verticalBarActive = value }
@@ -11942,11 +11925,7 @@ extension View {
 private struct VerticalBarOffForPlayer: ViewModifier {
     let off: Bool
     func body(content: Content) -> some View {
-        if #available(iOS 27.1, *) {
-            content.toolbarVerticalBehavior(off ? .disabled : .automatic)
-        } else {
-            content
-        }
+        content
     }
 }
 
