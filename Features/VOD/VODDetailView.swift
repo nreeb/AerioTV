@@ -680,6 +680,8 @@ struct VODDetailView: View {
     #if os(tvOS)
     /// The episode card that holds focus (drives "In this episode").
     @FocusState private var focusedEpisodeID: String?
+    /// The season pill that holds focus.
+    @FocusState private var focusedSeason: Int?
     /// Last episode card that held focus. The people strip keys off this,
     /// not the live focus: keyed off focus it unmounted the instant focus
     /// left the card, so Down from a card had nowhere to land (Logan
@@ -881,12 +883,15 @@ struct VODDetailView: View {
                                         .scaledFont(.system(size: 22, weight: .medium))
                                 }
                                 .buttonStyle(MoviesPillStyle(isSelected: selectedSeason == idx))
+                                .focused($focusedSeason, equals: idx)
                             }
                         }
                         .padding(.horizontal, 56)
                         .padding(.vertical, 12)
                     }
                     .focusSection()
+                    // Up or Down into the row lands on the season being shown.
+                    .defaultFocus($focusedSeason, selectedSeason, priority: .userInitiated)
                 } else {
                     Text("Episodes")
                         .scaledFont(.headlineSmall)
