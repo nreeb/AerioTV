@@ -777,6 +777,90 @@ final class GuideStore: ObservableObject {
     /// second caller per launch is visible rather than inferred.
     private var replayCount = 0
 
+    private var fillerCleanupRunning = false
+
+    /// Below this much free space the filler cleanup stops (Android FILLER_MIN_FREE_BYTES).
+    nonisolated static let fillerCleanupMinFreeBytes: Int64 = 300 * 1024 * 1024
+
+    /// Free space on the volume that holds the app's data, or nil when unreadable.
+    nonisolated static func freeDiskBytes() -> Int64? {
+        let url = URL.applicationSupportDirectory
+        guard let values = try? url.resourceValues(forKeys: [.volumeAvailableCapacityKey]),
+              let free = values.volumeAvailableCapacity else { return nil }
+        return Int64(free)
+    }
+
+    /// One-time removal of the filler earlier builds stored (see
+    /// `StandardFiller`), from the resident map first so no later save writes
+    /// it back, then from disk a batch of channel names at a time behind the
+    /// write gate. Dispatcharr only. Needs the channel names, so it does
+    /// nothing until the channel list is in. Marked done only when every batch
+    /// saved; an interrupted run is picked up at the next launch.
+    private func removeStoredFiller(channels: [ChannelDisplayItem], serverID: String) async {
+        let doneKey = "epg.standardFillerRemoved.\(serverID)"
+        guard !fillerCleanupRunning, !channels.isEmpty, !UserDefaults.standard.bool(forKey: doneKey),
+              ChannelStore.shared.activeServer?.type == .dispatcharrAPI,
+              ChannelStore.shared.activeServer?.id.uuidString == serverID,
+              let container = cachedContainer else { return }
+        fillerCleanupRunning = true
+        defer { fillerCleanupRunning = false }
+        let names = Dictionary(channels.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+
+        let snapshot = residentPrograms
+        let trim: (dict: [String: [GuideProgram]], dropped: Int) = await Task.detached(priority: .utility) {
+            var out = snapshot
+            var dropped = 0
+            for (channelID, list) in snapshot {
+                let kept = list.filter {
+                    !StandardFiller.isStored(title: $0.title, channelName: names[channelID], start: $0.start, end: $0.end)
+                }
+                if kept.count == list.count { continue }
+                dropped += list.count - kept.count
+                out[channelID] = kept.isEmpty ? nil : kept
+            }
+            return (out, dropped)
+        }.value
+        if trim.dropped > 0 { _ = commitPrograms(trim.dict, for: serverID, source: "filler-cleanup") }
+
+        let titles = Array(Set(names.values.filter { !$0.isEmpty }))
+        var removed = 0
+        for first in stride(from: 0, to: titles.count, by: StandardFiller.namesPerBatch) {
+            // Each save of a shrinking store needs room for its journal. One
+            // large Android pass failed with SQLITE_FULL on an 862 MB cache
+            // with 778 MB free (6a996c52): below 300 MB free the cleanup stops
+            // and carries on at a later launch (not marked done).
+            if let free = Self.freeDiskBytes(), free < Self.fillerCleanupMinFreeBytes {
+                debugLog("[GUIDE] filler cleanup paused: \(free / 1_048_576) MB free (needs \(Self.fillerCleanupMinFreeBytes / 1_048_576)); removed \(removed) so far, resumes at a later launch")
+                return
+            }
+            let batch = Array(titles[first..<min(first + StandardFiller.namesPerBatch, titles.count)])
+            let deleted: Int? = await EPGCacheWriteGate.shared.run("filler cleanup") {
+                let ctx = ModelContext(container)
+                ctx.autosaveEnabled = false
+                do {
+                    let rows = try ctx.fetch(FetchDescriptor<EPGProgram>(predicate: #Predicate<EPGProgram> {
+                        $0.serverID == serverID && batch.contains($0.title)
+                    }))
+                    var count = 0
+                    for row in rows where StandardFiller.isStored(title: row.title, channelName: names[row.channelID],
+                                                                  start: row.startTime, end: row.endTime) {
+                        ctx.delete(row)
+                        count += 1
+                    }
+                    if count > 0 { try ctx.save() }
+                    return count
+                } catch {
+                    debugLog("[GUIDE] filler cleanup failed: \(error.localizedDescription)")
+                    return nil
+                }
+            }
+            guard let deleted else { return }
+            removed += deleted
+        }
+        UserDefaults.standard.set(true, forKey: doneKey)
+        debugLog("[GUIDE] filler cleanup removed \(removed) stored row(s)")
+    }
+
     func loadFromCache(modelContext: ModelContext, channels: [ChannelDisplayItem], serverID: String) async -> Bool {
         // Completed-fetch shortcut. Match on serverID so a playlist
         // switch still forces a real read.
@@ -1001,6 +1085,7 @@ final class GuideStore: ObservableObject {
             // detached so the guide paints first; the delete runs off the main
             // actor inside.
             Task { [weak self] in
+                await self?.removeStoredFiller(channels: ChannelStore.shared.channels, serverID: serverID)
                 await self?.pruneBeyondCatchupReach(channels: ChannelStore.shared.channels,
                                                     serverID: serverID)
             }
@@ -2935,6 +3020,7 @@ final class GuideStore: ObservableObject {
         let pruned = _pendingPrograms
         _pendingPrograms = [:]
         _ = commitPrograms(pruned, for: serverID, source: "grid-window-prune")
+        Task { [weak self] in await self?.removeStoredFiller(channels: channels, serverID: serverID) }
         // Source-change gate (Logan 2026-09-12). One request for the source
         // list: an explicit Refresh just rewrote every chunk in the foreground
         // so it simply ADOPTS the current fingerprint, while an ordinary load
