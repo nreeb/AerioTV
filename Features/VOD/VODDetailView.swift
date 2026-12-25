@@ -799,35 +799,9 @@ struct VODDetailView: View {
 
     // MARK: Series: resume target + season/episode strip
 
-    /// The episode the primary button plays: the newest unfinished
-    /// progress row of this series; if the newest row is finished, the
-    /// episode after it; else the first episode. `resuming` says whether a
-    /// saved position applies.
-    private var tvSeriesTarget: (episode: VODEpisode, resuming: Bool, label: String)? {
-        guard let series = fullSeries else { return nil }
-        let ordered = series.seasons
-            .sorted { $0.seasonNumber < $1.seasonNumber }
-            .flatMap { $0.episodes.sorted { $0.episodeNumber < $1.episodeNumber } }
-        guard !ordered.isEmpty else { return nil }
-        let rows = allEpisodeProgress.filter { $0.seriesID == item.id }
-            .sorted { $0.updatedAt > $1.updatedAt }
-        if let newest = rows.first, let idx = ordered.firstIndex(where: { $0.id == newest.vodID }) {
-            if !newest.isFinished {
-                let ep = ordered[idx]
-                return (ep, true, "Resume S\(ep.seasonNumber) E\(ep.episodeNumber)")
-            }
-            if idx + 1 < ordered.count {
-                let ep = ordered[idx + 1]
-                return (ep, false, "Play S\(ep.seasonNumber) E\(ep.episodeNumber)")
-            }
-        }
-        let ep = ordered[0]
-        return (ep, false, "Play S\(ep.seasonNumber) E\(ep.episodeNumber)")
-    }
-
     private var tvSeriesActionRow: some View {
         HStack(spacing: 12) {
-            let target = tvSeriesTarget
+            let target = seriesTarget
             MoviesHeroButton(
                 title: isLoadingDetail ? "Loading…" : (target?.label ?? "Play"),
                 systemImage: "play.fill", isPrimary: true
@@ -957,14 +931,6 @@ struct VODDetailView: View {
                 await loadSeasonInfoIfNeeded()
             }
         }
-    }
-
-    /// Open on the season that holds the resume target.
-    private func seatSelectedSeason() {
-        guard let series = fullSeries, let target = tvSeriesTarget,
-              let idx = series.seasons.firstIndex(where: { $0.seasonNumber == target.episode.seasonNumber })
-        else { return }
-        selectedSeason = idx
     }
 
     /// Long press on an episode card. Watched writes a finished row (kept
@@ -1732,6 +1698,41 @@ struct VODDetailView: View {
             map[wp.vodID] = wp
         }
         return map
+    }
+
+    /// The episode to play next (Apple TV's primary button, and the season
+    /// the page opens on everywhere): the newest unfinished
+    /// progress row of this series; if the newest row is finished, the
+    /// episode after it; else the first episode. `resuming` says whether a
+    /// saved position applies.
+    private var seriesTarget: (episode: VODEpisode, resuming: Bool, label: String)? {
+        guard let series = fullSeries else { return nil }
+        let ordered = series.seasons
+            .sorted { $0.seasonNumber < $1.seasonNumber }
+            .flatMap { $0.episodes.sorted { $0.episodeNumber < $1.episodeNumber } }
+        guard !ordered.isEmpty else { return nil }
+        let rows = allEpisodeProgress.filter { $0.seriesID == item.id }
+            .sorted { $0.updatedAt > $1.updatedAt }
+        if let newest = rows.first, let idx = ordered.firstIndex(where: { $0.id == newest.vodID }) {
+            if !newest.isFinished {
+                let ep = ordered[idx]
+                return (ep, true, "Resume S\(ep.seasonNumber) E\(ep.episodeNumber)")
+            }
+            if idx + 1 < ordered.count {
+                let ep = ordered[idx + 1]
+                return (ep, false, "Play S\(ep.seasonNumber) E\(ep.episodeNumber)")
+            }
+        }
+        let ep = ordered[0]
+        return (ep, false, "Play S\(ep.seasonNumber) E\(ep.episodeNumber)")
+    }
+
+    /// Open on the season that holds the resume target, else the first.
+    private func seatSelectedSeason() {
+        guard let series = fullSeries else { return }
+        selectedSeason = seriesTarget.flatMap { target in
+            series.seasons.firstIndex { $0.seasonNumber == target.episode.seasonNumber }
+        } ?? series.seasons.indices.first ?? selectedSeason
     }
 
     // MARK: - Helpers
@@ -2582,9 +2583,7 @@ struct VODDetailView: View {
             // skip the spinner and go straight to seasons.
             if let cached = SeriesDetailCache.entries[item.id] {
                 fullSeries = cached
-                if let idx = cached.seasons.indices.first {
-                    selectedSeason = idx
-                }
+                seatSelectedSeason()
                 debugLog("[VOD-Series] view path used cache id=\(item.id) seasons=\(cached.seasons.count)")
                 return
             }
@@ -2608,9 +2607,7 @@ struct VODDetailView: View {
                 debugLog("[VOD-Series] fetchNIL id=\(item.id) elapsed=\(elapsedMs)ms, fullSeries stays at preview (seasons=\(fullSeries?.seasons.count ?? 0))")
             }
             isLoadingDetail = false
-            if let idx = fullSeries?.seasons.indices.first {
-                selectedSeason = idx
-            }
+            seatSelectedSeason()
         case .episode:
             break
         }
