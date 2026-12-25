@@ -1704,10 +1704,17 @@ struct PlaybackBottomChrome_tvOS: View {
         // never paused. Opened by Select, the chrome lands on Pause.
         .onAppear {
             guard chromeState.lastReason == "tap" else { return }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                if focusedChrome == nil {
+            // Asked again each frame, up to 0.2 s, because focus is dropped while
+            // the row is still laying out.
+            Task { @MainActor in
+                for _ in 0..<12 {
+                    guard focusedChrome == nil else { return }
                     focusedChrome = .playPause
-                    debugLog("[CHROME] focus -> Pause (chrome opened by Select)")
+                    try? await Task.sleep(nanoseconds: 16_000_000)
+                    if focusedChrome == .playPause {
+                        debugLog("[CHROME] focus -> Pause (chrome opened by Select)")
+                        return
+                    }
                 }
             }
         }
