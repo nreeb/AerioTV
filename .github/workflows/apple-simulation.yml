@@ -88,7 +88,7 @@ jobs:
   mac:
     name: iOS and tvOS simulators
     if: github.repository_owner == 'nreeb'
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 120
     outputs: &started
       started: ${{ steps.started.outputs.yes }}
@@ -363,7 +363,7 @@ jobs:
     name: iOS and tvOS simulators (second try)
     needs: no_mac
     if: ${{ always() && needs.no_mac.outputs.again == '1' }}
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 120
     outputs: *started
     steps: *mac_steps
@@ -382,6 +382,6 @@ jobs:
     name: iOS and tvOS simulators (last try)
     needs: no_mac_again
     if: ${{ always() && needs.no_mac_again.outputs.again == '1' }}
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 120
     steps: *mac_steps
