@@ -4846,7 +4846,7 @@ final class GuideStore: ObservableObject {
                     cacheKey = "x_\(baseURL)_\(ref.id)"
                 case .m3uPlaylist:
                     guard !tvgID.isEmpty else { continue }
-                    cacheKey = "m3u_\(tvgID)"
+                    cacheKey = EPGCache.m3uKey(tvgID)
                 }
                 guard let progs = snapshot[ref.id], !progs.isEmpty else { continue }
                 let entries = progs
