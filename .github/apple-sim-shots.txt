@@ -1,0 +1,2 @@
+guide  | -defaultTab livetv -defaultLiveTVView guide
+movies | -defaultTab movies
