@@ -39,7 +39,9 @@ final class ChannelNumberEntry: ObservableObject {
         let onResolve: (ChannelDisplayItem) -> Void
     }
 
-    static let maxDigits = 4
+    /// Dispatcharr lineups go past 9999, and a number cut short finds a
+    /// wrong channel. Matches Android.
+    static let maxDigits = 6
     /// Digits wait for Return (OK / Select on Apple TV). An entry left
     /// alone this long clears itself (Logan 2026-09-02: no auto-commit,
     /// matches Android).
