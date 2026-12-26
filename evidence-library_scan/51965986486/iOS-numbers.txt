@@ -1,0 +1,1 @@
+iOS: the app loaded 0 movies by itself in 611 s, NOT FINISHED
