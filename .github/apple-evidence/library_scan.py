@@ -13,7 +13,7 @@ def stop(): sim('terminate', udid, bid, check=False); time.sleep(3)
 def launch(name, *extra):
     log = os.path.abspath(f'{out}/{plat}-{name}.log')
     subprocess.run(['xcrun', 'simctl', 'launch', '--terminate-running-process', f'--stdout={log}', f'--stderr={log}', udid, bid, '-uiTestDispatcharr', 'http://127.0.0.1:8099',
-                    '-whatsNew.permanentlyDisabled', 'YES', '-hasCompletedOnboarding', 'YES', '-defaultTab', 'movies', *extra], check=True, timeout=300)
+                    '-whatsNew.permanentlyDisabled', 'YES', '-dsyncUpgradeOfferDeclined', 'YES', '-hasCompletedOnboarding', 'YES', '-defaultTab', 'movies', *extra], check=True, timeout=300)
     return log
 
 def load():
@@ -22,23 +22,25 @@ def load():
         time.sleep(5); f = database()
         if not f: continue
         try:
-            db = sqlite3.connect(f'file:{f}?mode=ro', uri=True, timeout=10); n = db.execute("select count(*) from vod_title where kind='movie'").fetchone()[0]
-            done = n >= 3600 and db.execute("select count(*) from vod_sweep_state where kind='movie' and open=0 and completedAt is not null").fetchone()[0]; db.close()
+            db = sqlite3.connect(f'file:{f}?mode=ro', uri=True, timeout=10); n = db.execute("select count(*) from vod_title where kind='m'").fetchone()[0]
+            done = n >= 3600 and db.execute("select count(*) from vod_sweep_state where kind='m' and open=0 and completedAt is not null").fetchone()[0]; db.close()
         except sqlite3.Error as e: print('database:', e, flush=True)
     time.sleep(5); sim('io', udid, 'screenshot', f'{out}/{plat}-load.png', check=False); stop()
-    say(f'{plat}: the app loaded {n} movies by itself in {time.time() - t0:.0f} s' + ('' if done else ', NOT FINISHED'))
-    if not done: sys.exit(1)
+    say(f'{plat}: the app loaded {n} movies by itself in {time.time() - t0:.0f} s' + ('' if done else f', NOT FINISHED, database {database()}'))
+    if not done:
+        if database(): say(str(sqlite3.connect(database()).execute('select kind, count(*) from vod_title group by 1').fetchall()))
+        sys.exit(1)
 
 def grow(copies):
     """Until there are <copies> of each movie. Same group, another id, title and sort key."""
     db = sqlite3.connect(database(), timeout=60, isolation_level=None); cols = [r[1] for r in db.execute('pragma table_info(vod_title)') if r[1] != 'id']
-    have = db.execute("select count(*) from vod_title where kind='movie'").fetchone()[0] // 3600; first = "itemKey not like '%-c%' and kind='movie'"; db.execute('begin')
+    have = db.execute("select count(*) from vod_title where kind='m'").fetchone()[0] // 3600; first = "itemKey not like '%-c%' and kind='m'"; db.execute('begin')
     for c in range(have, copies):
         new = {'itemKey': f"itemKey||'-c{c}'", 'title': f"title||' c{c:02d}'", 'payload': f"cast(replace(cast(payload as text),'\"'||itemKey||'\"','\"'||itemKey||'-c{c}\"') as blob)"}
         new.update({k: f"{k}||' c{c:02d}'" for k in ('sortKey', 'normTitle', 'cleanTitle', 'searchText')})
         db.execute(f"insert into vod_title({','.join(cols)}) select {','.join(new.get(k, k) for k in cols)} from vod_title where {first}")
-    db.execute('commit'); n, g = db.execute("select count(*), sum(category='Group 03') from vod_title where kind='movie'").fetchone()
-    p = db.execute("select cast(payload as text) from vod_title where itemKey like '%-c%' limit 1").fetchone()[0]; '-c' in p or say('the copies keep the id of their movie: ' + p[:200])
+    db.execute('commit'); n, g = db.execute("select count(*), sum(category='Group 03') from vod_title where kind='m'").fetchone()
+    p = db.execute("select cast(payload as text) from vod_title where itemKey like '%-c%' limit 1").fetchone()[0]; assert '-c' in p, 'the copies keep the id of their movie: ' + p[:200]
     db.execute('pragma wal_checkpoint(truncate)'); db.close(); say(f'{plat}: {n} movies now, {g} of them in Group 03, {os.path.getsize(database()) / 1e6:.0f} MB'); return n
 
 T = {}

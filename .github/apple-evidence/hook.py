@@ -69,3 +69,16 @@ extension MoviesView {
 }
 ''')
 print('hook: group picks')
+
+# The Movies tab comes once the saved movies are read; go there then.
+p = pathlib.Path('Features/Home/HomeView.swift'); s = p.read_text()
+a = '            debugLog("🔶 MainTabView.onAppear: done")\n'
+assert s.count(a) == 1, 'onAppear moved'
+p.write_text(s.replace(a, a + """            if ProcessInfo.processInfo.arguments.contains("-uiTestPicks") {
+                Task { @MainActor in
+                    while !isTabVisible(.movies) { try? await Task.sleep(for: .milliseconds(200)) }
+                    selectedTab = .movies
+                }
+            }
+"""))
+print('hook: Movies tab')

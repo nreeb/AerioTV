@@ -95,7 +95,7 @@ jobs:
       - name: Made-up server
         if: ${{ !cancelled() }}
         run: |
-          nohup python3 -u .github/apple-evidence/fake_dispatcharr.py 8099 1000 > server.log 2>&1 &
+          nohup python3 -u .github/apple-evidence/fake_dispatcharr.py 8099 8 > server.log 2>&1 &
           curl -fsS --retry 20 --retry-delay 1 --retry-connrefused -o /dev/null http://127.0.0.1:8099/api/core/version/
       - name: Before and after (iOS)
         if: ${{ !cancelled() && steps.ios.outcome == 'success' }}
