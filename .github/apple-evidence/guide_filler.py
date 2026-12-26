@@ -28,7 +28,7 @@ def run(name, app, fresh):
     logf = os.path.abspath(f'{out}/{plat}-{name}.log')
     env = {**os.environ, 'SIMCTL_CHILD_NSUnbufferedIO': 'YES'}
     subprocess.run(['xcrun', 'simctl', 'launch', '--terminate-running-process', f'--stdout={logf}', f'--stderr={logf}', udid, bid, '-uiTestDispatcharr', 'http://127.0.0.1:8099',
-                    '-whatsNew.permanentlyDisabled', 'YES', '-hasCompletedOnboarding', 'YES', '-defaultTab', 'livetv', '-defaultLiveTVView', 'guide'], check=True, env=env, timeout=300)
+                    '-whatsNew.permanentlyDisabled', 'YES', '-hasCompletedOnboarding', 'YES', '-syncProvidersOfferShown', 'YES', '-defaultTab', 'livetv', '-defaultLiveTVView', 'guide'], check=True, env=env, timeout=300)
     t0 = time.time(); last = None; since = t0; steps = []
     while time.time() - t0 < 420:
         time.sleep(10); c = count(); t = int(time.time() - t0)
