@@ -1,0 +1,14 @@
+iOS round1-1-parent-new-install: 11750 programs stored, 5250 of them made up, 2.8 MB
+   programs/made up over time: 12s 0/0, 30s 11750/5250
+iOS round1-2-fix-over-it: 6500 programs stored, 0 of them made up, 5.3 MB
+   programs/made up over time: 14s 11750/5250, 37s 6500/0
+iOS round1-3-fix-new-install: 6500 programs stored, 0 of them made up, 1.5 MB
+   programs/made up over time: 14s 0/0, 25s 6500/0
+iOS round 1: fault on the parent, gone with the fix
+iOS round2-1-parent-new-install: 46750 programs stored, 20250 of them made up, 9.7 MB
+   programs/made up over time: 13s 0/0, 24s 11750/5250, 45s 17250/7500, 56s 31500/13500, 67s 46750/20250
+iOS round2-2-fix-over-it: 26500 programs stored, 0 of them made up, 9.9 MB
+   programs/made up over time: 15s 26500/0
+iOS round2-3-fix-new-install: 26500 programs stored, 0 of them made up, 5.0 MB
+   programs/made up over time: 15s 0/0, 27s 6500/0, 49s 18000/0, 59s 26500/0
+iOS round 2: fault on the parent, gone with the fix

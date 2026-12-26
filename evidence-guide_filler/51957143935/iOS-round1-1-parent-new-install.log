@@ -1,0 +1,600 @@
+🗄️ SwiftData warmup fetch: 5ms (off-main)
+[REWIND] launch sweep: removed 0 rewind folder(s), 0 spool file(s), 0 temp item(s), freed 0 MB
+[DebugLogger][diag] first append OK: 73 B at /Users/runner/Library/Developer/CoreSimulator/Devices/8032D466-0CD8-413E-84DF-4E303703E126/data/Containers/Data/Application/EB02E8A9-EB97-416E-ADA0-08325E2C5CBE/Library/Caches/aerio_debug_logs.txt
+[Cast] next launch: web receiver (plain cast)
+[Cast] context configured appId=46B79062, discovery state=1, devices=0
+[SETUP] discovery stopped
+[HANG] detector armed: main-thread pings every 250ms, reporting blocks > 250ms
+🔷 ChannelStore.load: snapshotting server properties...
+🔷 ChannelStore.load: snapshot done (type=dispatcharrAPI, baseURL=http://127.0.0.1:8099, hasPw=false, hasKey=true)
+📺 GuideStore: display switch none → 91B505EE; cancelling stale in-flight EPG work
+[PROFILE] main-thread sampler armed: turns > 100ms sampled every 10ms, 96 frames
+🔵 SyncManager.startObserving: sync disabled, skipping
+[Cast] didStartDiscovery category=com.google.cast.CastDevice: discovery state=1, devices=0 []
+[EPG grid window] coverage restored: 0 chunk(s) for 91B505EE
+[SETUP] discovery started
+[SETUP] discovery ready
+🗑️ EPG cache epoch purge: dropped 0 rows written before epoch 1
+📺 GuideStore.loadFromCache: no cached programs for server 91B505EE-EBA1-4D73-9009-A03ACF7B8644
+🔷 ChannelStore.load: probe ok, starting fetch...
+🔷 ChannelStore.load: calling fetchChannels attempt 1
+🔷 ChannelStore.fetchDispatcharr: starting
+🔷 ChannelStore.fetchDispatcharr: launching concurrent fetches
+🔷 ChannelStore.fetchDispatcharr: groups=1
+🔷 ChannelStore.fetchDispatcharr: channels=1000
+🔷 ChannelStore.fetchDispatcharr: groupMapping, 1 groups, 1 used, 1000 channels have groupID, 0 channels have nil groupID
+🔷 ChannelStore.fetchDispatcharr: sample channel, id=1, name=Channel 1, channelGroupID=Optional(1)
+📺 Dispatcharr catch-up days across 1000 channels: [0d: 1000] e.g. 
+🔷 ChannelStore.load: fetchChannels returned 1000 items
+🔷 ChannelStore.load: published 1000 channels
+[PERMS] level unknown -> 10 trigger=channel refresh changed=true server=Test Server
+[PERMS] probe OK level=10 staff=true su=true dvr=manage vod=true series=true catchup=true switch=allowed changed=true server=Test Server reason=channel refresh
+[PERMS] detail Test Server (channel refresh): level=10(raw 10, staff=true, su=true) dvr=manage vod=allowed series=allowed catchup=allowed switch=allowed snapshot=yes schema=1
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x1059fc380>{number = 1, name = main}
+🟣 RootView.onAppear: hasCompletedOnboarding=true, hasAnySource=true, servers=1
+[DSYNC] start enabled=false dispatcharrPlaylist=true
+📡 tvOS LAN probe: SKIPPED, no local URL configured on any server (1 server(s) missing `localURL`). Set Settings → Server → Local URL to enable LAN routing.
+[VOD-CAT] on screen kind=livetv -> true
+🔶 MainTabView.onAppear: allServers=1, selectedTab=liveTV, thread=<_NSMainThread: 0x1059fc380>{number = 1, name = main}
+🔶 MainTabView.configureTabBarAppearance: thread=<_NSMainThread: 0x1059fc380>{number = 1, name = main}
+🔶 MainTabView.onAppear: done
+🟢 [Orchestrator] BEGIN, servers=1
+🎬 VODStore: playlist switch none → 91B505EE; rebuilding On Demand from scratch
+🎬 VODDetailCaches: reset for playlist switch, dropped 0 movie and 0 series detail entries
+🔶 MainTabView.task(channelServerKey): firing, servers=1
+🔶 MainTabView.task(channelServerKey): refresh called
+[DVR] restored 0 recordings from cache
+⏳ Background work STARTED, epg
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[MPV-WARMUP] phase1 libmpv registration in 129ms (thermal=nominal), isComplete flipped, first tap hits the warm mpv path
+DispatcharrAPI verify: success with auth mode .xapikey on /api/channels/groups/?page_size=1
+🔷 ChannelListView.onAppear: channels=1000, isLoading=false, thread=<_NSMainThread: 0x1059fc380>{number = 1, name = main}
+[GROUPS] launch landing group=All (default=unset)
+[GROUP] filter group=All raw=1000 rows=1000 first=Channel 1
+🔷 ChannelListView.onAppear: done
+[INPUT] touch spy installed on key window
+[RENDER] frame probe on (channel list)
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+📺 GuideStore.loadFromCache: idempotent replay #1 (serverID=91B505EE-EBA1-4D73-9009-A03ACF7B8644, fresh=false, programs already loaded=0 channels)
+📺 GuideStore.seedEPGCache: seeded 0 entries (background)
+[GUIDE] visible window 12-26 14:02..12-26 14:32 (appear, width 182pt) resident none loaded none programs 0
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[HANG] main runloop turn 2760ms after loadFromCache replay #1
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[HANG] main thread blocked 3804ms (ping#5, breadcrumbs: runloop=working)
+[MV-Tile] dock card hide
+[TAB] bodies/1s: ChannelListView=5 GuideChannelRow=42 (9 distinct) MainTabView=3 pub:favorites=1
+[RENDER] rows evaluated in the last second: GuideChannelRow=42 (9 distinct)
+📺 GuideStore.loadFromCache: idempotent replay #2 (serverID=91B505EE-EBA1-4D73-9009-A03ACF7B8644, fresh=false, programs already loaded=0 channels)
+🔵 SyncManager.pushServers: skipped (enabled=false, merging=false)
+📺 GuideStore.fetchUpcoming: server=Test Server, type=dispatcharrAPI, channels=1000, rss=42 MB
+📺 [EPG source=dispatcharr-api grid] server=Test Server
+[SETUP] discovery refresh n=1 recreate listed=0
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+🟢 [Orchestrator] phase 1 done (channels), elapsed=2s, channels=1000, rss=42 MB
+[HANG]   0: 0   Aerio.debug.dylib                   0x000000010f83d500 $s5Aerio18MainThreadWatchdogC03logbC9Backtrace024_EC5C34E3C532FF9E5B4F833I7A646052LL7afterMsySi_tFyyYbScMYccfU_ + 176
+[HANG]   1: 1   Aerio.debug.dylib                   0x000000010eaef298 $sIegh_IeyBh_TR + 48
+[HANG]   2: 2   libdispatch.dylib                   0x00000001e67256a0 _dispatch_call_block_and_release + 24
+[HANG]   3: 3   libdispatch.dylib                   0x00000001e673ffb8 _dispatch_client_callout + 12
+[HANG]   4: 4   libdispatch.dylib                   0x00000001e675c8a0 _dispatch_main_queue_drain.cold.8 + 24
+[HANG]   5: 5   libdispatch.dylib                   0x00000001e6734e44 _dispatch_main_queue_drain + 1172
+[HANG]   6: 6   libdispatch.dylib                   0x00000001e67349a0 _dispatch_main_queue_callback_4CF + 40
+🟢 [Orchestrator] phase 2 EPG: starting loadAllEPG (cache stale, fresh=false, hasFuture=false, coverage=0%), elapsed=2s
+[STARTUP] refresh running: cold launch, guide cache stale or empty (hasFuture=false, coverage=0%)
+[HANG]   7: 7   CoreFoundation                      0x00000001c01e5778 __CFRUNLOOP_IS_SERVICING_THE_MAIN_DISPATCH_QUEUE__ + 12
+[HANG]   8: 8   CoreFoundation                      0x00000001c01e4990 __CFRunLoopRun + 1896
+[HANG]   9: 9   CoreFoundation                      0x00000001c01df4d4 _CFRunLoopRunSpecificWithOptions + 496
+[HANG]   10: 10  GraphicsServices                    0x000000021d3c19ac GSEventRunModal + 116
+[HANG]   11: 11  UIKitCore                           0x00000001c543f4d4 UIApplicationMain + 124
+[PROFILE] active role Admin
+[PROFILE] migrated playlist 91B505EE -> default profile
+[SETUP] discovery ready
+📺 Dispatcharr: fetched epg_data_id → tvg_id map (250 rows)
+📺 Dispatcharr: fetching EPG grid, tvgID map has 250 entries, intID map has 1000 entries, uuid map has 1000 entries
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x1059fc380>{number = 1, name = main}
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[RENDER] live cells 0, live rows 9, layers ~237, frames 0/s, last frame 0ms, worst 0ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x1059fc380>{number = 1, name = main}
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[HANG] main runloop turn 1569ms after seedEPGCache return
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[PROFILE] turn 2760ms after loadFromCache replay #1: 227 samples
+  65%  _ZN2AG5Graph11UpdateStack6updateEv (AttributeGraph)
+  59%  _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj (AttributeGraph)
+  59%  _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl (AttributeGraph)
+  58%  AGGraphGetValue (AttributeGraph)
+  57%  partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> (SwiftUICore)
+  38%  function signature specialization <Arg[0] = Dead> of static (extension in SwiftUI):__C.NSRunLoop.flushObservers() -> () (SwiftUICore)
+  37%  @objc closure #1 (Swift.Optional<__C.CFRunLoopObserverRef>, __C.CFRunLoopActivity, Swift.Optional<Swift.UnsafeMutableRawPointer>) -> () in static (extension in SwiftUI):__C.NSRunLoop.addObserver(() -> ()) -> () (SwiftUICore)
+  36%  __CFRUNLOOP_IS_CALLING_OUT_TO_AN_OBSERVER_CALLBACK_FUNCTION__ (CoreFoundation)
+  36%  __CFRunLoopDoObservers (CoreFoundation)
+  36%  __CFRunLoopRun (CoreFoundation)
+  35%  GSEventRunModal (GraphicsServices)
+  35%  _CFRunLoopRunSpecificWithOptions (CoreFoundation)
+[PROFILE]   leaves:
+  30%  _ZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEb (libswiftCore.dylib)
+   5%  madvise (libsystem_kernel.dylib)
+   3%  -[CUIStructuredThemeStore lookupAssetForKey:] (CoreUI)
+   2%  dyld-internal (dyld)
+   1%  _ZL18prepareMethodListsP10objc_classPP13method_list_tibbPKc (libobjc.A.dylib)
+[PROFILE]   full stack of the most common sample (3 of 227, 96 frames (walk hit the 96-frame cap)), deepest first:
+  #00 _ZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEb +3328 (libswiftCore.dylib +0x63b24)
+  #01 _ZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEb +2608 (libswiftCore.dylib +0x63854)
+  #02 swift_conformsToProtocol2 +60 (libswiftCore.dylib +0x61838)
+  #03 (extension in Combine):Combine.ObservableObject< where A.ObjectWillChangePublisher == Combine.ObservableObjectPublisher>.(applyFields in _40FA7804DFFDD9097A0F4AE4A5702932)(_: inout Swift.Optional<Combine.ObservableObjectPublisher>, _: Swift.Int, type: Any.Type) -> Swift.Bool +56 (Combine +0x25290)
+  #04 partial apply forwarder for closure #1 (Swift.UnsafePointer<Swift.Int8>, Swift.Int, Any.Type, Swift._MetadataKind) -> Swift.Bool in (extension in Combine):Combine.ObservableObject< where A.ObjectWillChangePublisher == Combine.ObservableObjectPublisher>.objectWillChange.getter : Combine.ObservableObjectPublisher +28 (Combine +0x27620)
+  #05 Swift._forEachField(of: Any.Type, options: Swift._EachFieldOptions, body: (Swift.UnsafePointer<Swift.Int8>, Swift.Int, Any.Type, Swift._MetadataKind) -> Swift.Bool) -> Swift.Bool +280 (libswiftCore.dylib +0x23fc6c)
+  #06 (extension in Combine):Combine.ObservableObject< where A.ObjectWillChangePublisher == Combine.ObservableObjectPublisher>.objectWillChange.getter : Combine.ObservableObjectPublisher +284 (Combine +0x25570)
+  #07 static Aerio.TabProbe.probePublishers(channelStore: Aerio.ChannelStore, nowPlaying: Aerio.NowPlayingManager, favorites: Aerio.FavoritesStore, collections: Aerio.ChannelCollectionsStore, guide: Aerio.GuideStore) -> () +1316 (Aerio.debug.dylib +0x9a6788)
+  #08 Aerio.ChannelListView.body.getter : some +448 (Aerio.debug.dylib +0x522c8c)
+  #09 protocol witness for SwiftUI.View.body.getter : A.Body in conformance Aerio.ChannelListView : SwiftUI.View in Aerio +12 (Aerio.debug.dylib +0x56d1a0)
+  #10 closure #1 @Swift.MainActor () -> () in SwiftUI.ViewBodyAccessor.updateBody(of: A, changed: Swift.Bool) -> () +1408 (SwiftUICore +0x498080)
+  #11 SwiftUI.ViewBodyAccessor.updateBody(of: A, changed: Swift.Bool) -> () +180 (SwiftUICore +0x497ad0)
+  #12 closure #1 () -> () in SwiftUI.(DynamicBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +772 (SwiftUICore +0x5d15a4)
+  #13 SwiftUI.(DynamicBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +736 (SwiftUICore +0x5d106c)
+  #14 partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> +28 (SwiftUICore +0x3322f4)
+  #15 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #16 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #17 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #18 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #19 SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).container.getter : A.Container +80 (SwiftUICore +0x5d0610)
+  #20 closure #1 () -> () in SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +256 (SwiftUICore +0x5d0b74)
+  #21 SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +496 (SwiftUICore +0x5d0850)
+  #22 partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> +28 (SwiftUICore +0x3322f4)
+  #23 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #24 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #25 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #26 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #27 SwiftUI.(DynamicBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +372 (SwiftUICore +0x5d0f00)
+  #28 partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> +28 (SwiftUICore +0x3322f4)
+  #29 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #30 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #31 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #32 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #33 SwiftUI.NavigationStackReader.(AppliedBody in _961870B0205DF4611FE5F2C0AD53E045).value.getter : some +472 (SwiftUI +0x93d080)
+  #34 implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.Rule>(A1) -> AttributeGraph.Attribute<A> +148 (SwiftUICore +0x665074)
+  #35 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #36 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #37 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #38 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #39 SwiftUI.(NavigationStackStyledCore in _B0078B605835F83035D2631C936F773A).Child.updateValue() -> () +248 (SwiftUI +0x9bf834)
+  #40 partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> +28 (SwiftUICore +0x3322f4)
+  #41 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #42 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #43 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #44 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #45 SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).container.getter : A.Container +80 (SwiftUICore +0x5d0610)
+  #46 closure #1 () -> () in SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +256 (SwiftUICore +0x5d0b74)
+  #47 SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +496 (SwiftUICore +0x5d0850)
+  #48 partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> +28 (SwiftUICore +0x3322f4)
+  #49 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #50 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #51 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #52 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #53 closure #1 @Swift.MainActor () -> SwiftUI.UncheckedSendable<A.Body> in SwiftUI.(MakeResolvedRepresentation in _AC59074524C298808AAD87A4737AEFFC).value.getter : A.Body +156 (SwiftUICore +0x88c79c)
+  #54 SwiftUI.(MakeResolvedRepresentation in _AC59074524C298808AAD87A4737AEFFC).value.getter : A.Body +140 (SwiftUICore +0x88c6d0)
+  #55 implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.Rule>(A1) -> AttributeGraph.Attribute<A> +148 (SwiftUICore +0x665074)
+  #56 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #57 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #58 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #59 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #60 SwiftUI.(MakeDefaultRepresentation in _AC59074524C298808AAD87A4737AEFFC).value.getter : SwiftUI.ModifiedContent<A, A.DefaultStyleModifier> +152 (SwiftUICore +0x88c094)
+  #61 implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.Rule>(A1) -> AttributeGraph.Attribute<A> +148 (SwiftUICore +0x665074)
+  #62 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #63 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #64 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #65 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #66 SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).container.getter : A.Container +80 (SwiftUICore +0x5d0610)
+  #67 closure #1 () -> () in SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +256 (SwiftUICore +0x5d0b74)
+  #68 SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +496 (SwiftUICore +0x5d0850)
+  #69 partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> +28 (SwiftUICore +0x3322f4)
+  #70 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #71 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #72 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #73 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #74 SwiftUI.NavigationStackCore.(NavigationStackRepresentableChild in _97044434BF355299D05CCAF67303A1CB).value.getter : some +200 (SwiftUI +0xd05698)
+  #75 implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.Rule>(A1) -> AttributeGraph.Attribute<A> +148 (SwiftUICore +0x665074)
+  #76 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #77 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #78 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #79 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #80 SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).container.getter : A.Container +80 (SwiftUICore +0x5d0610)
+  #81 closure #1 () -> () in SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +256 (SwiftUICore +0x5d0b74)
+  #82 SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +496 (SwiftUICore +0x5d0850)
+  #83 partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> +28 (SwiftUICore +0x3322f4)
+  #84 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #85 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #86 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #87 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #88 generic specialization <SwiftUI._SafeAreaRegionsIgnoringLayout> of SwiftUI.(UnaryPositionAwareLayoutComputer in _1C3B77B617AD058A6802F719E38F5D79).updateValue() -> () +80 (SwiftUICore +0x206748)
+  #89 generic specialization <SwiftUI.LayoutComputer, SwiftUI.(UnaryPositionAwareLayoutComputer in _1C3B77B617AD058A6802F719E38F5D79)<SwiftUI._SafeAreaRegionsIgnoringLayout>> of implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> +20 (SwiftUICore +0x261778)
+  #90 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #91 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #92 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #93 AGGraphGetInputValue +276 (AttributeGraph +0x2bbdc)
+  #94 SwiftUI.StackLayout.(makeChildren in _00690F480F8D293143B214DBE6D72CD0)() -> () +880 (SwiftUICore +0xb23e90)
+  #95 merged generic specialization <SwiftUI._HStackLayout> of SwiftUI.ViewLayoutEngine.init(layout: A, context: SwiftUI.SizeAndSpacingContext, children: SwiftUI.LayoutProxyCollection) -> SwiftUI.ViewLayoutEngine<A> +556 (SwiftUICore +0x20fe90)
+[DSYNC] upgrade offer: record=missing decision=shown-migrate
+📺 EPG fetch: tvgID=g1
+[HANG] main runloop turn 303ms
+[TAB] bodies/1s: ChannelListView=5 GuideChannelRow=81 (9 distinct) MainTabView=5 pub:channelStore=2 pub:guide=1 pub:guide.isLoading=1 pub:guideLoad=1
+[RENDER] rows evaluated in the last second: GuideChannelRow=81 (9 distinct)
+[PERMS] level 10 -> 10 trigger=cold launch #1 changed=true server=Test Server
+[PERMS] probe OK level=10 staff=true su=true dvr=manage vod=true series=true catchup=true switch=allowed changed=true server=Test Server reason=cold launch #1
+[PERMS] detail Test Server (cold launch #1): level=10(raw 10, staff=true, su=true) dvr=manage vod=allowed series=allowed catchup=allowed switch=allowed snapshot=yes schema=1
+🔵 SyncManager.pushServers: skipped (enabled=false, merging=false)
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[PROFILE] turn 0ms: 15 samples
+  80%  -[CALayer layoutSublayers] (QuartzCore)
+  80%  -[UIView(CALayerDelegate) layoutSublayersOfLayer:] (UIKitCore)
+  80%  0x104f6de80 (unknown)
+  80%  GSEventRunModal (GraphicsServices)
+  80%  SwiftUI.runApp<A where A: SwiftUI.App>(A) -> Swift.Never (SwiftUI)
+  80%  UIApplicationMain (UIKitCore)
+  80%  _CFRunLoopRunSpecificWithOptions (CoreFoundation)
+  80%  _UIApplicationFlushCATransaction (UIKitCore)
+  80%  _UIUpdateSequenceRunNext (UIKitCore)
+  80%  _ZN2CA5Layer15perform_update_EPS0_P7CALayerjNS_17LayerUpdateReasonEPNS_11TransactionE (QuartzCore)
+  80%  _ZN2CA5Layer17update_if_needed_EPNS_11TransactionENS_17LayerUpdateReasonE (QuartzCore)
+  80%  _ZN2UC10DriverCore18continueProcessingEv (UpdateCycle)
+[PROFILE]   leaves:
+   7%  (extension in SwiftUI):SwiftUI.EnvironmentValues.glassEffectBackdropGroupName.setter : Swift.Optional<Swift.String> (SwiftUICore)
+   7%  -[UIImage size] (UIKitCore)
+   7%  _ZL17A8_mark_constmaskPK8BltDepthPK5BltOp4MODE (CoreGraphics)
+   7%  _ZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEb (libswiftCore.dylib)
+   7%  _ZN5swift12metadataimpl29FixedSizeBufferValueWitnessesINS0_14ValueWitnessesINS0_18SwiftRetainableBoxEEELb1ELm8ELm8ELb1EE23getEnumTagSinglePayloadEPKNS_11OpaqueValueEjPKNS_14TargetMetadataINS_9InProcessEEE (libswiftCore.dylib)
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x1059fc380>{number = 1, name = main}
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[RENDER] live cells 0, live rows 9, layers ~277, frames 31/s, last frame 85ms, worst 321ms, frames over 100ms: 2, programs scanned 0, header labels built 0
+📺 Dispatcharr: EPG grid returned 11750 programs
+📺 Bulk EPG: fetched epg_data_id → tvg_id map (250 rows)
+📺 Dispatcharr: EPG grid matched 11750 programs to channels (5250 via Dummy EPG UUID key)
+[MEM] commitPrograms begin rss=59 MB
+[PUBLISH] guide.programs 11750 items across 1000 channels took 2ms (dispatcharr-grid) changedChannels=1000 cellsFired=0
+[MEM] endBatch done rss=59 MB
+📺 GuideStore done: 11750 programs across 1000 channels, 1000 channels have >1 program, rss=59 MB
+📺 GuideStore.saveToCache: persisting 11750 programs across 1000 channels (server 91B505EE-EBA1-4D73-9009-A03ACF7B8644)
+📺 Bulk EPG loaded: 11750 programs across 1000 channels
+📺 Bulk EPG: bridged 0 channels via epg_data_id, matched 750 via Dummy EPG UUID, filled 0 empty fallbacks; 1000 now-airing programs ready for List view
+📺 GuideStore.seedEPGCache: seeded 1000 entries (background)
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+📺 Dispatcharr category enrichment: 250 currently-airing programs; programs search (per-program fallback)
+📺 [EPG source=dispatcharr-api grid window] 7 chunk(s): guideDays=3, history 72h, forward to +72h
+📺 EPG result: tvgID=g1 → 0 upcoming programs
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[GROUP] filter group=All raw=1000 rows=1000 first=Channel 1
+✅ Background work COMPLETE (total 4s)
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[EPG-ENRICH] bulk now-airing unsupported (404/405); per-program fallback for this session
+🟢 [Orchestrator] phase 2 EPG: firing background fetchUpcoming on Dispatcharr (after loadAllEPG, fills channels the bulk grid omitted)
+🟢 [Orchestrator] phase 2 done (EPG), elapsed=4s, rss=69 MB
+[SETTLE] guide rendered
+🟢 [Orchestrator] phase 3 BEGIN: VOD snapshot restore, elapsed=4s
+🟢 [Orchestrator] phase 3 done (restore), elapsed=4s, movies=0, series=0, rss=69 MB
+🟢 [Orchestrator] END, total elapsed=4s
+📺 GuideStore.seedEPGCache: skip duplicate (signature=91B505EE-EBA1-4D73-9009-A03ACF7B8644|1000|11750)
+[TAB] bodies/1s: ChannelListView=5 GuideCanvasRow=54 (9 distinct) GuideChannelRow=72 (9 distinct) MainTabView=5 pub:channelStore=3 pub:favorites=1 pub:guide=2 pub:guide.grid=1 pub:guide.isLoading=1 pub:guide.programs=1 pub:guideLoad=2
+[RENDER] rows evaluated in the last second: GuideChannelRow=72 (9 distinct)
+[RENDER] live cells 15, live rows 9, layers ~339, frames 31/s, last frame 246ms, worst 246ms, frames over 100ms: 2, programs scanned 360, header labels built 0
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[HANG] main runloop turn 825ms after seedEPGCache return
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[HANG] main runloop turn 154ms
+[PROFILE] turn 825ms after seedEPGCache return: 58 samples
+  71%  _ZN2AG5Graph11UpdateStack6updateEv (AttributeGraph)
+  59%  partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> (SwiftUICore)
+  52%  GSEventRunModal (GraphicsServices)
+  52%  SwiftUI.runApp<A where A: SwiftUI.App>(A) -> Swift.Never (SwiftUI)
+  52%  UIApplicationMain (UIKitCore)
+  52%  _CFRunLoopRunSpecificWithOptions (CoreFoundation)
+  52%  __CFRunLoopRun (CoreFoundation)
+  52%  closure #1 (Swift.UnsafeMutablePointer<Swift.Optional<Swift.UnsafeMutablePointer<Swift.Int8>>>) -> Swift.Never in SwiftUI.(KitRendererCommon in _ACC2C5639A7D76F611E170E831FCA491)(Swift.AnyObject.Type) -> Swift.Never (SwiftUI)
+  52%  static (extension in SwiftUI):SwiftUI.App.main() -> () (SwiftUI)
+  52%  static Aerio.AerioApp.$main() -> () (Aerio.debug.dylib)
+  50%  0x104f6de80 (unknown)
+  50%  __debug_main_executable_dylib_entry_point (Aerio.debug.dylib)
+[PROFILE]   leaves:
+  14%  _ZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEb (libswiftCore.dylib)
+   5%  madvise (libsystem_kernel.dylib)
+   3%  -[CUIStructuredThemeStore lookupAssetForKey:] (CoreUI)
+   3%  _ZNK5swift16MetadataCacheKeyeqERKS0_ (libswiftCore.dylib)
+   3%  malloc_type_malloc (libsystem_malloc.dylib)
+[RENDER] live cells 15, live rows 9, layers ~363, frames 31/s, last frame 17ms, worst 361ms, frames over 100ms: 2, programs scanned 360, header labels built 0
+[TAB] bodies/1s: ChannelListView=3 GuideCanvasRow=45 (9 distinct) GuideChannelRow=45 (9 distinct) MainTabView=3
+[RENDER] rows evaluated in the last second: GuideChannelRow=45 (9 distinct)
+📺 grid window chunk 12-25 00:00..12-26 00:00: 10500 from server, 10500 matched
+[TABBAR] capsule frame x=21.0 y=0.0 w=398.0 h=62.0 barW=440.0 window=440.0 lead=21.0 trail=21.0 src=_UITabBarItemPlatterView
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[RENDER] live cells 15, live rows 9, layers ~363, frames 55/s, last frame 17ms, worst 96ms, frames over 100ms: 0, programs scanned 72, header labels built 0
+[TAB] bodies/1s: ChannelListView=1 GuideCanvasRow=9 (9 distinct) GuideChannelRow=9 (9 distinct) MainTabView=1
+[RENDER] rows evaluated in the last second: GuideChannelRow=9 (9 distinct)
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 Category enrichment: 250 currently-airing programs across 250 channels; programs search (per-program fallback)
+[MPV-WARMUP] phase2 EAGL GPU pre-warm in 0ms, first tap hits the warm GL path
+📺 Dispatcharr category enrichment: 0/250 channels got categories, 0 reruns
+📺 enrich sample: <none>
+📺 category-apply: nothing changed, no publish
+📺 applyXMLTVCategories: SKIP, empty categories dict (serverID=91B505EE)
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 grid window chunk 12-24 00:00..12-25 00:00: 10500 from server, 10500 matched
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 grid window chunk 12-23 00:00..12-24 00:00: 10500 from server, 10500 matched
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x1059fc380>{number = 1, name = main}
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[HANG] main runloop turn 258ms
+[PROFILE] turn 258ms: 6 samples
+  100%  (extension in SwiftUI):SwiftUI.Group.init(content: () -> A) -> SwiftUI.Group<A> (SwiftUICore)
+  100%  (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater._updateViewGraph<A>(body: (SwiftUI.ViewGraph) -> A1) -> Swift.Optional<A1> (SwiftUICore)
+  100%  (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater.updateGraph<A>(body: (SwiftUI.GraphHost) -> A1) -> A1 (SwiftUICore)
+  100%  0x104f6de80 (unknown)
+  100%  @objc closure #1 (Swift.Optional<__C.CFRunLoopObserverRef>, __C.CFRunLoopActivity, Swift.Optional<Swift.UnsafeMutableRawPointer>) -> () in static (extension in SwiftUI):__C.NSRunLoop.addObserver(() -> ()) -> () (SwiftUICore)
+  100%  GSEventRunModal (GraphicsServices)
+  100%  SwiftUI.GraphHost.flushTransactions() -> () (SwiftUICore)
+  100%  SwiftUI.runApp<A where A: SwiftUI.App>(A) -> Swift.Never (SwiftUI)
+  100%  UIApplicationMain (UIKitCore)
+  100%  _CFRunLoopRunSpecificWithOptions (CoreFoundation)
+  100%  _ZN2AG5Graph11UpdateStack6updateEv (AttributeGraph)
+  100%  _ZN2AG8Subgraph6updateEj (AttributeGraph)
+[PROFILE]   leaves:
+  17%  AGGraphSetOutputValue (AttributeGraph)
+  17%  _ZL8getCacheRKN5swift27TargetTypeContextDescriptorINS_9InProcessEEE (libswiftCore.dylib)
+  17%  _ZN5swift45swift_task_exitThreadLocalContextBackdeploy56EPc.cold.1 (Aerio.debug.dylib)
+  17%  dispatch thunk of static Swift.Equatable.== infix(A, A) -> Swift.Bool (libswiftCore.dylib)
+  17%  merged generic specialization <Swift.RawKeyPathComponent.Header> of Swift._pop<A where A: Swift.BitwiseCopyable>(from: inout Swift.UnsafeRawBufferPointer, as: A.Type, count: Swift.Int) -> Swift.UnsafeBufferPointer<A> (libswiftCore.dylib)
+[RENDER] live cells 15, live rows 9, layers ~363, frames 43/s, last frame 17ms, worst 304ms, frames over 100ms: 1, programs scanned 216, header labels built 0
+[TAB] bodies/1s: ChannelListView=2 GuideCanvasRow=27 (9 distinct) GuideChannelRow=27 (9 distinct) MainTabView=2
+[RENDER] rows evaluated in the last second: GuideChannelRow=27 (9 distinct)
+📺 grid window chunk 12-26 00:00..12-27 00:00: 10500 from server, 10500 matched
+[MEM] commitPrograms begin rss=122 MB
+[PUBLISH] guide.programs 48750 items across 1000 channels took 13ms (dispatcharr-grid-window) changedChannels=1000 cellsFired=0
+[SETUP] discovery refresh n=2 recreate listed=0
+[SETUP] discovery ready
+[RENDER] live cells 15, live rows 9, layers ~363, frames 57/s, last frame 17ms, worst 69ms, frames over 100ms: 0, programs scanned 108, header labels built 0
+[TAB] bodies/1s: GuideCanvasRow=9 (9 distinct) GuideChannelRow=9 (9 distinct) pub:guide=1 pub:guide.grid=1 pub:guide.programs=1
+[RENDER] rows evaluated in the last second: GuideChannelRow=9 (9 distinct)
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 Category enrichment: 0/250 channels got categories
+📺 applyXMLTVCategories: SKIP, empty categories dict (serverID=91B505EE)
+📺 Category propagation: tinted 0 title-matched entries across 0 channels (title-match heuristic; one-off programs stay neutral)
+📺 grid window chunk 12-27 00:00..12-28 00:00: 10500 from server, 10500 matched
+[MEM] commitPrograms begin rss=131 MB
+[PUBLISH] guide.programs 52500 items across 1000 channels took 1ms (dispatcharr-grid-window) changedChannels=1000 cellsFired=0
+[RENDER] live cells 15, live rows 9, layers ~363, frames 57/s, last frame 17ms, worst 67ms, frames over 100ms: 0, programs scanned 108, header labels built 0
+[TAB] bodies/1s: GuideCanvasRow=9 (9 distinct) GuideChannelRow=9 (9 distinct) pub:guide=1 pub:guide.grid=1 pub:guide.programs=1
+[RENDER] rows evaluated in the last second: GuideChannelRow=9 (9 distinct)
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 grid window chunk 12-28 00:00..12-29 00:00: 10500 from server, 10500 matched
+[MEM] commitPrograms begin rss=107 MB
+[PUBLISH] guide.programs 63000 items across 1000 channels took 2ms (dispatcharr-grid-window) changedChannels=1000 cellsFired=0
+[RENDER] live cells 15, live rows 9, layers ~363, frames 56/s, last frame 17ms, worst 71ms, frames over 100ms: 0, programs scanned 126, header labels built 0
+[TAB] bodies/1s: GuideCanvasRow=9 (9 distinct) GuideChannelRow=9 (9 distinct) pub:guide=1 pub:guide.grid=1 pub:guide.programs=1
+[RENDER] rows evaluated in the last second: GuideChannelRow=9 (9 distinct)
+📺 GuideStore.saveToCache: delta added=11750 changed=0 removed=0 unchanged=0 belowHistoryFloor=0 writes=11750
+[PUBLISH] swiftdata epg save 11750 items took 13464ms (background context)
+📺 GuideStore.saveToCache: saved 11750 programs for server 91B505EE-EBA1-4D73-9009-A03ACF7B8644 (background, chunked) rss=110 MB
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 grid window chunk 12-29 00:00..12-30 00:00: 10500 from server, 10500 matched
+[MEM] commitPrograms begin rss=113 MB
+[PUBLISH] guide.programs 73500 items across 1000 channels took 2ms (dispatcharr-grid-window) changedChannels=1000 cellsFired=0
+📺 grid window extension done: 73500 programmes merged over 7 fetched chunk(s) of 7
+📺 grid window: 7 of 7 chunk(s) fetched (0 cached)
+📺 [EPG grid window] 7 of 7 chunk(s) fetched (0 cached), history 72h, forward +72h
+[MEM] commitPrograms begin rss=128 MB
+[PUBLISH] guide.programs history-bound-prune staged for one publish
+[EPG grid window] pruned 5750 program(s) older than the history bound and 0 coverage entry(ies) outside the range
+[EPG grid window] coverage saved: 5 chunk(s)
+[MEM] commitPrograms begin rss=139 MB
+[PUBLISH] guide.programs catchup-reach-prune staged for one publish
+[EPG grid window] pruned 0 programs older than catch-up reach (max 0 days), 21000 resident, 2 coverage entry(ies)
+[MEM] commitPrograms begin rss=122 MB
+[PUBLISH] guide.programs 46750 items across 1000 channels took 4ms (grid-window-prune) changedChannels=1000 cellsFired=0
+[EPG grid window] sources changed (0 of 0 refreshed since cache, all channels, gate: guide load); scheduling background re-sweep
+[EPG grid window] background re-sweep starting: 5 day(s), 1500ms apart
+[EPG grid window] coverage saved: 5 chunk(s)
+[RENDER] live cells 15, live rows 9, layers ~363, frames 52/s, last frame 17ms, worst 78ms, frames over 100ms: 0, programs scanned 234, header labels built 0
+[TAB] bodies/1s: GuideCanvasRow=18 (9 distinct) pub:guide=2 pub:guide.grid=2 pub:guide.programs=2
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[SETTLE] settled (EPG post-bulk window walk) after 20s
+📺 GuideStore.fetchUpcoming: server=Test Server, type=dispatcharrAPI, channels=1000, rss=123 MB
+📺 [EPG source=dispatcharr-api grid] server=Test Server
+[SETTLE] settled (DVR refresh) after 20s
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+⏳ Background work STARTED, xmltv-parse
+📺 Dispatcharr: fetched epg_data_id → tvg_id map (250 rows)
+📺 Dispatcharr: fetching EPG grid, tvgID map has 250 entries, intID map has 1000 entries, uuid map has 1000 entries
+[DVR] background refresh: 0 recordings
+📺 Dispatcharr: EPG grid returned 11750 programs
+📺 Dispatcharr: EPG grid matched 11750 programs to channels (5250 via Dummy EPG UUID key)
+[MEM] commitPrograms begin rss=142 MB
+[PUBLISH] guide.programs skipped, content unchanged (dispatcharr-grid)
+[MEM] endBatch done rss=135 MB
+📺 GuideStore done: 46750 programs across 1000 channels, 1000 channels have >1 program, rss=135 MB
+🟢 [Orchestrator] background fetchUpcoming COMPLETE, didRefresh=true, elapsed=0s (post-bulk window walk, held 0s)
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+✅ Background work COMPLETE (total 0s)
+📺 Dispatcharr category enrichment: 250 currently-airing programs; programs search (per-program fallback)
+📺 [EPG source=dispatcharr-api grid window] 5 chunk(s): guideDays=3, history 24h, forward to +72h
+📺 grid window extension done: 0 programmes merged over 0 fetched chunk(s) of 5
+📺 grid window: 0 of 5 chunk(s) fetched (5 cached)
+📺 [EPG grid window] 0 of 5 chunk(s) fetched (5 cached), history 24h, forward +72h
+[RENDER] live cells 15, live rows 9, layers ~363, frames 55/s, last frame 113ms, worst 113ms, frames over 100ms: 1, programs scanned 216, header labels built 0
+[HANG] main runloop turn 196ms
+[PROFILE] turn 0ms: 5 samples
+  100%  _ZN5swift34runJobInEstablishedExecutorContextEPNS_3JobENS_17SerialExecutorRefENS_15TaskExecutorRefE (libswift_Concurrency.dylib)
+  80%  (1) suspend resume partial function for Aerio.GuideStore.(enrichDispatcharrCategories in _DB4B2E7C1A1A8578D99BDF2A197194DC)(gridPrograms: Swift.Array<Aerio.DispatcharrCurrentProgram>, api: Aerio.DispatcharrAPI, tvgIDToChannelIDs: Swift.Dictionary<Swift.String, Swift.Array<Swift.String>>, uuidToChannelID: Swift.Dictionary<Swift.String, Swift.String>, serverID: Swift.String) async -> () (Aerio.debug.dylib)
+  60%  Aerio.DispatcharrDateValue.toDate() -> Swift.Optional<Foundation.Date> (Aerio.debug.dylib)
+  60%  static Aerio.FastISO8601.parse(Swift.String) -> Swift.Optional<Foundation.Date> (Aerio.debug.dylib)
+  40%  Swift.IndexingIterator.next() -> Swift.Optional<A.Element> (libswiftCore.dylib)
+  20%  (1) suspend resume partial function for Aerio.GuideStore.(extendDispatcharrGridWindow in _DB4B2E7C1A1A8578D99BDF2A197194DC)(server: Aerio.ServerConnection, channels: Swift.Array<Aerio.ChannelDisplayItem>, windowEnd: Foundation.Date) async -> () (Aerio.debug.dylib)
+  20%  Aerio.GuideStore.(dispatcharrAPI in _DB4B2E7C1A1A8578D99BDF2A197194DC)(for: Aerio.ServerConnection) -> Aerio.DispatcharrAPI (Aerio.debug.dylib)
+  20%  Aerio.ServerConnection.(resolvedCredential in _85A603E9DCC6AFBE9DD7473666667EE7)(for: Swift.String, fallback: Swift.String) -> Swift.String (Aerio.debug.dylib)
+  20%  Aerio.ServerConnection.baseApiKey.getter : Swift.String (Aerio.debug.dylib)
+  20%  Aerio.ServerConnection.effectiveApiKey.getter : Swift.String (Aerio.debug.dylib)
+  20%  SecItemAuthDoQuery (Security)
+  20%  SecItemCopyMatching (Security)
+[PROFILE]   leaves:
+  20%  initializeWithCopy value witness for Aerio.DispatcharrCurrentProgram (Aerio.debug.dylib)
+  20%  mach_msg2_trap (libsystem_kernel.dylib)
+  20%  malloc_type_malloc (libsystem_malloc.dylib)
+  20%  pthread_setspecific (libsystem_pthread.dylib)
+  20%  static Aerio.FastISO8601.parse(Swift.String) -> Swift.Optional<Foundation.Date> (Aerio.debug.dylib)
+[TAB] bodies/1s: ChannelListView=2 GuideCanvasRow=18 (9 distinct) GuideChannelRow=18 (9 distinct) MainTabView=2 pub:guide=2 pub:guide.isLoading=2 pub:guideLoad=3
+[RENDER] rows evaluated in the last second: GuideChannelRow=18 (9 distinct)
+[MEM] commitPrograms begin rss=138 MB
+[PUBLISH] guide.programs skipped, content unchanged (grid-window-prune)
+[EPG grid window] coverage saved: 5 chunk(s)
+📺 Dispatcharr category enrichment: 0/250 channels got categories, 0 reruns
+📺 enrich sample: <none>
+📺 category-apply: nothing changed, no publish
+📺 applyXMLTVCategories: SKIP, empty categories dict (serverID=91B505EE)
+[RENDER] live cells 15, live rows 9, layers ~363, frames 54/s, last frame 17ms, worst 84ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~363, frames 59/s, last frame 17ms, worst 33ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[SETUP] discovery refresh n=3 recreate listed=0
+[SETUP] discovery ready
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[HANG] main runloop turn 101ms
+[RENDER] live cells 15, live rows 9, layers ~363, frames 54/s, last frame 17ms, worst 121ms, frames over 100ms: 1, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~363, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[SETTLE] settled (VOD sweep (launch)) after 43s
+[VOD] background sweep: gate=skipped reason=launch (no VOD server)
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[HANG] main runloop turn 109ms
+[RENDER] live cells 15, live rows 9, layers ~339, frames 51/s, last frame 17ms, worst 157ms, frames over 100ms: 1, programs scanned 108, header labels built 0
+[TAB] bodies/1s: ChannelListView=1 GuideCanvasRow=9 (9 distinct) GuideChannelRow=9 (9 distinct) MainTabView=1
+[RENDER] rows evaluated in the last second: GuideChannelRow=9 (9 distinct)
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TABBAR] capsule frame x=126.0 y=0.0 w=188.0 h=62.0 barW=440.0 window=440.0 lead=126.0 trail=126.0 src=_UITabBarItemPlatterView
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[GUIDE] row layout: cell moved -2.3pt without an offset change ("Program 15", originX 8171, offset -8550)
+[RENDER] live cells 15, live rows 9, layers ~339, frames 57/s, last frame 17ms, worst 64ms, frames over 100ms: 0, programs scanned 108, header labels built 0
+[TAB] bodies/1s: ChannelListView=1 GuideCanvasRow=9 (9 distinct) GuideChannelRow=9 (9 distinct) MainTabView=1
+[RENDER] rows evaluated in the last second: GuideChannelRow=9 (9 distinct)
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[SETUP] discovery ready
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[SETUP] discovery ready
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[HANG] main runloop turn 110ms
+[RENDER] live cells 15, live rows 9, layers ~339, frames 53/s, last frame 17ms, worst 129ms, frames over 100ms: 1, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 58/s, last frame 17ms, worst 38ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[SETUP] discovery ready
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 15, live rows 9, layers ~339, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
