@@ -27,8 +27,9 @@ def run(name, app, fresh):
     sim('install', udid, app)
     logf = os.path.abspath(f'{out}/{plat}-{name}.log')
     env = {**os.environ, 'SIMCTL_CHILD_NSUnbufferedIO': 'YES'}
-    subprocess.run(['xcrun', 'simctl', 'launch', '--terminate-running-process', f'--stdout={logf}', f'--stderr={logf}', udid, bid, '-uiTestDispatcharr', 'http://127.0.0.1:8099',
-                    '-whatsNew.permanentlyDisabled', 'YES', '-hasCompletedOnboarding', 'YES', '-syncProvidersOfferShown', 'YES', '-defaultTab', 'livetv', '-defaultLiveTVView', 'guide'], check=True, env=env, timeout=300)
+    def launch(logf): subprocess.run(['xcrun', 'simctl', 'launch', '--terminate-running-process', f'--stdout={logf}', f'--stderr={logf}', udid, bid, '-uiTestDispatcharr', 'http://127.0.0.1:8099',
+                    '-whatsNew.permanentlyDisabled', 'YES', '-hasCompletedOnboarding', 'YES', '-defaultTab', 'livetv', '-defaultLiveTVView', 'guide'], check=True, env=env, timeout=300)
+    launch(logf)
     t0 = time.time(); last = None; since = t0; steps = []
     while time.time() - t0 < 420:
         time.sleep(10); c = count(); t = int(time.time() - t0)
@@ -36,6 +37,10 @@ def run(name, app, fresh):
         if last and last[0] and t > 150 and time.time() - since > 75: break
     ok = alive(); sim('io', udid, 'screenshot', f'{out}/{plat}-{name}.png', check=False)
     sim('terminate', udid, bid, check=False); time.sleep(3); c = count()
+    if fresh:
+        # A new install asks about sync over the guide, once. The picture is of the next start; the count above is not.
+        launch(logf + '.again.log'); time.sleep(45); sim('io', udid, 'screenshot', f'{out}/{plat}-{name}-again.png', check=False)
+        sim('terminate', udid, bid, check=False)
     say(f'{plat} {name}: ' + (f'{c[0]} programs stored, {c[1]} of them made up, {c[2]:.1f} MB' if c else 'NO STORE') + ('' if ok else ', APP NOT RUNNING AT THE END'))
     say('   programs/made up over time: ' + ', '.join(steps))
     return c
