@@ -1,0 +1,232 @@
+diff --git a/Features/DeviceSetup/SetUpTvView.swift b/Features/DeviceSetup/SetUpTvView.swift
+index a4373b7..54dfb95 100644
+--- a/Features/DeviceSetup/SetUpTvView.swift
++++ b/Features/DeviceSetup/SetUpTvView.swift
+@@ -692,22 +692,28 @@ struct SetupHandoffRoot: ViewModifier {
+     /// is landing: the profile that will be active is not settled yet.
+     private var linkHeld: Bool { SetupGate.isLocked || profiles.switching }
+ 
+-    func body(content: Content) -> some View {
+-        content
++    func body(content: Content) -> some View { withLinks(withOffer(content)) }
++
++    private func withOffer(_ view: some View) -> some View {
++        view
+             .onChange(of: scenePhase, initial: true) { _, phase in center.setForeground(phase == .active) }
+             .onChange(of: servers.first(where: \.isActive)?.id, initial: true) { _, _ in
+-                center.canOffer = SetupGate.canSetUpTv(servers.first(where: \.isActive))
++                center.canOffer = allowedNow
+             }
+             // Fix Login's card rule reads every playlist here (FixLogin.matchPlaylist).
+             .onChange(of: serverIDs, initial: true) { _, _ in center.playlists = servers }
+             // Admin or default profile only: a switch to a Child profile hides the offer.
+             .onChange(of: profiles.activeRoleNow) { _, _ in
+-                center.canOffer = SetupGate.canSetUpTv(servers.first(where: \.isActive))
++                center.canOffer = allowedNow
+             }
+             .onChange(of: profiles.activeProfileIds) { _, _ in
+-                center.canOffer = SetupGate.canSetUpTv(servers.first(where: \.isActive))
++                center.canOffer = allowedNow
+             }
+-            .onOpenURL { url in
++    }
++
++    private var allowedNow: Bool { SetupGate.canSetUpTv(servers.first(where: \.isActive)) }
++
++    private func openSetupLink(_ url: URL) {
+                 // aeriotv://setup from the system camera. Never log the URL.
+                 guard url.scheme?.lowercased() == "aeriotv" else { return }
+                 guard url.host?.lowercased() == "setup" else {
+@@ -718,11 +724,15 @@ struct SetupHandoffRoot: ViewModifier {
+                 // behind the launch PIN, or while a profile switch lands, it waits
+                 // and is checked again for the profile then active (Android parity).
+                 center.openLink(url.absoluteString,
+-                                allowed: SetupGate.canSetUpTv(servers.first(where: \.isActive)),
++                                allowed: allowedNow,
+                                 locked: linkHeld)
+-            }
++    }
++
++    private func withLinks(_ view: some View) -> some View {
++        view
++            .onOpenURL { url in openSetupLink(url) }
+             .onChange(of: linkHeld) { _, held in
+-                if !held { center.unlocked(allowed: SetupGate.canSetUpTv(servers.first(where: \.isActive))) }
++                if !held { center.unlocked(allowed: allowedNow) }
+             }
+             .sheet(item: Binding(get: { center.presentedTarget }, set: { center.presentedTarget = $0 })) { t in
+                 targetSheet(t)
+diff --git a/Features/Home/HomeView.swift b/Features/Home/HomeView.swift
+index a7a9edd..b64a4c1 100644
+--- a/Features/Home/HomeView.swift
++++ b/Features/Home/HomeView.swift
+@@ -11780,7 +11780,6 @@ extension EnvironmentValues {
+     /// landscape; Apple Tech Talk 111462, "Design for iPhone Duo"). Read it
+     /// inside a NavigationStack. Always false before iOS 27.1.
+     var aerioVerticalBarActive: Bool {
+-        if #available(iOS 27.1, *) { return toolbarVerticalEdge != nil }
+         return false
+     }
+ }
+@@ -11853,23 +11852,7 @@ private struct VerticalBarControlATVItem: ViewModifier {
+     @ObservedObject private var model = VerticalBarControlATV.shared
+     func body(content: Content) -> some View {
+         Group {
+-            if #available(iOS 27.1, *), vertical, model.available {
+-                content.toolbar {
+-                    ToolbarItem(placement: .topBarTrailing) {
+-                        // Primary color, like the unselected tab items.
+-                        Button { model.open() } label: {
+-                            Label("Control a TV", systemImage: "tv.and.mediabox")
+-                        }
+-                        .tint(.primary)
+-                    }
+-                    // Above every screen action: the owner's ask is that
+-                    // this button always sits above the tab bar.
+-                    .visibilityPriority(ToolbarItemVisibilityPriority(
+-                        higherThan: ToolbarItemVisibilityPriority(higherThan: .high)))
+-                }
+-            } else {
+-                content
+-            }
++            content
+         }
+         .onChange(of: vertical, initial: true) { _, value in
+             if model.verticalBarActive != value { model.verticalBarActive = value }
+@@ -11942,11 +11925,7 @@ extension View {
+ private struct VerticalBarOffForPlayer: ViewModifier {
+     let off: Bool
+     func body(content: Content) -> some View {
+-        if #available(iOS 27.1, *) {
+-            content.toolbarVerticalBehavior(off ? .disabled : .automatic)
+-        } else {
+-            content
+-        }
++        content
+     }
+ }
+ 
+diff --git a/Features/LiveTV/ChannelListView.swift b/Features/LiveTV/ChannelListView.swift
+index d680bd6..a33300c 100644
+--- a/Features/LiveTV/ChannelListView.swift
++++ b/Features/LiveTV/ChannelListView.swift
+@@ -5466,7 +5466,6 @@ struct ChannelRow: View {
+     /// Replayable entries (inside the channel's archive window) carry the
+     /// rewind badge and tap straight into catch-up playback; the rest are
+     /// dimmed reference rows.
+-    @ViewBuilder
+     /// Program Info for one schedule entry (expanded row).
+     private func presentProgramInfo(for entry: EPGEntry) {
+         let start = entry.startTime ?? Date()
+@@ -7189,11 +7188,7 @@ extension ChannelListView {
+     struct LiveTVVerticalBarToolbar: ViewModifier {
+         let owner: ChannelListView
+         func body(content: Content) -> some View {
+-            if #available(iOS 27.1, *), owner.verticalBar, owner.isPhoneIdiom {
+-                content.toolbar { owner.verticalBarActions }
+-            } else {
+-                content
+-            }
++            content
+         }
+     }
+ 
+@@ -7202,6 +7197,7 @@ extension ChannelListView {
+     /// Items overflow bottom to top into the system's own menu when the
+     /// column is short; Search keeps the high priority, the avatar the low
+     /// one. Icons take the bar's default (untinted) color, like the tab bar.
++#if false
+     @available(iOS 27.1, *)
+     @ToolbarContentBuilder
+     fileprivate var verticalBarActions: some ToolbarContent {
+@@ -7281,6 +7277,7 @@ extension ChannelListView {
+         .axisBehavior(.verticalPreferred)
+         .visibilityPriority(.low)
+     }
++#endif
+ }
+ 
+ private struct PerIdiomSearchableModifier: ViewModifier {
+diff --git a/Features/Multiview/MultiviewContainerView.swift b/Features/Multiview/MultiviewContainerView.swift
+index 8b06652..33ebeb4 100644
+--- a/Features/Multiview/MultiviewContainerView.swift
++++ b/Features/Multiview/MultiviewContainerView.swift
+@@ -3319,28 +3319,6 @@ struct HalfFoldGeometry: Equatable {
+     /// shape counts too. nil for anything else (flat, closed, a vertical
+     /// fold, the camera).
+     static func from(_ proxy: GeometryProxy) -> HalfFoldGeometry? {
+-        guard #available(iOS 27.1, *) else { return nil }
+-        let size = proxy.size
+-        guard size.width > 0, size.height > 0 else { return nil }
+-        let division = proxy.reservedRegions(kind: .division, options: .includeInactive)
+-        let occlusion = proxy.reservedRegions(kind: .occlusion, options: .includeInactive)
+-        // Logged once per change so the system's fold shape is on record.
+-        func describe(_ rs: [ReservedRegion]) -> String {
+-            rs.map { "\(Int($0.frame.minX)),\(Int($0.frame.minY)) \(Int($0.frame.width))x\(Int($0.frame.height))\($0.isActive ? "" : " inactive")" }
+-                .joined(separator: "; ")
+-        }
+-        let signature = "division [\(describe(division))] occlusion [\(describe(occlusion))] in \(Int(size.width))x\(Int(size.height))"
+-        if signature != lastRegionSignature {
+-            lastRegionSignature = signature
+-            debugLog("[HALFFOLD] reserved regions: \(signature)")
+-        }
+-        for region in division + occlusion where region.isActive {
+-            let f = region.frame
+-            if f.width >= size.width * 0.8, f.height < size.height * 0.3,
+-               f.minY > size.height * 0.2, f.maxY < size.height * 0.8 {
+-                return HalfFoldGeometry(foldTop: f.minY, foldBottom: f.maxY, height: size.height)
+-            }
+-        }
+         return nil
+     }
+ }
+diff --git a/Features/VOD/PhoneMediaPage.swift b/Features/VOD/PhoneMediaPage.swift
+index 6f74573..00c5ab2 100644
+--- a/Features/VOD/PhoneMediaPage.swift
++++ b/Features/VOD/PhoneMediaPage.swift
+@@ -244,11 +244,7 @@ struct PhoneMediaPage: View {
+     private struct PhoneMediaVerticalBarToolbar: ViewModifier {
+         let actions: PhoneMediaPage
+         func body(content: Content) -> some View {
+-            if #available(iOS 27.1, *), actions.verticalBar {
+-                content.toolbar { actions.verticalBarActions }
+-            } else {
+-                content
+-            }
++            content
+         }
+     }
+ 
+@@ -331,6 +327,7 @@ struct PhoneMediaPage: View {
+     /// own menu when they do not fit (Apple Tech Talk 111462, "Design for
+     /// iPhone Duo"). Search has the high visibility priority so it is the
+     /// last to overflow. Labels carry titles for the overflow menu.
++#if false
+     @available(iOS 27.1, *)
+     @ToolbarContentBuilder
+     private var verticalBarActions: some ToolbarContent {
+@@ -356,6 +353,7 @@ struct PhoneMediaPage: View {
+         }
+     }
+ 
++#endif
+     private func circle(_ systemImage: String) -> some View {
+         Image(systemName: systemImage)
+             .font(.system(size: 17, weight: .semibold))  // glyph in a fixed box: not text, stays fixed
+diff --git a/Scripts/cast-hls-proxy-tests/main.swift b/Scripts/cast-hls-proxy-tests/main.swift
+index e469ee7..ea9760a 100644
+--- a/Scripts/cast-hls-proxy-tests/main.swift
++++ b/Scripts/cast-hls-proxy-tests/main.swift
+@@ -2398,7 +2398,11 @@ func packetsFor(pid: Int, pes: [UInt8]) -> [[UInt8]] {
+            "lan-audio: session line: \(logs.all)")
+     // Second segment: CC continues on the audio PID.
+     let out2 = [UInt8](rewriter.rewrite(Data(seg)))
+-    let cc2 = stride(from: 0, to: out2.count, by: 188).first { (Int(out2[$0 + 1] & 0x1F) << 8 | Int(out2[$0 + 2])) == 0x101 }
++    let cc2 = stride(from: 0, to: out2.count, by: 188).first { (at: Int) -> Bool in
++            let high: Int = Int(out2[at + 1] & 0x1F) << 8
++            let low: Int = Int(out2[at + 2])
++            return (high | low) == 0x101
++        }
+         .map { out2[$0 + 3] & 0x0F }
+     expectEq(cc2, 1, "lan-audio: audio CC continues into the next segment")
+ 
