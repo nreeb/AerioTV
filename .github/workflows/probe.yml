@@ -1,0 +1,13 @@
+# FORK-ONLY, throwaway: which shared Macs are free, and which Xcode and tvOS simulators they have.
+name: Mac probe
+on: { push: { branches: ['sim/probe-macs'] } }
+permissions: {}
+jobs:
+  probe:
+    if: github.repository_owner == 'nreeb'
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-26, macos-latest] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - run: |
+          sw_vers; ls -d /Applications/Xcode_*.app; xcrun simctl list runtimes; sysctl -n hw.ncpu hw.memsize
