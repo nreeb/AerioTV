@@ -1,0 +1,390 @@
+[PROFILE] active role Admin
+[DebugLogger][diag] first append OK: 54 B at /Users/runner/Library/Developer/CoreSimulator/Devices/8032D466-0CD8-413E-84DF-4E303703E126/data/Containers/Data/Application/1F27EAB1-C16E-4446-A031-00407875FE80/Library/Caches/aerio_debug_logs.txt
+🗄️ SwiftData warmup fetch: 0ms (off-main)
+[REWIND] launch sweep: removed 0 rewind folder(s), 0 spool file(s), 0 temp item(s), freed 0 MB
+[Cast] next launch: web receiver (plain cast)
+[Cast] context configured appId=46B79062, discovery state=1, devices=0
+[SETUP] discovery stopped
+[HANG] detector armed: main-thread pings every 250ms, reporting blocks > 250ms
+🔷 ChannelStore.load: snapshotting server properties...
+🔷 ChannelStore.load: snapshot done (type=dispatcharrAPI, baseURL=http://127.0.0.1:8099, hasPw=false, hasKey=true)
+📺 GuideStore: display switch none → 5CE83C7B; cancelling stale in-flight EPG work
+[PROFILE] main-thread sampler armed: turns > 100ms sampled every 10ms, 96 frames
+🔵 SyncManager.startObserving: sync disabled, skipping
+[Cast] didStartDiscovery category=com.google.cast.CastDevice: discovery state=1, devices=0 []
+[EPG grid window] coverage restored: 5 chunk(s) for 5CE83C7B
+[SETUP] discovery started
+[SETUP] discovery ready
+[MEM] commitPrograms begin rss=24 MB
+[PUBLISH] guide.programs 266 items across 8 channels took 1ms (cache-load) changedChannels=8 cellsFired=0
+📺 GuideStore.loadFromCache: resident window 12-25 00:00 to 12-29 00:00 (the cache still holds the full 3-day span)
+📺 GuideStore.loadFromCache: loaded 266 programs across 8 channels (server 5CE83C7B-166E-4974-B6B3-D27118D0AD4B) rss=24 MB
+📺 GuideStore.loadFromCache: newest fetch 1188s ago, threshold 86400s, fresh=true
+🔷 ChannelStore.load: probe ok, starting fetch...
+🔷 ChannelStore.load: calling fetchChannels attempt 1
+🔷 ChannelStore.fetchDispatcharr: starting
+🔷 ChannelStore.fetchDispatcharr: launching concurrent fetches
+🔷 ChannelStore.fetchDispatcharr: groups=1
+🔷 ChannelStore.fetchDispatcharr: channels=8
+🔷 ChannelStore.fetchDispatcharr: groupMapping, 1 groups, 1 used, 8 channels have groupID, 0 channels have nil groupID
+🔷 ChannelStore.fetchDispatcharr: sample channel, id=1, name=Channel 1, channelGroupID=Optional(1)
+📺 Dispatcharr catch-up days across 8 channels: [0d: 8] e.g. 
+🔷 ChannelStore.load: fetchChannels returned 8 items
+🔷 ChannelStore.load: published 8 channels
+[PERMS] level 10 -> 10 trigger=channel refresh changed=true server=Test Server
+[PERMS] probe OK level=10 staff=true su=true dvr=manage vod=true series=true catchup=true switch=allowed changed=true server=Test Server reason=channel refresh
+[PERMS] detail Test Server (channel refresh): level=10(raw 10, staff=true, su=true) dvr=manage vod=allowed series=allowed catchup=allowed switch=allowed snapshot=yes schema=1
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x1055b8380>{number = 1, name = main}
+🟣 RootView.onAppear: hasCompletedOnboarding=true, hasAnySource=true, servers=1
+[DSYNC] start enabled=false dispatcharrPlaylist=true
+📡 tvOS LAN probe: SKIPPED, no local URL configured on any server (1 server(s) missing `localURL`). Set Settings → Server → Local URL to enable LAN routing.
+[VOD-CAT] on screen kind=livetv -> true
+🔶 MainTabView.onAppear: allServers=1, selectedTab=liveTV, thread=<_NSMainThread: 0x1055b8380>{number = 1, name = main}
+🔶 MainTabView.configureTabBarAppearance: thread=<_NSMainThread: 0x1055b8380>{number = 1, name = main}
+🔶 MainTabView.onAppear: done
+🟢 [Orchestrator] BEGIN, servers=1
+🎬 VODStore: playlist switch none → 5CE83C7B; rebuilding On Demand from scratch
+🎬 VODDetailCaches: reset for playlist switch, dropped 0 movie and 0 series detail entries
+🔶 MainTabView.task(channelServerKey): firing, servers=1
+🔶 MainTabView.task(channelServerKey): refresh called
+[DVR] restored 0 recordings from cache
+⏳ Background work STARTED, epg
+DispatcharrAPI verify: success with auth mode .xapikey on /api/channels/groups/?page_size=1
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[MPV-WARMUP] phase1 libmpv registration in 128ms (thermal=nominal), isComplete flipped, first tap hits the warm mpv path
+🔷 ChannelListView.onAppear: channels=8, isLoading=false, thread=<_NSMainThread: 0x1055b8380>{number = 1, name = main}
+[GROUPS] launch landing group=All (default=unset)
+[GROUP] filter group=All raw=8 rows=8 first=Channel 1
+🔷 ChannelListView.onAppear: done
+[INPUT] touch spy installed on key window
+[RENDER] frame probe on (channel list)
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[MV-Tile] dock card hide
+[HANG] main thread blocked 1592ms (ping#5, breadcrumbs: runloop=working)
+📺 GuideStore.loadFromCache: idempotent replay #1 (serverID=5CE83C7B-166E-4974-B6B3-D27118D0AD4B, fresh=true, programs already loaded=8 channels)
+🔵 SyncManager.pushServers: skipped (enabled=false, merging=false)
+[TAB] bodies/1s: ChannelListView=2 ChannelRow=8 (8 distinct) MainTabView=3 pub:favorites=1
+[RENDER] rows evaluated in the last second: ChannelRow=8 (8 distinct)
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+🟢 [Orchestrator] phase 1 done (channels), elapsed=1s, channels=8, rss=44 MB
+🟢 [Orchestrator] phase 2 EPG: cache fresh, seeding only (no network), elapsed=1s
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x1055b8380>{number = 1, name = main}
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[HANG] main runloop turn 1798ms after loadFromCache replay #1
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[PERMS] level 10 -> 10 trigger=cold launch #1 changed=true server=Test Server
+[PERMS] probe OK level=10 staff=true su=true dvr=manage vod=true series=true catchup=true switch=allowed changed=true server=Test Server reason=cold launch #1
+[PERMS] detail Test Server (cold launch #1): level=10(raw 10, staff=true, su=true) dvr=manage vod=allowed series=allowed catchup=allowed switch=allowed snapshot=yes schema=1
+🔵 SyncManager.pushServers: skipped (enabled=false, merging=false)
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x1055b8380>{number = 1, name = main}
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[RENDER] live cells 0, live rows 0, layers ~286, frames 9/s, last frame 98ms, worst 98ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[SETUP] discovery refresh n=1 recreate listed=0
+[SETUP] discovery ready
+[PROFILE] turn 1798ms after loadFromCache replay #1: 140 samples
+  61%  _ZN2AG5Graph11UpdateStack6updateEv (AttributeGraph)
+  51%  _ZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEb (libswiftCore.dylib)
+  51%  _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj (AttributeGraph)
+  49%  _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl (AttributeGraph)
+  49%  AGGraphGetValue (AttributeGraph)
+  49%  partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> (SwiftUICore)
+  40%  _UIUpdateSequenceRunNext (UIKitCore)
+  40%  schedulerStepScheduledMainSectionContinue (UIKitCore)
+  39%  _CFRunLoopRunSpecificWithOptions (CoreFoundation)
+  39%  _ZN2UC10DriverCore18continueProcessingEv (UpdateCycle)
+  39%  __CFRunLoopRun (CoreFoundation)
+  39%  GSEventRunModal (GraphicsServices)
+[PROFILE]   leaves:
+  49%  _ZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEb (libswiftCore.dylib)
+   2%  SwiftUI.(find in _D64CE6C88E7413721C59A34C0C940F2C)(_: Swift.Optional<Swift.Unmanaged<SwiftUI.PropertyList.Element>>, key: Any.Type, filter: SwiftUI.BloomFilter) -> Swift.Optional<SwiftUI.(UnmanagedPropertyRef in _D64CE6C88E7413721C59A34C0C940F2C)> (SwiftUICore)
+   1%  _ZN5swift8Demangle9__runtime11TypeDecoderIN12_GLOBAL__N_122DecodedMetadataBuilderEE17decodeGenericArgsEPNS1_4NodeEjRN7__swift9__runtime4llvm15SmallVectorImplINS_19MetadataPackOrValueEEE (libswiftCore.dylib)
+   1%  _ZN5swift9RefCountsINS_13RefCountBitsTILNS_19RefCountInlinednessE1EEEE15doDecrementSlowILNS_13PerformDeinitE1EEEbS3_j (libswiftCore.dylib)
+   1%  _ZNK5swift16MetadataCacheKeyeqERKS0_ (libswiftCore.dylib)
+[PROFILE]   full stack of the most common sample (2 of 140, 96 frames (walk hit the 96-frame cap)), deepest first:
+  #00 _ZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEb +3300 (libswiftCore.dylib +0x63b08)
+  #01 _ZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEb +3608 (libswiftCore.dylib +0x63c3c)
+  #02 swift_conformsToProtocolWithExecutionContext +68 (libswiftCore.dylib +0x61ba0)
+  #03 _ZN5swift19_conformsToProtocolEPKNS_11OpaqueValueEPKNS_14TargetMetadataINS_9InProcessEEENS_27TargetProtocolDescriptorRefIS4_EEPPKNS_18TargetWitnessTableIS4_EEPNS_27ConformanceExecutionContextE +48 (libswiftCore.dylib +0xd6d0)
+  #04 _ZN5swift25_checkGenericRequirementsEN7__swift9__runtime4llvm8ArrayRefINS_22GenericParamDescriptorEEENS3_INS_34TargetGenericRequirementDescriptorINS_9InProcessEEEEERNS2_15SmallVectorImplIPKvEENS2_12function_refIFSC_jjEEESH_NSF_IFPKNS_18TargetWitnessTableIS7_EEPKNS_14TargetMetadataIS7_EEjEEEPNS_27ConformanceExecutionContextE +1264 (libswiftCore.dylib +0x5f328)
+  #05 _ZL24_gatherGenericParametersPKN5swift23TargetContextDescriptorINS_9InProcessEEEN7__swift9__runtime4llvm8ArrayRefINS_19MetadataPackOrValueEEEPKNS_14TargetMetadataIS1_EERNS7_15SmallVectorImplIjEERNSF_IPKvEERNS_8Demangle9__runtime9DemanglerE +1448 (libswiftCore.dylib +0x4a448)
+  #06 _ZNK12_GLOBAL__N_122DecodedMetadataBuilder22createBoundGenericTypeEPKN5swift23TargetContextDescriptorINS1_9InProcessEEEN7__swift9__runtime4llvm8ArrayRefINS1_19MetadataPackOrValueEEESB_ +204 (libswiftCore.dylib +0x564f4)
+  #07 _ZN5swift8Demangle9__runtime11TypeDecoderIN12_GLOBAL__N_122DecodedMetadataBuilderEE17decodeMangledTypeEPNS1_4NodeEjbb +17804 (libswiftCore.dylib +0x54ab4)
+  #08 _ZL30swift_getTypeByMangledNodeImplN5swift15MetadataRequestERNS_8Demangle9__runtime9DemanglerEPNS2_4NodeEPKPKvNSt3__18functionIFS8_jjEEENSC_IFPKNS_18TargetWitnessTableINS_9InProcessEEEPKNS_14TargetMetadataISG_EEjEEE +580 (libswiftCore.dylib +0x4c674)
+  #09 swift_getTypeByMangledNode +272 (libswiftCore.dylib +0x48c80)
+  #10 _ZL30swift_getTypeByMangledNameImplN5swift15MetadataRequestEN7__swift9__runtime4llvm9StringRefEPKPKvNSt3__18functionIFS6_jjEEENSA_IFPKNS_18TargetWitnessTableINS_9InProcessEEEPKNS_14TargetMetadataISE_EEjEEE +1020 (libswiftCore.dylib +0x4ce74)
+  #11 swift_getTypeByMangledName +272 (libswiftCore.dylib +0x46e88)
+  #12 _ZL38swift_getAssociatedTypeWitnessSlowImplN5swift15MetadataRequestEPNS_18TargetWitnessTableINS_9InProcessEEEPKNS_14TargetMetadataIS2_EEPKNS_25TargetProtocolRequirementIS2_EESC_ +360 (libswiftCore.dylib +0x35dc4)
+  #13 static SwiftUI.(BoxVTable in _F3A89CF4357225EF49A7DD673FDFEE02).update(elt: SwiftUI._UnsafeHeterogeneousBuffer_Element, property: Swift.UnsafeMutableRawPointer, phase: SwiftUI._GraphInputs.Phase) -> Swift.Bool +152 (SwiftUICore +0x531208)
+  #14 SwiftUI._DynamicPropertyBuffer.update(container: Swift.UnsafeMutableRawPointer, phase: SwiftUI._GraphInputs.Phase) -> Swift.Bool +128 (SwiftUICore +0x52faf0)
+  #15 closure #1 (Swift.UnsafeMutablePointer<A.Container>) -> () in closure #1 () -> () in SwiftUI.(DynamicBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +204 (SwiftUICore +0x5d174c)
+  #16 closure #1 () -> () in SwiftUI.(DynamicBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +232 (SwiftUICore +0x5d1388)
+  #17 SwiftUI.(DynamicBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +736 (SwiftUICore +0x5d106c)
+  #18 partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> +28 (SwiftUICore +0x3322f4)
+  #19 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #20 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #21 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #22 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #23 SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).container.getter : A.Container +80 (SwiftUICore +0x5d0610)
+  #24 closure #1 () -> () in SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +256 (SwiftUICore +0x5d0b74)
+  #25 SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +496 (SwiftUICore +0x5d0850)
+  #26 partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> +28 (SwiftUICore +0x3322f4)
+  #27 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #28 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #29 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #30 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #31 SwiftUI.(DynamicBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +372 (SwiftUICore +0x5d0f00)
+  #32 partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> +28 (SwiftUICore +0x3322f4)
+  #33 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #34 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #35 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #36 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #37 SwiftUI.NavigationStackReader.(AppliedBody in _961870B0205DF4611FE5F2C0AD53E045).value.getter : some +472 (SwiftUI +0x93d080)
+  #38 implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.Rule>(A1) -> AttributeGraph.Attribute<A> +148 (SwiftUICore +0x665074)
+  #39 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #40 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #41 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #42 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #43 SwiftUI.(NavigationStackStyledCore in _B0078B605835F83035D2631C936F773A).Child.updateValue() -> () +248 (SwiftUI +0x9bf834)
+  #44 partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> +28 (SwiftUICore +0x3322f4)
+  #45 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #46 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #47 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #48 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #49 SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).container.getter : A.Container +80 (SwiftUICore +0x5d0610)
+  #50 closure #1 () -> () in SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +256 (SwiftUICore +0x5d0b74)
+  #51 SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +496 (SwiftUICore +0x5d0850)
+  #52 partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> +28 (SwiftUICore +0x3322f4)
+  #53 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #54 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #55 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #56 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #57 closure #1 @Swift.MainActor () -> SwiftUI.UncheckedSendable<A.Body> in SwiftUI.(MakeResolvedRepresentation in _AC59074524C298808AAD87A4737AEFFC).value.getter : A.Body +156 (SwiftUICore +0x88c79c)
+  #58 SwiftUI.(MakeResolvedRepresentation in _AC59074524C298808AAD87A4737AEFFC).value.getter : A.Body +140 (SwiftUICore +0x88c6d0)
+  #59 implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.Rule>(A1) -> AttributeGraph.Attribute<A> +148 (SwiftUICore +0x665074)
+  #60 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #61 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #62 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #63 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #64 SwiftUI.(MakeDefaultRepresentation in _AC59074524C298808AAD87A4737AEFFC).value.getter : SwiftUI.ModifiedContent<A, A.DefaultStyleModifier> +152 (SwiftUICore +0x88c094)
+  #65 implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.Rule>(A1) -> AttributeGraph.Attribute<A> +148 (SwiftUICore +0x665074)
+  #66 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #67 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #68 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #69 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #70 SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).container.getter : A.Container +80 (SwiftUICore +0x5d0610)
+  #71 closure #1 () -> () in SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +256 (SwiftUICore +0x5d0b74)
+  #72 SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +496 (SwiftUICore +0x5d0850)
+  #73 partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> +28 (SwiftUICore +0x3322f4)
+  #74 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #75 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #76 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #77 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #78 SwiftUI.NavigationStackCore.(NavigationStackRepresentableChild in _97044434BF355299D05CCAF67303A1CB).value.getter : some +200 (SwiftUI +0xd05698)
+  #79 implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.Rule>(A1) -> AttributeGraph.Attribute<A> +148 (SwiftUICore +0x665074)
+  #80 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #81 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #82 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #83 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #84 SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).container.getter : A.Container +80 (SwiftUICore +0x5d0610)
+  #85 closure #1 () -> () in SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +256 (SwiftUICore +0x5d0b74)
+  #86 SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +496 (SwiftUICore +0x5d0850)
+  #87 partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> +28 (SwiftUICore +0x3322f4)
+  #88 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #89 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #90 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #91 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #92 generic specialization <SwiftUI._SafeAreaRegionsIgnoringLayout> of SwiftUI.(UnaryPositionAwareLayoutComputer in _1C3B77B617AD058A6802F719E38F5D79).updateValue() -> () +80 (SwiftUICore +0x206748)
+  #93 generic specialization <SwiftUI.LayoutComputer, SwiftUI.(UnaryPositionAwareLayoutComputer in _1C3B77B617AD058A6802F719E38F5D79)<SwiftUI._SafeAreaRegionsIgnoringLayout>> of implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> +20 (SwiftUICore +0x261778)
+  #94 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #95 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+📺 GuideStore.seedEPGCache: seeded 8 entries (background)
+[STARTUP] refresh scheduled: cold launch, guide cache fresh, background refresh (type=dispatcharr_api, channels=8)
+🟢 [Orchestrator] phase 2 EPG: firing background fetchUpcoming (cache fresh: refresh categories + repopulate programIDs)
+🟢 [Orchestrator] phase 2 done (EPG), elapsed=2s, rss=44 MB
+[SETTLE] guide rendered
+🟢 [Orchestrator] phase 3 BEGIN: VOD snapshot restore, elapsed=2s
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+✅ Background work COMPLETE (total 2s)
+[TAB] bodies/1s: ChannelListView=5 ChannelRow=48 (8 distinct) MainTabView=5 pub:channelStore=1
+[RENDER] rows evaluated in the last second: ChannelRow=48 (8 distinct)
+📺 EPG fetch: tvgID=g1
+📺 EPG result: tvgID=g1 → 0 upcoming programs
+[VOD-CAT] restored 345600 movies, 0 series from the catalog (1386ms)
+🟢 [Orchestrator] phase 3 done (restore), elapsed=2s, movies=345600, series=0, rss=44 MB
+🟢 [Orchestrator] END, total elapsed=2s
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[HANG] main runloop turn 137ms
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[VOD-CAT] on screen kind=livetv -> false
+[TAB] switch liveTV -> movies
+[SEARCH] dismiss all (tab liveTV -> movies) player=false
+[VOD-CAT] on screen kind=movies -> true
+[RENDER] frame probe off (channel list)
+[HANG] main runloop turn 341ms
+[PROFILE] turn 0ms: 21 samples
+  62%  GSEventRunModal (GraphicsServices)
+  62%  SwiftUI.runApp<A where A: SwiftUI.App>(A) -> Swift.Never (SwiftUI)
+  62%  UIApplicationMain (UIKitCore)
+  62%  _CFRunLoopRunSpecificWithOptions (CoreFoundation)
+  62%  __CFRunLoopRun (CoreFoundation)
+  62%  closure #1 (Swift.UnsafeMutablePointer<Swift.Optional<Swift.UnsafeMutablePointer<Swift.Int8>>>) -> Swift.Never in SwiftUI.(KitRendererCommon in _ACC2C5639A7D76F611E170E831FCA491)(Swift.AnyObject.Type) -> Swift.Never (SwiftUI)
+  62%  static (extension in SwiftUI):SwiftUI.App.main() -> () (SwiftUI)
+  62%  static Aerio.AerioApp.$main() -> () (Aerio.debug.dylib)
+  57%  0x104e11e80 (unknown)
+  57%  _UIUpdateSequenceRunNext (UIKitCore)
+  57%  _ZN2AG5Graph11UpdateStack6updateEv (AttributeGraph)
+  57%  _ZN2UC10DriverCore18continueProcessingEv (UpdateCycle)
+[PROFILE]   leaves:
+  29%  _ZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEb (libswiftCore.dylib)
+  10%  SwiftUI.(find in _D64CE6C88E7413721C59A34C0C940F2C)(_: Swift.Optional<Swift.Unmanaged<SwiftUI.PropertyList.Element>>, key: Any.Type, filter: SwiftUI.BloomFilter) -> Swift.Optional<SwiftUI.(UnmanagedPropertyRef in _D64CE6C88E7413721C59A34C0C940F2C)> (SwiftUICore)
+  10%  objc_msgSend (libobjcMsgSend.dylib)
+   5%  _ZL23getMethodNoSuper_nolockP10objc_classP13objc_selector (libobjc.A.dylib)
+   5%  _ZL25getMethodFromRelativeListP20relative_list_list_tI13method_list_tEP13objc_selector (libobjc.A.dylib)
+[VOD] provider names: 0 providers cached for server 5CE83C7B
+[TAB] bodies/1s: ChannelListView=2 ChannelRow=24 (8 distinct) MainTabView=2 MoviesView=2
+[RENDER] rows evaluated in the last second: ChannelRow=24 (8 distinct)
+[TABBAR] capsule frame x=21.0 y=0.0 w=398.0 h=62.0 barW=440.0 window=440.0 lead=21.0 trail=21.0 src=_UITabBarItemPlatterView
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[TAB] bodies/1s: ChannelListView=1 ChannelRow=8 (8 distinct) MainTabView=1 MoviesView=1
+[RENDER] rows evaluated in the last second: ChannelRow=8 (8 distinct)
+[MPV-WARMUP] phase2 EAGL GPU pre-warm in 0ms, first tap hits the warm GL path
+[HANG] main runloop turn 141ms
+[TAB] bodies/1s: MoviesView=1
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x1055b8380>{number = 1, name = main}
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[HANG] main runloop turn 105ms
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[SETUP] discovery refresh n=2 recreate listed=0
+[SETUP] discovery ready
+[TAB] bodies/1s: ChannelListView=2 ChannelRow=24 (8 distinct) MainTabView=2 MoviesView=2
+[RENDER] rows evaluated in the last second: ChannelRow=24 (8 distinct)
+[SETTLE] settled (EPG cache-fresh refresh) after 20s
+📺 GuideStore.fetchUpcoming: server=Test Server, type=dispatcharrAPI, channels=8, rss=54 MB
+📺 [EPG source=dispatcharr-api grid] server=Test Server
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+⏳ Background work STARTED, xmltv-parse
+[SETTLE] settled (DVR refresh) after 20s
+📺 Dispatcharr: fetched epg_data_id → tvg_id map (2 rows)
+📺 Dispatcharr: fetching EPG grid, tvgID map has 2 entries, intID map has 8 entries, uuid map has 8 entries
+[SETTLE] settled (VOD sweep (launch)) after 20s
+[VOD-CACHE] movies catalog is 19 min old (< 24 h); skipping launch sweep
+[DVR] background refresh: 0 recordings
+📺 Dispatcharr: EPG grid returned 100 programs
+📺 Dispatcharr: EPG grid matched 100 programs to channels (48 via Dummy EPG UUID key)
+[MEM] commitPrograms begin rss=54 MB
+[PUBLISH] guide.programs skipped, content unchanged (dispatcharr-grid)
+[MEM] endBatch done rss=54 MB
+📺 GuideStore done: 266 programs across 8 channels, 8 channels have >1 program, rss=54 MB
+🟢 [Orchestrator] background fetchUpcoming COMPLETE, didRefresh=true, elapsed=0s (cache-fresh refresh, held 0s)
+📺 GuideStore.saveToCache: persisting 266 programs across 8 channels (server 5CE83C7B-166E-4974-B6B3-D27118D0AD4B)
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+✅ Background work COMPLETE (total 0s)
+📺 Dispatcharr category enrichment: 2 currently-airing programs; programs search (per-program fallback)
+[PROFILE] turn 81ms: 7 samples
+  71%  0x104e11e80 (unknown)
+  71%  GSEventRunModal (GraphicsServices)
+  71%  SwiftUI.runApp<A where A: SwiftUI.App>(A) -> Swift.Never (SwiftUI)
+  71%  UIApplicationMain (UIKitCore)
+  71%  _CFRunLoopRunSpecificWithOptions (CoreFoundation)
+  71%  _UIUpdateSequenceRunNext (UIKitCore)
+  71%  _ZN2UC10DriverCore18continueProcessingEv (UpdateCycle)
+  71%  __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__ (CoreFoundation)
+  71%  __CFRunLoopDoSource0 (CoreFoundation)
+  71%  __CFRunLoopDoSources0 (CoreFoundation)
+  71%  __CFRunLoopRun (CoreFoundation)
+  71%  __debug_main_executable_dylib_entry_point (Aerio.debug.dylib)
+[PROFILE]   leaves:
+  14%  -[UIView(CALayerDelegate) layoutSublayersOfLayer:] (UIKitCore)
+  14%  _xzm_malloc_tc (libsystem_malloc.dylib)
+  14%  initializeWithCopy value witness for SwiftUI.ExclusiveGesture (SwiftUICore)
+  14%  objc_msgSend$zone (Foundation)
+  14%  protocol witness for Swift.Collection.count.getter : Swift.Int in conformance < where A: Swift.Collection> Swift.LazyDropWhileSequence<A> : Swift.Collection in Swift (libswiftCore.dylib)
+📺 [EPG source=dispatcharr-api grid window] 7 chunk(s): guideDays=3, history 72h, forward to +72h
+📺 grid window chunk 12-24 00:00..12-25 00:00: 84 from server, 84 matched
+[EPG-ENRICH] bulk now-airing unsupported (404/405); per-program fallback for this session
+📺 GuideStore.saveToCache: delta added=0 changed=0 removed=0 unchanged=266 belowHistoryFloor=0 writes=0
+[PUBLISH] swiftdata epg save 0 items took 87ms (background context)
+📺 GuideStore.saveToCache: saved 0 programs for server 5CE83C7B-166E-4974-B6B3-D27118D0AD4B (background, chunked) rss=55 MB
+📺 Dispatcharr category enrichment: 0/2 channels got categories, 0 reruns
+📺 enrich sample: <none>
+📺 category-apply: nothing changed, no publish
+📺 applyXMLTVCategories: SKIP, empty categories dict (serverID=5CE83C7B)
+[VOD] background sweep: gate=cadence reason=launch movies=skip series=due
+📺 VODStore.loadSeries: starting, servers=1 honorCache=false background=true
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+⏳ Background work STARTED, vod-series-initial, vod-series-refill
+📺 VODStore: 12 total categories, 0 enabled series categories
+📺 VODStore.loadSeries: no enabled series categories, nothing to fetch
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+✅ Background work COMPLETE (total 0s)
+📺 grid window chunk 12-23 00:00..12-24 00:00: 84 from server, 84 matched
+[MEM] commitPrograms begin rss=59 MB
+[PUBLISH] guide.programs 434 items across 8 channels took 1ms (dispatcharr-grid-window) changedChannels=8 cellsFired=0
+📺 grid window extension done: 168 programmes merged over 2 fetched chunk(s) of 7
+📺 grid window: 2 of 7 chunk(s) fetched (5 cached)
+📺 [EPG grid window] 2 of 7 chunk(s) fetched (5 cached), history 72h, forward +72h
+[MEM] commitPrograms begin rss=59 MB
+[PUBLISH] guide.programs history-bound-prune staged for one publish
+[EPG grid window] pruned 70 program(s) older than the history bound and 0 coverage entry(ies) outside the range
+[MEM] commitPrograms begin rss=59 MB
+[PUBLISH] guide.programs catchup-reach-prune staged for one publish
+[EPG grid window] pruned 0 programs older than catch-up reach (max 0 days), 98 resident, 2 coverage entry(ies)
+[MEM] commitPrograms begin rss=59 MB
+[PUBLISH] guide.programs 266 items across 8 channels took 0ms (grid-window-prune) changedChannels=8 cellsFired=0
+[EPG grid window] sources changed (0 of 0 refreshed since cache, all channels, gate: guide load); scheduling background re-sweep
+[EPG grid window] coverage saved: 5 chunk(s)
+[EPG grid window] background re-sweep starting: 5 day(s), 1500ms apart
+[EPG grid window] coverage saved: 5 chunk(s)
+[TAB] bodies/1s: ChannelListView=4 ChannelRow=32 (8 distinct) MainTabView=4 MoviesView=8 pub:guide=4 pub:guide.grid=2 pub:guide.isLoading=2 pub:guide.programs=2 pub:guideLoad=3
+[RENDER] rows evaluated in the last second: ChannelRow=32 (8 distinct)
+[PROFILE] turn 80ms: 1 samples
+  100%  (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater._updateViewGraph<A>(body: (SwiftUI.ViewGraph) -> A1) -> Swift.Optional<A1> (SwiftUICore)
+  100%  (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater.updateGraph<A>(body: (SwiftUI.GraphHost) -> A1) -> A1 (SwiftUICore)
+  100%  0x104e11e80 (unknown)
+  100%  Aerio.MoviesView.(activeServerIDString in _FDC71434F36481519E61C737D2634D06).getter : Swift.Optional<Swift.String> (Aerio.debug.dylib)
+  100%  Aerio.MoviesView.(hiddenKeys in _FDC71434F36481519E61C737D2634D06).getter : Swift.Set<Swift.String> (Aerio.debug.dylib)
+  100%  Aerio.MoviesView.(libraryKey in _FDC71434F36481519E61C737D2634D06).getter : Aerio.MoviesView.(LibraryKey in _FDC71434F36481519E61C737D2634D06) (Aerio.debug.dylib)
+  100%  Aerio.MoviesView.(vodPageContent in _FDC71434F36481519E61C737D2634D06).getter : some (Aerio.debug.dylib)
+  100%  Aerio.MoviesView.body.getter : some (Aerio.debug.dylib)
+  100%  Aerio.ServerConnection.id.getter : Foundation.UUID (Aerio.debug.dylib)
+  100%  GSEventRunModal (GraphicsServices)
+  100%  SwiftUI.(DynamicBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () (SwiftUICore)
+  100%  SwiftUI.GraphHost.flushTransactions() -> () (SwiftUICore)
+[PROFILE]   leaves:
+  100%  dyld-internal (dyld)
+[TAB] bodies/1s: MoviesView=1
+[TABBAR] capsule frame x=83.0 y=0.0 w=274.0 h=62.0 barW=440.0 window=440.0 lead=83.0 trail=83.0 src=_UITabBarItemPlatterView
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[PROFILE] turn 4ms: 3 samples
+  100%  0x104e11e80 (unknown)
+  100%  @objc closure #1 (Swift.Optional<__C.CFRunLoopObserverRef>, __C.CFRunLoopActivity, Swift.Optional<Swift.UnsafeMutableRawPointer>) -> () in static (extension in SwiftUI):__C.NSRunLoop.addObserver(() -> ()) -> () (SwiftUICore)
+  100%  GSEventRunModal (GraphicsServices)
+  100%  SwiftUI.runApp<A where A: SwiftUI.App>(A) -> Swift.Never (SwiftUI)
+  100%  UIApplicationMain (UIKitCore)
+  100%  _CFRunLoopRunSpecificWithOptions (CoreFoundation)
+  100%  __CFRUNLOOP_IS_CALLING_OUT_TO_AN_OBSERVER_CALLBACK_FUNCTION__ (CoreFoundation)
+  100%  __CFRunLoopDoObservers (CoreFoundation)
+  100%  __CFRunLoopRun (CoreFoundation)
+  100%  __debug_main_executable_dylib_entry_point (Aerio.debug.dylib)
+  100%  closure #1 (Swift.UnsafeMutablePointer<Swift.Optional<Swift.UnsafeMutablePointer<Swift.Int8>>>) -> Swift.Never in SwiftUI.(KitRendererCommon in _ACC2C5639A7D76F611E170E831FCA491)(Swift.AnyObject.Type) -> Swift.Never (SwiftUI)
+  100%  dyld-internal (dyld)
+[PROFILE]   leaves:
+  33%  _ZN10objc_class15realizeIfNeededEv (libobjc.A.dylib)
+  33%  _ZNK4util12UntypedTable6lookupEPvPS1_ (AttributeGraph)
+  33%  merged destroy value witness for SwiftUI._LazyLayout_Subviews_V1 (SwiftUICore)
+[TAB] bodies/1s: ChannelListView=1 ChannelRow=8 (8 distinct) MainTabView=1 MoviesView=1
+[RENDER] rows evaluated in the last second: ChannelRow=8 (8 distinct)
+[SETUP] discovery refresh n=3 recreate listed=0
+[SET[PICKS] the grid holds 345600 movies
+[PICKS] try 1 alone 470 ms, 28800 movies
+[PICKS] try 1 after 822 ms, 28800 movies
+[PICKS] try 2 alone 414 ms, 28800 movies
+[PICKS] try 2 after 935 ms, 28800 movies
+[PICKS] try 3 alone 399 ms, 28800 movies
+[PICKS] try 3 after 952 ms, 28800 movies
+[PICKS] try 4 alone 393 ms, 28800 movies
+[PICKS] try 4 after 772 ms, 28800 movies
+[PICKS] try 5 alone 436 ms, 28800 movies
+[PICKS] try 5 after 844 ms, 28800 movies
+[PICKS] done

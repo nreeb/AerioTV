@@ -1,0 +1,19 @@
+iOS: the app loaded 3600 movies by itself in 183 s
+iOS: 133200 movies now, 11100 of them in Group 03, 238 MB
+iOS 133200 movies, titleAZ, parent, Group 03 alone: 501 ms (355 to 1167, 10 tries)
+iOS 133200 movies, titleAZ, parent, Group 03 0.1 s after All: 620 ms (482 to 1004, 10 tries)
+iOS 133200 movies, titleAZ, fix, Group 03 alone: 427 ms (356 to 653, 10 tries)
+iOS 133200 movies, titleAZ, fix, Group 03 0.1 s after All: 412 ms (318 to 526, 10 tries)
+iOS 133200 movies, yearNewest, parent, Group 03 alone: 238 ms (179 to 280, 10 tries)
+iOS 133200 movies, yearNewest, parent, Group 03 0.1 s after All: 384 ms (290 to 490, 10 tries)
+iOS 133200 movies, yearNewest, fix, Group 03 alone: 210 ms (173 to 509, 10 tries)
+iOS 133200 movies, yearNewest, fix, Group 03 0.1 s after All: 218 ms (190 to 296, 10 tries)
+iOS: 345600 movies now, 28800 of them in Group 03, 616 MB
+iOS 345600 movies, titleAZ, parent, Group 03 alone: 1024 ms (791 to 1682, 10 tries)
+iOS 345600 movies, titleAZ, parent, Group 03 0.1 s after All: 1663 ms (1144 to 2241, 10 tries)
+iOS 345600 movies, titleAZ, fix, Group 03 alone: 958 ms (781 to 1650, 10 tries)
+iOS 345600 movies, titleAZ, fix, Group 03 0.1 s after All: 962 ms (782 to 3430, 10 tries)
+iOS 345600 movies, yearNewest, parent, Group 03 alone: 420 ms (393 to 592, 10 tries)
+iOS 345600 movies, yearNewest, parent, Group 03 0.1 s after All: 919 ms (772 to 1206, 10 tries)
+iOS 345600 movies, yearNewest, fix, Group 03 alone: 496 ms (384 to 625, 10 tries)
+iOS 345600 movies, yearNewest, fix, Group 03 0.1 s after All: 432 ms (406 to 765, 10 tries)

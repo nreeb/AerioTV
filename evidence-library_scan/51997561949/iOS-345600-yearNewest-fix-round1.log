@@ -1,0 +1,428 @@
+[PROFILE] active role Admin
+[DebugLogger][diag] first append OK: 54 B at /Users/runner/Library/Developer/CoreSimulator/Devices/8032D466-0CD8-413E-84DF-4E303703E126/data/Containers/Data/Application/4AC7B650-2AE3-4F23-A67A-18AED263A2DD/Library/Caches/aerio_debug_logs.txt
+🗄️ SwiftData warmup fetch: 0ms (off-main)
+[REWIND] launch sweep: removed 0 rewind folder(s), 0 spool file(s), 0 temp item(s), freed 0 MB
+[Cast] next launch: web receiver (plain cast)
+[Cast] context configured appId=46B79062, discovery state=1, devices=0
+[SETUP] discovery stopped
+[HANG] detector armed: main-thread pings every 250ms, reporting blocks > 250ms
+🔷 ChannelStore.load: snapshotting server properties...
+🔷 ChannelStore.load: snapshot done (type=dispatcharrAPI, baseURL=http://127.0.0.1:8099, hasPw=false, hasKey=true)
+📺 GuideStore: display switch none → 5CE83C7B; cancelling stale in-flight EPG work
+[PROFILE] main-thread sampler armed: turns > 100ms sampled every 10ms, 96 frames
+🔵 SyncManager.startObserving: sync disabled, skipping
+[Cast] didStartDiscovery category=com.google.cast.CastDevice: discovery state=1, devices=0 []
+[EPG grid window] coverage restored: 5 chunk(s) for 5CE83C7B
+[SETUP] discovery started
+[SETUP] discovery ready
+[MEM] commitPrograms begin rss=24 MB
+[PUBLISH] guide.programs 266 items across 8 channels took 1ms (cache-load) changedChannels=8 cellsFired=0
+📺 GuideStore.loadFromCache: resident window 12-25 00:00 to 12-29 00:00 (the cache still holds the full 3-day span)
+📺 GuideStore.loadFromCache: loaded 266 programs across 8 channels (server 5CE83C7B-166E-4974-B6B3-D27118D0AD4B) rss=24 MB
+📺 GuideStore.loadFromCache: newest fetch 1270s ago, threshold 86400s, fresh=true
+🔷 ChannelStore.load: probe ok, starting fetch...
+🔷 ChannelStore.load: calling fetchChannels attempt 1
+🔷 ChannelStore.fetchDispatcharr: starting
+🔷 ChannelStore.fetchDispatcharr: launching concurrent fetches
+🔷 ChannelStore.fetchDispatcharr: groups=1
+🔷 ChannelStore.fetchDispatcharr: channels=8
+🔷 ChannelStore.fetchDispatcharr: groupMapping, 1 groups, 1 used, 8 channels have groupID, 0 channels have nil groupID
+🔷 ChannelStore.fetchDispatcharr: sample channel, id=1, name=Channel 1, channelGroupID=Optional(1)
+📺 Dispatcharr catch-up days across 8 channels: [0d: 8] e.g. 
+🔷 ChannelStore.load: fetchChannels returned 8 items
+🔷 ChannelStore.load: published 8 channels
+[PERMS] level 10 -> 10 trigger=channel refresh changed=true server=Test Server
+[PERMS] probe OK level=10 staff=true su=true dvr=manage vod=true series=true catchup=true switch=allowed changed=true server=Test Server reason=channel refresh
+[PERMS] detail Test Server (channel refresh): level=10(raw 10, staff=true, su=true) dvr=manage vod=allowed series=allowed catchup=allowed switch=allowed snapshot=yes schema=1
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x100b14380>{number = 1, name = main}
+🟣 RootView.onAppear: hasCompletedOnboarding=true, hasAnySource=true, servers=1
+[DSYNC] start enabled=false dispatcharrPlaylist=true
+📡 tvOS LAN probe: SKIPPED, no local URL configured on any server (1 server(s) missing `localURL`). Set Settings → Server → Local URL to enable LAN routing.
+[VOD-CAT] on screen kind=livetv -> true
+🔶 MainTabView.onAppear: allServers=1, selectedTab=liveTV, thread=<_NSMainThread: 0x100b14380>{number = 1, name = main}
+🔶 MainTabView.configureTabBarAppearance: thread=<_NSMainThread: 0x100b14380>{number = 1, name = main}
+🔶 MainTabView.onAppear: done
+🟢 [Orchestrator] BEGIN, servers=1
+🎬 VODStore: playlist switch none → 5CE83C7B; rebuilding On Demand from scratch
+🎬 VODDetailCaches: reset for playlist switch, dropped 0 movie and 0 series detail entries
+🔶 MainTabView.task(channelServerKey): firing, servers=1
+🔶 MainTabView.task(channelServerKey): refresh called
+[DVR] restored 0 recordings from cache
+⏳ Background work STARTED, epg
+DispatcharrAPI verify: success with auth mode .xapikey on /api/channels/groups/?page_size=1
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+🔷 ChannelListView.onAppear: channels=8, isLoading=false, thread=<_NSMainThread: 0x100b14380>{number = 1, name = main}
+[GROUPS] launch landing group=All (default=unset)
+[GROUP] filter group=All raw=8 rows=8 first=Channel 1
+🔷 ChannelListView.onAppear: done
+[INPUT] touch spy installed on key window
+[RENDER] frame probe on (channel list)
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[MPV-WARMUP] phase1 libmpv registration in 267ms (thermal=nominal), isComplete flipped, first tap hits the warm mpv path
+[HANG] main thread blocked 1499ms (ping#5, breadcrumbs: runloop=working)
+[MV-Tile] dock card hide
+📺 GuideStore.loadFromCache: idempotent replay #1 (serverID=5CE83C7B-166E-4974-B6B3-D27118D0AD4B, fresh=true, programs already loaded=8 channels)
+🔵 SyncManager.pushServers: skipped (enabled=false, merging=false)
+[TAB] bodies/1s: ChannelListView=2 ChannelRow=8 (8 distinct) MainTabView=3 pub:favorites=1
+[RENDER] rows evaluated in the last second: ChannelRow=8 (8 distinct)
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+🟢 [Orchestrator] phase 1 done (channels), elapsed=1s, channels=8, rss=44 MB
+🟢 [Orchestrator] phase 2 EPG: cache fresh, seeding only (no network), elapsed=1s
+📺 GuideStore.seedEPGCache: seeded 8 entries (background)
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x100b14380>{number = 1, name = main}
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[STARTUP] refresh scheduled: cold launch, guide cache fresh, background refresh (type=dispatcharr_api, channels=8)
+🟢 [Orchestrator] phase 2 EPG: firing background fetchUpcoming (cache fresh: refresh categories + repopulate programIDs)
+🟢 [Orchestrator] phase 2 done (EPG), elapsed=1s, rss=44 MB
+[SETTLE] guide rendered
+🟢 [Orchestrator] phase 3 BEGIN: VOD snapshot restore, elapsed=1s
+📺 EPG fetch: tvgID=g1
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x100b14380>{number = 1, name = main}
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+✅ Background work COMPLETE (total 1s)
+[HANG] main runloop turn 1734ms after seedEPGCache return
+📺 EPG result: tvgID=g1 → 0 upcoming programs
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[PERMS] level 10 -> 10 trigger=cold launch #1 changed=true server=Test Server
+[PERMS] probe OK level=10 staff=true su=true dvr=manage vod=true series=true catchup=true switch=allowed changed=true server=Test Server reason=cold launch #1
+[PERMS] detail Test Server (cold launch #1): level=10(raw 10, staff=true, su=true) dvr=manage vod=allowed series=allowed catchup=allowed switch=allowed snapshot=yes schema=1
+🔵 SyncManager.pushServers: skipped (enabled=false, merging=false)
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x100b14380>{number = 1, name = main}
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[RENDER] live cells 0, live rows 0, layers ~285, frames 12/s, last frame 17ms, worst 104ms, frames over 100ms: 1, programs scanned 0, header labels built 0
+[SETUP] discovery refresh n=1 recreate listed=0
+[SETUP] discovery ready
+[TAB] bodies/1s: ChannelListView=5 ChannelRow=56 (8 distinct) MainTabView=5 pub:channelStore=1
+[RENDER] rows evaluated in the last second: ChannelRow=56 (8 distinct)
+[PROFILE] turn 1734ms after seedEPGCache return: 141 samples
+  50%  _ZN2AG5Graph11UpdateStack6updateEv (AttributeGraph)
+  48%  _ZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEb (libswiftCore.dylib)
+  41%  partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> (SwiftUICore)
+  39%  _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj (AttributeGraph)
+  38%  AGGraphGetValue (AttributeGraph)
+  38%  GSEventRunModal (GraphicsServices)
+  38%  _CFRunLoopRunSpecificWithOptions (CoreFoundation)
+  38%  _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl (AttributeGraph)
+  38%  __CFRunLoopRun (CoreFoundation)
+  38%  SwiftUI.runApp<A where A: SwiftUI.App>(A) -> Swift.Never (SwiftUI)
+  38%  UIApplicationMain (UIKitCore)
+  38%  closure #1 (Swift.UnsafeMutablePointer<Swift.Optional<Swift.UnsafeMutablePointer<Swift.Int8>>>) -> Swift.Never in SwiftUI.(KitRendererCommon in _ACC2C5639A7D76F611E170E831FCA491)(Swift.AnyObject.Type) -> Swift.Never (SwiftUI)
+[PROFILE]   leaves:
+  45%  _ZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEb (libswiftCore.dylib)
+   2%  dyld-internal (dyld)
+   1%  _ZL25getMethodFromRelativeListP20relative_list_list_tI13method_list_tEP13objc_selector (libobjc.A.dylib)
+   1%  _ZN5swift16_getWitnessTableEPKNS_35TargetProtocolConformanceDescriptorINS_9InProcessEEEPKNS_14TargetMetadataIS1_EEPKPKv (libswiftCore.dylib)
+   1%  objc_msgSend (libobjcMsgSend.dylib)
+[PROFILE]   full stack of the most common sample (2 of 141, 96 frames (walk hit the 96-frame cap)), deepest first:
+  #00 _ZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEb +3300 (libswiftCore.dylib +0x63b08)
+  #01 _ZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEb +3608 (libswiftCore.dylib +0x63c3c)
+  #02 swift_conformsToProtocolWithExecutionContext +68 (libswiftCore.dylib +0x61ba0)
+  #03 _ZN5swift19_conformsToProtocolEPKNS_11OpaqueValueEPKNS_14TargetMetadataINS_9InProcessEEENS_27TargetProtocolDescriptorRefIS4_EEPPKNS_18TargetWitnessTableIS4_EEPNS_27ConformanceExecutionContextE +48 (libswiftCore.dylib +0xd6d0)
+  #04 _ZN5swift25_checkGenericRequirementsEN7__swift9__runtime4llvm8ArrayRefINS_22GenericParamDescriptorEEENS3_INS_34TargetGenericRequirementDescriptorINS_9InProcessEEEEERNS2_15SmallVectorImplIPKvEENS2_12function_refIFSC_jjEEESH_NSF_IFPKNS_18TargetWitnessTableIS7_EEPKNS_14TargetMetadataIS7_EEjEEEPNS_27ConformanceExecutionContextE +1264 (libswiftCore.dylib +0x5f328)
+  #05 _ZL24_gatherGenericParametersPKN5swift23TargetContextDescriptorINS_9InProcessEEEN7__swift9__runtime4llvm8ArrayRefINS_19MetadataPackOrValueEEEPKNS_14TargetMetadataIS1_EERNS7_15SmallVectorImplIjEERNSF_IPKvEERNS_8Demangle9__runtime9DemanglerE +1448 (libswiftCore.dylib +0x4a448)
+  #06 _ZNK12_GLOBAL__N_122DecodedMetadataBuilder22createBoundGenericTypeEPKN5swift23TargetContextDescriptorINS1_9InProcessEEEN7__swift9__runtime4llvm8ArrayRefINS1_19MetadataPackOrValueEEESB_ +204 (libswiftCore.dylib +0x564f4)
+  #07 _ZN5swift8Demangle9__runtime11TypeDecoderIN12_GLOBAL__N_122DecodedMetadataBuilderEE17decodeMangledTypeEPNS1_4NodeEjbb +17804 (libswiftCore.dylib +0x54ab4)
+  #08 _ZL30swift_getTypeByMangledNodeImplN5swift15MetadataRequestERNS_8Demangle9__runtime9DemanglerEPNS2_4NodeEPKPKvNSt3__18functionIFS8_jjEEENSC_IFPKNS_18TargetWitnessTableINS_9InProcessEEEPKNS_14TargetMetadataISG_EEjEEE +580 (libswiftCore.dylib +0x4c674)
+  #09 swift_getTypeByMangledNode +272 (libswiftCore.dylib +0x48c80)
+  #10 _ZL30swift_getTypeByMangledNameImplN5swift15MetadataRequestEN7__swift9__runtime4llvm9StringRefEPKPKvNSt3__18functionIFS6_jjEEENSA_IFPKNS_18TargetWitnessTableINS_9InProcessEEEPKNS_14TargetMetadataISE_EEjEEE +1020 (libswiftCore.dylib +0x4ce74)
+  #11 swift_getTypeByMangledName +272 (libswiftCore.dylib +0x46e88)
+  #12 _ZL39swift_getTypeByMangledNameInContextImplPKcmPKN5swift23TargetContextDescriptorINS1_9InProcessEEEPKPKv +152 (libswiftCore.dylib +0x472b4)
+  #13 _ZNK2AG5swift8metadata21mangled_type_name_refEPKcbPNS1_8ref_kindE +152 (AttributeGraph +0x8eb0)
+  #14 _ZZ18AGTypeApplyFields2EN7Visitor11visit_fieldEPKN2AG5swift8metadataERKNS1_12field_recordEmm +68 (AttributeGraph +0xf7f4)
+  #15 _ZNK2AG5swift8metadata5visitERNS0_16metadata_visitorE +780 (AttributeGraph +0x8db0)
+  #16 AGTypeApplyFields2 +124 (AttributeGraph +0xf23c)
+  #17 static SwiftUI.DynamicPropertyCache.fields(of: Any.Type, for: SwiftUI.DynamicPropertyCache.FieldOffsetBase) -> SwiftUI.DynamicPropertyCache.Fields +484 (SwiftUICore +0x5ce9cc)
+  #18 static (extension in SwiftUI):SwiftUI.View.makeViewList(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +88 (SwiftUICore +0x49751c)
+  #19 static (extension in SwiftUI):SwiftUI.View._makeViewList(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +28 (SwiftUICore +0x496fe4)
+  #20 protocol witness for static SwiftUI.View._makeViewList(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs in conformance Aerio.MainTabView : SwiftUI.View in Aerio +12 (Aerio.debug.dylib +0xfab274)
+  #21 closure #2 (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs in static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +176 (SwiftUICore +0xb2fa94)
+  #22 static (extension in SwiftUI):SwiftUI.(ViewModifierContentProvider in _2BA0A33A15B7F322F46AFB9D0D1A262D).providerMakeViewList(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +212 (SwiftUICore +0x2ef168)
+  #23 static SwiftUI._ViewModifier_Content._makeViewList(view: SwiftUI._GraphValue<SwiftUI._ViewModifier_Content<A>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +84 (SwiftUICore +0x2ef080)
+  #24 closure #2 (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs in static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +176 (SwiftUICore +0xb2fa94)
+  #25 static (extension in SwiftUI):SwiftUI.MultiViewModifier._makeViewList(modifier: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs +52 (SwiftUICore +0xb27d44)
+  #26 protocol witness for static SwiftUI.ViewModifier._makeViewList(modifier: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs in conformance SwiftUI._OverlayModifier<A> : SwiftUI.ViewModifier in SwiftUI +20 (SwiftUICore +0xb29d70)
+  #27 static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +244 (SwiftUICore +0xb2f9b0)
+  #28 closure #2 (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs in static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +176 (SwiftUICore +0xb2fa94)
+  #29 static SwiftUI._AppearanceActionModifier._makeViewList(modifier: SwiftUI._GraphValue<SwiftUI._AppearanceActionModifier>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs +276 (SwiftUICore +0x7e2480)
+  #30 static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +244 (SwiftUICore +0xb2f9b0)
+  #31 static (extension in SwiftUI):SwiftUI.ViewModifier.makeViewList(modifier: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs +448 (SwiftUICore +0x2f2e40)
+  #32 static (extension in SwiftUI):SwiftUI.ViewModifier._makeViewList(modifier: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs +28 (SwiftUICore +0x2f2c74)
+  #33 protocol witness for static SwiftUI.ViewModifier._makeViewList(modifier: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs in conformance Aerio.ProfileRootChrome : SwiftUI.ViewModifier in Aerio +12 (Aerio.debug.dylib +0x25b8a44)
+  #34 static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +244 (SwiftUICore +0xb2f9b0)
+  #35 closure #2 (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs in static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +176 (SwiftUICore +0xb2fa94)
+  #36 static (extension in SwiftUI):SwiftUI.ViewModifier.makeMultiViewList(modifier: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs +52 (SwiftUICore +0xb29ff4)
+  #37 static SwiftUI._PreferenceWritingModifier._makeViewList(modifier: SwiftUI._GraphValue<SwiftUI._PreferenceWritingModifier<A>>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs +1024 (SwiftUICore +0x758c4c)
+  #38 static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +244 (SwiftUICore +0xb2f9b0)
+  #39 closure #2 (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs in static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +176 (SwiftUICore +0xb2fa94)
+  #40 static (extension in SwiftUI):SwiftUI.(ViewModifierContentProvider in _2BA0A33A15B7F322F46AFB9D0D1A262D).providerMakeViewList(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +212 (SwiftUICore +0x2ef168)
+  #41 static SwiftUI._ViewModifier_Content._makeViewList(view: SwiftUI._GraphValue<SwiftUI._ViewModifier_Content<A>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +84 (SwiftUICore +0x2ef080)
+  #42 closure #2 (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs in static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +176 (SwiftUICore +0xb2fa94)
+  #43 static (extension in SwiftUI):SwiftUI.MultiViewModifier._makeViewList(modifier: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs +52 (SwiftUICore +0xb27d44)
+  #44 static (extension in SwiftUI):SwiftUI.StaticIf< where A: SwiftUI.ViewInputPredicate, B: SwiftUI.ViewModifier, C: SwiftUI.ViewModifier>._makeViewList(modifier: SwiftUI._GraphValue<SwiftUI.StaticIf<A, B, C>>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs +244 (SwiftUICore +0x489d78)
+  #45 protocol witness for static SwiftUI.ViewModifier._makeViewList(modifier: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs in conformance < where A: SwiftUI.ViewInputPredicate, B: SwiftUI.ViewModifier, C: SwiftUI.ViewModifier> SwiftUI.StaticIf<A, B, C> : SwiftUI.ViewModifier in SwiftUI +40 (SwiftUICore +0x48a030)
+  #46 static (extension in SwiftUI):SwiftUI.EnvironmentalModifier._makeViewList(modifier: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs +340 (SwiftUICore +0x357f78)
+  #47 static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +244 (SwiftUICore +0xb2f9b0)
+  #48 static (extension in SwiftUI):SwiftUI.ViewModifier.makeViewList(modifier: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs +448 (SwiftUICore +0x2f2e40)
+  #49 static (extension in SwiftUI):SwiftUI.ViewModifier._makeViewList(modifier: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs +28 (SwiftUICore +0x2f2c74)
+  #50 static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +244 (SwiftUICore +0xb2f9b0)
+  #51 closure #2 (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs in static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +176 (SwiftUICore +0xb2fa94)
+  #52 static (extension in SwiftUI):SwiftUI.(ViewModifierContentProvider in _2BA0A33A15B7F322F46AFB9D0D1A262D).providerMakeViewList(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +212 (SwiftUICore +0x2ef168)
+  #53 static SwiftUI._ViewModifier_Content._makeViewList(view: SwiftUI._GraphValue<SwiftUI._ViewModifier_Content<A>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +84 (SwiftUICore +0x2ef080)
+  #54 closure #2 (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs in static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +176 (SwiftUICore +0xb2fa94)
+  #55 static (extension in SwiftUI):SwiftUI.(ViewModifierContentProvider in _2BA0A33A15B7F322F46AFB9D0D1A262D).providerMakeViewList(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +212 (SwiftUICore +0x2ef168)
+  #56 static SwiftUI._ViewModifier_Content._makeViewList(view: SwiftUI._GraphValue<SwiftUI._ViewModifier_Content<A>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +84 (SwiftUICore +0x2ef080)
+  #57 closure #2 (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs in static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +176 (SwiftUICore +0xb2fa94)
+  #58 static (extension in SwiftUI):SwiftUI.MultiViewModifier._makeViewList(modifier: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs +52 (SwiftUICore +0xb27d44)
+  #59 static (extension in SwiftUI):SwiftUI.StaticIf< where A: SwiftUI.ViewInputPredicate, B: SwiftUI.ViewModifier, C: SwiftUI.ViewModifier>._makeViewList(modifier: SwiftUI._GraphValue<SwiftUI.StaticIf<A, B, C>>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs +244 (SwiftUICore +0x489d78)
+  #60 protocol witness for static SwiftUI.ViewModifier._makeViewList(modifier: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs in conformance < where A: SwiftUI.ViewInputPredicate, B: SwiftUI.ViewModifier, C: SwiftUI.ViewModifier> SwiftUI.StaticIf<A, B, C> : SwiftUI.ViewModifier in SwiftUI +40 (SwiftUICore +0x48a030)
+  #61 static (extension in SwiftUI):SwiftUI.EnvironmentalModifier._makeViewList(modifier: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs +340 (SwiftUICore +0x357f78)
+  #62 static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +244 (SwiftUICore +0xb2f9b0)
+  #63 static (extension in SwiftUI):SwiftUI.ViewModifier.makeViewList(modifier: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs +448 (SwiftUICore +0x2f2e40)
+  #64 static (extension in SwiftUI):SwiftUI.ViewModifier._makeViewList(modifier: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs +28 (SwiftUICore +0x2f2c74)
+  #65 static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +244 (SwiftUICore +0xb2f9b0)
+  #66 static (extension in SwiftUI):SwiftUI.ViewModifier.makeViewList(modifier: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs +448 (SwiftUICore +0x2f2e40)
+  #67 static (extension in SwiftUI):SwiftUI.ViewModifier._makeViewList(modifier: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs +28 (SwiftUICore +0x2f2c74)
+  #68 protocol witness for static SwiftUI.ViewModifier._makeViewList(modifier: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs in conformance Aerio.(WhatsNewSheetModifier in _14532F8FC81DA804B04C05CD9F7A0723) : SwiftUI.ViewModifier in Aerio +12 (Aerio.debug.dylib +0x2465838)
+  #69 static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +244 (SwiftUICore +0xb2f9b0)
+  #70 closure #2 (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs in static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +176 (SwiftUICore +0xb2fa94)
+  #71 static (extension in SwiftUI):SwiftUI.(ViewModifierContentProvider in _2BA0A33A15B7F322F46AFB9D0D1A262D).providerMakeViewList(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +212 (SwiftUICore +0x2ef168)
+  #72 static SwiftUI._ViewModifier_Content._makeViewList(view: SwiftUI._GraphValue<SwiftUI._ViewModifier_Content<A>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +84 (SwiftUICore +0x2ef080)
+  #73 closure #2 (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs in static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +176 (SwiftUICore +0xb2fa94)
+  #74 static SwiftUI._ValueActionModifier2._makeViewList(modifier: SwiftUI._GraphValue<SwiftUI._ValueActionModifier2<A>>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs +320 (SwiftUICore +0xa55f08)
+  #75 static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +244 (SwiftUICore +0xb2f9b0)
+  #76 closure #2 (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs in static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +176 (SwiftUICore +0xb2fa94)
+  #77 static SwiftUI._AppearanceActionModifier._makeViewList(modifier: SwiftUI._GraphValue<SwiftUI._AppearanceActionModifier>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs +276 (SwiftUICore +0x7e2480)
+  #78 static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +244 (SwiftUICore +0xb2f9b0)
+  #79 closure #2 (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs in static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +176 (SwiftUICore +0xb2fa94)
+  #80 static SwiftUI._AppearanceActionModifier._makeViewList(modifier: SwiftUI._GraphValue<SwiftUI._AppearanceActionModifier>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs +276 (SwiftUICore +0x7e2480)
+  #81 static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +244 (SwiftUICore +0xb2f9b0)
+  #82 closure #2 (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs in static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +176 (SwiftUICore +0xb2fa94)
+  #83 static (extension in SwiftUI):SwiftUI.MultiViewModifier._makeViewList(modifier: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs +52 (SwiftUICore +0xb27d44)
+  #84 static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +244 (SwiftUICore +0xb2f9b0)
+  #85 static (extension in SwiftUI):SwiftUI.ViewModifier.makeViewList(modifier: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs +448 (SwiftUICore +0x2f2e40)
+  #86 static (extension in SwiftUI):SwiftUI.ViewModifier._makeViewList(modifier: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs +28 (SwiftUICore +0x2f2c74)
+  #87 protocol witness for static SwiftUI.ViewModifier._makeViewList(modifier: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs in conformance Aerio.SyncProvidersOfferHost : SwiftUI.ViewModifier in Aerio +12 (Aerio.debug.dylib +0x1cc88d4)
+  #88 static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +244 (SwiftUICore +0xb2f9b0)
+  #89 closure #2 (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs in static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +176 (SwiftUICore +0xb2fa94)
+  #90 static (extension in SwiftUI):SwiftUI.(ViewModifierContentProvider in _2BA0A33A15B7F322F46AFB9D0D1A262D).providerMakeViewList(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +212 (SwiftUICore +0x2ef168)
+  #91 static SwiftUI._ViewModifier_Content._makeViewList(view: SwiftUI._GraphValue<SwiftUI._ViewModifier_Content<A>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +84 (SwiftUICore +0x2ef080)
+  #92 closure #2 (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs in static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +176 (SwiftUICore +0xb2fa94)
+  #93 static SwiftUI._AppearanceActionModifier._makeViewList(modifier: SwiftUI._GraphValue<SwiftUI._AppearanceActionModifier>, inputs: SwiftUI._ViewListInputs, body: (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs) -> SwiftUI._ViewListOutputs +276 (SwiftUICore +0x7e2480)
+  #94 static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +244 (SwiftUICore +0xb2f9b0)
+  #95 closure #2 (SwiftUI._Graph, SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs in static (extension in SwiftUI):SwiftUI.ModifiedContent< where A: SwiftUI.View, B: SwiftUI.ViewModifier>._makeViewList(view: SwiftUI._GraphValue<SwiftUI.ModifiedContent<A, B>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +176 (SwiftUICore +0xb2fa94)
+[VOD-CAT] restored 345600 movies, 0 series from the catalog (1322ms)
+🟢 [Orchestrator] phase 3 done (restore), elapsed=2s, movies=345600, series=0, rss=44 MB
+🟢 [Orchestrator] END, total elapsed=2s
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[HANG] main runloop turn 176ms
+[PROFILE] turn 176ms: 5 samples
+  100%  AGGraphGetValue (AttributeGraph)
+  100%  _ZN2AG5Graph11UpdateStack6updateEv (AttributeGraph)
+  100%  _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj (AttributeGraph)
+  100%  _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl (AttributeGraph)
+  100%  partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> (SwiftUICore)
+  60%  SwiftUI.(DynamicViewList in _3FB6ABB0477B815AB3C89DD5EDC9F0F0).Item.list.getter : SwiftUI.ViewList (SwiftUICore)
+  60%  SwiftUI.(DynamicViewList in _3FB6ABB0477B815AB3C89DD5EDC9F0F0).updateValue() -> () (SwiftUICore)
+  60%  SwiftUI.(MakeRepresentable in _AD27239257EBE0541C7319B19ACFE557).value.getter : some (SwiftUI)
+  60%  SwiftUI.UpdateCollectionViewListCoordinator.updateValue() -> () (SwiftUI)
+  60%  closure #1 () -> () in SwiftUI.PlatformViewChild.updateValue() -> () (SwiftUICore)
+  60%  function signature specialization <Return = Owned To Guaranteed> of SwiftUI.(MakeRepresentable in _AD27239257EBE0541C7319B19ACFE557).coordinator.getter : SwiftUI.UICollectionViewListCoordinator<A, B> (SwiftUI)
+  60%  generic specialization <SwiftUI.ViewList, (extension in SwiftUI):SwiftUI._ViewListOutputs.(ApplyModifiers in _E479C0E92CDD045BAF2EF653123E2E0B)> of implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.Rule>(A1) -> AttributeGraph.Attribute<A> (SwiftUICore)
+[PROFILE]   leaves:
+  20%  _ZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEb (libswiftCore.dylib)
+  20%  _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl (AttributeGraph)
+  20%  _ZN5swift25ConcurrentReadableHashMapINS_21HashMapElementWrapperINS_17GenericCacheEntryEEENS_5MutexEE6resizeENS5_12IndexStorageEhPS3_ (libswiftCore.dylib)
+  20%  _platform_memmove (libsystem_platform.dylib)
+  20%  default argument 1 of Aerio.ServerDetailView.init(server: Aerio.ServerConnection, _servers: _SwiftData_SwiftUI.Query<Aerio.ServerConnection, Swift.Array<Aerio.ServerConnection>>) -> Aerio.ServerDetailView (Aerio.debug.dylib)
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[VOD-CAT] on screen kind=livetv -> false
+[TAB] switch liveTV -> movies
+[SEARCH] dismiss all (tab liveTV -> movies) player=false
+[VOD-CAT] on screen kind=movies -> true
+[RENDER] frame probe off (channel list)
+[VOD] provider names: 0 providers cached for server 5CE83C7B
+[HANG] main runloop turn 412ms
+[PROFILE] turn 0ms: 23 samples
+  65%  _ZN2AG5Graph11UpdateStack6updateEv (AttributeGraph)
+  52%  0x10011de80 (unknown)
+  52%  GSEventRunModal (GraphicsServices)
+  52%  SwiftUI.runApp<A where A: SwiftUI.App>(A) -> Swift.Never (SwiftUI)
+  52%  UIApplicationMain (UIKitCore)
+  52%  _CFRunLoopRunSpecificWithOptions (CoreFoundation)
+  52%  __CFRunLoopRun (CoreFoundation)
+  52%  __debug_main_executable_dylib_entry_point (Aerio.debug.dylib)
+  52%  closure #1 (Swift.UnsafeMutablePointer<Swift.Optional<Swift.UnsafeMutablePointer<Swift.Int8>>>) -> Swift.Never in SwiftUI.(KitRendererCommon in _ACC2C5639A7D76F611E170E831FCA491)(Swift.AnyObject.Type) -> Swift.Never (SwiftUI)
+  52%  dyld-internal (dyld)
+  52%  static (extension in SwiftUI):SwiftUI.App.main() -> () (SwiftUI)
+  52%  static Aerio.AerioApp.$main() -> () (Aerio.debug.dylib)
+[PROFILE]   leaves:
+  26%  _ZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEb (libswiftCore.dylib)
+   9%  objc_msgSend (libobjcMsgSend.dylib)
+   4%  Aerio.DVRPhoneRailState.visible.getter : Swift.Bool (Aerio.debug.dylib)
+   4%  SwiftUI.GraphHost.updatePreferences() -> Swift.Bool (SwiftUICore)
+   4%  _ZL18multiPayloadEnumFNIXadL_ZL27handleRefCountsInitWithCopyPKN5swift14TargetMetadataINS0_9InProcessEEERNS0_19LayoutStringReader1ERmPhS9_EEEvS5_S7_S8_S9_S9_ (libswiftCore.dylib)
+[TAB] bodies/1s: ChannelListView=2 ChannelRow=24 (8 distinct) MainTabView=2 MoviesView=2
+[RENDER] rows evaluated in the last second: ChannelRow=24 (8 distinct)
+[TABBAR] capsule frame x=21.0 y=0.0 w=398.0 h=62.0 barW=440.0 window=440.0 lead=21.0 trail=21.0 src=_UITabBarItemPlatterView
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[TAB] bodies/1s: ChannelListView=1 ChannelRow=8 (8 distinct) MainTabView=1 MoviesView=1
+[RENDER] rows evaluated in the last second: ChannelRow=8 (8 distinct)
+[HANG] main runloop turn 182ms
+[PROFILE] turn 182ms: 9 samples
+  33%  0x10011de80 (unknown)
+  33%  GSEventRunModal (GraphicsServices)
+  33%  SwiftUI.(BaseViewList in _E479C0E92CDD045BAF2EF653123E2E0B).applyNodes(from: inout Swift.Int, style: SwiftUI._ViewList_IteratorStyle, list: Swift.Optional<AttributeGraph.Attribute<SwiftUI.ViewList>>, transform: SwiftUI._ViewList_TemporarySublistTransform, to: (inout Swift.Int, SwiftUI._ViewList_IteratorStyle, SwiftUI._ViewList_Node, SwiftUI._ViewList_TemporarySublistTransform) -> Swift.Bool) -> Swift.Bool (SwiftUICore)
+  33%  SwiftUI.runApp<A where A: SwiftUI.App>(A) -> Swift.Never (SwiftUI)
+  33%  UIApplicationMain (UIKitCore)
+  33%  _CFRunLoopRunSpecificWithOptions (CoreFoundation)
+  33%  _UIUpdateSequenceRunNext (UIKitCore)
+  33%  _ZN2AG5Graph11UpdateStack6updateEv (AttributeGraph)
+  33%  _ZN2UC10DriverCore18continueProcessingEv (UpdateCycle)
+  33%  __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__ (CoreFoundation)
+  33%  __CFRunLoopDoSource0 (CoreFoundation)
+  33%  __CFRunLoopDoSources0 (CoreFoundation)
+[PROFILE]   leaves:
+  11%  -[__NSDictionaryI countByEnumeratingWithState:objects:count:] (CoreFoundation)
+  11%  SwiftUI.(find in _D64CE6C88E7413721C59A34C0C940F2C)(_: Swift.Optional<Swift.Unmanaged<SwiftUI.PropertyList.Element>>, key: Any.Type, filter: SwiftUI.BloomFilter) -> Swift.Optional<SwiftUI.(UnmanagedPropertyRef in _D64CE6C88E7413721C59A34C0C940F2C)> (SwiftUICore)
+  11%  SwiftUI.PreferencesInputs.contains<A where A: SwiftUI.PreferenceKey>(_: A.Type, includeHostPreferences: Swift.Bool) -> Swift.Bool (SwiftUICore)
+  11%  _ZL8getCacheRKN5swift27TargetTypeContextDescriptorINS_9InProcessEEE (libswiftCore.dylib)
+  11%  _ZN2AG5Graph15propagate_dirtyENS_11AttributeIDE (AttributeGraph)
+[MPV-WARMUP] phase2 EAGL GPU pre-warm in 0ms, first tap hits the warm GL path
+[TAB] bodies/1s: MoviesView=1
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x100b14380>{number = 1, name = main}
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[HANG] main runloop turn 125ms
+[SETUP] discovery refresh n=2 recreate listed=0
+[SETUP] discovery ready
+[TAB] bodies/1s: ChannelListView=2 ChannelRow=16 (8 distinct) MainTabView=2 MoviesView=3
+[RENDER] rows evaluated in the last second: ChannelRow=16 (8 distinct)
+[SETTLE] settled (EPG cache-fresh refresh) after 20s
+📺 GuideStore.fetchUpcoming: server=Test Server, type=dispatcharrAPI, channels=8, rss=55 MB
+📺 [EPG source=dispatcharr-api grid] server=Test Server
+[SETTLE] settled (DVR refresh) after 20s
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+⏳ Background work STARTED, xmltv-parse
+📺 Dispatcharr: fetched epg_data_id → tvg_id map (2 rows)
+📺 Dispatcharr: fetching EPG grid, tvgID map has 2 entries, intID map has 8 entries, uuid map has 8 entries
+[DVR] background refresh: 0 recordings
+[SETTLE] settled (VOD sweep (launch)) after 20s
+[VOD-CACHE] movies catalog is 20 min old (< 24 h); skipping launch sweep
+📺 Dispatcharr: EPG grid returned 100 programs
+📺 Dispatcharr: EPG grid matched 100 programs to channels (48 via Dummy EPG UUID key)
+[MEM] commitPrograms begin rss=55 MB
+[PUBLISH] guide.programs skipped, content unchanged (dispatcharr-grid)
+[MEM] endBatch done rss=55 MB
+📺 GuideStore done: 266 programs across 8 channels, 8 channels have >1 program, rss=55 MB
+🟢 [Orchestrator] background fetchUpcoming COMPLETE, didRefresh=true, elapsed=0s (cache-fresh refresh, held 0s)
+📺 GuideStore.saveToCache: persisting 266 programs across 8 channels (server 5CE83C7B-166E-4974-B6B3-D27118D0AD4B)
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+✅ Background work COMPLETE (total 0s)
+📺 Dispatcharr category enrichment: 2 currently-airing programs; programs search (per-program fallback)
+📺 [EPG source=dispatcharr-api grid window] 7 chunk(s): guideDays=3, history 72h, forward to +72h
+[EPG-ENRICH] bulk now-airing unsupported (404/405); per-program fallback for this session
+📺 Dispatcharr category enrichment: 0/2 channels got categories, 0 reruns
+📺 enrich sample: <none>
+📺 category-apply: nothing changed, no publish
+📺 applyXMLTVCategories: SKIP, empty categories dict (serverID=5CE83C7B)
+📺 grid window chunk 12-24 00:00..12-25 00:00: 84 from server, 84 matched
+📺 GuideStore.saveToCache: delta added=0 changed=0 removed=0 unchanged=266 belowHistoryFloor=0 writes=0
+[PUBLISH] swiftdata epg save 0 items took 59ms (background context)
+📺 GuideStore.saveToCache: saved 0 programs for server 5CE83C7B-166E-4974-B6B3-D27118D0AD4B (background, chunked) rss=55 MB
+[VOD] background sweep: gate=cadence reason=launch movies=skip series=due
+📺 VODStore.loadSeries: starting, servers=1 honorCache=false background=true
+📺 VODStore: 12 total categories, 0 enabled series categories
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+⏳ Background work STARTED, vod-series-initial, vod-series-refill
+📺 VODStore.loadSeries: no enabled series categories, nothing to fetch
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+✅ Background work COMPLETE (total 0s)
+📺 grid window chunk 12-23 00:00..12-24 00:00: 84 from server, 84 matched
+[MEM] commitPrograms begin rss=59 MB
+[PUBLISH] guide.programs 434 items across 8 channels took 1ms (dispatcharr-grid-window) changedChannels=8 cellsFired=0
+📺 grid window extension done: 168 programmes merged over 2 fetched chunk(s) of 7
+📺 grid window: 2 of 7 chunk(s) fetched (5 cached)
+📺 [EPG grid window] 2 of 7 chunk(s) fetched (5 cached), history 72h, forward +72h
+[MEM] commitPrograms begin rss=59 MB
+[PUBLISH] guide.programs history-bound-prune staged for one publish
+[EPG grid window] pruned 70 program(s) older than the history bound and 0 coverage entry(ies) outside the range
+[MEM] commitPrograms begin rss=59 MB
+[PUBLISH] guide.programs catchup-reach-prune staged for one publish
+[EPG grid window] pruned 0 programs older than catch-up reach (max 0 days), 98 resident, 2 coverage entry(ies)
+[MEM] commitPrograms begin rss=59 MB
+[PUBLISH] guide.programs 266 items across 8 channels took 0ms (grid-window-prune) changedChannels=8 cellsFired=0
+[EPG grid window] sources changed (0 of 0 refreshed since cache, all channels, gate: guide load); scheduling background re-sweep
+[EPG grid window] background re-sweep starting: 5 day(s), 1500ms apart
+[EPG grid window] coverage saved: 5 chunk(s)
+[EPG grid window] coverage saved: 5 chunk(s)
+[TAB] bodies/1s: ChannelListView=4 ChannelRow=32 (8 distinct) MainTabView=4 MoviesView=7 pub:guide=4 pub:guide.grid=2 pub:guide.isLoading=2 pub:guide.programs=2 pub:guideLoad=3
+[RENDER] rows evaluated in the last second: ChannelRow=32 (8 distinct)
+[PROFILE] turn 0ms: 2 samples
+  100%  (extension in SwiftUI):SwiftUI.Group.init(content: () -> A) -> SwiftUI.Group<A> (SwiftUICore)
+  100%  (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater._updateViewGraph<A>(body: (SwiftUI.ViewGraph) -> A1) -> Swift.Optional<A1> (SwiftUICore)
+  100%  (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater.updateGraph<A>(body: (SwiftUI.GraphHost) -> A1) -> A1 (SwiftUICore)
+  100%  0x10011de80 (unknown)
+  100%  @objc closure #1 (Swift.Optional<__C.CFRunLoopObserverRef>, __C.CFRunLoopActivity, Swift.Optional<Swift.UnsafeMutableRawPointer>) -> () in static (extension in SwiftUI):__C.NSRunLoop.addObserver(() -> ()) -> () (SwiftUICore)
+  100%  Aerio.MoviesView.(content in _FDC71434F36481519E61C737D2634D06).getter : some (Aerio.debug.dylib)
+  100%  Aerio.MoviesView.(phoneContent in _FDC71434F36481519E61C737D2634D06).getter : some (Aerio.debug.dylib)
+  100%  Aerio.MoviesView.(railLetters in _FDC71434F36481519E61C737D2634D06).getter : Swift.Set<Swift.String> (Aerio.debug.dylib)
+  100%  Aerio.MoviesView.(vodPageContent in _FDC71434F36481519E61C737D2634D06).getter : some (Aerio.debug.dylib)
+  100%  Aerio.MoviesView.LibraryDerived.railLetters.getter : Swift.Set<Swift.String> (Aerio.debug.dylib)
+  100%  Aerio.MoviesView.body.getter [PICKS] the grid holds 345600 movies
+[PICKS] try 1 alone 522 ms, 28800 movies
+[PICKS] try 1 after 433 ms, 28800 movies
+[PICKS] try 2 alone 445 ms, 28800 movies
+: some (Aerio.debug.dylib)
+  100%  Aerio.VODWindowList.railLetters.getter : Swift.Set<Swift.String> (Aerio.debug.dylib)
+[PROFILE]   leaves:
+  50%  Swift.Hasher.combine(bytes: Swift.UnsafeRawBufferPointer) -> () (libswiftCore.dylib)
+  50%  malloc_type_malloc (libsystem_malloc.dylib)
+[TAB] bodies/1s: MoviesView=1
+[TABBAR] capsule frame x=83.0 y=0.0 w=274.0 h=62.0 barW=440.0 window=440.0 lead=83.0 trail=83.0 src=_UITabBarItemPlatterView
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[TAB] bodies/1s: ChannelListView=1 ChannelRow=8 (8 distinct) MainTabView=1 MoviesView=1
+[RENDER] rows evaluated in the last second: ChannelRow=8 (8 distinct)
+[SETUP] discovery refresh n=3 recreate listed=0
+[SETUP] discovery ready
+[TAB] bodies/1s: MoviesView=2
+[TAB] bodies/1s: MoviesView=2
+[TAB] bodies/1s: MoviesView=2
+[TAB] bodies/1s: MoviesView=3
+[EPG grid window] sweep day=12-26 00:00 fetched=84 inScope=84 unchanged=84 added=0 removed=0 changed=0 writes=0 idOnly=0 fetchMs=30 diffMs=12 ms=63
+[TAB] bodies/1s: MoviesView=2
+[PROFILE] turn 0ms: 1 samples
+  100%  (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater._updateViewGraph<A>(body: (SwiftUI.ViewGraph) -> A1) -> Swift.Optional<A1> (SwiftUICore)
+  100%  (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater.updateGraph<A>(body: (SwiftUI.GraphHost) -> A1) -> A1 (SwiftUICore)
+  100%  0x10011de80 (unknown)
+  100%  GSEventRunModal (GraphicsServices)
+  100%  SwiftUI.(ResolvedTextFilter in _641995D812913A47B866B20B88782376).updateValue() -> () (SwiftUICore)
+  100%  SwiftUI.(TrackedDerivedValue in _D64CE6C88E7413721C59A34C0C940F2C).hasMatchingValue(in: SwiftUI.PropertyList) -> Swift.Bool (SwiftUICore)
+  100%  SwiftUI.(TrackerData in _D64CE6C88E7413721C59A34C0C940F2C).hasDifferentUsedValues(SwiftUI.PropertyList) -> Swift.Bool (SwiftUICore)
+  100%  SwiftUI.(find in _D64CE6C88E7413721C59A34C0C940F2C)(_: Swift.Optional<Swift.Unmanaged<SwiftUI.PropertyList.Element>>, key: Any.Type, filter: SwiftUI.BloomFilter) -> Swift.Optional<SwiftUI.(UnmanagedPropertyRef in _D64CE6C88E7413721C59A34C0C940F2C)> (SwiftUICore)
+  100%  SwiftUI.GraphHost.flushTransactions() -> () (SwiftUICore)
+  100%  SwiftUI.UpdateGroup.dispatchImmediately<A>(reason: Swift.Optional<SwiftUI.CustomEventTrace.ActionEventType.Reason>, _: () -> A) -> A (SwiftUICore)
+  100%  SwiftUI.runApp<A where A: SwiftUI.App>(A) -> Swift.Never (SwiftUI)
+  100%  UIApplicationMain (UIKitCore)
+[PROFILE]   leaves:
+  100%  SwiftUI.(find in _D64CE6C88E7413721C59A34C0C940F2C)(_: Swift.Optional<Swift.Unmanaged<SwiftUI.PropertyList.Element>>, key: Any.Type, filter: SwiftUI.BloomFilter) -> Swift.Optional<SwiftUI.(UnmanagedPropertyRef in _D64CE6C88E7413721C59A34C0C940F2C)> (SwiftUICore)
+[EPG grid window] sweep day=12-27 00:00 fetched=84 inScope=84 unchanged=84 added=0 removed=0 changed=0 writes=0 idOnly=0 fetchMs=23 diffMs=4 ms=29
+[PROFILE] turn 0ms: 1 samples
+  100%  (extension in SwiftUI):SwiftUI.Text.resolveAttributedStringAndProperties(in: SwiftUI.EnvironmentValues, includeDefaultAttributes: Swift.Bool, options: SwiftUI.Text.ResolveOptions, idiom: Swift.Optional<SwiftUI.AnyInterfaceIdiom>, subrangeStyles: Swift.Array<SwiftUI.Text.ResolvedProperties.SubrangeStyle>, stableDate: Swift.Optional<SwiftUI.StableDate>) -> (Swift.Optional<__C.NSMutableAttributedString>, SwiftUI.Text.ResolvedProperties) (SwiftUICore)
+  100%  (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater._updateViewGraph<A>(body: (SwiftUI.ViewGraph) -> A1) -> Swift.Optional<A1> (SwiftUICore)
+  100%  (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater.updateGraph<A>(body: (SwiftUI.GraphHost) -> A1) -> A1 (SwiftUICore)
+  100%  +[NSAttributeDictionary newWithDictionary:] (UIFoundation)
+  100%  -[NSAttributeDictionary isEqualToDictionary:] (UIFoundation)
+  100%  -[NSConcreteHashTable getItem:] (Foundation)
+  100%  -[NSConcreteMutableAttributedString initWithString:attributes:] (Foundation)
+  100%  -[NSDictionary isEqualToDictionary:] (CoreFoundation)
+  100%  -[UICTFont isEqual:] (UIFoundation)
+  100%  -[__NSDictionaryI count] (CoreFoundation)
+  100%  0x100[PICKS] try 2 after 407 ms, 28800 movies
+[PICKS] try 3 alone 448 ms, 28800 movies
+[PICKS] try 3 after 406 ms, 28800 movies
+[PICKS] try 4 alone 490 ms, 28800 movies
+[PICKS] try 4 after 430 ms, 28800 movies
+[PICKS] try 5 alone 566 ms, 28800 movies
+[PICKS] try 5 after 535 ms, 28800 movies
+[PICKS] done
