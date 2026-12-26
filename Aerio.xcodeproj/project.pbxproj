@@ -254,7 +254,9 @@
 		AA10CA7A0001000000000002 /* VODCatalogModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10CA7A0001000000000001 /* VODCatalogModels.swift */; };
 		AA10CA7A0001000000000003 /* VODCatalogModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10CA7A0001000000000001 /* VODCatalogModels.swift */; };
 		AA10CA7A0001000000000012 /* VODCatalogStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10CA7A0001000000000011 /* VODCatalogStore.swift */; };
+		9FBDFA073FD75A5614C8654C /* ScanCancel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77F69E87589A098BE9FD54F3 /* ScanCancel.swift */; };
 		AA10CA7A0001000000000013 /* VODCatalogStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10CA7A0001000000000011 /* VODCatalogStore.swift */; };
+		34AFCFBAEAEA89A5E9E46597 /* ScanCancel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77F69E87589A098BE9FD54F3 /* ScanCancel.swift */; };
 		AA10CA7A0001000000000022 /* VODSweepActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10CA7A0001000000000021 /* VODSweepActivity.swift */; };
 		AA10CA7A0001000000000023 /* VODSweepActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10CA7A0001000000000021 /* VODSweepActivity.swift */; };
 		ACAEB60B5118B283BF99CF16 /* PlaylistImportViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5CEFA9081ED5FC944CB0895 /* PlaylistImportViews.swift */; };
@@ -628,6 +630,7 @@
 		A89CA175FB602262C1F1669D /* RecentChannelsOverlay.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RecentChannelsOverlay.swift; sourceTree = "<group>"; };
 		AA10CA7A0001000000000001 /* VODCatalogModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VODCatalogModels.swift; sourceTree = "<group>"; };
 		AA10CA7A0001000000000011 /* VODCatalogStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VODCatalogStore.swift; sourceTree = "<group>"; };
+		77F69E87589A098BE9FD54F3 /* ScanCancel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanCancel.swift; sourceTree = "<group>"; };
 		AA10CA7A0001000000000021 /* VODSweepActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VODSweepActivity.swift; sourceTree = "<group>"; };
 		AA1234567890ABCDEF123456 /* DebugLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugLogger.swift; sourceTree = "<group>"; };
 		AB1234567890ABCDEF123456 /* NowPlayingBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingBridge.swift; sourceTree = "<group>"; };
@@ -1276,6 +1279,7 @@
 				5A11C0DE0000000000000001 /* SyncRules.swift */,
 				E5A3C0DE0000000000000001 /* LiveSearchMatcher.swift */,
 				AA10CA7A0001000000000011 /* VODCatalogStore.swift */,
+				77F69E87589A098BE9FD54F3 /* ScanCancel.swift */,
 				AA10CA7A0001000000000021 /* VODSweepActivity.swift */,
 				4B9C3D4E2F6A718903BB5C7D /* SyncFlags.swift */,
 				F6123CC8F10ADF7063AE0E97 /* ReminderBannerView.swift */,
@@ -1688,6 +1692,7 @@
 				353CD0D32CB0D6B2998B1AD4 /* VODDetailView.swift in Sources */,
 				9D874ED59E97CB1D868F596D /* VODModels.swift in Sources */,
 				AA10CA7A0001000000000012 /* VODCatalogStore.swift in Sources */,
+				9FBDFA073FD75A5614C8654C /* ScanCancel.swift in Sources */,
 				AA10CA7A0001000000000022 /* VODSweepActivity.swift in Sources */,
 				AA10CA7A0001000000000002 /* VODCatalogModels.swift in Sources */,
 				BA33A33C572E086E61AA73AB /* VODService.swift in Sources */,
@@ -1898,6 +1903,7 @@
 				97309F3B0C6B3769882EF361 /* VODDetailView.swift in Sources */,
 				B743C668A35FABC8A1BECB16 /* VODModels.swift in Sources */,
 				AA10CA7A0001000000000013 /* VODCatalogStore.swift in Sources */,
+				34AFCFBAEAEA89A5E9E46597 /* ScanCancel.swift in Sources */,
 				AA10CA7A0001000000000023 /* VODSweepActivity.swift in Sources */,
 				AA10CA7A0001000000000003 /* VODCatalogModels.swift in Sources */,
 				D707545F75A250B3657868F5 /* VODService.swift in Sources */,

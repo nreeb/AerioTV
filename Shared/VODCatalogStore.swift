@@ -26,16 +26,6 @@ import SQLite3
 // about 180 rows by primary key on the calling thread when a window is
 // missed; `VODWindowList` prefetches ahead of the scroll so that path is
 // rare (a rail jump, the first frame of a new list).
-
-/// Set when the task that asked for a long catalog scan is cancelled, so the
-/// scan can stop mid-walk. Read on the catalog queue, written from any thread.
-final class ScanCancel: @unchecked Sendable {
-    private let lock = NSLock()
-    private var flag = false
-    var isCancelled: Bool { lock.lock(); defer { lock.unlock() }; return flag }
-    func cancel() { lock.lock(); flag = true; lock.unlock() }
-}
-
 final class VODCatalogStore: @unchecked Sendable {
 
     static let shared = VODCatalogStore()
@@ -207,8 +197,7 @@ final class VODCatalogStore: @unchecked Sendable {
     }
 
     /// Prepare, bind, and call `row` for every result row.
-    private func query(_ sql: String, _ values: [Bound] = [], cancel: ScanCancel? = nil,
-                       row: (OpaquePointer) -> Void) {
+    private func query(_ sql: String, _ values: [Bound] = [], row: (OpaquePointer) -> Void) {
         guard let db else { return }
         var stmt: OpaquePointer?
         guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK, let stmt else {
@@ -217,14 +206,7 @@ final class VODCatalogStore: @unchecked Sendable {
         }
         defer { sqlite3_finalize(stmt) }
         bind(stmt, values)
-        var seen = 0
-        while sqlite3_step(stmt) == SQLITE_ROW {
-            // A scan nobody waits for must stop: it holds the catalog's one
-            // serial queue, and every later read waits behind it.
-            seen += 1
-            if let cancel, seen & 255 == 0, cancel.isCancelled { return }
-            row(stmt)
-        }
+        while sqlite3_step(stmt) == SQLITE_ROW { row(stmt) }
     }
 
     private func text(_ stmt: OpaquePointer, _ col: Int32) -> String? {
@@ -645,7 +627,7 @@ final class VODCatalogStore: @unchecked Sendable {
     private func buildLibraryScan(_ q: VODCatalogQuery, cancel: ScanCancel) async -> VODWindowList {
         await offMain { [weak self] () -> VODWindowList in
             guard !cancel.isCancelled else { return VODWindowList.empty }
-            guard let self, self.ensureOpen() != nil else { return VODWindowList.empty }
+            guard let self, let db = self.ensureOpen() else { return VODWindowList.empty }
             let k = self.kindCode(q.kind)
             var sql = "SELECT id, bucket FROM vod_title WHERE playlistKey = ? AND kind = ?"
             var args: [Bound] = [.text(q.playlistKey), .text(k)]
@@ -678,10 +660,14 @@ final class VODCatalogStore: @unchecked Sendable {
             var buckets: [UInt8] = []
             ids.reserveCapacity(4096)
             buckets.reserveCapacity(4096)
-            self.query(sql, args, cancel: cancel) { stmt in
-                ids.append(sqlite3_column_int64(stmt, 0))
-                let b = self.text(stmt, 1)?.utf8.first ?? UInt8(ascii: "#")
-                buckets.append(b)
+            // A scan nobody waits for must stop: it holds the catalog's one
+            // serial queue, and every later read waits behind it.
+            cancel.whileScanning(db) {
+                self.query(sql, args) { stmt in
+                    ids.append(sqlite3_column_int64(stmt, 0))
+                    let b = self.text(stmt, 1)?.utf8.first ?? UInt8(ascii: "#")
+                    buckets.append(b)
+                }
             }
             // A stopped scan holds a partial list; nobody is waiting for it.
             if cancel.isCancelled { return VODWindowList.empty }
