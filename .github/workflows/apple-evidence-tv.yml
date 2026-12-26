@@ -37,20 +37,11 @@ jobs:
     - name: Pick Xcode
       run: |
         ls -d /Applications/Xcode_*.app
-        ls -d /Applications/Xcode_*.app
-        ls -d /Applications/Xcode_*.app
-        ls -d /Applications/Xcode_*.app
         CHOSEN=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
         if [ -n "$CHOSEN" ]; then sudo xcode-select -s "$CHOSEN/Contents/Developer"; fi
         xcodebuild -version; sw_vers
-    - name: Test hooks (runner copy only, never committed) and what Xcode 26 needs and what Xcode 26 needs and what Xcode 26 needs and what Xcode 26 needs
+    - name: Test hooks (runner copy only, never committed) and what Xcode 26 needs
       run: |
-        # The same small changes in both versions; none is in a file the fix touches.
-        git apply .github/apple-evidence/xcode26.patch
-        # The same small changes in both versions; none is in a file the fix touches.
-        git apply .github/apple-evidence/xcode26.patch
-        # The same small changes in both versions; none is in a file the fix touches.
-        git apply .github/apple-evidence/xcode26.patch
         # The same small changes in both versions; none is in a file the fix touches.
         git apply .github/apple-evidence/xcode26.patch
         python3 .github/apple-sim/inject_hooks.py
@@ -176,20 +167,11 @@ jobs:
     - name: Pick Xcode
       run: |
         ls -d /Applications/Xcode_*.app
-        ls -d /Applications/Xcode_*.app
-        ls -d /Applications/Xcode_*.app
-        ls -d /Applications/Xcode_*.app
         CHOSEN=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
         if [ -n "$CHOSEN" ]; then sudo xcode-select -s "$CHOSEN/Contents/Developer"; fi
         xcodebuild -version; sw_vers
-    - name: Test hooks (runner copy only, never committed) and what Xcode 26 needs and what Xcode 26 needs and what Xcode 26 needs and what Xcode 26 needs
+    - name: Test hooks (runner copy only, never committed) and what Xcode 26 needs
       run: |
-        # The same small changes in both versions; none is in a file the fix touches.
-        git apply .github/apple-evidence/xcode26.patch
-        # The same small changes in both versions; none is in a file the fix touches.
-        git apply .github/apple-evidence/xcode26.patch
-        # The same small changes in both versions; none is in a file the fix touches.
-        git apply .github/apple-evidence/xcode26.patch
         # The same small changes in both versions; none is in a file the fix touches.
         git apply .github/apple-evidence/xcode26.patch
         python3 .github/apple-sim/inject_hooks.py
@@ -315,20 +297,11 @@ jobs:
     - name: Pick Xcode
       run: |
         ls -d /Applications/Xcode_*.app
-        ls -d /Applications/Xcode_*.app
-        ls -d /Applications/Xcode_*.app
-        ls -d /Applications/Xcode_*.app
         CHOSEN=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
         if [ -n "$CHOSEN" ]; then sudo xcode-select -s "$CHOSEN/Contents/Developer"; fi
         xcodebuild -version; sw_vers
-    - name: Test hooks (runner copy only, never committed) and what Xcode 26 needs and what Xcode 26 needs and what Xcode 26 needs and what Xcode 26 needs
+    - name: Test hooks (runner copy only, never committed) and what Xcode 26 needs
       run: |
-        # The same small changes in both versions; none is in a file the fix touches.
-        git apply .github/apple-evidence/xcode26.patch
-        # The same small changes in both versions; none is in a file the fix touches.
-        git apply .github/apple-evidence/xcode26.patch
-        # The same small changes in both versions; none is in a file the fix touches.
-        git apply .github/apple-evidence/xcode26.patch
         # The same small changes in both versions; none is in a file the fix touches.
         git apply .github/apple-evidence/xcode26.patch
         python3 .github/apple-sim/inject_hooks.py
@@ -454,20 +427,11 @@ jobs:
     - name: Pick Xcode
       run: |
         ls -d /Applications/Xcode_*.app
-        ls -d /Applications/Xcode_*.app
-        ls -d /Applications/Xcode_*.app
-        ls -d /Applications/Xcode_*.app
         CHOSEN=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
         if [ -n "$CHOSEN" ]; then sudo xcode-select -s "$CHOSEN/Contents/Developer"; fi
         xcodebuild -version; sw_vers
-    - name: Test hooks (runner copy only, never committed) and what Xcode 26 needs and what Xcode 26 needs and what Xcode 26 needs and what Xcode 26 needs
+    - name: Test hooks (runner copy only, never committed) and what Xcode 26 needs
       run: |
-        # The same small changes in both versions; none is in a file the fix touches.
-        git apply .github/apple-evidence/xcode26.patch
-        # The same small changes in both versions; none is in a file the fix touches.
-        git apply .github/apple-evidence/xcode26.patch
-        # The same small changes in both versions; none is in a file the fix touches.
-        git apply .github/apple-evidence/xcode26.patch
         # The same small changes in both versions; none is in a file the fix touches.
         git apply .github/apple-evidence/xcode26.patch
         python3 .github/apple-sim/inject_hooks.py
