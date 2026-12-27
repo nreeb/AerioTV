@@ -1,0 +1,251 @@
+🗄️ SwiftData warmup fetch: 1ms (off-main)
+[Cast] next launch: web receiver (plain cast)
+[Cast] context configured appId=46B79062, discovery state=1, devices=0
+[SETUP] discovery stopped
+[HANG] detector armed: main-thread pings every 250ms, reporting blocks > 250ms
+🔷 ChannelStore.load: snapshotting server properties...
+🔷 ChannelStore.load: snapshot done (type=dispatcharrAPI, baseURL=http://127.0.0.1:8099, hasPw=false, hasKey=true)
+📺 GuideStore: display switch none → FAEE551B; cancelling stale in-flight EPG work
+[PROFILE] main-thread sampler armed: turns > 100ms sampled every 10ms, 96 frames
+🔵 SyncManager.startObserving: sync disabled, skipping
+[Cast] didStartDiscovery category=com.google.cast.CastDevice: discovery state=1, devices=0 []
+[DebugLogger][diag] first append OK: 73 B at /Users/runner/Library/Developer/CoreSimulator/Devices/8032D466-0CD8-413E-84DF-4E303703E126/data/Containers/Data/Application/65BE7BED-047D-4234-B59F-83ABF0DFBF7A/Library/Caches/aerio_debug_logs.txt
+[EPG grid window] coverage restored: 0 chunk(s) for FAEE551B
+[SETUP] discovery started
+[SETUP] discovery ready
+🗑️ EPG cache epoch purge: dropped 0 rows written before epoch 1
+📺 GuideStore.loadFromCache: no cached programs for server FAEE551B-72E7-4F9F-90B5-B0B14047E3E7
+[REWIND] launch sweep: removed 0 rewind folder(s), 0 spool file(s), 0 temp item(s), freed 0 MB
+🔷 ChannelStore.load: probe ok, starting fetch...
+🔷 ChannelStore.load: calling fetchChannels attempt 1
+🔷 ChannelStore.fetchDispatcharr: starting
+🔷 ChannelStore.fetchDispatcharr: launching concurrent fetches
+🔷 ChannelStore.fetchDispatcharr: groups=1
+🔷 ChannelStore.fetchDispatcharr: channels=8
+🔷 ChannelStore.fetchDispatcharr: groupMapping, 1 groups, 1 used, 8 channels have groupID, 0 channels have nil groupID
+🔷 ChannelStore.fetchDispatcharr: sample channel, id=1, name=Channel 1, channelGroupID=Optional(1)
+📺 Dispatcharr catch-up days across 8 channels: [0d: 8] e.g. 
+🔷 ChannelStore.load: fetchChannels returned 8 items
+🔷 ChannelStore.load: published 8 channels
+[PERMS] level unknown -> 10 trigger=channel refresh changed=true server=Test Server
+[PERMS] probe OK level=10 staff=true su=true dvr=manage vod=true series=true catchup=true switch=allowed changed=true server=Test Server reason=channel refresh
+[PERMS] detail Test Server (channel refresh): level=10(raw 10, staff=true, su=true) dvr=manage vod=allowed series=allowed catchup=allowed switch=allowed snapshot=yes schema=1
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x104ef8680>{number = 1, name = main}
+🟣 RootView.onAppear: hasCompletedOnboarding=true, hasAnySource=true, servers=1
+[DSYNC] start enabled=false dispatcharrPlaylist=true
+📡 tvOS LAN probe: SKIPPED, no local URL configured on any server (1 server(s) missing `localURL`). Set Settings → Server → Local URL to enable LAN routing.
+[VOD-CAT] on screen kind=livetv -> true
+🔶 MainTabView.onAppear: allServers=1, selectedTab=liveTV, thread=<_NSMainThread: 0x104ef8680>{number = 1, name = main}
+🔶 MainTabView.configureTabBarAppearance: thread=<_NSMainThread: 0x104ef8680>{number = 1, name = main}
+🔶 MainTabView.onAppear: done
+🟢 [Orchestrator] BEGIN, servers=1
+🎬 VODStore: playlist switch none → FAEE551B; rebuilding On Demand from scratch
+🎬 VODDetailCaches: reset for playlist switch, dropped 0 movie and 0 series detail entries
+🔶 MainTabView.task(channelServerKey): firing, servers=1
+🔶 MainTabView.task(channelServerKey): refresh called
+[DVR] restored 0 recordings from cache
+⏳ Background work STARTED, epg
+DispatcharrAPI verify: success with auth mode .xapikey on /api/channels/groups/?page_size=1
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+🔷 ChannelListView.onAppear: channels=8, isLoading=false, thread=<_NSMainThread: 0x104ef8680>{number = 1, name = main}
+[GROUPS] launch landing group=All (default=unset)
+[GROUP] filter group=All raw=8 rows=8 first=Channel 1
+🔷 ChannelListView.onAppear: done
+[INPUT] touch spy installed on key window
+[RENDER] frame probe on (channel list)
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[MPV-WARMUP] phase1 libmpv registration in 263ms (thermal=nominal), isComplete flipped, first tap hits the warm mpv path
+[HANG] main thread blocked 1024ms (ping#5, breadcrumbs: runloop=working)
+[MV-Tile] dock card hide
+📺 GuideStore.loadFromCache: idempotent replay #1 (serverID=FAEE551B-72E7-4F9F-90B5-B0B14047E3E7, fresh=false, programs already loaded=0 channels)
+🔵 SyncManager.pushServers: skipped (enabled=false, merging=false)
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+🟢 [Orchestrator] phase 1 done (channels), elapsed=0s, channels=8, rss=41 MB
+🟢 [Orchestrator] phase 2 EPG: starting loadAllEPG (cache stale, fresh=false, hasFuture=false, coverage=0%), elapsed=0s
+[STARTUP] refresh running: cold launch, guide cache stale or empty (hasFuture=false, coverage=0%)
+[TAB] bodies/1s: ChannelListView=3 ChannelRow=16 (8 distinct) MainTabView=4 pub:channelStore=1 pub:favorites=1
+[RENDER] rows evaluated in the last second: ChannelRow=16 (8 distinct)
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x104ef8680>{number = 1, name = main}
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[HANG] main runloop turn 1185ms after loadFromCache replay #1
+[DSYNC] upgrade offer: record=error decision=declined-before
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+📺 EPG fetch: tvgID=g1
+[PROFILE] active role Admin
+[PROFILE] migrated playlist FAEE551B -> default profile
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+📺 Bulk EPG: fetched epg_data_id → tvg_id map (2 rows)
+[PERMS] level 10 -> 10 trigger=cold launch #1 changed=true server=Test Server
+[PERMS] probe OK level=10 staff=true su=true dvr=manage vod=true series=true catchup=true switch=allowed changed=true server=Test Server reason=cold launch #1
+[PERMS] detail Test Server (cold launch #1): level=10(raw 10, staff=true, su=true) dvr=manage vod=allowed series=allowed catchup=allowed switch=allowed snapshot=yes schema=1
+🔵 SyncManager.pushServers: skipped (enabled=false, merging=false)
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x104ef8680>{number = 1, name = main}
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[PROFILE] turn 1185ms after loadFromCache replay #1: 92 samples
+[RENDER] live cells 0, live rows 0, layers ~246, frames 27/s, last frame 43ms, worst 68ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+  59%  _ZN2AG5Graph11UpdateStack6updateEv (AttributeGraph)
+  47%  AGGraphGetValue (AttributeGraph)
+  47%  _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj (AttributeGraph)
+  47%  _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl (AttributeGraph)
+  46%  partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> (SwiftUICore)
+  42%  GSEventRunModal (GraphicsServices)
+  42%  _CFRunLoopRunSpecificWithOptions (CoreFoundation)
+  42%  _UIUpdateSequenceRunNext (UIKitCore)
+  42%  _ZN2UC10DriverCore18continueProcessingEv (UpdateCycle)
+  42%  __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__ (CoreFoundation)
+  42%  __CFRunLoopDoSource0 (CoreFoundation)
+  42%  __CFRunLoopDoSources0 (CoreFoundation)
+[PROFILE]   leaves:
+  41%  _ZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEb (libswiftCore.dylib)
+   3%  _xzm_malloc_tc (libsystem_malloc.dylib)
+   2%  _0x (libsystem_platform.dylib)
+   2%  _ZN5swift8Demangle9__runtime9Demangler16demangleOperatorEv (libswiftCore.dylib)
+   2%  dyld-internal (dyld)
+[PROFILE]   full stack of the most common sample (1 of 92, 96 frames (walk hit the 96-frame cap)), deepest first:
+  #00 _ZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEb +3348 (libswiftCore.dylib +0x63b38)
+  #01 _ZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEb +3564 (libswiftCore.dylib +0x63c10)
+  #02 swift_conformsToProtocol2 +60 (libswiftCore.dylib +0x61838)
+  #03 merged closure #4 (Swift.UnsafePointer<Swift.Int8>, Swift.Int, Any.Type) -> Swift.Bool in static SwiftUI.DynamicPropertyCache.fields(of: Any.Type, for: SwiftUI.DynamicPropertyCache.FieldOffsetBase) -> SwiftUI.DynamicPropertyCache.Fields +48 (SwiftUICore +0x5cfd80)
+  #04 partial apply forwarder for closure #2 (Swift.UnsafePointer<Swift.Int8>, Swift.Int, Any.Type) -> Swift.Bool in static SwiftUI.DynamicPropertyCache.fields(of: Any.Type, for: SwiftUI.DynamicPropertyCache.FieldOffsetBase) -> SwiftUI.DynamicPropertyCache.Fields +16 (SwiftUICore +0x5d2e88)
+  #05 _ZZ18AGTypeApplyFields2EN7Visitor11visit_fieldEPKN2AG5swift8metadataERKNS1_12field_recordEmm +116 (AttributeGraph +0xf824)
+  #06 _ZNK2AG5swift8metadata5visitERNS0_16metadata_visitorE +780 (AttributeGraph +0x8db0)
+  #07 AGTypeApplyFields2 +124 (AttributeGraph +0xf23c)
+  #08 static SwiftUI.DynamicPropertyCache.fields(of: Any.Type, for: SwiftUI.DynamicPropertyCache.FieldOffsetBase) -> SwiftUI.DynamicPropertyCache.Fields +484 (SwiftUICore +0x5ce9cc)
+  #09 static (extension in SwiftUI):SwiftUI.View.makeViewList(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +88 (SwiftUICore +0x49751c)
+  #10 static (extension in SwiftUI):SwiftUI.View._makeViewList(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +28 (SwiftUICore +0x496fe4)
+  #11 protocol witness for static SwiftUI.View._makeViewList(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs in conformance Aerio.ChannelBadge : SwiftUI.View in Aerio +12 (Aerio.debug.dylib +0x5c97b4)
+  #12 (extension in SwiftUI):SwiftUI.ConditionalMetadata< where A == SwiftUI.ViewDescriptor>.(MakeList in _2319071E64CA2FA820BFB26F46C6ECC6).visit<A where A2: SwiftUI.View>(type: A2.Type) -> () +424 (SwiftUICore +0x31abcc)
+  #13 (extension in SwiftUI):SwiftUI.TypeConformance< where A == SwiftUI.ViewDescriptor>.visitType<A where A1: SwiftUI.ViewTypeVisitor, A1: ~Swift.Copyable>(visitor: Swift.UnsafeMutablePointer<A1>) -> () +44 (SwiftUICore +0xa60250)
+  #14 closure #1 (Swift.Int, Swift.Optional<SwiftUI.TypeConformance<SwiftUI.ViewDescriptor>>, Swift.Optional<Swift.UnsafeRawPointer>) -> () in (extension in SwiftUI):SwiftUI.ConditionalMetadata< where A == SwiftUI.ViewDescriptor>.makeViewList<A>(ptr: Swift.UnsafePointer<A1>, view: AttributeGraph.Attribute<A1>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +84 (SwiftUICore +0x31ae9c)
+  #15 generic specialization <SwiftUI.ViewDescriptor> of SwiftUI.ConditionalTypeDescriptor.(project in _2319071E64CA2FA820BFB26F46C6ECC6)(at: Swift.UnsafeRawPointer, baseIndex: Swift.Int, _: (Swift.Int, Swift.Optional<SwiftUI.TypeConformance<A>>, Swift.Optional<Swift.UnsafeRawPointer>) -> ()) -> () +132 (SwiftUICore +0x15d29c)
+  #16 generic specialization <SwiftUI.ViewDescriptor> of SwiftUI.ConditionalTypeDescriptor.(project in _2319071E64CA2FA820BFB26F46C6ECC6)(at: Swift.UnsafeRawPointer, baseIndex: Swift.Int, _: (Swift.Int, Swift.Optional<SwiftUI.TypeConformance<A>>, Swift.Optional<Swift.UnsafeRawPointer>) -> ()) -> () +304 (SwiftUICore +0x15d348)
+  #17 (extension in SwiftUI):SwiftUI.ConditionalMetadata< where A == SwiftUI.ViewDescriptor>.makeViewList<A>(ptr: Swift.UnsafePointer<A1>, view: AttributeGraph.Attribute<A1>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +220 (SwiftUICore +0x31ad54)
+  #18 (extension in SwiftUI):Swift.Optional<A where A: SwiftUI.View>.makeChildViewList(metadata: SwiftUI.ConditionalMetadata<SwiftUI.ViewDescriptor> (0 B) view: AttributeGraph.Attribute<Swift.Optional<A>>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs +96 (SwiftUICore +0xb1635c)
+  #19 closure #1 () -> (AttributeGraph.Attribute<SwiftUI.ViewList>, Swift.Bool) in SwiftUI.(DynamicViewList in _3FB6ABB0477B815AB3C89DD5EDC9F0F0).updateValue() -> () +540 (SwiftUICore +0xa7005c)
+  #20 SwiftUI.(DynamicViewList in _3FB6ABB0477B815AB3C89DD5EDC9F0F0).updateValue() -> () +1152 (SwiftUICore +0xa6fa40)
+  #21 partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> +28 (SwiftUICore +0x3322f4)
+  #22 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #23 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #24 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #25 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #26 generic specialization <SwiftUI.ViewList, SwiftUI._ViewList_Group.Init> of implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.Rule>(A1) -> AttributeGraph.Attribute<A> +160 (SwiftUICore +0x2545c0)
+  #27 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #28 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #29 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #30 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #31 generic specialization <SwiftUI.DynamicLayoutViewAdaptor> of SwiftUI.DynamicContainerInfo.(updateItems in _E7D4CD2D59FB8C77D6C7E9C534464C17)(disableTransitions: Swift.Bool, dirtyFlags: inout SwiftUI.(DynamicContainerDirtyFlags in _E7D4CD2D59FB8C77D6C7E9C534464C17), hasDepth: inout Swift.Bool) -> () +96 (SwiftUICore +0x204c00)
+  #32 generic specialization <SwiftUI.DynamicLayoutViewAdaptor> of SwiftUI.DynamicContainerInfo.updateValue() -> () +424 (SwiftUICore +0x203a80)
+  #33 generic specialization <SwiftUI.DynamicContainer.Info, SwiftUI.DynamicContainerInfo<SwiftUI.DynamicLayoutViewAdaptor>> of implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> +20 (SwiftUICore +0x260eb4)
+  #34 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #35 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #36 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #37 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #38 merged generic specialization <SwiftUI._HStackLayout> of SwiftUI.(DynamicLayoutComputer in _FF3C661D9D8317A1C8FE2B7FD4EDE12C).updateValue() -> () +108 (SwiftUICore +0x20d718)
+  #39 generic specialization <SwiftUI.LayoutComputer, SwiftUI.(DynamicLayoutComputer in _FF3C661D9D8317A1C8FE2B7FD4EDE12C)<SwiftUI._HStackLayout>> of implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> +40 (SwiftUICore +0x261240)
+  #40 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #41 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #42 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +248 (AttributeGraph +0x13f48)
+  #43 AGGraphGetInputValue +276 (AttributeGraph +0x2bbdc)
+  #44 SwiftUI._PaddingLayout.sizeThatFits(in: SwiftUI._ProposedSize, context: SwiftUI.SizeAndSpacingContext, child: SwiftUI.LayoutProxy) -> __C.CGSize +232 (SwiftUICore +0x3b19fc)
+  #45 protocol witness for SwiftUI.UnaryLayout.sizeThatFits(in: SwiftUI._ProposedSize, context: SwiftUI.SizeAndSpacingContext, child: SwiftUI.LayoutProxy) -> __C.CGSize in conformance SwiftUI._PaddingLayout : SwiftUI.UnaryLayout in SwiftUI +40 (SwiftUICore +0x3b21c4)
+  #46 merged SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize +444 (SwiftUICore +0x664bb4)
+  #47 protocol witness for SwiftUI.LayoutEngine.spacing() -> SwiftUI.Spacing in conformance SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79)<A> : SwiftUI.LayoutEngine in SwiftUI +16 (SwiftUICore +0x6649c0)
+  #48 SwiftUI.(LayoutEngineBox in _91FCB5522C30220AE13689E45789FEF2).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize +76 (SwiftUICore +0xa699cc)
+  #49 SwiftUI._PaddingLayout.sizeThatFits(in: SwiftUI._ProposedSize, context: SwiftUI.SizeAndSpacingContext, child: SwiftUI.LayoutProxy) -> __C.CGSize +316 (SwiftUICore +0x3b1a50)
+  #50 protocol witness for SwiftUI.UnaryLayout.sizeThatFits(in: SwiftUI._ProposedSize, context: SwiftUI.SizeAndSpacingContext, child: SwiftUI.LayoutProxy) -> __C.CGSize in conformance SwiftUI._PaddingLayout : SwiftUI.UnaryLayout in SwiftUI +40 (SwiftUICore +0x3b21c4)
+  #51 merged SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize +444 (SwiftUICore +0x664bb4)
+  #52 protocol witness for SwiftUI.LayoutEngine.spacing() -> SwiftUI.Spacing in conformance SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79)<A> : SwiftUI.LayoutEngine in SwiftUI +16 (SwiftUICore +0x6649c0)
+  #53 SwiftUI.(LayoutEngineBox in _91FCB5522C30220AE13689E45789FEF2).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize +76 (SwiftUICore +0xa699cc)
+  #54 SwiftUI.LayoutProxy.dimensions(in: SwiftUI._ProposedSize) -> SwiftUI.ViewDimensions +204 (SwiftUICore +0x47a01c)
+  #55 SwiftUI.StackLayout.(UnmanagedImplementation in _00690F480F8D293143B214DBE6D72CD0).resize(_: inout SwiftUI.StackLayout.(Child in _00690F480F8D293143B214DBE6D72CD0), proposal: SwiftUI.ProposedViewSize, proxy: SwiftUI.LayoutSubview) -> () +92 (SwiftUICore +0xb24ea0)
+  #56 SwiftUI.StackLayout.(UnmanagedImplementation in _00690F480F8D293143B214DBE6D72CD0).sizeChildrenUsingMajorAxisProposal(_: Swift.Optional<CoreGraphics.CGFloat>, minorProposalForChild: (SwiftUI.StackLayout.(Child in _00690F480F8D293143B214DBE6D72CD0)) -> Swift.Optional<CoreGraphics.CGFloat>) -> () +324 (SwiftUICore +0xb25190)
+  #57 function signature specialization <Arg[1] = [Closure Propagated : $s7SwiftUI11StackLayoutV23UnmanagedImplementation33_00690F480F8D293143B214DBE6D72CD0LLV13placeChildren2inyAA16ProposedViewSizeV_tF12CoreGraphics7CGFloatVSgAC5ChildAELLVXEfU_, Argument Types : [Swift.Optional<CoreGraphics.CGFloat>]> of SwiftUI.StackLayout.(UnmanagedImplementation in _00690F480F8D293143B214DBE6D72CD0).placeChildren1(in: SwiftUI.ProposedViewSize, minorProposalForChild: (SwiftUI.StackLayout.(Child in _00690F480F8D293143B214DBE6D72CD0)) -> Swift.Optional<CoreGraphics.CGFloat>) -> () +96 (SwiftUICore +0xb26f9c)
+  #58 SwiftUI.StackLayout.(UnmanagedImplementation in _00690F480F8D293143B214DBE6D72CD0).placeChildren(in: SwiftUI.ProposedViewSize) -> () +204 (SwiftUICore +0xb24d4c)
+  #59 merged protocol witness for SwiftUI.Layout.sizeThatFits(proposal: SwiftUI.ProposedViewSize, subviews: SwiftUI.LayoutSubviews, cache: inout A.Cache) -> __C.CGSize in conformance SwiftUI.VStackLayout : SwiftUI.Layout in SwiftUI +88 (SwiftUICore +0x445d54)
+  #60 closure #1 () -> __C.CGSize in SwiftUI.ViewLayoutEngine.sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize +164 (SwiftUICore +0x6a2128)
+  #61 SwiftUI.ViewLayoutEngine.sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize +580 (SwiftUICore +0x6a1fd0)
+  #62 SwiftUI.(LayoutEngineBox in _91FCB5522C30220AE13689E45789FEF2).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize +76 (SwiftUICore +0xa699cc)
+  #63 SwiftUI._PaddingLayout.sizeThatFits(in: SwiftUI._ProposedSize, context: SwiftUI.SizeAndSpacingContext, child: SwiftUI.LayoutProxy) -> __C.CGSize +316 (SwiftUICore +0x3b1a50)
+  #64 protocol witness for SwiftUI.UnaryLayout.sizeThatFits(in: SwiftUI._ProposedSize, context: SwiftUI.SizeAndSpacingContext, child: SwiftUI.LayoutProxy) -> __C.CGSize in conformance SwiftUI._PaddingLayout : SwiftUI.UnaryLayout in SwiftUI +40 (SwiftUICore +0x3b21c4)
+  #65 merged SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize +444 (SwiftUICore +0x664bb4)
+  #66 protocol witness for SwiftUI.LayoutEngine.spacing() -> SwiftUI.Spacing in conformance SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79)<A> : SwiftUI.LayoutEngine in SwiftUI +16 (SwiftUICore +0x6649c0)
+  #67 SwiftUI.(LayoutEngineBox in _91FCB5522C30220AE13689E45789FEF2).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize +76 (SwiftUICore +0xa699cc)
+  #68 SwiftUI._PaddingLayout.sizeThatFits(in: SwiftUI._ProposedSize, context: SwiftUI.SizeAndSpacingContext, child: SwiftUI.LayoutProxy) -> __C.CGSize +316 (SwiftUICore +0x3b1a50)
+  #69 protocol witness for SwiftUI.UnaryLayout.sizeThatFits(in: SwiftUI._ProposedSize, context: SwiftUI.SizeAndSpacingContext, child: SwiftUI.LayoutProxy) -> __C.CGSize in conformance SwiftUI._PaddingLayout : SwiftUI.UnaryLayout in SwiftUI +40 (SwiftUICore +0x3b21c4)
+  #70 merged SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize +444 (SwiftUICore +0x664bb4)
+  #71 protocol witness for SwiftUI.LayoutEngine.spacing() -> SwiftUI.Spacing in conformance SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79)<A> : SwiftUI.LayoutEngine in SwiftUI +16 (SwiftUICore +0x6649c0)
+  #72 (extension in SwiftUI):SwiftUI.LayoutEngine.lengthThatFits(_: SwiftUI._ProposedSize, in: SwiftUI.Axis) -> CoreGraphics.CGFloat +72 (SwiftUICore +0xa68774)
+  #73 SwiftUI.(LayoutEngineBox in _91FCB5522C30220AE13689E45789FEF2).lengthThatFits(_: SwiftUI._ProposedSize, in: SwiftUI.Axis) -> CoreGraphics.CGFloat +76 (SwiftUICore +0xa69a28)
+  #74 merged generic specialization <SwiftUI.LazyVStackLayout> of (extension in SwiftUI):SwiftUI.LazyHVStack< where A.MinorGeometry == CoreGraphics.CGFloat>.lengthAndSpacing(subviews: Swift.Array<SwiftUI._LazyLayout_Subview>, predecessors: Swift.Optional<Swift.Array<SwiftUI._LazyLayout_Subview>>, minorGeometry: CoreGraphics.CGFloat) -> (length: CoreGraphics.CGFloat, spacing: CoreGraphics.CGFloat) +300 (SwiftUICore +0x17e83c)
+  #75 merged generic specialization <SwiftUI.LazyHStackLayout> of closure #1 (SwiftUI._LazyLayout_Subview, inout Swift.Bool) -> () in (extension in SwiftUI):SwiftUI.LazyStack< where A.Cache == SwiftUI._LazyStack_Cache<A>>.(measureEstimates in _973C9973BC16DEAF0CF3109FFDE31321)(updatingPosition: inout CoreGraphics.CGFloat, index: inout Swift.Int, minor: SwiftUI._LazyStack_MinorProperties<A>, subviews: SwiftUI._LazyLayout_Subviews, cache: inout SwiftUI._LazyStack_Cache<A>) -> () +1348 (SwiftUICore +0x1b43e4)
+  #76 merged partial apply forwarder for generic not re-abstracted specialization <SwiftUI.LazyHStackLayout> of closure #1 (SwiftUI._LazyLayout_Subview, inout Swift.Bool) -> () in (extension in SwiftUI):SwiftUI.LazyStack< where A.Cache == SwiftUI._LazyStack_Cache<A>>.(measureEstimates in _973C9973BC16DEAF0CF3109FFDE31321)(updatingPosition: inout CoreGraphics.CGFloat, index: inout Swift.Int, minor: SwiftUI._LazyStack_MinorProperties<A>, subviews: SwiftUI._LazyLayout_Subviews, cache: inout SwiftUI._LazyStack_Cache<A>) -> () +92 (SwiftUICore +0x27d02c)
+  #77 closure #1 (inout Swift.Int, SwiftUI._ViewList_IteratorStyle, SwiftUI._ViewList_Node, SwiftUI._ViewList_TemporarySublistTransform) -> Swift.Bool in applyNode #1 (start: inout Swift.Int, style: SwiftUI._ViewList_IteratorStyle, node: SwiftUI._ViewList_Node, transform: SwiftUI._ViewList_TemporarySublistTransform, section: SwiftUI.LazyLayoutCacheSection) -> Swift.Bool in SwiftUI._LazyLayout_Subviews.apply(from: inout Swift.Int, style: SwiftUI._ViewList_IteratorStyle, to: (SwiftUI._LazyLayout_Subview, inout Swift.Bool) -> ()) -> Swift.Bool +484 (SwiftUICore +0x77e270)
+  #78 merged partial apply forwarder for closure #1 (inout Swift.Int, SwiftUI._ViewList_IteratorStyle, SwiftUI._ViewList_Node, SwiftUI._ViewList_TemporarySublistTransform) -> Swift.Bool in applyNode #1 (start: inout Swift.Int, style: SwiftUI._ViewList_IteratorStyle, node: SwiftUI._ViewList_Node, transform: SwiftUI._ViewList_TemporarySublistTransform, section: SwiftUI.LazyLayoutCacheSection) -> Swift.Bool in SwiftUI._LazyLayout_Subviews.apply(from: inout Swift.Int, style: SwiftUI._ViewList_IteratorStyle, to: (SwiftUI._LazyLayout_Subview, inout Swift.Bool) -> ()) -> Swift.Bool +80 (SwiftUICore +0x78a778)
+  #79 SwiftUI.(BaseViewList in _E479C0E92CDD045BAF2EF653123E2E0B).applyNodes(from: inout Swift.Int, style: SwiftUI._ViewList_IteratorStyle, list: Swift.Optional<AttributeGraph.Attribute<SwiftUI.ViewList>>, transform: SwiftUI._ViewList_TemporarySublistTransform, to: (inout Swift.Int, SwiftUI._ViewList_IteratorStyle, SwiftUI._ViewList_Node, SwiftUI._ViewList_TemporarySublistTransform) -> Swift.Bool) -> Swift.Bool +296 (SwiftUICore +0x7002a4)
+  #80 SwiftUI.(ModifiedViewList in _E479C0E92CDD045BAF2EF653123E2E0B).applyNodes(from: inout Swift.Int, style: SwiftUI._ViewList_IteratorStyle, list: Swift.Optional<AttributeGraph.Attribute<SwiftUI.ViewList>>, transform: SwiftUI._ViewList_TemporarySublistTransform, to: (inout Swift.Int, SwiftUI._ViewList_IteratorStyle, SwiftUI._ViewList_Node, SwiftUI._ViewList_TemporarySublistTransform) -> Swift.Bool) -> Swift.Bool +280 (SwiftUICore +0x702f44)
+  #81 SwiftUI.(ModifiedViewList in _E479C0E92CDD045BAF2EF653123E2E0B).applyNodes(from: inout Swift.Int, style: SwiftUI._ViewList_IteratorStyle, list: Swift.Optional<AttributeGraph.Attribute<SwiftUI.ViewList>>, transform: SwiftUI._ViewList_TemporarySublistTransform, to: (inout Swift.Int, SwiftUI._ViewList_IteratorStyle, SwiftUI._ViewList_Node, SwiftUI._ViewList_TemporarySublistTransform) -> Swift.Bool) -> Swift.Bool +280 (SwiftUICore +0x702f44)
+  #82 SwiftUI.(ModifiedViewList in _E479C0E92CDD045BAF2EF653123E2E0B).applyNodes(from: inout Swift.Int, style: SwiftUI._ViewList_IteratorStyle, list: Swift.Optional<AttributeGraph.Attribute<SwiftUI.ViewList>>, transform: SwiftUI._ViewList_TemporarySublistTransform, to: (inout Swift.Int, SwiftUI._ViewList_IteratorStyle, SwiftUI._ViewList_Node, SwiftUI._ViewList_TemporarySublistTransform) -> Swift.Bool) -> Swift.Bool +280 (SwiftUICore +0x702f44)
+  #83 SwiftUI.(ModifiedViewList in _E479C0E92CDD045BAF2EF653123E2E0B).applyNodes(from: inout Swift.Int, style: SwiftUI._ViewList_IteratorStyle, list: Swift.Optional<AttributeGraph.Attribute<SwiftUI.ViewList>>, transform: SwiftUI._ViewList_TemporarySublistTransform, to: (inout Swift.Int, SwiftUI._ViewList_IteratorStyle, SwiftUI._ViewList_Node, SwiftUI._ViewList_TemporarySublistTransform) -> Swift.Bool) -> Swift.Bool +280 (SwiftUICore +0x702f44)
+  #84 SwiftUI.(DynamicViewList in _3FB6ABB0477B815AB3C89DD5EDC9F0F0).WrappedList.applyNodes(from: inout Swift.Int, style: SwiftUI._ViewList_IteratorStyle, list: Swift.Optional<AttributeGraph.Attribute<SwiftUI.ViewList>>, transform: SwiftUI._ViewList_TemporarySublistTransform, to: (inout Swift.Int, SwiftUI._ViewList_IteratorStyle, SwiftUI._ViewList_Node, SwiftUI._ViewList_TemporarySublistTransform) -> Swift.Bool) -> Swift.Bool +228 (SwiftUICore +0xa71454)
+  #85 SwiftUI.(ModifiedViewList in _E479C0E92CDD045BAF2EF653123E2E0B).applyNodes(from: inout Swift.Int, style: SwiftUI._ViewList_IteratorStyle, list: Swift.Optional<AttributeGraph.Attribute<SwiftUI.ViewList>>, transform: SwiftUI._ViewList_TemporarySublistTransform, to: (inout Swift.Int, SwiftUI._ViewList_IteratorStyle, SwiftUI._ViewList_Node, SwiftUI._ViewList_TemporarySublistTransform) -> Swift.Bool) -> Swift.Bool +280 (SwiftUICore +0x702f44)
+  #86 SwiftUI.(ModifiedViewList in _E479C0E92CDD045BAF2EF653123E2E0B).applyNodes(from: inout Swift.Int, style: SwiftUI._ViewList_IteratorStyle, list: Swift.Optional<AttributeGraph.Attribute<SwiftUI.ViewList>>, transform: SwiftUI._ViewList_TemporarySublistTransform, to: (inout Swift.Int, SwiftUI._ViewList_IteratorStyle, SwiftUI._ViewList_Node, SwiftUI._ViewList_TemporarySublistTransform) -> Swift.Bool) -> Swift.Bool +280 (SwiftUICore +0x702f44)
+  #87 SwiftUI.(DynamicViewList in _3FB6ABB0477B815AB3C89DD5EDC9F0F0).WrappedList.applyNodes(from: inout Swift.Int, style: SwiftUI._ViewList_IteratorStyle, list: Swift.Optional<AttributeGraph.Attribute<SwiftUI.ViewList>>, transform: SwiftUI._ViewList_TemporarySublistTransform, to: (inout Swift.Int, SwiftUI._ViewList_IteratorStyle, SwiftUI._ViewList_Node, SwiftUI._ViewList_TemporarySublistTransform) -> Swift.Bool) -> Swift.Bool +228 (SwiftUICore +0xa71454)
+  #88 closure #1 (inout Swift.Int, SwiftUI._ViewList_IteratorStyle, SwiftUI.ForEachState<A, B, C>.Item) -> Swift.Bool in SwiftUI.ForEachState.applyNodes(from: inout Swift.Int, style: SwiftUI._ViewList_IteratorStyle, list: Swift.Optional<AttributeGraph.Attribute<SwiftUI.ViewList>>, transform: SwiftUI._ViewList_TemporarySublistTransform, to: (inout Swift.Int, SwiftUI._ViewList_IteratorStyle, SwiftUI._ViewList_Node, SwiftUI._ViewList_TemporarySublistTransform) -> Swift.Bool) -> Swift.Bool +724 (SwiftUICore +0xbce40c)
+  #89 SwiftUI.ForEachState.forEachItem(from: inout Swift.Int, style: SwiftUI._ViewList_IteratorStyle, do: (inout Swift.Int, SwiftUI._ViewList_IteratorStyle, SwiftUI.ForEachState<A, B, C>.Item) -> Swift.Bool) -> Swift.Bool +1244 (SwiftUICore +0xbc59b4)
+  #90 function signature specialization <Arg[2] = Dead> of SwiftUI.(ForEachList in _1A3DD35AB7F6976908CD7AF959F34D1F).applyNodes(from: inout Swift.Int, style: SwiftUI._ViewList_IteratorStyle, list: Swift.Optional<AttributeGraph.Attribute<SwiftUI.ViewList>>, transform: SwiftUI._ViewList_TemporarySublistTransform, to: (inout Swift.Int, SwiftUI._ViewList_IteratorStyle, SwiftUI._ViewList_Node, SwiftUI._ViewList_TemporarySublistTransform) -> Swift.Bool) -> Swift.Bool +68 (SwiftUICore +0xbd6d04)
+  #91 protocol witness for SwiftUI.ViewList.applyNodes(from: inout Swift.Int, style: SwiftUI._ViewList_IteratorStyle, list: Swift.Optional<AttributeGraph.Attribute<SwiftUI.ViewList>>, transform: SwiftUI._ViewList_TemporarySublistTransform, to: (inout Swift.Int, SwiftUI._ViewList_IteratorStyle, SwiftUI._ViewList_Node, SwiftUI._ViewList_TemporarySublistTransform) -> Swift.Bool) -> Swift.Bool in conformance SwiftUI.(ForEachList in _1A3DD35AB7F6976908CD7AF959F34D1F)<A, B, C> : SwiftUI.ViewList in SwiftUI +68 (SwiftUICore +0xbd35e8)
+  #92 closure #1 (inout Swift.Int, SwiftUI._ViewList_IteratorStyle, SwiftUI._ViewList_Node, SwiftUI._ViewList_TemporarySublistTransform) -> Swift.Bool in closure #1 (SwiftUI._ViewList_TemporarySublistTransform) -> Swift.Bool in SwiftUI._LazyLayout_Subviews.apply(from: inout Swift.Int, style: SwiftUI._ViewList_IteratorStyle, to: (SwiftUI._LazyLayout_Subview, inout Swift.Bool) -> ()) -> Swift.Bool +764 (SwiftUICore +0x77ead8)
+  #93 protocol witness for SwiftUI.ViewList.applyNodes(from: inout Swift.Int, style: SwiftUI._ViewList_IteratorStyle, list: Swift.Optional<AttributeGraph.Attribute<SwiftUI.ViewList>>, transform: SwiftUI._ViewList_TemporarySublistTransform, to: (inout Swift.Int, SwiftUI._ViewList_IteratorStyle, SwiftUI._ViewList_Node, SwiftUI._ViewList_TemporarySublistTransform) -> Swift.Bool) -> Swift.Bool in conformance SwiftUI._ViewList_Group : SwiftUI.ViewList in SwiftUI +100 (SwiftUICore +0x701acc)
+  #94 SwiftUI._ViewList_Node.applyNodes(from: inout Swift.Int, style: SwiftUI._ViewList_IteratorStyle, transform: SwiftUI._ViewList_TemporarySublistTransform, to: (inout Swift.Int, SwiftUI._ViewList_IteratorStyle, SwiftUI._ViewList_Node, SwiftUI._ViewList_TemporarySublistTransform) -> Swift.Bool) -> Swift.Bool +160 (SwiftUICore +0x6fbac4)
+  #95 merged generic specialization <SwiftUI.LazyHStackLayout> of (extension in SwiftUI):SwiftUI.LazyStack< where A.Cache == SwiftUI._LazyStack_Cache<A>>.(measureEstimates in _973C9973BC16DEAF0CF3109FFDE31321)(updatingPosition: inout CoreGraphics.CGFloat, index: inout Swift.Int, minor: SwiftUI._LazyStack_MinorProperties<A>, subviews: SwiftUI._LazyLayout_Subviews, cache: inout SwiftUI._LazyStack_Cache<A>) -> () +1092 (SwiftUICore +0x1b2fac)
+📺 Bulk EPG loaded: 94 programs across 8 channels
+📺 Bulk EPG: bridged 0 channels via epg_data_id, matched 6 via Dummy EPG UUID, filled 0 empty fallbacks; 8 now-airing programs ready for List view
+📺 EPG result: tvgID=g1 → 0 upcoming programs
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[GROUP] filter group=All raw=8 rows=8 first=Channel 1
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+🟢 [Orchestrator] phase 2 EPG: firing background fetchUpcoming on Dispatcharr (after loadAllEPG, fills channels the bulk grid omitted)
+🟢 [Orchestrator] phase 2 done (EPG), elapsed=1s, rss=43 MB
+[SETTLE] guide rendered
+🟢 [Orchestrator] phase 3 BEGIN: VOD snapshot restore, elapsed=1s
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+✅ Background work COMPLETE (total 1s)
+📺 Category enrichment: 2 currently-airing programs across 2 channels; programs search (per-program fallback)
+🟢 [Orchestrator] phase 3 done (restore), elapsed=1s, movies=0, series=0, rss=44 MB
+🟢 [Orchestrator] END, total elapsed=1s
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[EPG-ENRICH] bulk now-airing unsupported (404/405); per-program fallback for this session
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[VOD-CAT] on screen kind=livetv -> false
+[TAB] switch liveTV -> tvShows
+[SEARCH] dismiss all (tab liveTV -> tvShows) player=false
+[VOD-CAT] on screen kind=series -> true
+[HANG] main runloop turn 111ms
+[RENDER] frame probe off (channel list)
+[TAB] bodies/1s: ChannelListView=10 ChannelRow=104 (8 distinct) MainTabView=10 MoviesView=2 pub:channelStore=2 pub:favorites=1
+[RENDER] rows evaluated in the last second: ChannelRow=104 (8 distinct)
+[SETUP] discovery refresh n=1 recreate listed=0
+📺 VODStore.loadSeries: starting, servers=1 honorCache=false background=false
+[SETUP] discovery ready
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+⏳ Background work STARTED, vod-series-initial, vod-series-refill
+[VOD] provider names: 0 providers cached for server FAEE551B
+📺 VODStore: 2 total categories, 1 enabled series categories
+📺 [VOD-CAT] sweep start kind=series server=Test Server lanes=1 mode=foreground generation=1
+📺 [VOD-CAT] no total cap applied kind=series (every page the server offers is stored)
+📺 Category enrichment: 0/2 channels got categories
+📺 applyXMLTVCategories: SKIP, empty categories dict (serverID=FAEE551B)
+📺 Category propagation: tinted 0 title-matched entries across 0 channels (title-match heuristic; one-off programs stay neutral)
+📺 [VOD-CAT] page kind=series cat=Shows p=1 +6 total=6 serverCount=6
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+📺 [VOD-CAT] sweep complete kind=series total=6 categories=1 pruned=0 (movies=0 series=6)
+📺 VODStore.loadSeries: done, 6 series across 1 enabled categories
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+✅ Background work COMPLETE (total 0s)
+[TAB] bodies/1s: ChannelListView=3 ChannelRow=24 (8 distinct) MainTabView=3 MoviesView=9
+[RENDER] rows evaluated in the last second: ChannelRow=24 (8 distinct)
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x104ef8680>{number = 1, name = main}
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[DRAWER][SHOW] marked

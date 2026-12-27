@@ -1,0 +1,10 @@
+iOS parent-round1: first opening after a start: season [1], opened again: seasons [1, 1]
+iOS fix-round1: first opening after a start: season [2], opened again: seasons [2, 2]
+iOS fix-round2: first opening after a start: season [2], opened again: seasons [2, 2]
+iOS parent-round2: first opening after a start: season [1], opened again: seasons [1, 1]
+iOS parent-round3: first opening after a start: season [1], opened again: seasons [1, 1]
+iOS fix-round3: first opening after a start: season [2], opened again: seasons [2, 2]
+iOS fix-round4: first opening after a start: season [2], opened again: seasons [2, 2]
+iOS parent-round4: first opening after a start: season [1], opened again: seasons [1, 1]
+iOS parent: season 2 shown 0 of 4 times on the first opening and 0 of 8 times on opening it again; season 1: 4 and 8
+iOS fix: season 2 shown 4 of 4 times on the first opening and 8 of 8 times on opening it again; season 1: 0 and 0
