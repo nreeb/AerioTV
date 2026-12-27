@@ -1,0 +1,721 @@
+tvOS parent-round1: NOT FINISHED
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun build/Build/Products/focus-parent-round1.xctestrun -destination "platform=tvOS Simulator,id=18322EC9-77B7-46B3-8A10-30FDCBA0F568" "-only-testing:AerioTVUITests/FocusWait/testFocusWait"
+
+Test Suite 'Selected tests' started at 2026-12-27 20:31:33.035.
+Test Suite 'AerioTVUITests.xctest' started at 2026-12-27 20:31:33.035.
+Test Suite 'FocusWait' started at 2026-12-27 20:31:33.035.
+Test Case '-[AerioTVUITests.FocusWait testFocusWait]' started.
+    t =     0.00s Start Test at 2026-12-27 20:31:33.036
+    t =     0.56s Set Up
+    t =     0.56s Terminate app.molinete.aerio:0
+    t =     0.56s Open app.molinete.aerio
+    t =     0.56s     Launch app.molinete.aerio
+    t =     3.93s         Setting up automation session
+    t =     6.38s         Wait for app.molinete.aerio to idle
+    t =    33.21s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    33.47s Find the Button (Element at index 0)
+    t =    33.53s Pressing Select button
+    t =    45.88s Pressing Select button
+    t =    58.11s Pressing Select button
+    t =    70.48s Requesting snapshot of accessibility hierarchy for app with pid 23459
+    t =    71.06s Requesting snapshot of accessibility hierarchy for app with pid 23459
+    t =    71.17s Tear Down
+Test Case '-[AerioTVUITests.FocusWait testFocusWait]' passed (71.460 seconds).
+Test Suite 'FocusWait' passed at 2026-12-27 20:32:44.497.
+	 Executed 1 test, with 0 failures (0 unexpected) in 71.460 (71.462) seconds
+Test Suite 'AerioTVUITests.xctest' passed at 2026-12-27 20:32:44.498.
+	 Executed 1 test, with 0 failures (0 unexpected) in 71.460 (71.463) seconds
+Test Suite 'Selected tests' passed at 2026-12-27 20:32:44.499.
+	 Executed 1 test, with 0 failures (0 unexpected) in 71.460 (71.464) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/Aerio-caamcndkwwlbakdlspthtvbukmbk/Logs/Test/Test-Aerio_tvOS-2026.12.27_20-31-16-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+2026-12-27 20:31:16.056 xcodebuild[22520:59062] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-27 20:31:16.071 xcodebuild[22520:59062] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:tvOS Simulator, arch:arm64, id:18322EC9-77B7-46B3-8A10-30FDCBA0F568, OS:26.5, name:Apple TV 4K (3rd generation) (at 1080p) }
+{ platform:tvOS Simulator, arch:x86_64, id:18322EC9-77B7-46B3-8A10-30FDCBA0F568, OS:26.5, name:Apple TV 4K (3rd generation) (at 1080p) }
+2026-12-27 20:31:17.644 xcodebuild[22520:59062] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-27 20:31:34.484 xcodebuild[22520:59062] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-27 20:31:34.484 xcodebuild[22520:59062] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-27 20:32:45.464 xcodebuild[22520:59062] [MT] IDETestOperationsObserverDebug: 87.813 elapsed -- Testing started completed.
+2026-12-27 20:32:45.465 xcodebuild[22520:59062] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 20:32:45.465 xcodebuild[22520:59062] [MT] IDETestOperationsObserverDebug: 87.813 sec, +87.813 sec -- end
+
+tvOS parent-round1: in the guide the focus is on Live TV
+tvOS parent-round1: Select 1 in the guide: controls none
+tvOS parent-round1: Select 2 in the guide: controls none
+tvOS parent-round1: Select 3 in the guide: controls none
+tvOS parent-round1: NO PLAYER
+tvOS parent-round1: Attributes: Application, 0x103a3e6f0, pid: 23459, label: 'AerioTV'
+tvOS parent-round1: Element subtree:
+tvOS parent-round1:  →Application, 0x103a3e6f0, pid: 23459, label: 'AerioTV'
+tvOS parent-round1:     Window (Main), 0x103a41580, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round1:       Other, 0x103a43010, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round1:         Other, 0x103a43200, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round1:           Other, 0x103a42ec0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round1:             Other, 0x103a42aa0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round1:               Other, 0x103a43320, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round1:                 Other, 0x103a43440, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round1:                   Other, 0x103a43560, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round1:                     Other, 0x103a43680, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round1:                       Other, 0x103a437a0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round1:                         Other, 0x103a438c0, {{-14010.0, 0.0}, {28800.0, 1080.0}}
+tvOS parent-round1:                           Other, 0x103a439e0, {{80.0, 157.0}, {1760.0, 863.0}}
+tvOS parent-round1:                           Other, 0x103a43b00, {{80.0, 157.0}, {1760.0, 863.0}}
+tvOS parent-round1:                           StaticText, 0x103a43c20, {{803.0, 157.0}, {314.0, 35.0}}, label: 'Hold Left  Earlier  ·  Back  Top channel'
+tvOS parent-round1:                           ScrollView, 0x103a43d40, {{0.0, 204.0}, {1920.0, 65.0}}
+tvOS parent-round1:                             Other, 0x103a43e60, {{80.0, 204.0}, {947.0, 65.0}}
+tvOS parent-round1:                               Button, 0x103a43f80, {{240.0, 211.0}, {51.0, 51.0}}, identifier: 'line.3.horizontal.decrease.circle', label: 'Filter'
+tvOS parent-round1:                               StaticText, 0x103a440a0, {{325.0, 223.0}, {25.0, 27.0}}, label: 'All'
+tvOS parent-round1:                               Image, 0x103a441c0, {{359.0, 228.0}, {11.0, 17.0}}, identifier: 'pin.fill', label: 'Pin'
+tvOS parent-round1:                               StaticText, 0x103a442e0, {{407.0, 210.0}, {108.0, 53.0}}, label: 'News'
+tvOS parent-round1:                               StaticText, 0x103a44400, {{523.0, 210.0}, {129.0, 53.0}}, label: 'General'
+tvOS parent-round1:                               StaticText, 0x103a44520, {{660.0, 210.0}, {118.0, 53.0}}, label: 'Sports'
+tvOS parent-round1:                               StaticText, 0x103a44640, {{786.0, 210.0}, {95.0, 53.0}}, label: 'Kids'
+tvOS parent-round1:                               StaticText, 0x103a44760, {{889.0, 210.0}, {122.0, 53.0}}, label: 'Movies'
+tvOS parent-round1:                           StaticText, 0x103a44a80, {{-223.0, 292.0}, {70.0, 24.0}}, label: '7:30pm'
+tvOS parent-round1:                           StaticText, 0x103a44ba0, {{77.0, 292.0}, {72.0, 24.0}}, label: '8:00pm'
+tvOS parent-round1:                           StaticText, 0x103a44cc0, {{377.0, 292.0}, {72.0, 24.0}}, label: '8:30pm'
+tvOS parent-round1:                           StaticText, 0x103a44de0, {{677.0, 292.0}, {72.0, 24.0}}, label: '9:00pm'
+tvOS parent-round1:                           StaticText, 0x103a44f00, {{977.0, 292.0}, {72.0, 24.0}}, label: '9:30pm'
+tvOS parent-round1:                           StaticText, 0x103a45020, {{1277.0, 292.0}, {81.0, 24.0}}, label: '10:00pm'
+tvOS parent-round1:                           StaticText, 0x103a45140, {{1577.0, 292.0}, {81.0, 24.0}}, label: '10:30pm'
+tvOS parent-round1:                           StaticText, 0x103a45260, {{1877.0, 292.0}, {78.0, 24.0}}, label: '11:00pm'
+tvOS parent-round1:                           StaticText, 0x103a45380, {{2177.0, 292.0}, {77.0, 24.0}}, label: '11:30pm'
+tvOS parent-round1:                           StaticText, 0x103a454a0, {{82.0, 292.0}, {76.0, 24.0}}, label: '8:32 PM'
+tvOS parent-round1:                           Other, 0x103a455c0, {{0.0, 279.0}, {240.0, 50.0}}
+tvOS parent-round1:                             Other, 0x103a456e0, {{0.0, 279.0}, {240.0, 50.0}}, Focused
+tvOS parent-round1:                           Other, 0x103a45800, {{0.0, 329.0}, {1920.0, 751.0}}
+tvOS parent-round1:                           Other, 0x103a45920, {{0.0, 329.0}, {1920.0, 751.0}}
+tvOS parent-round1:                           ScrollView, 0x103a45a40, {{0.0, 329.0}, {1920.0, 751.0}}
+tvOS parent-round1:                             Other, 0x103a45b60, {{0.0, 329.0}, {1920.0, 1712.0}}
+tvOS parent-round1:                               Other, 0x103a45c80, {{8.0, 336.0}, {2672.0, 783.0}}
+tvOS parent-round1:                                 StaticText, 0x103a45da0, {{8.0, 338.0}, {12.0, 22.0}}, label: '1'
+tvOS parent-round1:                                 StaticText, 0x103a45ec0, {{8.0, 360.0}, {224.0, 94.0}}, label: 'Prairie Public News'
+tvOS parent-round1:                                   Image, 0x103a45fe0, {{110.0, 384.0}, {20.0, 20.0}}, label: 'AerioLogo'
+tvOS parent-round1:                                   StaticText, 0x103a46100, {{41.0, 432.0}, {159.0, 22.0}}, label: 'Prairie Public News'
+tvOS parent-round1:                                 StaticText, 0x103a46220, {{248.0, 336.0}, {105.0, 32.0}}, label: 'Garden Hour'
+tvOS parent-round1:                                 StaticText, 0x103a46340, {{248.0, 370.0}, {108.0, 43.0}}, label: 'Garden Hour on Prairie Public News. Made-up test data.'
+tvOS parent-round1:                                 StaticText, 0x103a46460, {{248.0, 415.0}, {88.0, 21.0}}, label: '6:30 - 8:30'
+tvOS parent-round1:                                 StaticText, 0x103a46580, {{377.0, 336.0}, {202.0, 32.0}}, label: 'Judy and Friends'
+tvOS parent-round1:                                 StaticText, 0x103a466a0, {{377.0, 370.0}, {484.0, 22.0}}, label: 'Judy and Friends on Prairie Public News. Made-up test data.'
+tvOS parent-round1:                                 StaticText, 0x103a467c0, {{377.0, 394.0}, {95.0, 21.0}}, label: '8:30 - 10:00'
+tvOS parent-round1:                                 StaticText, 0x103a468e0, {{1277.0, 336.0}, {200.0, 32.0}}, label: 'Big Game Replay'
+tvOS parent-round1:                                 StaticText, 0x103a46a00, {{1277.0, 370.0}, {483.0, 22.0}}, label: 'Big Game Replay on Prairie Public News. Made-up test data.'
+tvOS parent-round1:                                 StaticText, 0x103a46b20, {{1277.0, 394.0}, {100.0, 21.0}}, label: '10:00 - 11:00'
+tvOS parent-round1:                                 StaticText, 0x103a46c40, {{1877.0, 336.0}, {184.0, 32.0}}, label: 'Morning Report'
+tvOS parent-round1:                                 StaticText, 0x103a46d60, {{1877.0, 370.0}, {114.0, 22.0}}, label: 'Out of Season'
+tvOS parent-round1:                                 StaticText, 0x103a46e80, {{1877.0, 394.0}, {472.0, 22.0}}, label: 'Morning Report on Prairie Public News. Made-up test data.'
+tvOS parent-round1:                                 StaticText, 0x103a46fa0, {{1877.0, 418.0}, {99.0, 21.0}}, label: '11:00 - 12:00'
+tvOS parent-round1:                                 StaticText, 0x103a470c0, {{1984.0, 422.0}, {37.0, 14.0}}, label: 'S9 E17'
+tvOS parent-round1:                                 Sta
+   while the channel opened: []
+   parent-round1 took 93 s
+tvOS fix-round1: NOT FINISHED
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun build/Build/Products/focus-fix-round1.xctestrun -destination "platform=tvOS Simulator,id=18322EC9-77B7-46B3-8A10-30FDCBA0F568" "-only-testing:AerioTVUITests/FocusWait/testFocusWait"
+
+Test Suite 'Selected tests' started at 2026-12-27 20:32:56.784.
+Test Suite 'AerioTVUITests.xctest' started at 2026-12-27 20:32:56.784.
+Test Suite 'FocusWait' started at 2026-12-27 20:32:56.784.
+Test Case '-[AerioTVUITests.FocusWait testFocusWait]' started.
+    t =     0.00s Start Test at 2026-12-27 20:32:56.785
+    t =     0.04s Set Up
+    t =     0.04s Terminate app.molinete.aerio:0
+    t =     0.04s Open app.molinete.aerio
+    t =     0.04s     Launch app.molinete.aerio
+    t =     1.75s         Setting up automation session
+    t =     3.52s         Wait for app.molinete.aerio to idle
+    t =    30.06s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    30.24s Find the Button (Element at index 0)
+    t =    30.30s Pressing Select button
+    t =    42.55s Pressing Select button
+    t =    54.78s Pressing Select button
+    t =    67.15s Requesting snapshot of accessibility hierarchy for app with pid 26719
+    t =    67.74s Requesting snapshot of accessibility hierarchy for app with pid 26719
+    t =    67.85s Tear Down
+Test Case '-[AerioTVUITests.FocusWait testFocusWait]' passed (68.152 seconds).
+Test Suite 'FocusWait' passed at 2026-12-27 20:34:04.937.
+	 Executed 1 test, with 0 failures (0 unexpected) in 68.152 (68.153) seconds
+Test Suite 'AerioTVUITests.xctest' passed at 2026-12-27 20:34:04.938.
+	 Executed 1 test, with 0 failures (0 unexpected) in 68.152 (68.154) seconds
+Test Suite 'Selected tests' passed at 2026-12-27 20:34:04.939.
+	 Executed 1 test, with 0 failures (0 unexpected) in 68.152 (68.155) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/Aerio-fohwjzmrnuwpllduwegmsjekwufj/Logs/Test/Test-Aerio_tvOS-2026.12.27_20-32-51-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+2026-12-27 20:32:51.704 xcodebuild[26554:69968] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-27 20:32:51.735 xcodebuild[26554:69968] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:tvOS Simulator, arch:arm64, id:18322EC9-77B7-46B3-8A10-30FDCBA0F568, OS:26.5, name:Apple TV 4K (3rd generation) (at 1080p) }
+{ platform:tvOS Simulator, arch:x86_64, id:18322EC9-77B7-46B3-8A10-30FDCBA0F568, OS:26.5, name:Apple TV 4K (3rd generation) (at 1080p) }
+2026-12-27 20:32:53.876 xcodebuild[26554:69968] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-27 20:32:57.107 xcodebuild[26554:69968] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-27 20:32:57.107 xcodebuild[26554:69968] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-27 20:34:05.726 xcodebuild[26554:69968] [MT] IDETestOperationsObserverDebug: 71.839 elapsed -- Testing started completed.
+2026-12-27 20:34:05.726 xcodebuild[26554:69968] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 20:34:05.726 xcodebuild[26554:69968] [MT] IDETestOperationsObserverDebug: 71.839 sec, +71.839 sec -- end
+
+tvOS fix-round1: in the guide the focus is on Live TV
+tvOS fix-round1: Select 1 in the guide: controls none
+tvOS fix-round1: Select 2 in the guide: controls none
+tvOS fix-round1: Select 3 in the guide: controls none
+tvOS fix-round1: NO PLAYER
+tvOS fix-round1: Attributes: Application, 0x1017303b0, pid: 26719, label: 'AerioTV'
+tvOS fix-round1: Element subtree:
+tvOS fix-round1:  →Application, 0x1017303b0, pid: 26719, label: 'AerioTV'
+tvOS fix-round1:     Window (Main), 0x101712420, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round1:       Other, 0x101736550, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round1:         Other, 0x10173a1e0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round1:           Other, 0x101720fd0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round1:             Other, 0x101731330, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round1:               Other, 0x101704940, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round1:                 Other, 0x101704a60, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round1:                   Other, 0x1012047a0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round1:                     Other, 0x101217340, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round1:                       Other, 0x101209e90, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round1:                         Other, 0x10121c0d0, {{-14010.0, 0.0}, {28800.0, 1080.0}}
+tvOS fix-round1:                           Other, 0x10121d720, {{80.0, 157.0}, {1760.0, 863.0}}
+tvOS fix-round1:                           Other, 0x101216590, {{80.0, 157.0}, {1760.0, 863.0}}
+tvOS fix-round1:                           StaticText, 0x10121c4d0, {{803.0, 157.0}, {314.0, 35.0}}, label: 'Hold Left  Earlier  ·  Back  Top channel'
+tvOS fix-round1:                           ScrollView, 0x101223b10, {{0.0, 204.0}, {1920.0, 65.0}}
+tvOS fix-round1:                             Other, 0x101223c30, {{80.0, 204.0}, {947.0, 65.0}}
+tvOS fix-round1:                               Button, 0x101223d50, {{240.0, 211.0}, {51.0, 51.0}}, identifier: 'line.3.horizontal.decrease.circle', label: 'Filter'
+tvOS fix-round1:                               StaticText, 0x101223e70, {{325.0, 223.0}, {25.0, 27.0}}, label: 'All'
+tvOS fix-round1:                               Image, 0x101223f90, {{359.0, 228.0}, {11.0, 17.0}}, identifier: 'pin.fill', label: 'Pin'
+tvOS fix-round1:                               StaticText, 0x1012240b0, {{407.0, 210.0}, {108.0, 53.0}}, label: 'News'
+tvOS fix-round1:                               StaticText, 0x1012241d0, {{523.0, 210.0}, {129.0, 53.0}}, label: 'General'
+tvOS fix-round1:                               StaticText, 0x1012242f0, {{660.0, 210.0}, {118.0, 53.0}}, label: 'Sports'
+tvOS fix-round1:                               StaticText, 0x101224410, {{786.0, 210.0}, {95.0, 53.0}}, label: 'Kids'
+tvOS fix-round1:                               StaticText, 0x101224530, {{889.0, 210.0}, {122.0, 53.0}}, label: 'Movies'
+tvOS fix-round1:                           StaticText, 0x101224650, {{-237.0, 292.0}, {70.0, 24.0}}, label: '7:30pm'
+tvOS fix-round1:                           StaticText, 0x101224770, {{63.0, 292.0}, {72.0, 24.0}}, label: '8:00pm'
+tvOS fix-round1:                           StaticText, 0x101224890, {{363.0, 292.0}, {72.0, 24.0}}, label: '8:30pm'
+tvOS fix-round1:                           StaticText, 0x1012249b0, {{663.0, 292.0}, {72.0, 24.0}}, label: '9:00pm'
+tvOS fix-round1:                           StaticText, 0x101224ad0, {{963.0, 292.0}, {72.0, 24.0}}, label: '9:30pm'
+tvOS fix-round1:                           StaticText, 0x101224bf0, {{1263.0, 292.0}, {81.0, 24.0}}, label: '10:00pm'
+tvOS fix-round1:                           StaticText, 0x101224d10, {{1563.0, 292.0}, {81.0, 24.0}}, label: '10:30pm'
+tvOS fix-round1:                           StaticText, 0x101224e30, {{1863.0, 292.0}, {78.0, 24.0}}, label: '11:00pm'
+tvOS fix-round1:                           StaticText, 0x101224f50, {{2163.0, 292.0}, {77.0, 24.0}}, label: '11:30pm'
+tvOS fix-round1:                           StaticText, 0x101225070, {{82.0, 292.0}, {76.0, 24.0}}, label: '8:33 PM'
+tvOS fix-round1:                           Other, 0x101225190, {{0.0, 279.0}, {240.0, 50.0}}
+tvOS fix-round1:                             Other, 0x1012252b0, {{0.0, 279.0}, {240.0, 50.0}}, Focused
+tvOS fix-round1:                           Other, 0x1012253d0, {{0.0, 329.0}, {1920.0, 751.0}}
+tvOS fix-round1:                           Other, 0x1012254f0, {{0.0, 329.0}, {1920.0, 751.0}}
+tvOS fix-round1:                           ScrollView, 0x101225610, {{0.0, 329.0}, {1920.0, 751.0}}
+tvOS fix-round1:                             Other, 0x101225730, {{0.0, 329.0}, {1920.0, 1712.0}}
+tvOS fix-round1:                               Other, 0x101225850, {{8.0, 336.0}, {2658.0, 783.0}}
+tvOS fix-round1:                                 StaticText, 0x101225970, {{8.0, 338.0}, {12.0, 22.0}}, label: '1'
+tvOS fix-round1:                                 StaticText, 0x101225a90, {{8.0, 360.0}, {224.0, 94.0}}, label: 'Prairie Public News'
+tvOS fix-round1:                                   Image, 0x101225bb0, {{110.0, 384.0}, {20.0, 20.0}}, label: 'AerioLogo'
+tvOS fix-round1:                                   StaticText, 0x101225cd0, {{41.0, 432.0}, {159.0, 22.0}}, label: 'Prairie Public News'
+tvOS fix-round1:                                 StaticText, 0x101225df0, {{248.0, 336.0}, {90.0, 32.0}}, label: 'Garden Hour'
+tvOS fix-round1:                                 StaticText, 0x101225f10, {{248.0, 370.0}, {94.0, 43.0}}, label: 'Garden Hour on Prairie Public News. Made-up test data.'
+tvOS fix-round1:                                 StaticText, 0x101226030, {{248.0, 415.0}, {88.0, 21.0}}, label: '6:30 - 8:30'
+tvOS fix-round1:                                 StaticText, 0x101226150, {{363.0, 336.0}, {202.0, 32.0}}, label: 'Judy and Friends'
+tvOS fix-round1:                                 StaticText, 0x101226270, {{363.0, 370.0}, {484.0, 22.0}}, label: 'Judy and Friends on Prairie Public News. Made-up test data.'
+tvOS fix-round1:                                 StaticText, 0x101226390, {{363.0, 394.0}, {95.0, 21.0}}, label: '8:30 - 10:00'
+tvOS fix-round1:                                 StaticText, 0x1012264b0, {{1263.0, 336.0}, {200.0, 32.0}}, label: 'Big Game Replay'
+tvOS fix-round1:                                 StaticText, 0x1012265d0, {{1263.0, 370.0}, {483.0, 22.0}}, label: 'Big Game Replay on Prairie Public News. Made-up test data.'
+tvOS fix-round1:                                 StaticText, 0x1012266f0, {{1263.0, 394.0}, {100.0, 21.0}}, label: '10:00 - 11:00'
+tvOS fix-round1:                                 StaticText, 0x101226810, {{1863.0, 336.0}, {184.0, 32.0}}, label: 'Morning Report'
+tvOS fix-round1:                                 StaticText, 0x101226930, {{1863.0, 370.0}, {114.0, 22.0}}, label: 'Out of Season'
+tvOS fix-round1:                                 StaticText, 0x101226a50, {{1863.0, 394.0}, {472.0, 22.0}}, label: 'Morning Report on Prairie Public News. Made-up test data.'
+tvOS fix-round1:                                 StaticText, 0x101226b70, {{1863.0, 418.0}, {99.0, 21.0}}, label: '11:00 - 12:00'
+tvOS fix-round1:                                 StaticText, 0x101226c90, {{1970.0, 422.0}, {37.0, 14.0}}, label: 'S9 E17'
+tvOS fix-round1:                                 Stati
+   while the channel opened: []
+   fix-round1 took 79 s
+tvOS fix-round2: NOT FINISHED
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun build/Build/Products/focus-fix-round2.xctestrun -destination "platform=tvOS Simulator,id=18322EC9-77B7-46B3-8A10-30FDCBA0F568" "-only-testing:AerioTVUITests/FocusWait/testFocusWait"
+
+Test Suite 'Selected tests' started at 2026-12-27 20:34:16.952.
+Test Suite 'AerioTVUITests.xctest' started at 2026-12-27 20:34:16.954.
+Test Suite 'FocusWait' started at 2026-12-27 20:34:16.954.
+Test Case '-[AerioTVUITests.FocusWait testFocusWait]' started.
+    t =     0.00s Start Test at 2026-12-27 20:34:16.957
+    t =     0.05s Set Up
+    t =     0.05s Terminate app.molinete.aerio:0
+    t =     0.05s Open app.molinete.aerio
+    t =     0.05s     Launch app.molinete.aerio
+    t =     1.56s         Setting up automation session
+    t =     3.72s         Wait for app.molinete.aerio to idle
+    t =    30.17s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    30.28s Find the Button (Element at index 0)
+    t =    30.33s Pressing Select button
+    t =    42.56s Pressing Select button
+    t =    54.79s Pressing Select button
+    t =    67.19s Requesting snapshot of accessibility hierarchy for app with pid 30609
+    t =    67.89s Requesting snapshot of accessibility hierarchy for app with pid 30609
+    t =    68.02s Tear Down
+Test Case '-[AerioTVUITests.FocusWait testFocusWait]' passed (68.280 seconds).
+Test Suite 'FocusWait' passed at 2026-12-27 20:35:25.237.
+	 Executed 1 test, with 0 failures (0 unexpected) in 68.280 (68.283) seconds
+Test Suite 'AerioTVUITests.xctest' passed at 2026-12-27 20:35:25.237.
+	 Executed 1 test, with 0 failures (0 unexpected) in 68.280 (68.284) seconds
+Test Suite 'Selected tests' passed at 2026-12-27 20:35:25.237.
+	 Executed 1 test, with 0 failures (0 unexpected) in 68.280 (68.286) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/Aerio-efednntpqrtfjcgvtqhlntkrfcjo/Logs/Test/Test-Aerio_tvOS-2026.12.27_20-34-13-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+2026-12-27 20:34:12.969 xcodebuild[29943:79134] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-27 20:34:12.996 xcodebuild[29943:79134] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:tvOS Simulator, arch:arm64, id:18322EC9-77B7-46B3-8A10-30FDCBA0F568, OS:26.5, name:Apple TV 4K (3rd generation) (at 1080p) }
+{ platform:tvOS Simulator, arch:x86_64, id:18322EC9-77B7-46B3-8A10-30FDCBA0F568, OS:26.5, name:Apple TV 4K (3rd generation) (at 1080p) }
+2026-12-27 20:34:13.723 xcodebuild[29943:79134] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-27 20:34:17.160 xcodebuild[29943:79134] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-27 20:34:17.160 xcodebuild[29943:79134] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-27 20:35:26.240 xcodebuild[29943:79134] [MT] IDETestOperationsObserverDebug: 72.508 elapsed -- Testing started completed.
+2026-12-27 20:35:26.241 xcodebuild[29943:79134] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 20:35:26.241 xcodebuild[29943:79134] [MT] IDETestOperationsObserverDebug: 72.508 sec, +72.508 sec -- end
+
+tvOS fix-round2: in the guide the focus is on Live TV
+tvOS fix-round2: Select 1 in the guide: controls none
+tvOS fix-round2: Select 2 in the guide: controls none
+tvOS fix-round2: Select 3 in the guide: controls none
+tvOS fix-round2: NO PLAYER
+tvOS fix-round2: Attributes: Application, 0x10656d150, pid: 30609, label: 'AerioTV'
+tvOS fix-round2: Element subtree:
+tvOS fix-round2:  →Application, 0x10656d150, pid: 30609, label: 'AerioTV'
+tvOS fix-round2:     Window (Main), 0x1065057b0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round2:       Other, 0x10653fb50, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round2:         Other, 0x106518700, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round2:           Other, 0x106506af0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round2:             Other, 0x106519140, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round2:               Other, 0x106518370, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round2:                 Other, 0x106518de0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round2:                   Other, 0x106518a90, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round2:                     Other, 0x106517ff0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round2:                       Other, 0x106517c70, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round2:                         Other, 0x1065178e0, {{-14010.0, 0.0}, {28800.0, 1080.0}}
+tvOS fix-round2:                           Other, 0x106517540, {{80.0, 157.0}, {1760.0, 863.0}}
+tvOS fix-round2:                           Other, 0x10650cd60, {{80.0, 157.0}, {1760.0, 863.0}}
+tvOS fix-round2:                           StaticText, 0x1065194d0, {{803.0, 157.0}, {314.0, 35.0}}, label: 'Hold Left  Earlier  ·  Back  Top channel'
+tvOS fix-round2:                           ScrollView, 0x106519840, {{0.0, 204.0}, {1920.0, 65.0}}
+tvOS fix-round2:                             Other, 0x106519bc0, {{80.0, 204.0}, {947.0, 65.0}}
+tvOS fix-round2:                               Button, 0x106519f20, {{240.0, 211.0}, {51.0, 51.0}}, identifier: 'line.3.horizontal.decrease.circle', label: 'Filter'
+tvOS fix-round2:                               StaticText, 0x10651a270, {{325.0, 223.0}, {25.0, 27.0}}, label: 'All'
+tvOS fix-round2:                               Image, 0x10651a5e0, {{359.0, 228.0}, {11.0, 17.0}}, identifier: 'pin.fill', label: 'Pin'
+tvOS fix-round2:                               StaticText, 0x10651a960, {{407.0, 210.0}, {108.0, 53.0}}, label: 'News'
+tvOS fix-round2:                               StaticText, 0x10651acb0, {{523.0, 210.0}, {129.0, 53.0}}, label: 'General'
+tvOS fix-round2:                               StaticText, 0x10651b020, {{660.0, 210.0}, {118.0, 53.0}}, label: 'Sports'
+tvOS fix-round2:                               StaticText, 0x10651b3b0, {{786.0, 210.0}, {95.0, 53.0}}, label: 'Kids'
+tvOS fix-round2:                               StaticText, 0x10651b710, {{889.0, 210.0}, {122.0, 53.0}}, label: 'Movies'
+tvOS fix-round2:                           StaticText, 0x10651ba90, {{-250.0, 292.0}, {70.0, 24.0}}, label: '7:30pm'
+tvOS fix-round2:                           StaticText, 0x10651be20, {{50.0, 292.0}, {72.0, 24.0}}, label: '8:00pm'
+tvOS fix-round2:                           StaticText, 0x10651c190, {{350.0, 292.0}, {72.0, 24.0}}, label: '8:30pm'
+tvOS fix-round2:                           StaticText, 0x10651c520, {{650.0, 292.0}, {72.0, 24.0}}, label: '9:00pm'
+tvOS fix-round2:                           StaticText, 0x10651c870, {{950.0, 292.0}, {72.0, 24.0}}, label: '9:30pm'
+tvOS fix-round2:                           StaticText, 0x10651cbc0, {{1250.0, 292.0}, {81.0, 24.0}}, label: '10:00pm'
+tvOS fix-round2:                           StaticText, 0x10651d4d0, {{1550.0, 292.0}, {81.0, 24.0}}, label: '10:30pm'
+tvOS fix-round2:                           StaticText, 0x10651d850, {{1850.0, 292.0}, {78.0, 24.0}}, label: '11:00pm'
+tvOS fix-round2:                           StaticText, 0x10651dbd0, {{2150.0, 292.0}, {77.0, 24.0}}, label: '11:30pm'
+tvOS fix-round2:                           StaticText, 0x10651df30, {{82.0, 292.0}, {76.0, 24.0}}, label: '8:35 PM'
+tvOS fix-round2:                           Other, 0x10651e2b0, {{0.0, 279.0}, {240.0, 50.0}}
+tvOS fix-round2:                             Other, 0x10651edd0, {{0.0, 279.0}, {240.0, 50.0}}, Focused
+tvOS fix-round2:                           Other, 0x10651f130, {{0.0, 329.0}, {1920.0, 751.0}}
+tvOS fix-round2:                           Other, 0x10651f4c0, {{0.0, 329.0}, {1920.0, 751.0}}
+tvOS fix-round2:                           ScrollView, 0x10651f820, {{0.0, 329.0}, {1920.0, 751.0}}
+tvOS fix-round2:                             Other, 0x10651fbc0, {{0.0, 329.0}, {1920.0, 1712.0}}
+tvOS fix-round2:                               Other, 0x10651ff20, {{8.0, 336.0}, {2645.0, 783.0}}
+tvOS fix-round2:                                 StaticText, 0x106520290, {{8.0, 338.0}, {12.0, 22.0}}, label: '1'
+tvOS fix-round2:                                 StaticText, 0x1065205f0, {{8.0, 360.0}, {224.0, 94.0}}, label: 'Prairie Public News'
+tvOS fix-round2:                                   Image, 0x106520950, {{110.0, 384.0}, {20.0, 20.0}}, label: 'AerioLogo'
+tvOS fix-round2:                                   StaticText, 0x106520cc0, {{41.0, 432.0}, {159.0, 22.0}}, label: 'Prairie Public News'
+tvOS fix-round2:                                 StaticText, 0x106521020, {{248.0, 336.0}, {75.0, 32.0}}, label: 'Garden Hour'
+tvOS fix-round2:                                 StaticText, 0x106521390, {{248.0, 370.0}, {78.0, 43.0}}, label: 'Garden Hour on Prairie Public News. Made-up test data.'
+tvOS fix-round2:                                 StaticText, 0x1065218e0, {{248.0, 415.0}, {52.0, 41.0}}, label: '6:30 - 8:30'
+tvOS fix-round2:                                 StaticText, 0x106521c50, {{350.0, 336.0}, {202.0, 32.0}}, label: 'Judy and Friends'
+tvOS fix-round2:                                 StaticText, 0x106521fd0, {{350.0, 370.0}, {484.0, 22.0}}, label: 'Judy and Friends on Prairie Public News. Made-up test data.'
+tvOS fix-round2:                                 StaticText, 0x106522350, {{350.0, 394.0}, {95.0, 21.0}}, label: '8:30 - 10:00'
+tvOS fix-round2:                                 StaticText, 0x1065226a0, {{1250.0, 336.0}, {200.0, 32.0}}, label: 'Big Game Replay'
+tvOS fix-round2:                                 StaticText, 0x106522a20, {{1250.0, 370.0}, {483.0, 22.0}}, label: 'Big Game Replay on Prairie Public News. Made-up test data.'
+tvOS fix-round2:                                 StaticText, 0x106522db0, {{1250.0, 394.0}, {100.0, 21.0}}, label: '10:00 - 11:00'
+tvOS fix-round2:                                 StaticText, 0x106523110, {{1850.0, 336.0}, {184.0, 32.0}}, label: 'Morning Report'
+tvOS fix-round2:                                 StaticText, 0x1065234a0, {{1850.0, 370.0}, {114.0, 22.0}}, label: 'Out of Season'
+tvOS fix-round2:                                 StaticText, 0x106523800, {{1850.0, 394.0}, {472.0, 22.0}}, label: 'Morning Report on Prairie Public News. Made-up test data.'
+tvOS fix-round2:                                 StaticText, 0x106523b60, {{1850.0, 418.0}, {99.0, 21.0}}, label: '11:00 - 12:00'
+tvOS fix-round2:                                 StaticText, 0x106523ee0, {{1957.0, 422.0}, {37.0, 14.0}}, label: 'S9 E17'
+tvOS fix-round2:                                 Stati
+   while the channel opened: []
+   fix-round2 took 79 s
+tvOS parent-round2: NOT FINISHED
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun build/Build/Products/focus-parent-round2.xctestrun -destination "platform=tvOS Simulator,id=18322EC9-77B7-46B3-8A10-30FDCBA0F568" "-only-testing:AerioTVUITests/FocusWait/testFocusWait"
+
+Test Suite 'Selected tests' started at 2026-12-27 20:35:37.429.
+Test Suite 'AerioTVUITests.xctest' started at 2026-12-27 20:35:37.429.
+Test Suite 'FocusWait' started at 2026-12-27 20:35:37.429.
+Test Case '-[AerioTVUITests.FocusWait testFocusWait]' started.
+    t =     0.00s Start Test at 2026-12-27 20:35:37.430
+    t =     0.04s Set Up
+    t =     0.04s Terminate app.molinete.aerio:0
+    t =     0.04s Open app.molinete.aerio
+    t =     0.05s     Launch app.molinete.aerio
+    t =     2.88s         Setting up automation session
+    t =     4.27s         Wait for app.molinete.aerio to idle
+    t =    30.67s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    30.83s Find the Button (Element at index 0)
+    t =    30.90s Pressing Select button
+    t =    43.13s Pressing Select button
+    t =    55.36s Pressing Select button
+    t =    67.79s Requesting snapshot of accessibility hierarchy for app with pid 34313
+    t =    68.47s Requesting snapshot of accessibility hierarchy for app with pid 34313
+    t =    68.59s Tear Down
+Test Case '-[AerioTVUITests.FocusWait testFocusWait]' passed (68.944 seconds).
+Test Suite 'FocusWait' passed at 2026-12-27 20:36:46.374.
+	 Executed 1 test, with 0 failures (0 unexpected) in 68.944 (68.945) seconds
+Test Suite 'AerioTVUITests.xctest' passed at 2026-12-27 20:36:46.376.
+	 Executed 1 test, with 0 failures (0 unexpected) in 68.944 (68.947) seconds
+Test Suite 'Selected tests' passed at 2026-12-27 20:36:46.377.
+	 Executed 1 test, with 0 failures (0 unexpected) in 68.944 (68.948) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/Aerio-cxncgrlzeakcgtfwbappnvgydsho/Logs/Test/Test-Aerio_tvOS-2026.12.27_20-35-33-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+2026-12-27 20:35:33.805 xcodebuild[33595:88194] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-27 20:35:33.907 xcodebuild[33595:88194] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:tvOS Simulator, arch:arm64, id:18322EC9-77B7-46B3-8A10-30FDCBA0F568, OS:26.5, name:Apple TV 4K (3rd generation) (at 1080p) }
+{ platform:tvOS Simulator, arch:x86_64, id:18322EC9-77B7-46B3-8A10-30FDCBA0F568, OS:26.5, name:Apple TV 4K (3rd generation) (at 1080p) }
+2026-12-27 20:35:34.653 xcodebuild[33595:88194] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-27 20:35:38.551 xcodebuild[33595:88194] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-27 20:35:38.551 xcodebuild[33595:88194] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-27 20:36:47.541 xcodebuild[33595:88194] [MT] IDETestOperationsObserverDebug: 72.881 elapsed -- Testing started completed.
+2026-12-27 20:36:47.541 xcodebuild[33595:88194] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 20:36:47.541 xcodebuild[33595:88194] [MT] IDETestOperationsObserverDebug: 72.881 sec, +72.881 sec -- end
+
+tvOS parent-round2: in the guide the focus is on Live TV
+tvOS parent-round2: Select 1 in the guide: controls none
+tvOS parent-round2: Select 2 in the guide: controls none
+tvOS parent-round2: Select 3 in the guide: controls none
+tvOS parent-round2: NO PLAYER
+tvOS parent-round2: Attributes: Application, 0x10172c2b0, pid: 34313, label: 'AerioTV'
+tvOS parent-round2: Element subtree:
+tvOS parent-round2:  →Application, 0x10172c2b0, pid: 34313, label: 'AerioTV'
+tvOS parent-round2:     Window (Main), 0x101b14100, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round2:       Other, 0x101b10ad0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round2:         Other, 0x101b21400, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round2:           Other, 0x101b21520, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round2:             Other, 0x101b1bc70, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round2:               Other, 0x101b11de0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round2:                 Other, 0x101b22090, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round2:                   Other, 0x101b221b0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round2:                     Other, 0x101b222d0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round2:                       Other, 0x101b223f0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round2:                         Other, 0x101b22510, {{-14010.0, 0.0}, {28800.0, 1080.0}}
+tvOS parent-round2:                           Other, 0x101b22910, {{80.0, 157.0}, {1760.0, 863.0}}
+tvOS parent-round2:                           Other, 0x101b22a30, {{80.0, 157.0}, {1760.0, 863.0}}
+tvOS parent-round2:                           StaticText, 0x101b22b50, {{803.0, 157.0}, {314.0, 35.0}}, label: 'Hold Left  Earlier  ·  Back  Top channel'
+tvOS parent-round2:                           ScrollView, 0x101b22c70, {{0.0, 204.0}, {1920.0, 65.0}}
+tvOS parent-round2:                             Other, 0x101b22d90, {{80.0, 204.0}, {947.0, 65.0}}
+tvOS parent-round2:                               Button, 0x101b22eb0, {{240.0, 211.0}, {51.0, 51.0}}, identifier: 'line.3.horizontal.decrease.circle', label: 'Filter'
+tvOS parent-round2:                               StaticText, 0x101b22fd0, {{325.0, 223.0}, {25.0, 27.0}}, label: 'All'
+tvOS parent-round2:                               Image, 0x101b230f0, {{359.0, 228.0}, {11.0, 17.0}}, identifier: 'pin.fill', label: 'Pin'
+tvOS parent-round2:                               StaticText, 0x101b23210, {{407.0, 210.0}, {108.0, 53.0}}, label: 'News'
+tvOS parent-round2:                               StaticText, 0x101b23330, {{523.0, 210.0}, {129.0, 53.0}}, label: 'General'
+tvOS parent-round2:                               StaticText, 0x101b23450, {{660.0, 210.0}, {118.0, 53.0}}, label: 'Sports'
+tvOS parent-round2:                               StaticText, 0x101b23570, {{786.0, 210.0}, {95.0, 53.0}}, label: 'Kids'
+tvOS parent-round2:                               StaticText, 0x101b23690, {{889.0, 210.0}, {122.0, 53.0}}, label: 'Movies'
+tvOS parent-round2:                           StaticText, 0x101b237b0, {{-263.0, 292.0}, {70.0, 24.0}}, label: '7:30pm'
+tvOS parent-round2:                           StaticText, 0x101b238d0, {{37.0, 292.0}, {72.0, 24.0}}, label: '8:00pm'
+tvOS parent-round2:                           StaticText, 0x101b239f0, {{337.0, 292.0}, {72.0, 24.0}}, label: '8:30pm'
+tvOS parent-round2:                           StaticText, 0x101b23b10, {{637.0, 292.0}, {72.0, 24.0}}, label: '9:00pm'
+tvOS parent-round2:                           StaticText, 0x101b23c30, {{937.0, 292.0}, {72.0, 24.0}}, label: '9:30pm'
+tvOS parent-round2:                           StaticText, 0x101b23d50, {{1237.0, 292.0}, {81.0, 24.0}}, label: '10:00pm'
+tvOS parent-round2:                           StaticText, 0x101b23e70, {{1537.0, 292.0}, {81.0, 24.0}}, label: '10:30pm'
+tvOS parent-round2:                           StaticText, 0x101b24230, {{1837.0, 292.0}, {78.0, 24.0}}, label: '11:00pm'
+tvOS parent-round2:                           StaticText, 0x101b24350, {{2137.0, 292.0}, {77.0, 24.0}}, label: '11:30pm'
+tvOS parent-round2:                           StaticText, 0x101b24470, {{82.0, 292.0}, {76.0, 24.0}}, label: '8:36 PM'
+tvOS parent-round2:                           Other, 0x101b24590, {{0.0, 279.0}, {240.0, 50.0}}
+tvOS parent-round2:                             Other, 0x101b246b0, {{0.0, 279.0}, {240.0, 50.0}}, Focused
+tvOS parent-round2:                           Other, 0x101b247d0, {{0.0, 329.0}, {1920.0, 751.0}}
+tvOS parent-round2:                           Other, 0x101b248f0, {{0.0, 329.0}, {1920.0, 751.0}}
+tvOS parent-round2:                           ScrollView, 0x101b24a10, {{0.0, 329.0}, {1920.0, 751.0}}
+tvOS parent-round2:                             Other, 0x101b24b30, {{0.0, 329.0}, {1920.0, 1712.0}}
+tvOS parent-round2:                               Other, 0x101b24c50, {{8.0, 336.0}, {2632.0, 783.0}}
+tvOS parent-round2:                                 StaticText, 0x101b24d70, {{8.0, 338.0}, {12.0, 22.0}}, label: '1'
+tvOS parent-round2:                                 StaticText, 0x101b24e90, {{8.0, 360.0}, {224.0, 94.0}}, label: 'Prairie Public News'
+tvOS parent-round2:                                   Image, 0x10172c3d0, {{110.0, 384.0}, {20.0, 20.0}}, label: 'AerioLogo'
+tvOS parent-round2:                                   StaticText, 0x10172c4f0, {{41.0, 432.0}, {159.0, 22.0}}, label: 'Prairie Public News'
+tvOS parent-round2:                                 StaticText, 0x10172c610, {{248.0, 336.0}, {60.0, 32.0}}, label: 'Garden Hour'
+tvOS parent-round2:                                 StaticText, 0x10172c730, {{248.0, 370.0}, {68.0, 43.0}}, label: 'Garden Hour on Prairie Public News. Made-up test data.'
+tvOS parent-round2:                                 StaticText, 0x10172c850, {{248.0, 415.0}, {52.0, 41.0}}, label: '6:30 - 8:30'
+tvOS parent-round2:                                 StaticText, 0x10172c970, {{337.0, 336.0}, {202.0, 32.0}}, label: 'Judy and Friends'
+tvOS parent-round2:                                 StaticText, 0x10172ca90, {{337.0, 370.0}, {484.0, 22.0}}, label: 'Judy and Friends on Prairie Public News. Made-up test data.'
+tvOS parent-round2:                                 StaticText, 0x10172cbb0, {{337.0, 394.0}, {95.0, 21.0}}, label: '8:30 - 10:00'
+tvOS parent-round2:                                 StaticText, 0x10172ccd0, {{1237.0, 336.0}, {200.0, 32.0}}, label: 'Big Game Replay'
+tvOS parent-round2:                                 StaticText, 0x10172cdf0, {{1237.0, 370.0}, {483.0, 22.0}}, label: 'Big Game Replay on Prairie Public News. Made-up test data.'
+tvOS parent-round2:                                 StaticText, 0x10172cf10, {{1237.0, 394.0}, {100.0, 21.0}}, label: '10:00 - 11:00'
+tvOS parent-round2:                                 StaticText, 0x10172d030, {{1837.0, 336.0}, {184.0, 32.0}}, label: 'Morning Report'
+tvOS parent-round2:                                 StaticText, 0x10172d150, {{1837.0, 370.0}, {114.0, 22.0}}, label: 'Out of Season'
+tvOS parent-round2:                                 StaticText, 0x10172d270, {{1837.0, 394.0}, {472.0, 22.0}}, label: 'Morning Report on Prairie Public News. Made-up test data.'
+tvOS parent-round2:                                 StaticText, 0x10172d390, {{1837.0, 418.0}, {99.0, 21.0}}, label: '11:00 - 12:00'
+tvOS parent-round2:                                 StaticText, 0x10172d4b0, {{1944.0, 422.0}, {37.0, 14.0}}, label: 'S9 E17'
+tvOS parent-round2:                                 Stati
+   while the channel opened: []
+   parent-round2 took 80 s
+tvOS parent-round3: NOT FINISHED
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun build/Build/Products/focus-parent-round3.xctestrun -destination "platform=tvOS Simulator,id=18322EC9-77B7-46B3-8A10-30FDCBA0F568" "-only-testing:AerioTVUITests/FocusWait/testFocusWait"
+
+Test Suite 'Selected tests' started at 2026-12-27 20:36:59.789.
+Test Suite 'AerioTVUITests.xctest' started at 2026-12-27 20:36:59.789.
+Test Suite 'FocusWait' started at 2026-12-27 20:36:59.789.
+Test Case '-[AerioTVUITests.FocusWait testFocusWait]' started.
+    t =     0.00s Start Test at 2026-12-27 20:36:59.790
+    t =     0.05s Set Up
+    t =     0.05s Terminate app.molinete.aerio:0
+    t =     0.05s Open app.molinete.aerio
+    t =     0.05s     Launch app.molinete.aerio
+    t =     1.96s         Setting up automation session
+    t =     4.36s         Wait for app.molinete.aerio to idle
+    t =    30.91s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    31.07s Find the Button (Element at index 0)
+    t =    31.13s Pressing Select button
+    t =    43.36s Pressing Select button
+    t =    55.60s Pressing Select button
+    t =    67.96s Requesting snapshot of accessibility hierarchy for app with pid 37927
+    t =    68.59s Requesting snapshot of accessibility hierarchy for app with pid 37927
+    t =    68.70s Tear Down
+Test Case '-[AerioTVUITests.FocusWait testFocusWait]' passed (68.962 seconds).
+Test Suite 'FocusWait' passed at 2026-12-27 20:38:08.754.
+	 Executed 1 test, with 0 failures (0 unexpected) in 68.962 (68.964) seconds
+Test Suite 'AerioTVUITests.xctest' passed at 2026-12-27 20:38:08.756.
+	 Executed 1 test, with 0 failures (0 unexpected) in 68.962 (68.966) seconds
+Test Suite 'Selected tests' passed at 2026-12-27 20:38:08.757.
+	 Executed 1 test, with 0 failures (0 unexpected) in 68.962 (68.968) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/Aerio-gtiautopdaychxgomvnhxprhrrqq/Logs/Test/Test-Aerio_tvOS-2026.12.27_20-36-55-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+2026-12-27 20:36:55.637 xcodebuild[37407:97830] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-27 20:36:55.661 xcodebuild[37407:97830] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:tvOS Simulator, arch:arm64, id:18322EC9-77B7-46B3-8A10-30FDCBA0F568, OS:26.5, name:Apple TV 4K (3rd generation) (at 1080p) }
+{ platform:tvOS Simulator, arch:x86_64, id:18322EC9-77B7-46B3-8A10-30FDCBA0F568, OS:26.5, name:Apple TV 4K (3rd generation) (at 1080p) }
+2026-12-27 20:36:56.530 xcodebuild[37407:97830] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-27 20:37:00.060 xcodebuild[37407:97830] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-27 20:37:00.060 xcodebuild[37407:97830] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-27 20:38:09.671 xcodebuild[37407:97830] [MT] IDETestOperationsObserverDebug: 73.135 elapsed -- Testing started completed.
+2026-12-27 20:38:09.671 xcodebuild[37407:97830] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 20:38:09.671 xcodebuild[37407:97830] [MT] IDETestOperationsObserverDebug: 73.135 sec, +73.135 sec -- end
+
+tvOS parent-round3: in the guide the focus is on Live TV
+tvOS parent-round3: Select 1 in the guide: controls none
+tvOS parent-round3: Select 2 in the guide: controls none
+tvOS parent-round3: Select 3 in the guide: controls none
+tvOS parent-round3: NO PLAYER
+tvOS parent-round3: Attributes: Application, 0x105949c00, pid: 37927, label: 'AerioTV'
+tvOS parent-round3: Element subtree:
+tvOS parent-round3:  →Application, 0x105949c00, pid: 37927, label: 'AerioTV'
+tvOS parent-round3:     Window (Main), 0x105925c70, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round3:       Other, 0x1059266f0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round3:         Other, 0x105926000, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round3:           Other, 0x105926370, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round3:             Other, 0x105924ea0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round3:               Other, 0x105925910, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round3:                 Other, 0x105926a50, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round3:                   Other, 0x105927260, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round3:                     Other, 0x1059275e0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round3:                       Other, 0x105927930, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS parent-round3:                         Other, 0x10592a530, {{-14010.0, 0.0}, {28800.0, 1080.0}}
+tvOS parent-round3:                           Other, 0x10592a8b0, {{80.0, 157.0}, {1760.0, 863.0}}
+tvOS parent-round3:                           Other, 0x10592ac10, {{80.0, 157.0}, {1760.0, 863.0}}
+tvOS parent-round3:                           StaticText, 0x10592af90, {{803.0, 157.0}, {314.0, 35.0}}, label: 'Hold Left  Earlier  ·  Back  Top channel'
+tvOS parent-round3:                           ScrollView, 0x10592bab0, {{0.0, 204.0}, {1920.0, 65.0}}
+tvOS parent-round3:                             Other, 0x10592be10, {{80.0, 204.0}, {947.0, 65.0}}
+tvOS parent-round3:                               Button, 0x10592c1a0, {{240.0, 211.0}, {51.0, 51.0}}, identifier: 'line.3.horizontal.decrease.circle', label: 'Filter'
+tvOS parent-round3:                               StaticText, 0x10592c500, {{325.0, 223.0}, {25.0, 27.0}}, label: 'All'
+tvOS parent-round3:                               Image, 0x10592c8a0, {{359.0, 228.0}, {11.0, 17.0}}, identifier: 'pin.fill', label: 'Pin'
+tvOS parent-round3:                               StaticText, 0x10592cc00, {{407.0, 210.0}, {108.0, 53.0}}, label: 'News'
+tvOS parent-round3:                               StaticText, 0x10592cf70, {{523.0, 210.0}, {129.0, 53.0}}, label: 'General'
+tvOS parent-round3:                               StaticText, 0x10592d2d0, {{660.0, 210.0}, {118.0, 53.0}}, label: 'Sports'
+tvOS parent-round3:                               StaticText, 0x10592d630, {{786.0, 210.0}, {95.0, 53.0}}, label: 'Kids'
+tvOS parent-round3:                               StaticText, 0x10592d9a0, {{889.0, 210.0}, {122.0, 53.0}}, label: 'Movies'
+tvOS parent-round3:                           StaticText, 0x10592dd00, {{-277.0, 292.0}, {70.0, 24.0}}, label: '7:30pm'
+tvOS parent-round3:                           StaticText, 0x10592e070, {{23.0, 292.0}, {72.0, 24.0}}, label: '8:00pm'
+tvOS parent-round3:                           StaticText, 0x105a6b6c0, {{323.0, 292.0}, {72.0, 24.0}}, label: '8:30pm'
+tvOS parent-round3:                           StaticText, 0x105a10290, {{623.0, 292.0}, {72.0, 24.0}}, label: '9:00pm'
+tvOS parent-round3:                           StaticText, 0x105a10970, {{923.0, 292.0}, {72.0, 24.0}}, label: '9:30pm'
+tvOS parent-round3:                           StaticText, 0x105a192c0, {{1223.0, 292.0}, {81.0, 24.0}}, label: '10:00pm'
+tvOS parent-round3:                           StaticText, 0x105a18870, {{1523.0, 292.0}, {81.0, 24.0}}, label: '10:30pm'
+tvOS parent-round3:                           StaticText, 0x105a18bf0, {{1823.0, 292.0}, {78.0, 24.0}}, label: '11:00pm'
+tvOS parent-round3:                           StaticText, 0x105a18f50, {{2123.0, 292.0}, {77.0, 24.0}}, label: '11:30pm'
+tvOS parent-round3:                           StaticText, 0x105a19640, {{82.0, 292.0}, {76.0, 24.0}}, label: '8:38 PM'
+tvOS parent-round3:                           Other, 0x105a1a090, {{0.0, 279.0}, {240.0, 50.0}}
+tvOS parent-round3:                             Other, 0x105a199a0, {{0.0, 279.0}, {240.0, 50.0}}, Focused
+tvOS parent-round3:                           Other, 0x105a1a3f0, {{0.0, 329.0}, {1920.0, 751.0}}
+tvOS parent-round3:                           Other, 0x105a1aef0, {{0.0, 329.0}, {1920.0, 751.0}}
+tvOS parent-round3:                           ScrollView, 0x105a1b270, {{0.0, 329.0}, {1920.0, 751.0}}
+tvOS parent-round3:                             Other, 0x105a1b610, {{0.0, 329.0}, {1920.0, 1712.0}}
+tvOS parent-round3:                               Other, 0x105a1b9b0, {{8.0, 336.0}, {2618.0, 783.0}}
+tvOS parent-round3:                                 StaticText, 0x105a1c4d0, {{8.0, 338.0}, {12.0, 22.0}}, label: '1'
+tvOS parent-round3:                                 StaticText, 0x105a1c850, {{8.0, 360.0}, {224.0, 94.0}}, label: 'Prairie Public News'
+tvOS parent-round3:                                   Image, 0x105a1cbe0, {{110.0, 384.0}, {20.0, 20.0}}, label: 'AerioLogo'
+tvOS parent-round3:                                   StaticText, 0x105a1cf70, {{41.0, 432.0}, {159.0, 22.0}}, label: 'Prairie Public News'
+tvOS parent-round3:                                 StaticText, 0x105a1d2e0, {{248.0, 336.0}, {51.0, 32.0}}, label: 'Garden Hour'
+tvOS parent-round3:                                 StaticText, 0x105a1d680, {{248.0, 370.0}, {52.0, 43.0}}, label: 'Garden Hour on Prairie Public News. Made-up test data.'
+tvOS parent-round3:                                 StaticText, 0x105a1da10, {{248.0, 415.0}, {52.0, 41.0}}, label: '6:30 - 8:30'
+tvOS parent-round3:                                 StaticText, 0x105a1dd70, {{323.0, 336.0}, {202.0, 32.0}}, label: 'Judy and Friends'
+tvOS parent-round3:                                 StaticText, 0x105a1e0d0, {{323.0, 370.0}, {484.0, 22.0}}, label: 'Judy and Friends on Prairie Public News. Made-up test data.'
+tvOS parent-round3:                                 StaticText, 0x105a1ebe0, {{323.0, 394.0}, {95.0, 21.0}}, label: '8:30 - 10:00'
+tvOS parent-round3:                                 StaticText, 0x105a1ef40, {{1223.0, 336.0}, {200.0, 32.0}}, label: 'Big Game Replay'
+tvOS parent-round3:                                 StaticText, 0x105a1f2c0, {{1223.0, 370.0}, {483.0, 22.0}}, label: 'Big Game Replay on Prairie Public News. Made-up test data.'
+tvOS parent-round3:                                 StaticText, 0x105a1f610, {{1223.0, 394.0}, {100.0, 21.0}}, label: '10:00 - 11:00'
+tvOS parent-round3:                                 StaticText, 0x105a1f960, {{1823.0, 336.0}, {184.0, 32.0}}, label: 'Morning Report'
+tvOS parent-round3:                                 StaticText, 0x105a1fce0, {{1823.0, 370.0}, {114.0, 22.0}}, label: 'Out of Season'
+tvOS parent-round3:                                 StaticText, 0x105a20050, {{1823.0, 394.0}, {472.0, 22.0}}, label: 'Morning Report on Prairie Public News. Made-up test data.'
+tvOS parent-round3:                                 StaticText, 0x105a203a0, {{1823.0, 418.0}, {99.0, 21.0}}, label: '11:00 - 12:00'
+tvOS parent-round3:                                 StaticText, 0x105a20710, {{1930.0, 422.0}, {37.0, 14.0}}, label: 'S9 E17'
+tvOS parent-round3:                                 Stati
+   while the channel opened: []
+   parent-round3 took 80 s
+tvOS fix-round3: NOT FINISHED
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun build/Build/Products/focus-fix-round3.xctestrun -destination "platform=tvOS Simulator,id=18322EC9-77B7-46B3-8A10-30FDCBA0F568" "-only-testing:AerioTVUITests/FocusWait/testFocusWait"
+
+Test Suite 'Selected tests' started at 2026-12-27 20:38:22.482.
+Test Suite 'AerioTVUITests.xctest' started at 2026-12-27 20:38:22.482.
+Test Suite 'FocusWait' started at 2026-12-27 20:38:22.482.
+Test Case '-[AerioTVUITests.FocusWait testFocusWait]' started.
+    t =     0.00s Start Test at 2026-12-27 20:38:22.483
+    t =     0.06s Set Up
+    t =     0.06s Terminate app.molinete.aerio:0
+    t =     0.06s Open app.molinete.aerio
+    t =     0.06s     Launch app.molinete.aerio
+    t =     2.14s         Setting up automation session
+    t =     4.89s         Wait for app.molinete.aerio to idle
+    t =    31.52s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    31.70s Find the Button (Element at index 0)
+    t =    31.74s Pressing Select button
+    t =    43.97s Pressing Select button
+    t =    56.20s Pressing Select button
+    t =    68.55s Requesting snapshot of accessibility hierarchy for app with pid 41545
+    t =    69.06s Requesting snapshot of accessibility hierarchy for app with pid 41545
+    t =    69.16s Tear Down
+Test Case '-[AerioTVUITests.FocusWait testFocusWait]' passed (69.401 seconds).
+Test Suite 'FocusWait' passed at 2026-12-27 20:39:31.885.
+	 Executed 1 test, with 0 failures (0 unexpected) in 69.401 (69.402) seconds
+Test Suite 'AerioTVUITests.xctest' passed at 2026-12-27 20:39:31.885.
+	 Executed 1 test, with 0 failures (0 unexpected) in 69.401 (69.403) seconds
+Test Suite 'Selected tests' passed at 2026-12-27 20:39:31.885.
+	 Executed 1 test, with 0 failures (0 unexpected) in 69.401 (69.404) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/Aerio-fqyboparfyqgohfewvccjhvaweus/Logs/Test/Test-Aerio_tvOS-2026.12.27_20-38-17-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+2026-12-27 20:38:17.472 xcodebuild[41030:106335] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-27 20:38:17.502 xcodebuild[41030:106335] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:tvOS Simulator, arch:arm64, id:18322EC9-77B7-46B3-8A10-30FDCBA0F568, OS:26.5, name:Apple TV 4K (3rd generation) (at 1080p) }
+{ platform:tvOS Simulator, arch:x86_64, id:18322EC9-77B7-46B3-8A10-30FDCBA0F568, OS:26.5, name:Apple TV 4K (3rd generation) (at 1080p) }
+2026-12-27 20:38:18.246 xcodebuild[41030:106335] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-27 20:38:22.738 xcodebuild[41030:106335] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-27 20:38:22.738 xcodebuild[41030:106335] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-27 20:39:32.392 xcodebuild[41030:106335] [MT] IDETestOperationsObserverDebug: 74.138 elapsed -- Testing started completed.
+2026-12-27 20:39:32.392 xcodebuild[41030:106335] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 20:39:32.392 xcodebuild[41030:106335] [MT] IDETestOperationsObserverDebug: 74.138 sec, +74.138 sec -- end
+
+tvOS fix-round3: in the guide the focus is on Live TV
+tvOS fix-round3: Select 1 in the guide: controls none
+tvOS fix-round3: Select 2 in the guide: controls none
+tvOS fix-round3: Select 3 in the guide: controls none
+tvOS fix-round3: NO PLAYER
+tvOS fix-round3: Attributes: Application, 0x105c42650, pid: 41545, label: 'AerioTV'
+tvOS fix-round3: Element subtree:
+tvOS fix-round3:  →Application, 0x105c42650, pid: 41545, label: 'AerioTV'
+tvOS fix-round3:     Window (Main), 0x105c32bd0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round3:       Other, 0x105c206a0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round3:         Other, 0x105c20310, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round3:           Other, 0x105c60420, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round3:             Other, 0x105c48fe0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round3:               Other, 0x105c20a30, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round3:                 Other, 0x105c1e950, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round3:                   Other, 0x105c1e5d0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round3:                     Other, 0x105c1e240, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round3:                       Other, 0x105c1ad00, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS fix-round3:                         Other, 0x105c22fc0, {{-14010.0, 0.0}, {28800.0, 1080.0}}
+tvOS fix-round3:                           Other, 0x105c23350, {{80.0, 157.0}, {1760.0, 863.0}}
+tvOS fix-round3:                           Other, 0x105c236b0, {{80.0, 157.0}, {1760.0, 863.0}}
+tvOS fix-round3:                           StaticText, 0x105c23a30, {{803.0, 157.0}, {314.0, 35.0}}, label: 'Hold Left  Earlier  ·  Back  Top channel'
+tvOS fix-round3:                           ScrollView, 0x105c23dc0, {{0.0, 204.0}, {1920.0, 65.0}}
+tvOS fix-round3:                             Other, 0x105c24130, {{80.0, 204.0}, {947.0, 65.0}}
+tvOS fix-round3:                               Button, 0x105c244c0, {{240.0, 211.0}, {51.0, 51.0}}, identifier: 'line.3.horizontal.decrease.circle', label: 'Filter'
+tvOS fix-round3:                               StaticText, 0x105c24810, {{325.0, 223.0}, {25.0, 27.0}}, label: 'All'
+tvOS fix-round3:                               Image, 0x105c24b60, {{359.0, 228.0}, {11.0, 17.0}}, identifier: 'pin.fill', label: 'Pin'
+tvOS fix-round3:                               StaticText, 0x105c25470, {{407.0, 210.0}, {108.0, 53.0}}, label: 'News'
+tvOS fix-round3:                               StaticText, 0x105c257f0, {{523.0, 210.0}, {129.0, 53.0}}, label: 'General'
+tvOS fix-round3:                               StaticText, 0x105c25b70, {{660.0, 210.0}, {118.0, 53.0}}, label: 'Sports'
+tvOS fix-round3:                               StaticText, 0x105c25ed0, {{786.0, 210.0}, {95.0, 53.0}}, label: 'Kids'
+tvOS fix-round3:                               StaticText, 0x105c26250, {{889.0, 210.0}, {122.0, 53.0}}, label: 'Movies'
+tvOS fix-round3:                           StaticText, 0x105c26d70, {{-291.0, 292.0}, {70.0, 24.0}}, label: '7:30pm'
+tvOS fix-round3:                           StaticText, 0x105c270d0, {{9.0, 292.0}, {72.0, 24.0}}, label: '8:00pm'
+tvOS fix-round3:                           StaticText, 0x105c27460, {{309.0, 292.0}, {72.0, 24.0}}, label: '8:30pm'
+tvOS fix-round3:                           StaticText, 0x105c277c0, {{609.0, 292.0}, {72.0, 24.0}}, label: '9:00pm'
+tvOS fix-round3:                           StaticText, 0x105c27b60, {{909.0, 292.0}, {72.0, 24.0}}, label: '9:30pm'
+tvOS fix-round3:                           StaticText, 0x105c27ec0, {{1209.0, 292.0}, {81.0, 24.0}}, label: '10:00pm'
+tvOS fix-round3:                           StaticText, 0x105c28230, {{1509.0, 292.0}, {81.0, 24.0}}, label: '10:30pm'
+tvOS fix-round3:                           StaticText, 0x105c28590, {{1809.0, 292.0}, {78.0, 24.0}}, label: '11:00pm'
+tvOS fix-round3:                           StaticText, 0x105c288f0, {{2109.0, 292.0}, {77.0, 24.0}}, label: '11:30pm'
+tvOS fix-round3:                           StaticText, 0x105c29340, {{82.0, 292.0}, {76.0, 24.0}}, label: '8:39 PM'
+tvOS fix-round3:                           Other, 0x105c296b0, {{0.0, 279.0}, {240.0, 50.0}}
+tvOS fix-round3:                             Other, 0x105c29c00, {{0.0, 279.0}, {240.0, 50.0}}, Focused
+tvOS fix-round3:                           Other, 0x105c29f70, {{0.0, 329.0}, {1920.0, 751.0}}
+tvOS fix-round3:                           Other, 0x105c2a2f0, {{0.0, 329.0}, {1920.0, 751.0}}
+tvOS fix-round3:                           ScrollView, 0x105c2a670, {{0.0, 329.0}, {1920.0, 751.0}}
+tvOS fix-round3:                             Other, 0x105c2a9c0, {{0.0, 329.0}, {1920.0, 1712.0}}
+tvOS fix-round3:                               Other, 0x105c2ad40, {{8.0, 336.0}, {2604.0, 783.0}}
+tvOS fix-round3:                                 StaticText, 0x105c2b0d0, {{8.0, 338.0}, {12.0, 22.0}}, label: '1'
+tvOS fix-round3:                                 StaticText, 0x105c2b430, {{8.0, 360.0}, {224.0, 94.0}}, label: 'Prairie Public News'
+tvOS fix-round3:                                   Image, 0x105c2b7c0, {{110.0, 384.0}, {20.0, 20.0}}, label: 'AerioLogo'
+tvOS fix-round3:                                   StaticText, 0x105c2bb20, {{41.0, 432.0}, {159.0, 22.0}}, label: 'Prairie Public News'
+tvOS fix-round3:                                 StaticText, 0x105c2be80, {{248.0, 336.0}, {37.0, 32.0}}, label: 'Garden Hour'
+tvOS fix-round3:                                 StaticText, 0x105c2c200, {{248.0, 370.0}, {43.0, 22.0}}, label: 'Garden Hour on Prairie Public News. Made-up test data.'
+tvOS fix-round3:                                 StaticText, 0x105c2c560, {{248.0, 394.0}, {40.0, 61.0}}, label: '6:30 - 8:30'
+tvOS fix-round3:                                 StaticText, 0x105c2c8c0, {{309.0, 336.0}, {202.0, 32.0}}, label: 'Judy and Friends'
+tvOS fix-round3:                                 StaticText, 0x105c2cc20, {{309.0, 370.0}, {484.0, 22.0}}, label: 'Judy and Friends on Prairie Public News. Made-up test data.'
+tvOS fix-round3:                                 StaticText, 0x105c2cf70, {{309.0, 394.0}, {95.0, 21.0}}, label: '8:30 - 10:00'
+tvOS fix-round3:                                 StaticText, 0x105c2d300, {{1209.0, 336.0}, {200.0, 32.0}}, label: 'Big Game Replay'
+tvOS fix-round3:                                 StaticText, 0x105c2d680, {{1209.0, 370.0}, {483.0, 22.0}}, label: 'Big Game Replay on Prairie Public News. Made-up test data.'
+tvOS fix-round3:                                 StaticText, 0x105c2d9e0, {{1209.0, 394.0}, {100.0, 21.0}}, label: '10:00 - 11:00'
+tvOS fix-round3:                                 StaticText, 0x105f0c0a0, {{1809.0, 336.0}, {184.0, 32.0}}, label: 'Morning Report'
+tvOS fix-round3:                                 StaticText, 0x105f0c4c0, {{1809.0, 370.0}, {114.0, 22.0}}, label: 'Out of Season'
+tvOS fix-round3:                                 StaticText, 0x105f0f220, {{1809.0, 394.0}, {472.0, 22.0}}, label: 'Morning Report on Prairie Public News. Made-up test data.'
+tvOS fix-round3:                                 StaticText, 0x105f0cb00, {{1809.0, 418.0}, {99.0, 21.0}}, label: '11:00 - 12:00'
+tvOS fix-round3:                                 StaticText, 0x105f0a650, {{1916.0, 422.0}, {37.0, 14.0}}, label: 'S9 E17'
+tvOS fix-round3:                                 Static
+   while the channel opened: []
+   fix-round3 took 81 s
+tvOS parent, controls SHOW: 0 times, focus moved in 0; no times
+tvOS parent, controls HIDE: 0 times, focus moved in 0; no times
+tvOS parent: the code with the 0.1 s wait moved the focus 0 times in these openings
+tvOS fix, controls SHOW: 0 times, focus moved in 0; no times
+tvOS fix, controls HIDE: 0 times, focus moved in 0; no times
+tvOS fix: the code with the 0.1 s wait moved the focus 0 times in these openings
+NOT ENOUGH MEASURED

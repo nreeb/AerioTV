@@ -1,0 +1,68 @@
+in the guide the focus is on Live TV
+Select 1 in the guide: controls none
+Select 2 in the guide: controls none
+Select 3 in the guide: controls none
+NO PLAYER
+Attributes: Application, 0x1017303b0, pid: 26719, label: 'AerioTV'
+Element subtree:
+ →Application, 0x1017303b0, pid: 26719, label: 'AerioTV'
+    Window (Main), 0x101712420, {{0.0, 0.0}, {1920.0, 1080.0}}
+      Other, 0x101736550, {{0.0, 0.0}, {1920.0, 1080.0}}
+        Other, 0x10173a1e0, {{0.0, 0.0}, {1920.0, 1080.0}}
+          Other, 0x101720fd0, {{0.0, 0.0}, {1920.0, 1080.0}}
+            Other, 0x101731330, {{0.0, 0.0}, {1920.0, 1080.0}}
+              Other, 0x101704940, {{0.0, 0.0}, {1920.0, 1080.0}}
+                Other, 0x101704a60, {{0.0, 0.0}, {1920.0, 1080.0}}
+                  Other, 0x1012047a0, {{0.0, 0.0}, {1920.0, 1080.0}}
+                    Other, 0x101217340, {{0.0, 0.0}, {1920.0, 1080.0}}
+                      Other, 0x101209e90, {{0.0, 0.0}, {1920.0, 1080.0}}
+                        Other, 0x10121c0d0, {{-14010.0, 0.0}, {28800.0, 1080.0}}
+                          Other, 0x10121d720, {{80.0, 157.0}, {1760.0, 863.0}}
+                          Other, 0x101216590, {{80.0, 157.0}, {1760.0, 863.0}}
+                          StaticText, 0x10121c4d0, {{803.0, 157.0}, {314.0, 35.0}}, label: 'Hold Left  Earlier  ·  Back  Top channel'
+                          ScrollView, 0x101223b10, {{0.0, 204.0}, {1920.0, 65.0}}
+                            Other, 0x101223c30, {{80.0, 204.0}, {947.0, 65.0}}
+                              Button, 0x101223d50, {{240.0, 211.0}, {51.0, 51.0}}, identifier: 'line.3.horizontal.decrease.circle', label: 'Filter'
+                              StaticText, 0x101223e70, {{325.0, 223.0}, {25.0, 27.0}}, label: 'All'
+                              Image, 0x101223f90, {{359.0, 228.0}, {11.0, 17.0}}, identifier: 'pin.fill', label: 'Pin'
+                              StaticText, 0x1012240b0, {{407.0, 210.0}, {108.0, 53.0}}, label: 'News'
+                              StaticText, 0x1012241d0, {{523.0, 210.0}, {129.0, 53.0}}, label: 'General'
+                              StaticText, 0x1012242f0, {{660.0, 210.0}, {118.0, 53.0}}, label: 'Sports'
+                              StaticText, 0x101224410, {{786.0, 210.0}, {95.0, 53.0}}, label: 'Kids'
+                              StaticText, 0x101224530, {{889.0, 210.0}, {122.0, 53.0}}, label: 'Movies'
+                          StaticText, 0x101224650, {{-237.0, 292.0}, {70.0, 24.0}}, label: '7:30pm'
+                          StaticText, 0x101224770, {{63.0, 292.0}, {72.0, 24.0}}, label: '8:00pm'
+                          StaticText, 0x101224890, {{363.0, 292.0}, {72.0, 24.0}}, label: '8:30pm'
+                          StaticText, 0x1012249b0, {{663.0, 292.0}, {72.0, 24.0}}, label: '9:00pm'
+                          StaticText, 0x101224ad0, {{963.0, 292.0}, {72.0, 24.0}}, label: '9:30pm'
+                          StaticText, 0x101224bf0, {{1263.0, 292.0}, {81.0, 24.0}}, label: '10:00pm'
+                          StaticText, 0x101224d10, {{1563.0, 292.0}, {81.0, 24.0}}, label: '10:30pm'
+                          StaticText, 0x101224e30, {{1863.0, 292.0}, {78.0, 24.0}}, label: '11:00pm'
+                          StaticText, 0x101224f50, {{2163.0, 292.0}, {77.0, 24.0}}, label: '11:30pm'
+                          StaticText, 0x101225070, {{82.0, 292.0}, {76.0, 24.0}}, label: '8:33 PM'
+                          Other, 0x101225190, {{0.0, 279.0}, {240.0, 50.0}}
+                            Other, 0x1012252b0, {{0.0, 279.0}, {240.0, 50.0}}, Focused
+                          Other, 0x1012253d0, {{0.0, 329.0}, {1920.0, 751.0}}
+                          Other, 0x1012254f0, {{0.0, 329.0}, {1920.0, 751.0}}
+                          ScrollView, 0x101225610, {{0.0, 329.0}, {1920.0, 751.0}}
+                            Other, 0x101225730, {{0.0, 329.0}, {1920.0, 1712.0}}
+                              Other, 0x101225850, {{8.0, 336.0}, {2658.0, 783.0}}
+                                StaticText, 0x101225970, {{8.0, 338.0}, {12.0, 22.0}}, label: '1'
+                                StaticText, 0x101225a90, {{8.0, 360.0}, {224.0, 94.0}}, label: 'Prairie Public News'
+                                  Image, 0x101225bb0, {{110.0, 384.0}, {20.0, 20.0}}, label: 'AerioLogo'
+                                  StaticText, 0x101225cd0, {{41.0, 432.0}, {159.0, 22.0}}, label: 'Prairie Public News'
+                                StaticText, 0x101225df0, {{248.0, 336.0}, {90.0, 32.0}}, label: 'Garden Hour'
+                                StaticText, 0x101225f10, {{248.0, 370.0}, {94.0, 43.0}}, label: 'Garden Hour on Prairie Public News. Made-up test data.'
+                                StaticText, 0x101226030, {{248.0, 415.0}, {88.0, 21.0}}, label: '6:30 - 8:30'
+                                StaticText, 0x101226150, {{363.0, 336.0}, {202.0, 32.0}}, label: 'Judy and Friends'
+                                StaticText, 0x101226270, {{363.0, 370.0}, {484.0, 22.0}}, label: 'Judy and Friends on Prairie Public News. Made-up test data.'
+                                StaticText, 0x101226390, {{363.0, 394.0}, {95.0, 21.0}}, label: '8:30 - 10:00'
+                                StaticText, 0x1012264b0, {{1263.0, 336.0}, {200.0, 32.0}}, label: 'Big Game Replay'
+                                StaticText, 0x1012265d0, {{1263.0, 370.0}, {483.0, 22.0}}, label: 'Big Game Replay on Prairie Public News. Made-up test data.'
+                                StaticText, 0x1012266f0, {{1263.0, 394.0}, {100.0, 21.0}}, label: '10:00 - 11:00'
+                                StaticText, 0x101226810, {{1863.0, 336.0}, {184.0, 32.0}}, label: 'Morning Report'
+                                StaticText, 0x101226930, {{1863.0, 370.0}, {114.0, 22.0}}, label: 'Out of Season'
+                                StaticText, 0x101226a50, {{1863.0, 394.0}, {472.0, 22.0}}, label: 'Morning Report on Prairie Public News. Made-up test data.'
+                                StaticText, 0x101226b70, {{1863.0, 418.0}, {99.0, 21.0}}, label: '11:00 - 12:00'
+                                StaticText, 0x101226c90, {{1970.0, 422.0}, {37.0, 14.0}}, label: 'S9 E17'
+                                Stati
