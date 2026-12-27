@@ -1,7 +1,7 @@
 """FORK-ONLY. Issue 255 on Apple TV: how long after the player's controls show or hide does the remote's focus move?
 focus_wait.py tvOS <simulator id> <before.app> <after.app> <out dir> <rounds>
 Each round: a new install of each build, one start, ten openings with Select, each hiding by itself."""
-import copy, glob, os, plistlib, statistics, subprocess, sys, time
+import copy, glob, os, plistlib, statistics, subprocess, sys, time, urllib.request
 
 plat, udid, before, after, out, rounds = *sys.argv[1:6], int(sys.argv[6])
 bid = plistlib.load(open(f'{before}/Info.plist', 'rb'))['CFBundleIdentifier']
@@ -46,7 +46,7 @@ for r in range(1, rounds + 1):
             row[build] += any(y == 'ROW-MOVED-FOCUS' for _, y in after)
             moved = next((u for u, y in after if y.startswith('MOVED')), None); got[build][x].append(moved)
             say(f'   {x}: focus moved after {moved} ms; all {after[:6]}')
-        say(f'   {name} took {time.time() - t0:.0f} s')
+        say(f'   {name} took {time.time() - t0:.0f} s; the server was asked, in all, for ' + urllib.request.urlopen('http://127.0.0.1:8099/ctl/log').read().decode())
 for build, v in got.items():
     for x, times in v.items():
         t = sorted(u for u in times if u is not None)

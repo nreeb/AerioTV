@@ -20,6 +20,11 @@ final class FocusWait: XCTestCase {
         let hits = app.descendants(matching: .button).matching(NSPredicate(format: "hasFocus == true")).allElementsBoundByIndex
         return hits.map(\.label).last(where: { !$0.isEmpty }) ?? "nothing"
     }
+    /// The smallest thing on screen that has the focus.
+    private func focusFrame() -> CGRect {
+        let hits = app.descendants(matching: .any).matching(NSPredicate(format: "hasFocus == true")).allElementsBoundByIndex.map(\.frame)
+        return hits.filter { $0.width > 1 && $0.height > 1 }.min(by: { $0.width * $0.height < $1.width * $1.height }) ?? .zero
+    }
     /// SHOW or HIDE, whichever the app wrote last.
     private func state() -> String {
         let text = (try? String(contentsOfFile: marksPath, encoding: .utf8)) ?? ""
@@ -34,7 +39,14 @@ final class FocusWait: XCTestCase {
         app.launchArguments = ["-uiTestM3U", "http://127.0.0.1:8099/test.m3u", "-uiTestEPG", "http://127.0.0.1:8099/test.xml", "-whatsNew.permanentlyDisabled", "YES",
                                "-dsyncUpgradeOfferDeclined", "YES", "-hasCompletedOnboarding", "YES", "-defaultTab", "livetv", "-uiTestMarks", marksPath]
         app.terminate(); app.launch(); pause(25); shot("1-guide"); say("in the guide the focus is on \(focused())")
-        for n in 1...3 where state() == "none" { remote.press(.select); pause(12); say("Select \(n) in the guide: controls \(state())") }
+        // Down from the tabs over the groups and the clock into the channel rows; Select there plays the channel.
+        for n in 1...10 {
+            let f = focusFrame(); say("focus \(n) is at \(Int(f.minX)),\(Int(f.minY)) \(Int(f.width))x\(Int(f.height))")
+            if f.minY >= 325 { break }
+            remote.press(.down); pause(1.5)
+        }
+        shot("1b-row")
+        for n in 1...2 where state() == "none" { remote.press(.select); pause(12); say("Select \(n) on a channel: controls \(state())") }
         shot("2-channel")
         guard state() != "none" else { say("NO PLAYER"); say(app.debugDescription.prefix(6000).description); return }
         for n in 1...10 {
