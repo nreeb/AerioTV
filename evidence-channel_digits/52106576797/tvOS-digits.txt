@@ -1,0 +1,27 @@
+tvOS parent-round1: typed 12417, on screen 2417, went to 2417
+tvOS parent-round1: typed 13562, on screen 3562, went to 3562
+tvOS parent-round1: typed 2417, on screen 2417, went to 2417
+tvOS parent-round1: typed 7, on screen 7, went to 7
+tvOS fix-round1: typed 12417, on screen 12417, went to 12417
+tvOS fix-round1: typed 13562, on screen 13562, went to 13562
+tvOS fix-round1: typed 2417, on screen 2417, went to 2417
+tvOS fix-round1: typed 7, on screen 7, went to 7
+tvOS fix-round2: typed 12417, on screen 12417, went to 12417
+tvOS fix-round2: typed 13562, on screen 13562, went to 13562
+tvOS fix-round2: typed 2417, on screen 2417, went to 2417
+tvOS fix-round2: typed 7, on screen 7, went to 7
+tvOS parent-round2: typed 12417, on screen 2417, went to 2417
+tvOS parent-round2: typed 13562, on screen 3562, went to 3562
+tvOS parent-round2: typed 2417, on screen 2417, went to 2417
+tvOS parent-round2: typed 7, on screen 7, went to 7
+tvOS parent-round3: typed 12417, on screen 2417, went to 2417
+tvOS parent-round3: typed 13562, on screen 3562, went to 3562
+tvOS parent-round3: typed 2417, on screen 2417, went to 2417
+tvOS parent-round3: typed 7, on screen 7, went to 7
+tvOS fix-round3: typed 12417, on screen 12417, went to 12417
+tvOS fix-round3: typed 13562, on screen 13562, went to 13562
+tvOS fix-round3: typed 2417, on screen 2417, went to 2417
+tvOS fix-round3: typed 7, on screen 7, went to 7
+tvOS parent, the app takes ['4'] digits: 12417 right 0 of 3 times; 13562 right 0 of 3 times; 2417 right 3 of 3 times; 7 right 3 of 3 times
+tvOS fix, the app takes ['6'] digits: 12417 right 3 of 3 times; 13562 right 3 of 3 times; 2417 right 3 of 3 times; 7 right 3 of 3 times
+fault on the parent, gone with the fix

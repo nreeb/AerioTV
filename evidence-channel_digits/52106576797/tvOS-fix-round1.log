@@ -1,0 +1,490 @@
+[GROUPS] seeded tvOS group selector = pills (freshInstall=false)
+🗄️ SwiftData warmup fetch: 1ms (off-main)
+[DebugLogger][diag] first append OK: 91 B at /Users/runner/Library/Developer/CoreSimulator/Devices/18322EC9-77B7-46B3-8A10-30FDCBA0F568/data/Containers/Data/Application/5CD238BA-D15A-4272-B040-79BC8E497034/Library/Caches/aerio_debug_logs.txt
+[REWIND] launch sweep: removed 0 rewind folder(s), 0 spool file(s), 0 temp item(s), freed 0 MB
+[FOCUS] tracer on
+[DIGITS] the app takes 6 digits
+[HANG] detector armed: main-thread pings every 250ms, reporting blocks > 250ms
+🔷 ChannelStore.load: snapshotting server properties...
+🔷 ChannelStore.load: snapshot done (type=dispatcharrAPI, baseURL=http://127.0.0.1:8099, hasPw=false, hasKey=true)
+📺 GuideStore: display switch none → 6C17CD6B; cancelling stale in-flight EPG work
+[PROFILE] main-thread sampler armed: turns > 100ms sampled every 10ms, 96 frames
+[EPG grid window] coverage restored: 0 chunk(s) for 6C17CD6B
+🗑️ EPG cache epoch purge: dropped 0 rows written before epoch 1
+📺 GuideStore.loadFromCache: no cached programs for server 6C17CD6B-8C5F-4C31-95B9-8EBD86A5B18F
+🔷 ChannelStore.load: probe ok, starting fetch...
+🔷 ChannelStore.load: calling fetchChannels attempt 1
+🔷 ChannelStore.fetchDispatcharr: starting
+🔷 ChannelStore.fetchDispatcharr: launching concurrent fetches
+🔷 ChannelStore.fetchDispatcharr: groups=1
+🔷 ChannelStore.fetchDispatcharr: channels=36
+🔷 ChannelStore.fetchDispatcharr: groupMapping, 1 groups, 1 used, 36 channels have groupID, 0 channels have nil groupID
+🔷 ChannelStore.fetchDispatcharr: sample channel, id=1, name=Channel 1, channelGroupID=Optional(1)
+📺 Dispatcharr catch-up days across 36 channels: [0d: 36] e.g. 
+🔷 ChannelStore.load: fetchChannels returned 36 items
+🔷 ChannelStore.load: published 36 channels
+🔐 TopShelf: ❌ SecItemCopyMatching failed key=watchCounts status=-34018 (A required entitlement isn't present.)
+🔐 TopShelf: syncTopChannels, 0 channels (from 36 total)
+🔐 TopShelf: ❌ SecItemUpdate failed key=topChannels status=-34018 (A required entitlement isn't present.)
+[PERMS] level unknown -> 10 trigger=channel refresh changed=true server=Test Server
+[PERMS] probe OK level=10 staff=true su=true dvr=manage vod=true series=true catchup=true switch=allowed changed=true server=Test Server reason=channel refresh
+[PERMS] detail Test Server (channel refresh): level=10(raw 10, staff=true, su=true) dvr=manage vod=allowed series=allowed catchup=allowed switch=allowed snapshot=yes schema=1
+🔵 SyncManager.startObserving: sync disabled, skipping
+[REMOTE] installed, waiting for controllers
+📡 tvOS LAN probe: SKIPPED, no local URL configured on any server (1 server(s) missing `localURL`). Set Settings → Server → Local URL to enable LAN routing.
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001700100>{number = 1, name = main}
+🟣 RootView.onAppear: hasCompletedOnboarding=true, hasAnySource=true, servers=1
+[REMOTE] installed, waiting for controllers
+[DSYNC] start enabled=false dispatcharrPlaylist=true
+🔐 TopShelf: syncContinueWatching, 0 entries (from 0 total, 0 unfinished)
+[VOD-CAT] on screen kind=livetv -> true
+🔶 MainTabView.onAppear: allServers=1, selectedTab=liveTV, thread=<_NSMainThread: 0x600001700100>{number = 1, name = main}
+🔶 MainTabView.configureTabBarAppearance: thread=<_NSMainThread: 0x600001700100>{number = 1, name = main}
+🔶 MainTabView.onAppear: done
+🟢 [Orchestrator] BEGIN, servers=1
+🎬 VODStore: playlist switch none → 6C17CD6B; rebuilding On Demand from scratch
+🎬 VODDetailCaches: reset for playlist switch, dropped 0 movie and 0 series detail entries
+🔶 MainTabView.task(channelServerKey): firing, servers=1
+[BARDUMP serverKey+0s] window 0 UIWindow key=true level=0.0
+[BARDUMP serverKey+0s] done, matches=0, windows=1
+🔶 MainTabView.task(channelServerKey): refresh called
+[DVR] restored 0 recordings from cache
+⏳ Background work STARTED, epg
+🔐 TopShelf: ❌ SecItemUpdate failed key=continueWatching status=-34018 (A required entitlement isn't present.)
+[INPUT] touch spy installed on key window
+[RENDER] frame probe on (channel list)
+🔷 ChannelListView.onAppear: channels=36, isLoading=false, thread=<_NSMainThread: 0x600001700100>{number = 1, name = main}
+[GROUPS] launch landing group=All (default=unset)
+[GROUP] filter group=All raw=36 rows=36 first=Channel 1
+🔷 ChannelListView.onAppear: done
+[GUIDE] visible window 12-27 14:03..12-27 16:51 (appear, width 1680pt) resident none loaded none programs 0
+🔐 TopShelf: ❌ SecItemUpdate failed key=favorites status=-34018 (A required entitlement isn't present.)
+DispatcharrAPI verify: success with auth mode .xapikey on /api/channels/groups/?page_size=1
+📺 GuideStore.loadFromCache: idempotent replay #1 (serverID=6C17CD6B-8C5F-4C31-95B9-8EBD86A5B18F, fresh=false, programs already loaded=0 channels)
+📺 GuideStore.seedEPGCache: seeded 0 entries (background)
+[GUIDE] channel set changed: rows=36 first=Channel 1
+[MPV-WARMUP] phase1 libmpv registration in 127ms (thermal=nominal), isComplete flipped, first tap hits the warm mpv path
+[FOCUS] none: nil -> UITabBarButton(Live TV) @786,63 135x33
+[FOCUS] nav circles mounted (tab bar holds focus)
+[DIGITS] guide ready
+[HANG] main thread blocked 634ms (ping#5, breadcrumbs: runloop=working)
+[REMOTE] controller_attached name=MFi vendor=Gamepad
+[REMOTE] controller_attached name=MFi vendor=Gamepad
+📺 GuideStore.loadFromCache: idempotent replay #2 (serverID=6C17CD6B-8C5F-4C31-95B9-8EBD86A5B18F, fresh=false, programs already loaded=0 channels)
+🔵 SyncManager.pushServers: skipped (enabled=false, merging=false)
+📺 GuideStore.fetchUpcoming: server=Test Server, type=dispatcharrAPI, channels=36, rss=37 MB
+📺 [EPG source=dispatcharr-api grid] server=Test Server
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001700100>{number = 1, name = main}
+🟢 [Orchestrator] phase 1 done (channels), elapsed=0s, channels=36, rss=38 MB
+🟢 [Orchestrator] phase 2 EPG: starting loadAllEPG (cache stale, fresh=false, hasFuture=false, coverage=0%), elapsed=0s
+[STARTUP] refresh running: cold launch, guide cache stale or empty (hasFuture=false, coverage=0%)
+[PROFILE] active role Admin
+[PROFILE] migrated playlist 6C17CD6B -> default profile
+📺 Dispatcharr: fetched epg_data_id → tvg_id map (36 rows)
+📺 Dispatcharr: fetching EPG grid, tvgID map has 36 entries, intID map has 36 entries, uuid map has 36 entries
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001700100>{number = 1, name = main}
+📺 EPG fetch: tvgID=g1
+📺 Dispatcharr: EPG grid returned 936 programs
+[HANG] main runloop turn 968ms after seedEPGCache return
+📺 Bulk EPG: fetched epg_data_id → tvg_id map (36 rows)
+[PERMS] level 10 -> 10 trigger=cold launch #1 changed=true server=Test Server
+[PERMS] probe OK level=10 staff=true su=true dvr=manage vod=true series=true catchup=true switch=allowed changed=true server=Test Server reason=cold launch #1
+[PERMS] detail Test Server (cold launch #1): level=10(raw 10, staff=true, su=true) dvr=manage vod=allowed series=allowed catchup=allowed switch=allowed snapshot=yes schema=1
+🔵 SyncManager.pushServers: skipped (enabled=false, merging=false)
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001700100>{number = 1, name = main}
+📺 Bulk EPG loaded: 936 programs across 36 channels
+📺 Bulk EPG: bridged 0 channels via epg_data_id, matched 0 via Dummy EPG UUID, filled 0 empty fallbacks; 36 now-airing programs ready for List view
+📺 Dispatcharr: EPG grid matched 936 programs to channels (0 via Dummy EPG UUID key)
+[MEM] commitPrograms begin rss=39 MB
+[PUBLISH] guide.programs 936 items across 36 channels took 0ms (dispatcharr-grid) changedChannels=36 cellsFired=0
+[MEM] endBatch done rss=39 MB
+📺 GuideStore done: 936 programs across 36 channels, 36 channels have >1 program, rss=39 MB
+📺 GuideStore.saveToCache: persisting 936 programs across 36 channels (server 6C17CD6B-8C5F-4C31-95B9-8EBD86A5B18F)
+📺 GuideStore.seedEPGCache: seeded 36 entries (background)
+[GROUP] filter group=All raw=36 rows=36 first=Channel 1
+🔐 TopShelf: ❌ SecItemUpdate failed key=favorites status=-34018 (A required entitlement isn't present.)
+📺 Dispatcharr category enrichment: 36 currently-airing programs; programs search (per-program fallback)
+📺 [EPG source=dispatcharr-api grid window] 7 chunk(s): guideDays=3, history 72h, forward to +72h
+🔐 TopShelf: ❌ SecItemCopyMatching failed key=watchCounts status=-34018 (A required entitlement isn't present.)
+🔐 TopShelf: syncTopChannels, 0 channels (from 36 total)
+🟢 [Orchestrator] phase 2 EPG: firing background fetchUpcoming on Dispatcharr (after loadAllEPG, fills channels the bulk grid omitted)
+🟢 [Orchestrator] phase 2 done (EPG), elapsed=0s, rss=51 MB
+[SETTLE] guide rendered
+🟢 [Orchestrator] phase 3 BEGIN: VOD snapshot restore, elapsed=0s
+🟢 [Orchestrator] phase 3 done (restore), elapsed=0s, movies=0, series=0, rss=51 MB
+🟢 [Orchestrator] END, total elapsed=0s
+📺 EPG result: tvgID=g1 → 0 upcoming programs
+[TAB] bodies/1s: ChannelListView=11 GuideChannelRow=115 (8 distinct) GuideProgramCell=140 (35 distinct) MainTabView=9 pub:channelStore=6 pub:favorites=2 pub:guide=3 pub:guide.grid=1 pub:guide.isLoading=2 pub:guide.programs=1 pub:guideLoad=3
+[RENDER] rows evaluated in the last second: GuideChannelRow=115 (8 distinct) GuideProgramCell=140 (35 distinct)
+[DSYNC] upgrade offer: record=error decision=declined-before
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001700100>{number = 1, name = main}
+[EPG-ENRICH] bulk now-airing unsupported (404/405); per-program fallback for this session
+✅ Background work COMPLETE (total 0s)
+📺 GuideStore.seedEPGCache: skip duplicate (signature=6C17CD6B-8C5F-4C31-95B9-8EBD86A5B18F|36|936)
+[PROFILE] turn 0ms: 68 samples
+  62%  _ZN2AG5Graph11UpdateStack6updateEv (AttributeGraph)
+  54%  -[UIApplication _run] (UIKitCore)
+  54%  GSEventRunModal (GraphicsServices)
+  54%  UIApplicationMain (UIKitCore)
+  54%  _CFRunLoopRunSpecificWithOptions (CoreFoundation)
+  54%  __CFRunLoopRun (CoreFoundation)
+  53%  SwiftUI.runApp<A where A: SwiftUI.App>(A) -> Swift.Never (SwiftUI)
+  53%  closure #1 (Swift.UnsafeMutablePointer<Swift.Optional<Swift.UnsafeMutablePointer<Swift.Int8>>>) -> Swift.Never in SwiftUI.(KitRendererCommon in _ACC2C5639A7D76F611E170E831FCA491)(Swift.AnyObject.Type) -> Swift.Never (SwiftUI)
+  51%  0x1002d2f40 (unknown)
+  51%  0x1005544e4 (unknown)
+  51%  _UIUpdateSequenceRunNext (UIKitCore)
+  51%  _ZN2UC10DriverCore18continueProcessingEv (UpdateCycle)
+[PROFILE]   leaves:
+  15%  _ZZZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEbENK3$_2clERKN12_GLOBAL__N_118ConformanceSectionEENKUlRKNS_35TargetProtocolConformanceDescriptorIS1_EEE_clESH_ (libswiftCore.dylib)
+   4%  _ZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEb (libswiftCore.dylib)
+   3%  _ZL25getMethodFromRelativeListP20relative_list_list_tI13method_list_tEP13objc_selector (libobjc.A.dylib)
+   3%  mach_msg2_trap (libsystem_kernel.dylib)
+   1%  (extension in Swift):Swift.Sequence.min(by: (A.Element, A.Element) throws -> Swift.Bool) throws -> Swift.Optional<A.Element> (libswiftCore.dylib)
+🔶 syncTabVisibility ADDING tabs (tab=livetv settingsPushed=false settingsShallow=true): rec false→false mov false→true ser false→true
+[HANG] main runloop turn 598ms after seedEPGCache return
+[RENDER] live cells 30, live rows 6, layers ~227, frames 3/s, last frame 279ms, worst 355ms, frames over 100ms: 2, programs scanned 530, header labels built 192
+📺 Dispatcharr category enrichment: 0/36 channels got categories, 0 reruns
+📺 enrich sample: <none>
+📺 category-apply: nothing changed, no publish
+📺 applyXMLTVCategories: SKIP, empty categories dict (serverID=6C17CD6B)
+[PROFILE] turn 598ms after seedEPGCache return: 1 samples
+  100%  (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater._updateViewGraph<A>(body: (SwiftUI.ViewGraph) -> A1) -> Swift.Optional<A1> (SwiftUICore)
+  100%  (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater.updateGraph<A>(body: (SwiftUI.GraphHost) -> A1) -> A1 (SwiftUICore)
+  100%  -[UIApplication _run] (UIKitCore)
+  100%  0x1002d2f40 (unknown)
+  100%  0x1005544e4 (unknown)
+  100%  @objc closure #1 (Swift.Optional<__C.CFRunLoopObserverRef>, __C.CFRunLoopActivity, Swift.Optional<Swift.UnsafeMutableRawPointer>) -> () in static (extension in SwiftUI):__C.NSRunLoop.addObserver(() -> ()) -> () (SwiftUICore)
+  100%  AGGraphSetOutputValue (AttributeGraph)
+  100%  GSEventRunModal (GraphicsServices)
+  100%  Swift._ContiguousArrayStorage.__deallocating_deinit (libswiftCore.dylib)
+  100%  SwiftUI.(ChildEnvironment in _3B04936F6043A290A3E53AE94FE09355).updateValue() -> () (SwiftUICore)
+  100%  SwiftUI.(TypedElement in _D64CE6C88E7413721C59A34C0C940F2C).__deallocating_deinit (SwiftUICore)
+  100%  SwiftUI.(TypedElement in _D64CE6C88E7413721C59A34C0C940F2C).deinit (SwiftUICore)
+[PROFILE]   leaves:
+  100%  swift_release (libswiftCore.dylib)
+📺 grid window chunk 12-26 00:00..12-27 00:00: 864 from server, 864 matched
+🔐 TopShelf: ❌ SecItemUpdate failed key=topChannels status=-34018 (A required entitlement isn't present.)
+📺 Category enrichment: 36 currently-airing programs across 36 channels; programs search (per-program fallback)
+📺 Category enrichment: 0/36 channels got categories
+📺 applyXMLTVCategories: SKIP, empty categories dict (serverID=6C17CD6B)
+📺 Category propagation: tinted 0 title-matched entries across 0 channels (title-match heuristic; one-off programs stay neutral)
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001700100>{number = 1, name = main}
+📺 GuideStore.saveToCache: delta added=936 changed=0 removed=0 unchanged=0 belowHistoryFloor=0 writes=936
+[PUBLISH] swiftdata epg save 936 items took 876ms (background context)
+📺 GuideStore.saveToCache: saved 936 programs for server 6C17CD6B-8C5F-4C31-95B9-8EBD86A5B18F (background, chunked) rss=56 MB
+📺 grid window chunk 12-25 00:00..12-26 00:00: 864 from server, 864 matched
+📺 grid window chunk 12-24 00:00..12-25 00:00: 864 from server, 864 matched
+[TAB] bodies/1s: ChannelListView=5 GuideChannelRow=50 (7 distinct) GuideProgramCell=190 (35 distinct) MainTabView=5
+[RENDER] rows evaluated in the last second: GuideChannelRow=50 (7 distinct) GuideProgramCell=190 (35 distinct)
+📺 grid window chunk 12-27 00:00..12-28 00:00: 864 from server, 864 matched
+[MEM] commitPrograms begin rss=58 MB
+[PUBLISH] guide.programs 3996 items across 36 channels took 0ms (dispatcharr-grid-window) changedChannels=36 cellsFired=0
+[RENDER] live cells 30, live rows 6, layers ~227, frames 56/s, last frame 17ms, worst 97ms, frames over 100ms: 0, programs scanned 264, header labels built 40
+📺 grid window chunk 12-28 00:00..12-29 00:00: 864 from server, 864 matched
+[MEM] commitPrograms begin rss=58 MB
+[PUBLISH] guide.programs 4320 items across 36 channels took 0ms (dispatcharr-grid-window) changedChannels=36 cellsFired=0
+📺 grid window chunk 12-29 00:00..12-30 00:00: 864 from server, 864 matched
+[MEM] commitPrograms begin rss=58 MB
+[PUBLISH] guide.programs 5184 items across 36 channels took 0ms (dispatcharr-grid-window) changedChannels=36 cellsFired=0
+📺 grid window chunk 12-30 00:00..12-31 00:00: 864 from server, 864 matched
+[MEM] commitPrograms begin rss=59 MB
+[PUBLISH] guide.programs 6048 items across 36 channels took 0ms (dispatcharr-grid-window) changedChannels=36 cellsFired=0
+[TAB] bodies/1s: GuideChannelRow=24 (6 distinct) pub:guide=4 pub:guide.grid=4 pub:guide.programs=4
+[RENDER] rows evaluated in the last second: GuideChannelRow=24 (6 distinct)
+[RENDER] live cells 30, live rows 6, layers ~227, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 276, header labels built 30
+📺 grid window extension done: 6048 programmes merged over 7 fetched chunk(s) of 7
+📺 grid window: 7 of 7 chunk(s) fetched (0 cached)
+📺 [EPG grid window] 7 of 7 chunk(s) fetched (0 cached), history 72h, forward +72h
+[MEM] commitPrograms begin rss=60 MB
+[PUBLISH] guide.programs history-bound-prune staged for one publish
+[EPG grid window] pruned 504 program(s) older than the history bound and 0 coverage entry(ies) outside the range
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001700100>{number = 1, name = main}
+[EPG grid window] coverage saved: 5 chunk(s)
+[MEM] commitPrograms begin rss=60 MB
+[PUBLISH] guide.programs catchup-reach-prune staged for one publish
+[EPG grid window] pruned 0 programs older than catch-up reach (max 0 days), 1728 resident, 2 coverage entry(ies)
+[MEM] commitPrograms begin rss=59 MB
+[PUBLISH] guide.programs 3816 items across 36 channels took 0ms (grid-window-prune) changedChannels=36 cellsFired=0
+[BARDUMP serverKey+3s] window 0 UIWindow key=true level=0.0
+[BARDUMP serverKey+3s] d4 UIKitPlatformViewHost<PlatformViewControllerRepresentableAdaptor<TVTabView<LazyMapSequence<_VariadicView_Children, TabItem>>>> frame=(0.0, 0.0, 1920.0, 1080.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<GuideLongPressRightDetector>> frame=(80.0, 157.0, 1760.0, 863.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<GuideLongPressLeftDetector>> frame=(80.0, 157.0, 1760.0, 863.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<TVPressOverlay>> frame=(0.0, 279.0, 240.0, 50.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<GuideLongPressRightDetector>> frame=(0.0, 329.0, 1920.0, 751.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<TVPagePressCatcher>> frame=(0.0, 329.0, 1920.0, 751.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d6 _UITabBarContainerView_TV frame=(0.0, 46.0, 1920.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d7 UITabBar frame=(0.0, 0.0, 1920.0, 68.0) hidden=false alpha=1.0 sub=5
+[BARDUMP serverKey+3s] d8 _UITabBarGlassBackground frame=(529.5, 0.0, 861.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d8 _UITabBarAccessoryView frame=(80.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIView frame=(0.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d8 _UITabBarAccessoryView frame=(1640.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIView frame=(0.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d8 UIView frame=(280.0, 0.0, 1360.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIView frame=(254.5, 5.0, 203.0, 58.0) hidden=false alpha=0.8999999761581421 sub=0
+[BARDUMP serverKey+3s] d8 UIView frame=(529.5, 0.0, 861.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIScrollView frame=(0.0, 0.0, 861.0, 68.0) hidden=false alpha=1.0 sub=4
+[BARDUMP serverKey+3s] d10 UITabBarButton frame=(36.230769230769226, 16.823076923076922, 140.53846153846155, 34.35384615384616) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+3s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 33.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d11 UITabBarButtonLabel frame=(45.0, 1.0, 90.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d10 UITabBarButton frame=(239.0, 13.5, 133.0, 41.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+3s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 41.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d11 UITabBarButtonLabel frame=(45.0, 5.0, 88.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d10 UITabBarButton frame=(437.0, 16.0, 173.0, 36.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+3s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 44.0, 36.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d11 UITabBarButtonLabel frame=(52.0, 3.0, 121.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d10 UITabBarButton frame=(675.0, 15.5, 147.0, 37.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+3s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 37.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d11 UITabBarButtonLabel frame=(45.0, 3.0, 102.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] done, matches=29, windows=1
+[EPG grid window] sources changed (0 of 0 refreshed since cache, all channels, gate: guide load); scheduling background re-sweep
+[EPG grid window] background re-sweep starting: 5 day(s), 1500ms apart
+[EPG grid window] coverage saved: 5 chunk(s)
+[RENDER] live cells 30, live rows 6, layers ~227, frames 56/s, last frame 17ms, worst 76ms, frames over 100ms: 0, programs scanned 372, header labels built 40
+[TAB] bodies/1s: ChannelListView=2 GuideChannelRow=24 (6 distinct) GuideProgramCell=36 (30 distinct) MainTabView=2 pub:guide=1 pub:guide.grid=1 pub:guide.programs=1
+[RENDER] rows evaluated in the last second: GuideChannelRow=24 (6 distinct) GuideProgramCell=36 (30 distinct)
+[RENDER] live cells 30, live rows 6, layers ~227, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[MPV-WARMUP] phase2 EAGL GPU pre-warm in 0ms, first tap hits the warm GL path
+[RENDER] live cells 30, live rows 6, layers ~227, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~227, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~227, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[BARDUMP serverKey+8s] window 0 UIWindow key=true level=0.0
+[BARDUMP serverKey+8s] d4 UIKitPlatformViewHost<PlatformViewControllerRepresentableAdaptor<TVTabView<LazyMapSequence<_VariadicView_Children, TabItem>>>> frame=(0.0, 0.0, 1920.0, 1080.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<GuideLongPressRightDetector>> frame=(80.0, 157.0, 1760.0, 863.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<GuideLongPressLeftDetector>> frame=(80.0, 157.0, 1760.0, 863.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<TVPressOverlay>> frame=(0.0, 279.0, 240.0, 50.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<GuideLongPressRightDetector>> frame=(0.0, 329.0, 1920.0, 751.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<TVPagePressCatcher>> frame=(0.0, 329.0, 1920.0, 751.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d6 _UITabBarContainerView_TV frame=(0.0, 46.0, 1920.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d7 UITabBar frame=(0.0, 0.0, 1920.0, 68.0) hidden=false alpha=1.0 sub=5
+[BARDUMP serverKey+8s] d8 _UITabBarGlassBackground frame=(529.5, 0.0, 861.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d8 _UITabBarAccessoryView frame=(80.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIView frame=(0.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d8 _UITabBarAccessoryView frame=(1640.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIView frame=(0.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d8 UIView frame=(280.0, 0.0, 1360.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIView frame=(254.5, 5.0, 203.0, 58.0) hidden=false alpha=0.8999999761581421 sub=0
+[BARDUMP serverKey+8s] d8 UIView frame=(529.5, 0.0, 861.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIScrollView frame=(0.0, 0.0, 861.0, 68.0) hidden=false alpha=1.0 sub=4
+[BARDUMP serverKey+8s] d10 UITabBarButton frame=(36.230769230769226, 16.823076923076922, 140.53846153846155, 34.35384615384616) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+8s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 33.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d11 UITabBarButtonLabel frame=(45.0, 1.0, 90.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d10 UITabBarButton frame=(239.0, 13.5, 133.0, 41.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+8s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 41.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d11 UITabBarButtonLabel frame=(45.0, 5.0, 88.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d10 UITabBarButton frame=(437.0, 16.0, 173.0, 36.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+8s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 44.0, 36.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d11 UITabBarButtonLabel frame=(52.0, 3.0, 121.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d10 UITabBarButton frame=(675.0, 15.5, 147.0, 37.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+8s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 37.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d11 UITabBarButtonLabel frame=(45.0, 3.0, 102.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] done, matches=29, windows=1
+[RENDER] live cells 30, live rows 6, layers ~227, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~227, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~227, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~227, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~227, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~227, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001700100>{number = 1, name = main}
+[RENDER] live cells 30, live rows 6, layers ~227, frames 57/s, last frame 17ms, worst 54ms, frames over 100ms: 0, programs scanned 252, header labels built 30
+[TAB] bodies/1s: ChannelListView=2 GuideChannelRow=18 (6 distinct) GuideProgramCell=36 (30 distinct) MainTabView=2
+[RENDER] rows evaluated in the last second: GuideChannelRow=18 (6 distinct) GuideProgramCell=36 (30 distinct)
+[RENDER] live cells 30, live rows 6, layers ~227, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~227, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~227, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~227, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[SETTLE] settled (DVR refresh) after 20s
+[SETTLE] settled (EPG post-bulk window walk) after 20s
+📺 GuideStore.fetchUpcoming: server=Test Server, type=dispatcharrAPI, channels=36, rss=58 MB
+📺 [EPG source=dispatcharr-api grid] server=Test Server
+[SETTLE] settled (VOD sweep (launch)) after 20s
+[VOD] background sweep: gate=skipped reason=launch (no VOD server)
+⏳ Background work STARTED, xmltv-parse
+📺 Dispatcharr: fetched epg_data_id → tvg_id map (36 rows)
+📺 Dispatcharr: fetching EPG grid, tvgID map has 36 entries, intID map has 36 entries, uuid map has 36 entries
+[DVR] background refresh: 0 recordings
+🔶 syncTabVisibility REMOVING tabs (tab=livetv settingsPushed=false vodPushed=false): rec false→false mov true→false ser true→false
+📺 Dispatcharr: EPG grid returned 936 programs
+📺 Dispatcharr: EPG grid matched 936 programs to channels (0 via Dummy EPG UUID key)
+[MEM] commitPrograms begin rss=58 MB
+[PUBLISH] guide.programs skipped, content unchanged (dispatcharr-grid)
+[MEM] endBatch done rss=58 MB
+📺 GuideStore done: 3816 programs across 36 channels, 36 channels have >1 program, rss=58 MB
+🟢 [Orchestrator] background fetchUpcoming COMPLETE, didRefresh=true, elapsed=0s (post-bulk window walk, held 0s)
+✅ Background work COMPLETE (total 0s)
+📺 Dispatcharr category enrichment: 36 currently-airing programs; programs search (per-program fallback)
+📺 [EPG source=dispatcharr-api grid window] 5 chunk(s): guideDays=3, history 24h, forward to +72h
+📺 grid window extension done: 0 programmes merged over 0 fetched chunk(s) of 5
+📺 grid window: 0 of 5 chunk(s) fetched (5 cached)
+📺 [EPG grid window] 0 of 5 chunk(s) fetched (5 cached), history 24h, forward +72h
+[MEM] commitPrograms begin rss=58 MB
+[PUBLISH] guide.programs skipped, content unchanged (grid-window-prune)
+[EPG grid window] coverage saved: 5 chunk(s)
+[RENDER] live cells 30, live rows 6, layers ~221, frames 52/s, last frame 17ms, worst 115ms, frames over 100ms: 1, programs scanned 336, header labels built 40
+📺 Dispatcharr category enrichment: 0/36 channels got categories, 0 reruns
+📺 enrich sample: <none>
+📺 category-apply: nothing changed, no publish
+📺 applyXMLTVCategories: SKIP, empty categories dict (serverID=6C17CD6B)
+[TAB] bodies/1s: ChannelListView=4 GuideChannelRow=24 (6 distinct) GuideProgramCell=6 (6 distinct) MainTabView=4 pub:guide=2 pub:guide.isLoading=2 pub:guideLoad=3
+[RENDER] rows evaluated in the last second: GuideChannelRow=24 (6 distinct) GuideProgramCell=6 (6 distinct)
+[RENDER] live cells 30, live rows 6, layers ~221, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~221, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~221, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001700100>{number = 1, name = main}
+[EPG grid window] sweep day=12-27 00:00 fetched=864 inScope=864 unchanged=396 added=468 removed=0 changed=0 writes=468 idOnly=0 fetchMs=118 diffMs=326 ms=466
+[MEM] commitPrograms begin rss=58 MB
+[PUBLISH] guide.programs skipped, content unchanged (dispatcharr-grid-resweep)
+[RENDER] live cells 30, live rows 6, layers ~221, frames 56/s, last frame 17ms, worst 77ms, frames over 100ms: 0, programs scanned 252, header labels built 30
+[TAB] bodies/1s: ChannelListView=2 GuideChannelRow=18 (6 distinct) GuideProgramCell=36 (30 distinct) MainTabView=2
+[RENDER] rows evaluated in the last second: GuideChannelRow=18 (6 distinct) GuideProgramCell=36 (30 distinct)
+[RENDER] live cells 30, live rows 6, layers ~221, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001700100>{number = 1, name = main}
+[EPG grid window] sweep day=12-28 00:00 fetched=864 inScope=864 unchanged=540 added=324 removed=0 changed=0 writes=324 idOnly=0 fetchMs=15 diffMs=77 ms=109
+[RENDER] live cells 30, live rows 6, layers ~221, frames 55/s, last frame 17ms, worst 96ms, frames over 100ms: 0, programs scanned 252, header labels built 30
+[TAB] bodies/1s: ChannelListView=2 GuideChannelRow=18 (6 distinct) GuideProgramCell=30 (30 distinct) MainTabView=2
+[RENDER] rows evaluated in the last second: GuideChannelRow=18 (6 distinct) GuideProgramCell=30 (30 distinct)
+[RENDER] live cells 30, live rows 6, layers ~221, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001700100>{number = 1, name = main}
+[EPG grid window] sweep day=12-29 00:00 fetched=864 inScope=864 unchanged=0 added=864 removed=0 changed=0 writes=864 idOnly=0 fetchMs=15 diffMs=221 ms=247
+[RENDER] live cells 30, live rows 6, layers ~221, frames 56/s, last frame 17ms, worst 86ms, frames over 100ms: 0, programs scanned 252, header labels built 30
+[TAB] bodies/1s: ChannelListView=2 GuideChannelRow=18 (6 distinct) GuideProgramCell=36 (30 distinct) MainTabView=2
+[RENDER] rows evaluated in the last second: GuideChannelRow=18 (6 distinct) GuideProgramCell=36 (30 distinct)
+[RENDER] live cells 30, live rows 6, layers ~221, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001700100>{number = 1, name = main}
+[EPG grid window] sweep day=12-30 00:00 fetched=864 inScope=864 unchanged=0 added=864 removed=0 changed=0 writes=864 idOnly=0 fetchMs=62 diffMs=568 ms=644
+[RENDER] live cells 30, live rows 6, layers ~221, frames 57/s, last frame 17ms, worst 61ms, frames over 100ms: 0, programs scanned 252, header labels built 30
+[TAB] bodies/1s: ChannelListView=2 GuideChannelRow=18 (6 distinct) GuideProgramCell=30 (30 distinct) MainTabView=2
+[RENDER] rows evaluated in the last second: GuideChannelRow=18 (6 distinct) GuideProgramCell=30 (30 distinct)
+[ChannelNumber] test digit=1 buffer=1 scope=Optional(Aerio.ChannelNumberEntry.Scope.guide)
+[ChannelNumber] test digit=2 buffer=12 scope=Optional(Aerio.ChannelNumberEntry.Scope.guide)
+[RENDER] live cells 30, live rows 6, layers ~225, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[ChannelNumber] test digit=4 buffer=124 scope=Optional(Aerio.ChannelNumberEntry.Scope.guide)
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001700100>{number = 1, name = main}
+[EPG grid window] sweep day=12-26 00:00 fetched=864 inScope=360 unchanged=0 added=360 removed=0 changed=0 writes=360 idOnly=0 fetchMs=16 diffMs=293 ms=359
+[MEM] commitPrograms begin rss=61 MB
+[PUBLISH] guide.programs skipped, content unchanged (dispatcharr-grid-resweep)
+[ChannelNumber] test digit=1 buffer=1241 scope=Optional(Aerio.ChannelNumberEntry.Scope.guide)
+[ChannelNumber] test digit=7 buffer=12417 scope=Optional(Aerio.ChannelNumberEntry.Scope.guide)
+[RENDER] live cells 30, live rows 6, layers ~225, frames 56/s, last frame 17ms, worst 78ms, frames over 100ms: 0, programs scanned 252, header labels built 30
+[TAB] bodies/1s: ChannelListView=2 GuideChannelRow=18 (6 distinct) GuideProgramCell=30 (30 distinct) MainTabView=2
+[RENDER] rows evaluated in the last second: GuideChannelRow=18 (6 distinct) GuideProgramCell=30 (30 distinct)[DIGITS] typed 12417, shown 12417, refused 0
+
+[EPG grid window] coverage saved: 5 chunk(s)
+[EPG grid window] background re-sweep complete: 5 of 5 day(s) fetched, 5 applied, writes=2880 idOnly=0 in 9714 ms
+[RENDER] live cells 30, live rows 6, layers ~225, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~225, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~225, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~225, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[ChannelNumber] resolved 12417 -> Channel 12417 (#12417) scope=guide
+🔗 MainTabView: aerioJumpToGuideProgram → switch to Live TV tab
+[DIGITS] pressed OK after 12417, message none
+[FOCUS] none: UITabBarButton(Live TV) @783,62 140x34 -> UIKitFocusableViewResponderItem @201,837 599x132
+[SLOW] guide.memoRebuild 3816 programme ids
+[FOCUS] guide cell row=34 pid=35-Program 14-820072800.0
+🧭 [GuideFocus] guide jump attempt=0 set=35-Program 14-820072800.0 got=35-Program 14-820072800.0
+[HANG] main runloop turn 184ms
+[RENDER] live cells 30, live rows 6, layers ~510, frames 51/s, last frame 182ms, worst 182ms, frames over 100ms: 1, programs scanned 547, header labels built 20
+[PROFILE] turn 7ms: 4 samples
+  100%  -[UIApplication _run] (UIKitCore)
+  100%  0x1002d2f40 (unknown)
+  100%  0x1005544e4 (unknown)
+  100%  GSEventRunModal (GraphicsServices)
+  100%  SwiftUI.runApp<A where A: SwiftUI.App>(A) -> Swift.Never (SwiftUI)
+  100%  UIApplicationMain (UIKitCore)
+  100%  _CFRunLoopRunSpecificWithOptions (CoreFoundation)
+  100%  __CFRunLoopRun (CoreFoundation)
+  100%  __debug_main_executable_dylib_entry_point (Aerio.debug.dylib)
+  100%  closure #1 (Swift.UnsafeMutablePointer<Swift.Optional<Swift.UnsafeMutablePointer<Swift.Int8>>>) -> Swift.Never in SwiftUI.(KitRendererCommon in _ACC2C5639A7D76F611E170E831FCA491)(Swift.AnyObject.Type) -> Swift.Never (SwiftUI)
+  100%  static (extension in SwiftUI):SwiftUI.App.main() -> () (SwiftUI)
+  100%  static Aerio.AerioApp.$main() -> () (Aerio.debug.dylib)
+[PROFILE]   leaves:
+  25%  closure #1 () -> () in Aerio.EPGGuideView.(channelID in _DB4B2E7C1A1A8578D99BDF2A197194DC)(ofProgram: Swift.String) -> Swift.Optional<Swift.String> (Aerio.debug.dylib)
+  25%  initializeWithCopy value witness for SwiftUI.(UIKitNavigationBridgePresentationModeLocation in _F345616596EA75D1F4200D7666E5E588) (SwiftUI)
+  25%  os_unfair_lock_lock (libsystem_platform.dylib)
+  25%  outlined consume of SwiftUI.GlassContainer.ResolvedUpdate (SwiftUICore)
+[TAB] bodies/1s: GuideChannelRow=38 (19 distinct) GuideProgramCell=72 (71 distinct)
+[RENDER] rows evaluated in the last second: GuideChannelRow=38 (19 distinct) GuideProgramCell=72 (71 distinct)
+[RENDER] live cells 30, live rows 6, layers ~224, frames 60/s, last frame 17ms, worst 18ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~224, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~224, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~224, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~224, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~224, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[ChannelNumber] test digit=1 buffer=1 scope=Optional(Aerio.ChannelNumberEntry.Scope.guide)
+[RENDER] live cells 30, live rows 6, layers ~228, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[ChannelNumber] test digit=3 buffer=13 scope=Optional(Aerio.ChannelNumberEntry.Scope.guide)
+[ChannelNumber] test digit=5 buffer=135 scope=Optional(Aerio.ChannelNumberEntry.Scope.guide)
+[RENDER] live cells 30, live rows 6, layers ~228, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[ChannelNumber] test digit=6 buffer=1356 scope=Optional(Aerio.ChannelNumberEntry.Scope.guide)
+[ChannelNumber] test digit=2 buffer=13562 scope=Optional(Aerio.ChannelNumberEntry.Scope.guide)
+[DIGITS] typed 13562, shown 13562, refused 0
+[RENDER] live cells 30, live rows 6, layers ~228, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~228, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~228, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~228, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~228, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[ChannelNumber] resolved 13562 -> Channel 13562 (#13562) scope=guide
+🔗 MainTabView: aerioJumpToGuideProgram → switch to Live TV tab
+[DIGITS] pressed OK after 13562, message none
+[FOCUS] none: UIKitFocusableViewResponderItem @199,815 599x132 -> UIKitFocusableViewResponderItem @199,948 599x132
+[FOCUS] guide cell row=35 pid=36-Program 14-820072800.0
+🧭 [GuideFocus] guide jump attempt=0 set=36-Program 14-820072800.0 got=36-Program 14-820072800.0
+[RENDER] live cells 30, live rows 6, layers ~224, frames 58/s, last frame 17ms, worst 48ms, frames over 100ms: 0, programs scanned 183, header labels built 20
+[TAB] bodies/1s: GuideChannelRow=12 (6 distinct) GuideProgramCell=8 (6 distinct)
+[RENDER] rows evaluated in the last second: GuideChannelRow=12 (6 distinct) GuideProgramCell=8 (6 distinct)
+[RENDER] live cells 30, live rows 6, layers ~224, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~224, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~224, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~224, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~224, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~224, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[ChannelNumber] test digit=2 buffer=2 scope=Optional(Aerio.ChannelNumberEntry.Scope.guide)
+[ChannelNumber] test digit=4 buffer=24 scope=Optional(Aerio.ChannelNumberEntry.Scope.guide)
+[RENDER] live cells 30, live rows 6, layers ~228, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[ChannelNumber] test digit=1 buffer=241 scope=Optional(Aerio.ChannelNumberEntry.Scope.guide)
+[ChannelNumber] test digit=7 buffer=2417 scope=Optional(Aerio.ChannelNumberEntry.Scope.guide)
+[RENDER] live cells 30, live rows 6, layers ~228, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[DIGITS] typed 2417, shown 2417, refused 0
+[RENDER] live cells 30, live rows 6, layers ~228, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~228, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~228, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 30, live rows 6, layers ~228, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[ChannelNumber] resolved 2417 -> Channel 2417 (#2417) scope=guide
+🔗 MainTabView: aerioJumpToGuideProgram → switch to Live TV tab
+[DIGITS] pressed OK after 2417, message none
+[FOCUS] none: UIKitFocusableViewResponderItem @196,1038 599x132 -> UIKitFocusableViewResponderItem @196,639 599x132
+[FOCUS] guide cell row=32 pid=33-Program 14-820072800.0
+🧭 [GuideFocus] guide jump attempt=0 set=33-Program 14-820072800.0 got=33-Program 14-820072800.0
+[RENDER] live cells 35, live rows 7, layers ~246, frames 56/s, last frame 17ms, worst 72ms, frames over 100ms: 0, programs scanned 211, header labels built 20
+[TAB] bodies/1s: GuideChannelRow=14 (7 distinct) GuideProgramCell=13 (11 distinct)
+[RENDER] rows evaluated in the last second: GuideChannelRow=14 (7 distinct) GuideProgramCell=13 (11 distinct)
+[RENDER] live cells 35, live rows 7, layers ~246, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 35, live rows 7, layers ~246, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 35, live rows 7, layers ~246, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 35, live rows 7, layers ~246, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 35, live rows 7, layers ~246, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 35, live rows 7, layers ~246, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[ChannelNumber] test digit=7 buffer=7 scope=Optional(Aerio.ChannelNumberEntry.Scope.guide)
+[RENDER] live cells 35, live rows 7, layers ~250, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[DIGITS] typed 7, shown 7, refused 0
+[RENDER] live cells 35, live rows 7, layers ~250, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 35, live rows 7, layers ~250, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 35, live rows 7, layers ~250, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 35, live rows 7, layers ~250, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[ChannelNumber] resolved 7 -> Channel 7 (#7) scope=guide
+🔗 MainTabView: aerioJumpToGuideProgram → switch to Live TV tab
+[DIGITS] pressed OK after 7, message none
+[FOCUS] none: UIKitFocusableViewResponderItem @194,4067 599x132 -> UIKitFocusableViewResponderItem @194,790 599x132
+[FOCUS] guide cell row=6 pid=7-Program 14-820072800.0
+🧭 [GuideFocus] guide jump attempt=0 set=7-Program 14-820072800.0 got=7-Program 14-820072800.0
+[HANG] main runloop turn 166ms
+[RENDER] live cells 35, live rows 7, layers ~246, frames 48/s, last frame 17ms, worst 170ms, frames over 100ms: 1, programs scanned 855, header labels built 30
+[TAB] bodies/1s: GuideChannelRow=60 (23 distinct) GuideProgramCell=45 (43 distinct)
+[RENDER] rows evaluated in the last second: GuideChannelRow=60 (23 distinct) GuideProgramCell=45 (43 distinct)
+[RENDER] live cells 35, live rows 7, layers ~246, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 35, live rows 7, layers ~246, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 35, live rows 7, layers ~246, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 35, live rows 7, layers ~246, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 35, live rows 7, layers ~246, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 35, live rows 7, layers ~246, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[DIGITS] done
+[RENDER] live cells 35, live rows 7, layers ~246, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
