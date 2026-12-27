@@ -43,6 +43,7 @@ jobs:
       run: |
         # The same small changes in both versions; none is in a file the fix touches.
         git apply .github/apple-evidence/xcode26.patch
+        python3 .github/apple-evidence/xcode26_split.py
         python3 .github/apple-sim/inject_hooks.py
         python3 .github/apple-evidence/hook.py
     - name: Made-up server
@@ -172,6 +173,7 @@ jobs:
       run: |
         # The same small changes in both versions; none is in a file the fix touches.
         git apply .github/apple-evidence/xcode26.patch
+        python3 .github/apple-evidence/xcode26_split.py
         python3 .github/apple-sim/inject_hooks.py
         python3 .github/apple-evidence/hook.py
     - name: Made-up server
@@ -301,6 +303,7 @@ jobs:
       run: |
         # The same small changes in both versions; none is in a file the fix touches.
         git apply .github/apple-evidence/xcode26.patch
+        python3 .github/apple-evidence/xcode26_split.py
         python3 .github/apple-sim/inject_hooks.py
         python3 .github/apple-evidence/hook.py
     - name: Made-up server
@@ -430,6 +433,7 @@ jobs:
       run: |
         # The same small changes in both versions; none is in a file the fix touches.
         git apply .github/apple-evidence/xcode26.patch
+        python3 .github/apple-evidence/xcode26_split.py
         python3 .github/apple-sim/inject_hooks.py
         python3 .github/apple-evidence/hook.py
     - name: Made-up server
