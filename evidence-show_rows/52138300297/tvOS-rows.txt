@@ -1,0 +1,89 @@
+tvOS parent-round1: on the page: Play S1 E1 | Trailer | TMDB | Season 1 | Season 2 | Season 3 | E1, Story 1-1, 40m | E2, Story 1-2, 40m | E3, Story 1-3, 40m | E4, Story 1-4, 40m | E5, Story 1-5, 40m | E6, Story 1-6, 40m | E7, Story 1-7, 40m | E8, Story 1-8, 40m | E9, Story 1-9, 40m | E10, Story 1-10, 40m
+tvOS parent-round1: PRESS season 1 shown; Down from [Play S1 E1] goes to [Season 1]
+tvOS parent-round1: PRESS season 1 shown; Down from [Trailer] goes to [Season 2]
+tvOS parent-round1: PRESS season 1 shown; Down from [TMDB] goes to [Season 3]
+tvOS parent-round1: PRESS season 1 shown; Up from [E1, Story 1-1, 40m] goes to [Season 2]
+tvOS parent-round1: NOT OPEN: focus on nothing
+tvOS parent-round1: PRESS season 1 shown; Up from [E3, Story 1-3, 40m] goes to [Season 3]
+tvOS parent-round1: PRESS season 1 shown; Up from [E4, Story 1-4, 40m] goes to [Season 3]
+tvOS parent-round1: PRESS season 1 shown; Up from [E5, Story 1-5, 40m] goes to [Season 3]
+tvOS parent-round1: PRESS season 3 shown; Down from [Play S1 E1] goes to [Season 1]
+tvOS parent-round1: PRESS season 3 shown; Up from [E1, Story 3-1, 40m] goes to [Season 2]
+tvOS parent-round1: PRESS season 3 shown; Up from [E2, Story 3-2, 40m] goes to [Season 3]
+tvOS parent-round1: PRESS season 3 shown; Up from [E3, Story 3-3, 40m] goes to [Season 3]
+   parent-round1 took 521 s
+tvOS fix-round1: on the page: Play S1 E1 | Trailer | TMDB | Season 1 | Season 2 | Season 3 | E1, Story 1-1, 40m | E2, Story 1-2, 40m | E3, Story 1-3, 40m | E4, Story 1-4, 40m | E5, Story 1-5, 40m | E6, Story 1-6, 40m | E7, Story 1-7, 40m | E8, Story 1-8, 40m | E9, Story 1-9, 40m | E10, Story 1-10, 40m
+tvOS fix-round1: PRESS season 1 shown; Down from [Play S1 E1] goes to [Season 1]
+tvOS fix-round1: PRESS season 1 shown; Down from [Trailer] goes to [Season 1]
+tvOS fix-round1: PRESS season 1 shown; Down from [TMDB] goes to [Season 1]
+tvOS fix-round1: PRESS season 1 shown; Up from [E1, Story 1-1, 40m] goes to [Season 1]
+tvOS fix-round1: NOT OPEN: focus on nothing
+tvOS fix-round1: PRESS season 1 shown; Up from [E3, Story 1-3, 40m] goes to [Season 1]
+tvOS fix-round1: PRESS season 1 shown; Up from [E4, Story 1-4, 40m] goes to [Season 1]
+tvOS fix-round1: PRESS season 1 shown; Up from [E5, Story 1-5, 40m] goes to [Season 1]
+tvOS fix-round1: PRESS season 3 shown; Down from [Play S1 E1] goes to [Season 3]
+tvOS fix-round1: PRESS season 3 shown; Up from [E1, Story 3-1, 40m] goes to [Season 3]
+tvOS fix-round1: PRESS season 3 shown; Up from [E2, Story 3-2, 40m] goes to [Season 3]
+tvOS fix-round1: PRESS season 3 shown; Up from [E3, Story 3-3, 40m] goes to [Season 3]
+   fix-round1 took 492 s
+tvOS fix-round2: PRESS season 1 shown; Down from [Play S1 E1] goes to [Season 1]
+tvOS fix-round2: PRESS season 1 shown; Down from [Trailer] goes to [Season 1]
+tvOS fix-round2: NOT OPEN: focus on nothing
+tvOS fix-round2: PRESS season 1 shown; Up from [E1, Story 1-1, 40m] goes to [Season 1]
+tvOS fix-round2: PRESS season 1 shown; Up from [E2, Story 1-2, 40m] goes to [Season 1]
+tvOS fix-round2: PRESS season 1 shown; Up from [E3, Story 1-3, 40m] goes to [Season 1]
+tvOS fix-round2: PRESS season 1 shown; Up from [E4, Story 1-4, 40m] goes to [Season 1]
+tvOS fix-round2: PRESS season 1 shown; Up from [E5, Story 1-5, 40m] goes to [Season 1]
+tvOS fix-round2: PRESS season 3 shown; Down from [Play S1 E1] goes to [Season 3]
+tvOS fix-round2: PRESS season 3 shown; Up from [E1, Story 3-1, 40m] goes to [Season 3]
+tvOS fix-round2: PRESS season 3 shown; Up from [E2, Story 3-2, 40m] goes to [Season 3]
+tvOS fix-round2: PRESS season 3 shown; Up from [E3, Story 3-3, 40m] goes to [Season 3]
+   fix-round2 took 485 s
+tvOS parent-round2: PRESS season 1 shown; Down from [Play S1 E1] goes to [Season 1]
+tvOS parent-round2: NOT OPEN: focus on nothing
+tvOS parent-round2: PRESS season 1 shown; Down from [TMDB] goes to [Season 3]
+tvOS parent-round2: PRESS season 1 shown; Up from [E1, Story 1-1, 40m] goes to [Season 2]
+tvOS parent-round2: PRESS season 1 shown; Up from [E2, Story 1-2, 40m] goes to [Season 3]
+tvOS parent-round2: PRESS season 1 shown; Up from [E3, Story 1-3, 40m] goes to [Season 3]
+tvOS parent-round2: PRESS season 1 shown; Up from [E4, Story 1-4, 40m] goes to [Season 3]
+tvOS parent-round2: PRESS season 1 shown; Up from [E5, Story 1-5, 40m] goes to [Season 3]
+tvOS parent-round2: PRESS season 3 shown; Down from [Play S1 E1] goes to [Season 1]
+tvOS parent-round2: PRESS season 3 shown; Up from [E1, Story 3-1, 40m] goes to [Season 2]
+tvOS parent-round2: PRESS season 3 shown; Up from [E2, Story 3-2, 40m] goes to [Season 3]
+tvOS parent-round2: PRESS season 3 shown; Up from [E3, Story 3-3, 40m] goes to [Season 3]
+   parent-round2 took 490 s
+tvOS parent-round3: PRESS season 1 shown; Down from [Play S1 E1] goes to [Season 1]
+tvOS parent-round3: PRESS season 1 shown; Down from [Trailer] goes to [Season 2]
+tvOS parent-round3: NOT OPEN: focus on nothing
+tvOS parent-round3: PRESS season 1 shown; Up from [E1, Story 1-1, 40m] goes to [Season 2]
+tvOS parent-round3: PRESS season 1 shown; Up from [E2, Story 1-2, 40m] goes to [Season 3]
+tvOS parent-round3: PRESS season 1 shown; Up from [E3, Story 1-3, 40m] goes to [Season 3]
+tvOS parent-round3: PRESS season 1 shown; Up from [E4, Story 1-4, 40m] goes to [Season 3]
+tvOS parent-round3: PRESS season 1 shown; Up from [E5, Story 1-5, 40m] goes to [Season 3]
+tvOS parent-round3: PRESS season 3 shown; Down from [Play S1 E1] goes to [Season 1]
+tvOS parent-round3: PRESS season 3 shown; Up from [E1, Story 3-1, 40m] goes to [Season 2]
+tvOS parent-round3: PRESS season 3 shown; Up from [E2, Story 3-2, 40m] goes to [Season 3]
+tvOS parent-round3: PRESS season 3 shown; Up from [E3, Story 3-3, 40m] goes to [Season 3]
+   parent-round3 took 475 s
+tvOS fix-round3: PRESS season 1 shown; Down from [Play S1 E1] goes to [Season 1]
+tvOS fix-round3: NOT OPEN: focus on nothing
+tvOS fix-round3: PRESS season 1 shown; Down from [TMDB] goes to [Season 1]
+tvOS fix-round3: PRESS season 1 shown; Up from [E1, Story 1-1, 40m] goes to [Season 1]
+tvOS fix-round3: PRESS season 1 shown; Up from [E2, Story 1-2, 40m] goes to [Season 1]
+tvOS fix-round3: PRESS season 1 shown; Up from [E3, Story 1-3, 40m] goes to [Season 1]
+tvOS fix-round3: PRESS season 1 shown; Up from [E4, Story 1-4, 40m] goes to [Season 1]
+tvOS fix-round3: PRESS season 1 shown; Up from [E5, Story 1-5, 40m] goes to [Season 1]
+tvOS fix-round3: PRESS season 3 shown; Down from [Play S1 E1] goes to [Season 3]
+tvOS fix-round3: PRESS season 3 shown; Up from [E1, Story 3-1, 40m] goes to [Season 3]
+tvOS fix-round3: PRESS season 3 shown; Up from [E2, Story 3-2, 40m] goes to [Season 3]
+tvOS fix-round3: PRESS season 3 shown; Up from [E3, Story 3-3, 40m] goes to [Season 3]
+   fix-round3 took 486 s
+tvOS parent, season 1 being shown, Down: reached it 3 of 7 times
+tvOS parent, season 1 being shown, Up: reached it 0 of 14 times
+tvOS parent, season 3 being shown, Down: reached it 0 of 3 times
+tvOS parent, season 3 being shown, Up: reached it 6 of 9 times
+tvOS fix, season 1 being shown, Down: reached it 7 of 7 times
+tvOS fix, season 1 being shown, Up: reached it 14 of 14 times
+tvOS fix, season 3 being shown, Down: reached it 3 of 3 times
+tvOS fix, season 3 being shown, Up: reached it 9 of 9 times
+NOT AS EXPECTED
