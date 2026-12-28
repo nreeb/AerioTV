@@ -37,5 +37,20 @@ for reason in others {
     check(NoPictureLadder.next(reason: reason, attempts: 5) == nil, "no card: \(reason)")
 }
 check(NoPictureLadder.applies(verdict), "the verdict applies")
+check(NoPictureLadder.applies("playing but no renderable video (no picture in 8s of play)"), "the black screen verdict applies")
+
+// Sound over a black screen, looked at every 4 s.
+@MainActor func verdictAt(_ polls: [(Double, Bool?)]) -> Int? {
+    var clock = UnseenPictureClock()
+    return polls.firstIndex { clock.poll(at: $0.0, shown: $0.1, pollInterval: 4) }
+}
+check(verdictAt([(3, false), (7, false), (11, false)]) == 2, "black for 8 s of play")
+check(verdictAt([(3, false), (7, false), (7.5, false), (7.5, false)]) == nil, "a wait for data is not play")
+check(verdictAt([(3, true), (7, false), (11, false), (15, false)]) == nil, "a picture once is enough")
+check(verdictAt([(3, false), (7, true), (11, true)]) == nil, "a late picture is a picture")
+check(verdictAt([(3, nil), (7, nil), (11, nil), (15, nil)]) == nil, "a layer that cannot tell is no evidence")
+check(verdictAt([(3, false), (7, nil), (11, false), (15, false)]) == nil, "starts over after time off screen")
+check(verdictAt([(3, false), (7, false), (60, false), (20, false)]) == nil, "a seek is not play")
+check(verdictAt([(.nan, false), (3, false), (7, false), (11, false)]) == 3, "no clock yet")
 
 if failures == 0 { print("ALL TESTS PASSED") } else { print("\(failures) FAILED"); exit(1) }
