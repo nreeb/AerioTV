@@ -1,0 +1,129 @@
+[ERRORS] WAIT Server unavailable (503), retrying in 5s… (attempt 2/4)
+[GROUPS] seeded tvOS group selector = pills (freshInstall=false)
+🗄️ SwiftData warmup fetch: 3ms (off-main)
+[REWIND] launch sweep: removed 0 rewind folder(s), 0 spool file(s), 0 temp item(s), freed 0 MB
+[DebugLogger][diag] first append OK: 91 B at /Users/runner/Library/Developer/CoreSimulator/Devices/3A362129-1B7B-4479-9D71-4772037190B9/data/Containers/Data/Application/FBFFBFCD-06CC-497E-A16E-5F9EC85F9F34/Library/Caches/aerio_debug_logs.txt
+[FOCUS] tracer on
+[HANG] detector armed: main-thread pings every 250ms, reporting blocks > 250ms
+🔷 ChannelStore.load: snapshotting server properties...
+🔷 ChannelStore.load: snapshot done (type=m3uPlaylist, baseURL=http://127.0.0.1:8099/503.m3u, hasPw=false, hasKey=false)
+📺 GuideStore: display switch none → 686C195F; cancelling stale in-flight EPG work
+🔵 SyncManager.startObserving: sync disabled, skipping
+[EPG grid window] coverage restored: 0 chunk(s) for 686C195F
+🔷 ChannelStore.load: probe ok, starting fetch...
+🔷 ChannelStore.load: calling fetchChannels attempt 1
+🗑️ EPG cache epoch purge: dropped 0 rows written before epoch 1
+📺 GuideStore.loadFromCache: no cached programs for server 686C195F-BAEE-4228-8C29-3853B58B0465
+🔷 ChannelStore.load: calling fetchChannels attempt 2
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001708080>{number = 1, name = main}
+🔶 Initial sync starting, showing loading screen (servers=1)
+🟣 RootView.onAppear: hasCompletedOnboarding=true, hasAnySource=true, servers=1
+[REMOTE] installed, waiting for controllers
+[REMOTE] installed, waiting for controllers
+[DSYNC] start enabled=false dispatcharrPlaylist=false
+📡 tvOS LAN probe: SKIPPED, no local URL configured on any server (1 server(s) missing `localURL`). Set Settings → Server → Local URL to enable LAN routing.
+🔐 TopShelf: syncContinueWatching, 0 entries (from 0 total, 0 unfinished)
+[VOD-CAT] on screen kind=livetv -> true
+🔐 TopShelf: ❌ SecItemUpdate failed key=continueWatching status=-34018 (A required entitlement isn't present.)
+🔶 MainTabView.onAppear: allServers=1, selectedTab=liveTV, thread=<_NSMainThread: 0x600001708080>{number = 1, name = main}
+🔶 MainTabView.configureTabBarAppearance: thread=<_NSMainThread: 0x600001708080>{number = 1, name = main}
+🔶 MainTabView.onAppear: done
+🟢 [Orchestrator] BEGIN, servers=1
+🎬 VODStore: playlist switch none → 686C195F; rebuilding On Demand from scratch
+🎬 VODDetailCaches: reset for playlist switch, dropped 0 movie and 0 series detail entries
+🔶 MainTabView.task(channelServerKey): firing, servers=1
+[BARDUMP serverKey+0s] window 0 UIWindow key=true level=0.0
+[BARDUMP serverKey+0s] done, matches=0, windows=1
+🔶 MainTabView.task(channelServerKey): refresh called
+[DVR] restored 0 recordings from cache
+[INPUT] touch spy installed on key window
+[RENDER] frame probe on (channel list)
+🔷 ChannelListView.onAppear: channels=0, isLoading=true, thread=<_NSMainThread: 0x600001708080>{number = 1, name = main}
+[GROUP] filter group=All raw=0 rows=0 first=none
+🔷 ChannelListView.onAppear: done
+🔐 TopShelf: ❌ SecItemUpdate failed key=favorites status=-34018 (A required entitlement isn't present.)
+[MPV-WARMUP] phase1 libmpv registration in 15ms (thermal=nominal), isComplete flipped, first tap hits the warm mpv path
+[HANG] main thread blocked 952ms (ping#5, breadcrumbs: runloop=working)
+[REMOTE] controller_attached name=MFi vendor=Gamepad
+[REMOTE] controller_attached name=MFi vendor=Gamepad
+📺 GuideStore.loadFromCache: idempotent replay #1 (serverID=686C195F-BAEE-4228-8C29-3853B58B0465, fresh=false, programs already loaded=0 channels)
+[HANG] main runloop turn 1190ms after loadFromCache replay #1
+[TAB] bodies/1s: ChannelListView=3 MainTabView=3 pub:channelStore=1 pub:favorites=1
+[FOCUS] none: nil -> UIKitFocusableViewResponderItem @870,908 180x60
+[RENDER] live cells 0, live rows 0, layers ~72, frames 36/s, last frame 17ms, worst 81ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 0, layers ~72, frames 60/s, last frame 17ms, wor[ERRORS] WAIT Server unavailable (503), retrying in 10s… (attempt 3/4)
+st 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 0, layers ~72, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[BARDUMP serverKey+3s] window 0 UIWindow key=true level=0.0
+[BARDUMP serverKey+3s] d4 UIKitPlatformViewHost<PlatformViewControllerRepresentableAdaptor<TVTabView<LazyMapSequence<_VariadicView_Children, TabItem>>>> frame=(0.0, 0.0, 1920.0, 1080.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<CircularUIKitProgressView>> frame=(936.0, 542.0, 48.0, 48.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d6 _UITabBarContainerView_TV frame=(0.0, 46.0, 1920.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d7 UITabBar frame=(0.0, 0.0, 1920.0, 68.0) hidden=false alpha=1.0 sub=5
+[BARDUMP serverKey+3s] d8 _UITabBarGlassBackground frame=(747.5, 0.0, 425.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d8 _UITabBarAccessoryView frame=(80.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIView frame=(0.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d8 _UITabBarAccessoryView frame=(1640.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIView frame=(0.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d8 UIView frame=(280.0, 0.0, 1360.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIView frame=(476.5, 9.0, 195.0, 50.0) hidden=false alpha=0.10000000149011612 sub=0
+[BARDUMP serverKey+3s] d8 UIView frame=(747.5, 0.0, 425.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIScrollView frame=(0.0, 0.0, 425.0, 68.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+3s] d10 UITabBarButton frame=(39.0, 17.5, 135.0, 33.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+3s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 33.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d11 UITabBarButtonLabel frame=(45.0, 1.0, 90.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d10 UITabBarButton frame=(239.0, 15.5, 147.0, 37.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+3s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 37.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d11 UITabBarButtonLabel frame=(45.0, 3.0, 102.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d3 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<InitialLoadingCoverMarker>> frame=(80.0, 60.0, 1760.0, 960.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d4 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<CircularUIKitProgressView>> frame=(-1.0, 4.0, 32.0, 32.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] done, matches=21, windows=1
+🔷 ChannelStore.load: calling fetchChannels attempt 3
+[RENDER] live cells 0, live rows 0, layers ~72, frames 58/s, last frame 17ms, worst 39ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TAB] bodies/1s: ChannelListView=1 MainTabView=1 pub:channelStore=1
+[RENDER] live cells 0, live rows 0, layers ~72, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[MPV-WARMUP] phase2 EAGL GPU pre-warm in 0ms, first tap hits the warm GL path
+[RENDER] live cells 0, live rows 0, layers ~72, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 0, layers ~78, frames 53/s, last frame 27ms, worst 104ms, frames over 100ms: 1, programs scanned 0, header labels built 0
+[TAB] bodies/1s: ChannelListView=1 MainTabView=1
+[RENDER] live cells 0, live rows 0, layers ~78, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[BARDUMP serverKey+8s] window 0 UIWindow key=true level=0.0
+[BARDUMP serverKey+8s] d4 UIKitPlatformViewHost<PlatformViewControllerRepresentableAdaptor<TVTabView<LazyMapSequence<_VariadicView_Children, TabItem>>>> frame=(0.0, 0.0, 1920.0, 1080.0)[ERRORS] END The server reported a problem. (Error 503) Try again in a moment.
+[ERRORS] WAIT Server unavailable (503), retrying in 2s… (attempt 1/4)
+ hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<CircularUIKitProgressView>> frame=(936.0, 542.0, 48.0, 48.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d6 _UITabBarContainerView_TV frame=(0.0, 46.0, 1920.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d7 UITabBar frame=(0.0, 0.0, 1920.0, 68.0) hidden=false alpha=1.0 sub=5
+[BARDUMP serverKey+8s] d8 _UITabBarGlassBackground frame=(747.5, 0.0, 425.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d8 _UITabBarAccessoryView frame=(80.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIView frame=(0.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d8 _UITabBarAccessoryView frame=(1640.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIView frame=(0.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d8 UIView frame=(280.0, 0.0, 1360.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIView frame=(476.5, 9.0, 195.0, 50.0) hidden=false alpha=0.10000000149011612 sub=0
+[BARDUMP serverKey+8s] d8 UIView frame=(747.5, 0.0, 425.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIScrollView frame=(0.0, 0.0, 425.0, 68.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+8s] d10 UITabBarButton frame=(39.0, 17.5, 135.0, 33.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+8s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 33.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d11 UITabBarButtonLabel frame=(45.0, 1.0, 90.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d10 UITabBarButton frame=(239.0, 15.5, 147.0, 37.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+8s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 37.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d11 UITabBarButtonLabel frame=(45.0, 3.0, 102.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d4 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<CircularUIKitProgressView>> frame=(590.0, 62.0, 36.0, 36.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d3 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<InitialLoadingCoverMarker>> frame=(80.0, 60.0, 1760.0, 960.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d4 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<CircularUIKitProgressView>> frame=(-1.0, 4.0, 32.0, 32.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] done, matches=22, windows=1
+[RENDER] live cells 0, live rows 0, layers ~78, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 0, layers ~78, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 0, layers ~78, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 0, layers ~78, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 0, layers ~78, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+🔷 ChannelStore.load: calling fetchChannels attempt 4
+🟢 [Orchestrator] phase 1 done (channels), elapsed=14s, channels=0, rss=24 MB
+🟠 [Orchestrator] guide failover reprobe -> LAN=false
+🔷 ChannelStore.load: snapshotting server properties...
+🔷 ChannelStore.load: snapshot done (type=m3uPlaylist, baseURL=http://127.0.0.1:8099/503.m3u, hasPw=false, hasKey=false)
+🔷 ChannelStore.load: probe ok, starting fetch...
+🔷 ChannelStore.load: calling fetchChannels attempt 1
+[RENDER] live cells 0, live rows 0, layers ~78, frames 57/s, last frame 64ms, worst 64ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TAB] bodies/1s: ChannelListView=3 MainTabView=3 pub:channelStore=6
+[RENDER] live cells 0, live rows 0, layers ~78, frames 59/s, last frame 17ms, worst 36ms, frames[ERRORS] WAIT Server unavailable (503), retrying in 5s… (attempt 2/4)

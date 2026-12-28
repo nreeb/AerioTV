@@ -1,0 +1,31 @@
+tvOS parent-round1-no-such-server: "Couldn't find tv.example.invalid:9191. Check the URL in Settings → Server.", NAMES THE SERVER
+tvOS parent-round1-server-is-off: "Can't reach 127.0.0.1:8098: Connection timed out", NAMES THE SERVER
+tvOS parent-round1-answers-too-late: "127.0.0.1:8099 isn't responding. Check your server and network connection.", NAMES THE SERVER
+tvOS parent-round1-error-403: "Server error (403)"
+tvOS parent-round1-error-404: "Endpoint not found (404), verify your server URL"
+tvOS parent-round1-error-500: "Internal server error (500), check your server logs"
+tvOS parent-round1-error-503: "Server temporarily unavailable (503), your server may be starting up or restarting. Tap Try Again in a moment."
+tvOS fix-round1-no-such-server: "AerioTV can't reach your server right now. Check that the server is online."
+tvOS fix-round1-server-is-off: "Something went wrong. Try again in a moment."
+tvOS fix-round1-answers-too-late: "The server took too long to answer. Try again in a moment."
+tvOS fix-round1-error-403: "The server refused the sign-in. (Error 403) Check the playlist in Edit Playlist."
+tvOS fix-round1-error-404: "The server has no playlist at this address. (Error 404) Check the playlist in Edit Playlist."
+tvOS fix-round1-error-500: "The server reported a problem. (Error 500) Try again in a moment."
+tvOS fix-round1-error-503: "The server reported a problem. (Error 503) Try again in a moment."
+tvOS fix-round2-no-such-server: "AerioTV can't reach your server right now. Check that the server is online."
+tvOS fix-round2-server-is-off: "Something went wrong. Try again in a moment."
+tvOS fix-round2-answers-too-late: "The server took too long to answer. Try again in a moment."
+tvOS fix-round2-error-403: "The server refused the sign-in. (Error 403) Check the playlist in Edit Playlist."
+tvOS fix-round2-error-404: "The server has no playlist at this address. (Error 404) Check the playlist in Edit Playlist."
+tvOS fix-round2-error-500: "The server reported a problem. (Error 500) Try again in a moment."
+tvOS fix-round2-error-503: "The server reported a problem. (Error 503) Try again in a moment."
+tvOS parent-round2-no-such-server: "Couldn't find tv.example.invalid:9191. Check the URL in Settings → Server.", NAMES THE SERVER
+tvOS parent-round2-server-is-off: "Can't reach 127.0.0.1:8098: Connection timed out", NAMES THE SERVER
+tvOS parent-round2-answers-too-late: "127.0.0.1:8099 isn't responding. Check your server and network connection.", NAMES THE SERVER
+tvOS parent-round2-error-403: "Server error (403)"
+tvOS parent-round2-error-404: "Endpoint not found (404), verify your server URL"
+tvOS parent-round2-error-500: "Internal server error (500), check your server logs"
+tvOS parent-round2-error-503: "Server temporarily unavailable (503), your server may be starting up or restarting. Tap Try Again in a moment."
+tvOS parent: 6 of 14 lines name the server; no line 0 times
+tvOS fix: 0 of 14 lines name the server; no line 0 times
+fault on the parent, gone with the fix

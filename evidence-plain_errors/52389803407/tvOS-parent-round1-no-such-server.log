@@ -1,0 +1,98 @@
+[ERRORS] WAIT Couldn't find tv.example.invalid:9191. Check the URL in Settings → Server.
+[GROUPS] seeded tvOS group selector = pills (freshInstall=false)
+🗄️ SwiftData warmup fetch: 12ms (off-main)
+[REWIND] launch sweep: removed 0 rewind folder(s), 0 spool file(s), 0 temp item(s), freed 0 MB
+[DebugLogger][diag] first append OK: 91 B at /Users/runner/Library/Developer/CoreSimulator/Devices/3A362129-1B7B-4479-9D71-4772037190B9/data/Containers/Data/Application/8611393A-18EE-495A-A545-82EF815F7CE1/Library/Caches/aerio_debug_logs.txt
+[FOCUS] tracer on
+[HANG] detector armed: main-thread pings every 250ms, reporting blocks > 250ms
+🔷 ChannelStore.load: snapshotting server properties...
+🔷 ChannelStore.load: snapshot done (type=m3uPlaylist, baseURL=http://tv.example.invalid:9191/list.m3u, hasPw=false, hasKey=false)
+📺 GuideStore: display switch none → A2604245; cancelling stale in-flight EPG work
+🔵 SyncManager.startObserving: sync disabled, skipping
+[EPG grid window] coverage restored: 0 chunk(s) for A2604245
+🗑️ EPG cache epoch purge: dropped 0 rows written before epoch 1
+🔷 ChannelStore.load: probe failed, Couldn't find tv.example.invalid:9191. Check the URL in Settings → Server.
+📺 GuideStore.loadFromCache: no cached programs for server A2604245-6F04-4E22-A81B-692EFAEF44D5
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001708040>{number = 1, name = main}
+🔶 Initial sync starting, showing loading screen (servers=1)
+🟣 RootView.onAppear: hasCompletedOnboarding=true, hasAnySource=true, servers=1
+[REMOTE] installed, waiting for controllers
+[REMOTE] installed, waiting for controllers
+[DSYNC] start enabled=false dispatcharrPlaylist=false
+📡 tvOS LAN probe: SKIPPED, no local URL configured on any server (1 server(s) missing `localURL`). Set Settings → Server → Local URL to enable LAN routing.
+🔐 TopShelf: syncContinueWatching, 0 entries (from 0 total, 0 unfinished)
+[VOD-CAT] on screen kind=livetv -> true
+🔶 MainTabView.onAppear: allServers=1, selectedTab=liveTV, thread=<_NSMainThread: 0x600001708040>{number = 1, name = main}
+🔶 MainTabView.configureTabBarAppearance: thread=<_NSMainThread: 0x600001708040>{number = 1, name = main}
+🔶 MainTabView.onAppear: done
+🟢 [Orchestrator] BEGIN, servers=1
+🎬 VODStore: playlist switch none → A2604245; rebuilding On Demand from scratch
+🎬 VODDetailCaches: reset for playlist switch, dropped 0 movie and 0 series detail entries
+🔶 MainTabView.task(channelServerKey): firing, servers=1
+[BARDUMP serverKey+0s] window 0 UIWindow key=true level=0.0
+[BARDUMP serverKey+0s] done, matches=0, windows=1
+🔶 MainTabView.task(channelServerKey): refresh called
+[DVR] restored 0 recordings from cache
+⏳ Background work STARTED, channels, epg
+🔐 TopShelf: ❌ SecItemUpdate failed key=continueWatching status=-34018 (A required entitlement isn't present.)
+[INPUT] touch spy installed on key window
+[RENDER] frame probe on (channel list)
+🔷 ChannelListView.onAppear: channels=0, isLoading=true, thread=<_NSMainThread: 0x600001708040>{number = 1, name = main}
+[GROUP] filter group=All raw=0 rows=0 first=none
+🔷 ChannelListView.onAppear: done
+🔐 TopShelf: ❌ SecItemUpdate failed key=favorites status=-34018 (A required entitlement isn't present.)
+[MPV-WARMUP] phase1 libmpv registration in 516ms (thermal=nominal), isComplete flipped, first tap hits the warm mpv path
+[HANG] main thread blocked 4089ms (ping#5, breadcrumbs: runloop=working)
+[TAB] bodies/1s: ChannelListView=3 MainTabView=3 pub:channelStore=2 pub:favorites=1
+[REMOTE] controller_attached name=MFi vendor=Gamepad
+[REMOTE] controller_attached name=MFi vendor=Gamepad
+🔷 ChannelStore.load: snapshotting server properties...
+🔷 ChannelStore.load: snapshot done (type=m3uPlaylist, baseURL=http://tv.example.invalid:9191/list.m3u, hasPw=false, hasKey=false)
+📺 GuideStore.loadFromCache: idempotent replay #1 (serverID=A2604245-6F04-4E22-A81B-692EFAEF44D5, fresh=false, programs already loaded=0 channels)
+[HANG]   0: 0   Aerio.debug.dylib                   0x0000000116599d59 $s5Aerio18MainThreadWatchdogC03logbC9Backtrace024_EC5C34E3C532FF9E5B4F833I7A646052LL7afterMsySi_t[ERRORS] END Couldn't find tv.example.invalid:9191. Check the URL in Settings → Server.
+FyyYbScMYccfU_ + 201
+[HANG]   1: 1   Aerio.debug.dylib                   0x0000000115a7d428 $sIegh_IeyBh_TR + 40
+[HANG]   2: 2   libdispatch.dylib                   0x00007ff8017ea59b _dispatch_call_block_and_release + 12
+[HANG]   3: 3   libdispatch.dylib                   0x00007ff801803b8c _dispatch_client_callout + 6
+[HANG]   4: 4   libdispatch.dylib                   0x00007ff80181f1df _dispatch_main_queue_drain.cold.8 + 28
+[HANG]   5: 5   libdispatch.dylib                   0x00007ff8017f9478 _dispatch_main_queue_drain + 1386
+[HANG]   6: 6   libdispatch.dylib                   0x00007ff8017f8f00 _dispatch_main_queue_callback_4CF + 31
+[HANG]   7: 7   CoreFoundation                      0x00007ff801dc8531 __CFRUNLOOP_IS_SERVICING_THE_MAIN_DISPATCH_QUEUE__ + 9
+[HANG]   8: 8   CoreFoundation                      0x00007ff801dc7848 __CFRunLoopRun + 2390
+[HANG]   9: 9   CoreFoundation                      0x00007ff801dc22bf _CFRunLoopRunSpecificWithOptions + 496
+[HANG]   10: 10  GraphicsServices                    0x00007ff807ae38c7 GSEventRunModal + 94
+[HANG]   11: 11  UIKitCore                           0x00007ffb0c45a276 -[UIApplication _run] + 842
+🔷 ChannelStore.load: probe failed, Couldn't find tv.example.invalid:9191. Check the URL in Settings → Server.
+🔶 Initial sync ended with error, dismissing loading screen so error view can show
+[FOCUS] none: nil -> UIKitFocusableViewResponderItem @870,908 180x60
+[RENDER] live cells 0, live rows 0, layers ~62, frames 0/s, last frame 0ms, worst 0ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+🟢 [Orchestrator] phase 1 done (channels), elapsed=2s, channels=0, rss=24 MB
+🟠 [Orchestrator] guide failover reprobe -> LAN=false
+🔷 ChannelStore.load: snapshotting server properties...
+🔷 ChannelStore.load: snapshot done (type=m3uPlaylist, baseURL=http://tv.example.invalid:9191/list.m3u, hasPw=false, hasKey=false)
+[HANG] main runloop turn 5030ms after loadFromCache replay #1
+🔷 ChannelStore.load: probe failed, Couldn't find tv.example.invalid:9191. Check the URL in Settings → Server.
+🟢 [Orchestrator] phase 2 done (EPG), elapsed=2s, rss=24 MB
+[SETTLE] guide rendered
+🟢 [Orchestrator] phase 3 BEGIN: VOD snapshot restore, elapsed=2s
+🟢 [Orchestrator] phase 3 done (restore), elapsed=2s, movies=0, series=0, rss=24 MB
+🟢 [Orchestrator] END, total elapsed=2s
+✅ Background work COMPLETE (total 2s)
+🔶 syncTabVisibility ADDING tabs (tab=livetv settingsPushed=false settingsShallow=true): rec false→false mov false→true ser false→true
+[TAB] bodies/1s: ChannelListView=8 MainTabView=8 pub:channelStore=10
+[HANG] main thread blocked 288ms (ping#9, breadcrumbs: runloop=working)
+[FOCUS] none: UIKitFocusableViewResponderItem @865,906 189x63 -> nil
+[FOCUS] none: nil -> UITabBarButton(Live TV) @568,63 135x33
+[FOCUS] nav circles mounted (tab bar holds focus)
+[HANG] main runloop turn 813ms
+[RENDER] live cells 0, live rows 0, layers ~54, frames 9/s, last frame 17ms, worst 813ms, frames over 100ms: 1, programs scanned 0, header labels built 0
+[TAB] bodies/1s: ChannelListView=1 MainTabView=1
+[RENDER] live cells 0, live rows 0, layers ~54, frames 56/s, last frame 17ms, worst 60ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[BARDUMP serverKey+3s] window 0 UIWindow key=true level=0.0
+[BARDUMP serverKey+3s] d4 UIKitPlatformViewHost<PlatformViewControllerRepresentableAdaptor<TVTabView<LazyMapSequence<_VariadicView_Children, TabItem>>>> frame=(0.0, 0.0, 1920.0, 1080.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d6 _UITabBarContainerView_TV frame=(0.0, 46.0, 1920.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d7 UITabBar frame=(0.0, 0.0, 1920.0, 68.0) hidden=false alpha=1.0 sub=5
+[BARDUMP serverKey+3s] d8 _UITabBarGlassBackground frame=(529.5, 0.0, 861.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d8 _UITabBarAccessoryView frame=(80.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIView frame=(0.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d8 _UITabBar
