@@ -1,0 +1,7 @@
+STEP A: part of E1 watched: Show A E1 at 600000
+STEP A: then part of E2 too: Show A E2 at 300000
+STEP A: then part of E3 too: Show A E3 at 200000
+STEP B: E1 finished: Show B E2 at 0 | Show A E3 at 200000
+STEP C: Play pressed, nothing watched: Show B E2 at 0 | Show A E3 at 200000
+STEP a movie, part watched: Movie at 900000 | Show B E2 at 0 | Show A E3 at 200000
+DONE

@@ -1,0 +1,45 @@
+tvOS parent-round1: A: part of E1 watched -> 1 cards: Show A E1 at 600000
+tvOS parent-round1: A: then part of E2 too -> 2 cards: Show A E2 at 300000 | Show A E1 at 600000
+tvOS parent-round1: A: then part of E3 too -> 3 cards: Show A E3 at 200000 | Show A E2 at 300000 | Show A E1 at 600000
+tvOS parent-round1: B: E1 finished -> 4 cards: Show B E2 at 0 | Show A E3 at 200000 | Show A E2 at 300000 | Show A E1 at 600000
+tvOS parent-round1: C: Play pressed, nothing watched -> 5 cards: Show C E1 at 0 | Show B E2 at 0 | Show A E3 at 200000 | Show A E2 at 300000 | Show A E1 at 600000
+tvOS parent-round1: a movie, part watched -> 6 cards: Movie at 900000 | Show C E1 at 0 | Show B E2 at 0 | Show A E3 at 200000 | Show A E2 at 300000 | Show A E1 at 600000
+tvOS fix-round1: A: part of E1 watched -> 1 cards: Show A E1 at 600000
+tvOS fix-round1: A: then part of E2 too -> 1 cards: Show A E2 at 300000
+tvOS fix-round1: A: then part of E3 too -> 1 cards: Show A E3 at 200000
+tvOS fix-round1: B: E1 finished -> 2 cards: Show B E2 at 0 | Show A E3 at 200000
+tvOS fix-round1: C: Play pressed, nothing watched -> 2 cards: Show B E2 at 0 | Show A E3 at 200000
+tvOS fix-round1: a movie, part watched -> 3 cards: Movie at 900000 | Show B E2 at 0 | Show A E3 at 200000
+tvOS fix-round2: A: part of E1 watched -> 1 cards: Show A E1 at 600000
+tvOS fix-round2: A: then part of E2 too -> 1 cards: Show A E2 at 300000
+tvOS fix-round2: A: then part of E3 too -> 1 cards: Show A E3 at 200000
+tvOS fix-round2: B: E1 finished -> 2 cards: Show B E2 at 0 | Show A E3 at 200000
+tvOS fix-round2: C: Play pressed, nothing watched -> 2 cards: Show B E2 at 0 | Show A E3 at 200000
+tvOS fix-round2: a movie, part watched -> 3 cards: Movie at 900000 | Show B E2 at 0 | Show A E3 at 200000
+tvOS parent-round2: A: part of E1 watched -> 1 cards: Show A E1 at 600000
+tvOS parent-round2: A: then part of E2 too -> 2 cards: Show A E2 at 300000 | Show A E1 at 600000
+tvOS parent-round2: A: then part of E3 too -> 3 cards: Show A E3 at 200000 | Show A E2 at 300000 | Show A E1 at 600000
+tvOS parent-round2: B: E1 finished -> 4 cards: Show B E2 at 0 | Show A E3 at 200000 | Show A E2 at 300000 | Show A E1 at 600000
+tvOS parent-round2: C: Play pressed, nothing watched -> 5 cards: Show C E1 at 0 | Show B E2 at 0 | Show A E3 at 200000 | Show A E2 at 300000 | Show A E1 at 600000
+tvOS parent-round2: a movie, part watched -> 6 cards: Movie at 900000 | Show C E1 at 0 | Show B E2 at 0 | Show A E3 at 200000 | Show A E2 at 300000 | Show A E1 at 600000
+tvOS parent-round3: A: part of E1 watched -> 1 cards: Show A E1 at 600000
+tvOS parent-round3: A: then part of E2 too -> 2 cards: Show A E2 at 300000 | Show A E1 at 600000
+tvOS parent-round3: A: then part of E3 too -> 3 cards: Show A E3 at 200000 | Show A E2 at 300000 | Show A E1 at 600000
+tvOS parent-round3: B: E1 finished -> 4 cards: Show B E2 at 0 | Show A E3 at 200000 | Show A E2 at 300000 | Show A E1 at 600000
+tvOS parent-round3: C: Play pressed, nothing watched -> 5 cards: Show C E1 at 0 | Show B E2 at 0 | Show A E3 at 200000 | Show A E2 at 300000 | Show A E1 at 600000
+tvOS parent-round3: a movie, part watched -> 6 cards: Movie at 900000 | Show C E1 at 0 | Show B E2 at 0 | Show A E3 at 200000 | Show A E2 at 300000 | Show A E1 at 600000
+tvOS fix-round3: A: part of E1 watched -> 1 cards: Show A E1 at 600000
+tvOS fix-round3: A: then part of E2 too -> 1 cards: Show A E2 at 300000
+tvOS fix-round3: A: then part of E3 too -> 1 cards: Show A E3 at 200000
+tvOS fix-round3: B: E1 finished -> 2 cards: Show B E2 at 0 | Show A E3 at 200000
+tvOS fix-round3: C: Play pressed, nothing watched -> 2 cards: Show B E2 at 0 | Show A E3 at 200000
+tvOS fix-round3: a movie, part watched -> 3 cards: Movie at 900000 | Show B E2 at 0 | Show A E3 at 200000
+tvOS parent: more than one card for show A: 3 of 3 rounds
+tvOS parent: a card for show C, never watched: 3 of 3 rounds
+tvOS parent: no next episode for show B: 0 of 3 rounds
+tvOS parent: no movie: 0 of 3 rounds
+tvOS fix: more than one card for show A: 0 of 3 rounds
+tvOS fix: a card for show C, never watched: 0 of 3 rounds
+tvOS fix: no next episode for show B: 0 of 3 rounds
+tvOS fix: no movie: 0 of 3 rounds
+fault on the parent, gone with the fix
