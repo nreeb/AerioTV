@@ -1,0 +1,17 @@
+tvOS parent-round1-stay: 0.0 s open channel 1, 28.2 s streams channel 1, 28.2 s status channel 1, 30.3 s change_stream channel 1, 30.4 s sends channel 1
+tvOS parent-round1-change: 0.0 s open channel 1, 28.3 s streams channel 1, 28.3 s status channel 1, 29.5 s open channel 2, 29.5 s sends channel 2, 30.4 s change_stream channel 1, 30.5 s sends channel 1, 30.5 s closed channel 1
+tvOS fix-round1-stay: 0.0 s open channel 1, 28.5 s streams channel 1, 28.5 s status channel 1, 30.6 s change_stream channel 1, 30.8 s sends channel 1
+tvOS fix-round1-change: 0.0 s open channel 1, 28.5 s streams channel 1, 28.5 s status channel 1, 29.7 s open channel 2, 29.7 s sends channel 2
+tvOS fix-round2-stay: 0.0 s open channel 1, 28.5 s streams channel 1, 28.5 s status channel 1, 30.6 s change_stream channel 1, 30.7 s sends channel 1, 30.7 s sends channel 1, 30.7 s closed channel 1
+tvOS fix-round2-change: 0.0 s open channel 1, 28.4 s streams channel 1, 28.4 s status channel 1, 29.6 s open channel 2, 29.6 s sends channel 2
+tvOS parent-round2-stay: 0.0 s open channel 1, 28.4 s streams channel 1, 28.4 s status channel 1, 30.5 s change_stream channel 1, 30.6 s sends channel 1, 30.8 s sends channel 1, 30.8 s closed channel 1
+tvOS parent-round2-change: 0.0 s open channel 1, 28.4 s streams channel 1, 28.4 s status channel 1, 30.7 s open channel 2, 30.7 s sends channel 2, 30.7 s change_stream channel 1, 30.9 s sends channel 1, 30.9 s closed channel 1
+tvOS parent-round3-stay: 0.0 s open channel 1, 28.0 s streams channel 1, 28.0 s status channel 1, 30.2 s change_stream channel 1, 30.3 s sends channel 1
+tvOS parent-round3-change: 0.0 s open channel 1, 28.4 s streams channel 1, 28.4 s status channel 1, 29.6 s open channel 2, 29.6 s sends channel 2, 30.6 s change_stream channel 1, 30.7 s sends channel 1, 30.7 s closed channel 1
+tvOS fix-round3-stay: 0.0 s open channel 1, 28.4 s streams channel 1, 28.4 s status channel 1, 30.5 s change_stream channel 1, 30.7 s sends channel 1
+tvOS fix-round3-change: 0.0 s open channel 1, 28.4 s streams channel 1, 28.4 s status channel 1, 29.6 s open channel 2, 29.6 s sends channel 2
+tvOS parent, the viewer stays on channel 1: its stream was switched 3 of 3 times
+tvOS parent, the viewer goes to channel 2 during the status read: got there 3 of 3 times; the stream of channel 1 was still switched 3 times, 3 of them after channel 2 was opened
+tvOS fix, the viewer stays on channel 1: its stream was switched 3 of 3 times
+tvOS fix, the viewer goes to channel 2 during the status read: got there 3 of 3 times; the stream of channel 1 was still switched 0 times, 0 of them after channel 2 was opened
+fault on the parent, gone with the fix
