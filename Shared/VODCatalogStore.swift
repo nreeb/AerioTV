@@ -33,15 +33,6 @@ import SQLite3
 // scan (on its own queue, so counts and page writes do not queue behind it),
 // and `rowReader` for windows of rows, which is the only one main touches.
 
-/// Set when a page that asked for a long catalog walk is gone, so the walk stops
-/// instead of holding the catalog queue until it finishes.
-final class ScanStop: @unchecked Sendable {
-    private let lock = NSLock()
-    private var flag = false
-    var stopped: Bool { lock.lock(); defer { lock.unlock() }; return flag }
-    func stop() { lock.lock(); flag = true; lock.unlock() }
-}
-
 final class VODCatalogStore: @unchecked Sendable {
 
     static let shared = VODCatalogStore()
@@ -299,11 +290,12 @@ final class VODCatalogStore: @unchecked Sendable {
     }
 
     /// Prepare, bind, and call `row` for every result row.
-    /// `stop`, when given, ends the walk early: the page that asked has gone away.
+    /// `stop`, when given, ends the walk early: the page that asked has gone away. SQLite itself
+    /// asks, so a sort that has not given its first row yet ends too.
     /// `on` picks a connection other than the shared one. True when every row was read.
     @discardableResult
     private func query(_ sql: String, _ values: [Bound] = [], on connection: OpaquePointer? = nil,
-                       stop: ScanStop? = nil, row: (OpaquePointer) -> Void) -> Bool {
+                       stop: ScanCancel? = nil, row: (OpaquePointer) -> Void) -> Bool {
         guard let db = connection ?? self.db else { return false }
         var stmt: OpaquePointer?
         guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK, let stmt else {
@@ -312,14 +304,15 @@ final class VODCatalogStore: @unchecked Sendable {
         }
         defer { sqlite3_finalize(stmt) }
         bind(stmt, values)
-        var seen = 0
-        var rc = sqlite3_step(stmt)
-        while rc == SQLITE_ROW {
-            seen += 1
-            if let stop, seen & 255 == 0, stop.stopped { return false }
-            row(stmt)
+        var rc = SQLITE_OK
+        func walk() {
             rc = sqlite3_step(stmt)
+            while rc == SQLITE_ROW {
+                row(stmt)
+                rc = sqlite3_step(stmt)
+            }
         }
+        if let stop { stop.whileScanning(db, walk) } else { walk() }
         return rc == SQLITE_DONE
     }
 
@@ -738,11 +731,11 @@ final class VODCatalogStore: @unchecked Sendable {
     /// roughly 3 MB here instead of the gigabytes the mapped item array
     /// needed. Always off the main actor.
     func buildLibrary(_ q: VODCatalogQuery) async -> VODWindowList {
-        let stop = ScanStop()
+        let stop = ScanCancel()
         let asked = Date()
         return await withTaskCancellationHandler { await offMain(on: scanQueue) { [weak self] () -> VODWindowList in
             // A scan queued behind others is skipped once its page is gone.
-            guard !stop.stopped else { return VODWindowList.empty }
+            guard !stop.isCancelled else { return VODWindowList.empty }
             guard let self, let reader = self.connection(self.scanReader) else { return VODWindowList.empty }
             let started = Date()
             let k = self.kindCode(q.kind)
@@ -785,7 +778,7 @@ final class VODCatalogStore: @unchecked Sendable {
                 buckets.append(b)
             }
             // A stopped scan holds a partial list; nobody is waiting for it.
-            if stop.stopped { return VODWindowList.empty }
+            if stop.isCancelled { return VODWindowList.empty }
             let list = VODWindowList(store: self, rowIDs: ids, buckets: buckets)
             debugLog("[VOD-CAT] library built: kind=\(k) \(ids.count) titles in "
                      + "\(Int(Date().timeIntervalSince(started) * 1000)) ms, after waiting "
@@ -795,7 +788,7 @@ final class VODCatalogStore: @unchecked Sendable {
             // Never save what an interrupted read left: it would pass for the library.
             if complete, !ids.isEmpty, let key = self.savedKey(q) { self.saveOrder(key, list) }
             return list
-        } } onCancel: { stop.stop() }
+        } } onCancel: { stop.cancel() }
     }
 
     // MARK: - The saved order
@@ -875,7 +868,7 @@ final class VODCatalogStore: @unchecked Sendable {
                          categoryWords: [String], strongWords: [String], tmdbIDs: Set<String>,
                          hiddenGroups: Set<String>, hiddenTitleKeys: Set<String>,
                          sortRaw: String) async -> VODWindowList {
-        let stop = ScanStop()
+        let stop = ScanCancel()
         let list = await withTaskCancellationHandler { await offMain { [weak self] () -> VODWindowList in
             guard let self, self.ensureOpen() != nil else { return VODWindowList.empty }
             // Without TMDB tags every title word counts, as the scan below did; with them only
@@ -898,7 +891,7 @@ final class VODCatalogStore: @unchecked Sendable {
                     strongWords: words, stamp: stamp,
                     tmdbIDs: tmdbIDs, hiddenGroups: hiddenGroups, hiddenTitleKeys: hiddenTitleKeys,
                     sortRaw: sortRaw, stop: stop)
-                if !stop.stopped { self.storeBuilt(key, stamp: stamp, (list.rowIDs, list.buckets)) }
+                if !stop.isCancelled { self.storeBuilt(key, stamp: stamp, (list.rowIDs, list.buckets)) }
                 return list
             }
             var sql = "SELECT id, bucket, title, category, tmdbId FROM vod_title WHERE playlistKey = ? AND kind = ?"
@@ -962,7 +955,7 @@ final class VODCatalogStore: @unchecked Sendable {
                 buckets.append(self.text(stmt, 1)?.utf8.first ?? UInt8(ascii: "#"))
             }
             return VODWindowList(store: self, rowIDs: ids, buckets: buckets)
-        } } onCancel: { stop.stop() }
+        } } onCancel: { stop.cancel() }
         if !list.isEmpty { await offMain { [weak self] in self?.loadWindow(rowIDs: list.rowIDs, around: 0) } }
         return list
     }
@@ -976,7 +969,7 @@ final class VODCatalogStore: @unchecked Sendable {
     /// Then the matched rows by primary key, sorted here in `orderClause`'s order.
     private func indexedCollection(playlistKey: String, kind: VODItemType, categoryWords: [String],
                                    strongWords: [String], stamp: String, tmdbIDs: Set<String>, hiddenGroups: Set<String>,
-                                   hiddenTitleKeys: Set<String>, sortRaw: String, stop: ScanStop) -> VODWindowList {
+                                   hiddenTitleKeys: Set<String>, sortRaw: String, stop: ScanCancel) -> VODWindowList {
         let started = Date()
         let kindCode = self.kindCode(kind)
         let base: [Bound] = [.text(playlistKey), .text(kindCode)]
@@ -986,7 +979,7 @@ final class VODCatalogStore: @unchecked Sendable {
             stride(from: 0, to: values.count, by: size).map { Array(values[$0..<min(values.count, $0 + size)]) }
         }
         for chunk in chunks(Array(tmdbIDs.filter { !$0.isEmpty }), Self.maxBind - 2) {
-            if stop.stopped { break }
+            if stop.isCancelled { break }
             let sql = "SELECT id FROM vod_title WHERE playlistKey = ? AND kind = ? AND tmdbId IN (\(Self.placeholders(chunk.count)))"
             self.query(sql, base + chunk.map { Bound.text($0) }, stop: stop) { stmt in
                 let id = sqlite3_column_int64(stmt, 0)
@@ -1005,7 +998,7 @@ final class VODCatalogStore: @unchecked Sendable {
         let titleKey = CollectionCacheKey.titleMatch(stamp: stamp, words: strongWords)
         if let hit = cachedTitleMatch(titleKey) {
             for id in hit where seen.insert(id).inserted { matched.append(id); byTitle += 1 }
-        } else if let strongRegex = SeasonalCollection.wordRegex(strongWords), !stop.stopped {
+        } else if let strongRegex = SeasonalCollection.wordRegex(strongWords), !stop.isCancelled {
             var found: [Int64] = []
             let likes = strongWords.map { _ in "cleanTitle LIKE ? ESCAPE '\\'" }.joined(separator: " OR ")
             let args = base + strongWords.map { Bound.text("%" + escape($0.lowercased()) + "%") }
@@ -1017,11 +1010,11 @@ final class VODCatalogStore: @unchecked Sendable {
                 found.append(sqlite3_column_int64(stmt, 0))
             }
             for id in found where seen.insert(id).inserted { matched.append(id); byTitle += 1 }
-            if !stop.stopped { storeTitleMatch(titleKey, stamp: stamp, found) }
+            if !stop.isCancelled { storeTitleMatch(titleKey, stamp: stamp, found) }
         }
         var byGroup = 0
         let cats = categoryWords.map { $0.lowercased() }
-        if !cats.isEmpty, !stop.stopped {
+        if !cats.isEmpty, !stop.isCancelled {
             var groups: [String] = []
             let hinted = "SELECT DISTINCT category FROM vod_title INDEXED BY idx_vod_title_cat WHERE playlistKey = ? AND kind = ? AND category IS NOT NULL"
             let sql = self.canPrepare(hinted) ? hinted : hinted.replacingOccurrences(of: " INDEXED BY idx_vod_title_cat", with: "")
@@ -1031,7 +1024,7 @@ final class VODCatalogStore: @unchecked Sendable {
                 if cats.contains(where: { lower.contains($0) }) { groups.append(name) }
             }
             for chunk in chunks(groups, Self.maxBind - 2) {
-                if stop.stopped { break }
+                if stop.isCancelled { break }
                 let sql = "SELECT id FROM vod_title WHERE playlistKey = ? AND kind = ? AND category IN (\(Self.placeholders(chunk.count)))"
                 self.query(sql, base + chunk.map { Bound.text($0) }, stop: stop) { stmt in
                     let id = sqlite3_column_int64(stmt, 0)
@@ -1044,7 +1037,7 @@ final class VODCatalogStore: @unchecked Sendable {
         var rows: [CollectionRow] = []
         rows.reserveCapacity(matched.count)
         for chunk in chunks(matched, Self.maxBind) {
-            if stop.stopped { break }
+            if stop.isCancelled { break }
             let sql = "SELECT id, bucket, itemKey, category, sortKey, year, ratingValue, addedAt FROM vod_title WHERE id IN (\(Self.placeholders(chunk.count)))"
             self.query(sql, chunk.map { Bound.int($0) }, stop: stop) { stmt in
                 if let key = self.text(stmt, 2), hiddenIDs.contains(key) { return }
