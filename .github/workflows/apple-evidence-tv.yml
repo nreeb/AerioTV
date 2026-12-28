@@ -15,7 +15,7 @@ jobs:
   mac1:
     name: Mac, try 1
     if: github.repository_owner == 'nreeb'
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 120
     outputs:
       started: ${{ steps.started.outputs.yes }}
@@ -273,7 +273,7 @@ jobs:
     name: Mac, try 3
     needs: none2
     if: ${{ always() && needs.none2.outputs.again == '1' }}
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 120
     outputs:
       started: ${{ steps.started.outputs.yes }}
