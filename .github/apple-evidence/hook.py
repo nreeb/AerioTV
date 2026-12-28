@@ -25,7 +25,7 @@ p.write_text(s + '''
         guard UserDefaults.standard.string(forKey: "uiTestMarks") != nil, !started else { return }
         started = true
         Task { @MainActor in
-            func step(_ what: String, _ body: () -> Void) async {
+            @MainActor func step(_ what: String, _ body: @MainActor () -> Void) async {
                 body(); try? await Task.sleep(for: .seconds(3)); note("STEP \\(what): " + last.joined(separator: " | "))
             }
             try? await Task.sleep(for: .seconds(10))
