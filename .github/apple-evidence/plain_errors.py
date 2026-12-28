@@ -24,5 +24,5 @@ for r in range(1, rounds + 1):
             names = bool(line and re.search(r'127\.0\.0\.1|example', line)); got[build].append((line, names))
             say(f'{plat} {name}: ' + (f'"{line}"' + (', NAMES THE SERVER' if names else '') if line else 'NO LINE'))
 for b, l in got.items(): say(f'{plat} {b}: {sum(n for _, n in l)} of {len(l)} lines name the server; no line {sum(not x for x, _ in l)} times')
-ok = all(x for l in got.values() for x, _ in l) and any(n for _, n in got['parent']) and not any(n for _, n in got['fix'])
+ok = all(x for l in got.values() for x, _ in l) and any(n for _, n in got['parent']) and not any(n or 'Something went wrong' in x for x, n in got['fix'])
 say('fault on the parent, gone with the fix' if ok else 'NOT AS EXPECTED'); sys.exit(not ok)
