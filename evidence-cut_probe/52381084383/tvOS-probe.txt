@@ -1,0 +1,9 @@
+tvOS round1-channel4, whole, seconds from its first video: -0.0 open (connection 1), 0.0 sends (connection 1)
+tvOS round1-channel5, cut, the next is good, seconds from its first video: -0.0 open (connection 1), 0.0 sends (connection 1), 20.1 cut (connection 1), 20.6 open (connection 2), 20.6 sends (connection 2)
+tvOS round1-channel1, cut, the next is silent, seconds from its first video: -0.0 open (connection 1), 0.0 sends (connection 1), 20.2 cut (connection 1), 20.7 open (connection 2), 50.8 left by the app (connection 2), 51.9 open (connection 3), 51.9 sends (connection 3)
+tvOS round1-channel2, quiet, the next is silent, seconds from its first video: -0.0 open (connection 1), 0.0 sends (connection 1), 20.1 goes quiet (connection 1), 41.8 left by the app (connection 1), 42.8 open (connection 2), 73.0 left by the app (connection 2), 74.0 open (connection 3), 74.0 sends (connection 3)
+tvOS round1-channel3, damaged picture, seconds from its first video: -0.0 open (connection 1), 0.0 sends (connection 1)
+tvOS round2-channel1, cut, the next is silent, seconds from its first video: -0.0 open (connection 1), 0.0 sends (connection 1), 20.1 cut (connection 1), 20.7 open (connection 2), 50.7 left by the app (connection 2), 51.8 open (connection 3), 51.8 sends (connection 3)
+tvOS round2-channel2, quiet, the next is silent, seconds from its first video: -0.0 open (connection 1), 0.0 sends (connection 1), 20.1 goes quiet (connection 1), 41.6 left by the app (connection 1), 42.6 open (connection 2), 72.6 left by the app (connection 2), 73.7 open (connection 3), 73.7 sends (connection 3)
+tvOS round2-channel3, damaged picture, seconds from its first video: -0.0 open (connection 1), 0.0 sends (connection 1)
+measured
