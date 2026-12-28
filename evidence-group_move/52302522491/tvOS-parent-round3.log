@@ -1,0 +1,29 @@
+the list shows 190 to 880; Group 01 picked up at 520 to 554
+MOVE Down 1: Group 01 at 598 to 632, in view
+MOVE Down 2: Group 01 at 676 to 710, in view
+MOVE Down 3: Group 01 at 754 to 788, in view
+MOVE Down 4: Group 01 at 832 to 866, in view
+MOVE Down 5: Group 01 at 910 to 944, OUT OF VIEW
+MOVE Down 6: Group 01 at 988 to 1022, OUT OF VIEW
+MOVE Down 7: Group 01 at 1066 to 1100, OUT OF VIEW
+MOVE Down 8: Group 01 at 1144 to 1178, OUT OF VIEW
+MOVE Down 9: Group 01 at 1222 to 1256, OUT OF VIEW
+MOVE Down 10: Group 01 at 1300 to 1334, OUT OF VIEW
+MOVE Down 11: Group 01 at 1378 to 1412, OUT OF VIEW
+MOVE Down 12: Group 01 at 1456 to 1490, OUT OF VIEW
+PUT DOWN Down: done; Group 01 at 1456 to 1490
+the list shows 190 to 880; Group 22 picked up at 652 to 686
+MOVE Up 1: Group 22 at 574 to 608, in view
+MOVE Up 2: Group 22 at 496 to 530, in view
+MOVE Up 3: Group 22 at 418 to 452, in view
+MOVE Up 4: Group 22 at 340 to 374, in view
+MOVE Up 5: Group 22 at 262 to 296, in view
+MOVE Up 6: Group 22 at 184 to 218, OUT OF VIEW
+MOVE Up 7: Group 22 at 106 to 140, OUT OF VIEW
+MOVE Up 8: Group 22 at 28 to 62, OUT OF VIEW
+MOVE Up 9: Group 22 at -50 to -16, OUT OF VIEW
+MOVE Up 10: Group 22 at -128 to -94, OUT OF VIEW
+MOVE Up 11: Group 22 at -206 to -172, OUT OF VIEW
+MOVE Up 12: Group 22 at -284 to -250, OUT OF VIEW
+PUT DOWN Up: done; Group 22 at -284 to -250
+DONE
