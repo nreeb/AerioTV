@@ -3319,6 +3319,7 @@ final class ChannelStore: ObservableObject {
                     await EPGCache.shared.set(upcoming, for: "m3u_\(tvgID)")
                 }
             }
+            await EPGCache.shared.noteFeedRead(epgURL)
             // Annotate each channel item with its current program.
             for idx in items.indices {
                 guard let tvgID = items[idx].tvgID,

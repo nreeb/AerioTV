@@ -9,16 +9,22 @@ actor EPGCache {
     static let shared = EPGCache()
     private struct Entry { let programs: [EPGEntry]; let fetchedAt: Date }
     private var cache: [String: Entry] = [:]
-    private let ttl: TimeInterval = 1800  // 30 minutes, EPG loaded upfront on launch
+    private static let ttl: TimeInterval = 1800  // 30 minutes, EPG loaded upfront on launch
+    // A minute less, so a schedule never runs out while its feed still counts as read.
+    private var feeds = GuideFeedLog(keepFor: ttl - 60)
 
     func get(_ key: String) -> [EPGEntry]? {
-        guard let e = cache[key], Date().timeIntervalSince(e.fetchedAt) < ttl else { return nil }
+        guard let e = cache[key], Date().timeIntervalSince(e.fetchedAt) < Self.ttl else { return nil }
         return e.programs
     }
     func set(_ programs: [EPGEntry], for key: String) {
         cache[key] = Entry(programs: programs, fetchedAt: Date())
     }
-    func invalidateAll() { cache.removeAll() }
+    func invalidateAll() { cache.removeAll(); feeds.forgetAll() }
+
+    /// The whole M3U guide at `feed` was read, see `GuideFeedLog`.
+    func noteFeedRead(_ feed: String) { feeds.noteRead(feed, at: Date()) }
+    func feedWasReadLately(_ feed: String) -> Bool { feeds.wasReadLately(feed, at: Date()) }
 }
 
 // MARK: - Default Live TV group
@@ -3713,6 +3719,9 @@ struct ChannelListView: View {
             let cacheKey = "m3u_\(tvgID)"
             return {
                 if let cached = await EPGCache.shared.get(cacheKey) { return cached }
+                // The feed was read lately and has nothing for this channel:
+                // reading it again would not find anything either.
+                if await EPGCache.shared.feedWasReadLately(epgURL) { return [] }
                 // Cache miss, re-fetch and re-index the full XMLTV feed.
                 guard !epgURL.isEmpty, let epgURLParsed = URL(string: epgURL),
                       let programs = try? await XMLTVParser.fetchAndParse(url: epgURLParsed)
@@ -3744,6 +3753,8 @@ struct ChannelListView: View {
                         await EPGCache.shared.set(upcoming, for: "m3u_\(channelID)")
                     }
                 }
+                // After the schedules are stored: until then a missing one means nothing.
+                await EPGCache.shared.noteFeedRead(epgURL)
                 return await EPGCache.shared.get(cacheKey) ?? []
             }
         }
