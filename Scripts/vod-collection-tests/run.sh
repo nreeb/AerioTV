@@ -10,6 +10,7 @@ xcrun swiftc -swift-version 6 -O -o "$OUT/vod_collection_tests" \
     main.swift \
     ../vod-catalog-tests/Stubs.swift \
     ../../Shared/VODCatalogStore.swift \
+    ../../Shared/ScanCancel.swift \
     ../../Models/VODCatalogModels.swift \
     ../../Models/SeasonalCollection.swift \
     ../../Shared/MediaServer/SweepLaneMark.swift \
