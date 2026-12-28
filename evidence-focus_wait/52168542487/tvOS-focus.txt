@@ -1,0 +1,60 @@
+tvOS parent-round1: in the guide the focus is on Live TV
+tvOS parent-round1: focus 1 is at 783,62 140x34
+tvOS parent-round1: focus 2 is at 786,210 95x53
+tvOS parent-round1: focus 3 is at 0,279 240x50
+tvOS parent-round1: focus 4 is at 312,394 87x21
+tvOS parent-round1: Select 1 on a channel: controls HIDE
+tvOS parent-round1: opening 1: the focus is on Pause
+tvOS parent-round1: DONE
+   while the channel opened: [(0, 'HIDE'), (166, 'SHOW'), (350, 'MOVED 68x100'), (3497, 'HIDE')]
+   SHOW: focus moved after 123.2 ms; all [(123.2, 'MOVED 68x100')]
+   HIDE: focus moved after 56.5 ms; all [(56.5, 'MOVED 1920x1080')]
+   SHOW: focus moved after 72.5 ms; all [(72.5, 'MOVED 68x100')]
+   HIDE: focus moved after 84.8 ms; all [(84.8, 'MOVED 1920x1080')]
+   SHOW: focus moved after 59.8 ms; all [(59.8, 'MOVED 68x100')]
+   HIDE: focus moved after 56.2 ms; all [(56.2, 'MOVED 1920x1080')]
+   SHOW: focus moved after 60.9 ms; all [(60.9, 'MOVED 68x100')]
+   HIDE: focus moved after 82.2 ms; all [(82.2, 'MOVED 1920x1080')]
+   SHOW: focus moved after 61.0 ms; all [(61.0, 'MOVED 68x100')]
+   HIDE: focus moved after 54.5 ms; all [(54.5, 'MOVED 1920x1080')]
+   SHOW: focus moved after 62.1 ms; all [(62.1, 'MOVED 68x100')]
+   HIDE: focus moved after 52.6 ms; all [(52.6, 'MOVED 1920x1080')]
+   SHOW: focus moved after 87.4 ms; all [(87.4, 'MOVED 68x100')]
+   HIDE: focus moved after 68.9 ms; all [(68.9, 'MOVED 1920x1080')]
+   SHOW: focus moved after 56.3 ms; all [(56.3, 'MOVED 68x100')]
+   HIDE: focus moved after 69.2 ms; all [(69.2, 'MOVED 1920x1080')]
+   SHOW: focus moved after 71.6 ms; all [(71.6, 'MOVED 68x100')]
+   HIDE: focus moved after 95.1 ms; all [(95.1, 'MOVED 1920x1080')]
+   SHOW: focus moved after 50.9 ms; all [(50.9, 'MOVED 68x100')]
+   HIDE: focus moved after 66.5 ms; all [(66.5, 'MOVED 1920x1080')]
+   parent-round1 took 130 s; the server was asked, in all, for {"/test.m3u": 2, "/test.xml": 2, "/stream/1.m3u8": 16, "segment": 18}
+tvOS fix-round1: in the guide the focus is on Live TV
+tvOS fix-round1: focus 1 is at 783,62 140x34
+tvOS fix-round1: focus 2 is at 786,210 95x53
+tvOS fix-round1: focus 3 is at 0,279 240x50
+tvOS fix-round1: focus 4 is at 293,394 87x21
+tvOS fix-round1: Select 1 on a channel: controls HIDE
+tvOS fix-round1: opening 1: the focus is on Pause
+tvOS fix-round1: DONE
+   while the channel opened: [(0, 'HIDE'), (99, 'SHOW'), (243, 'MOVED 68x100'), (3341, 'HIDE')]
+   SHOW: focus moved after 133.6 ms; all [(133.6, 'MOVED 68x100')]
+   HIDE: focus moved after 62.9 ms; all [(62.9, 'MOVED 1920x1080')]
+   SHOW: focus moved after 56.2 ms; all [(56.2, 'MOVED 68x100')]
+   HIDE: focus moved after 63.8 ms; all [(63.8, 'MOVED 1920x1080')]
+   SHOW: focus moved after 53.4 ms; all [(53.4, 'MOVED 68x100')]
+   HIDE: focus moved after 77.3 ms; all [(77.3, 'MOVED 1920x1080')]
+   SHOW: focus moved after 53.9 ms; all [(53.9, 'MOVED 68x100')]
+   HIDE: focus moved after 83.6 ms; all [(83.6, 'MOVED 1920x1080')]
+   SHOW: focus moved after 73.4 ms; all [(73.4, 'MOVED 68x100')]
+   HIDE: focus moved after 57.5 ms; all [(57.5, 'MOVED 1920x1080')]
+   SHOW: focus moved after 71.7 ms; all [(71.7, 'MOVED 68x100')]
+   HIDE: focus moved after 46.6 ms; all [(46.6, 'MOVED 1920x1080')]
+   SHOW: focus moved after 51.3 ms; all [(51.3, 'MOVED 68x100')]
+   HIDE: focus moved after 55.3 ms; all [(55.3, 'MOVED 1920x1080')]
+   SHOW: focus moved after 60.0 ms; all [(60.0, 'MOVED 68x100')]
+   HIDE: focus moved after 58.9 ms; all [(58.9, 'MOVED 1920x1080')]
+   SHOW: focus moved after 60.5 ms; all [(60.5, 'MOVED 68x100')]
+   HIDE: focus moved after 72.3 ms; all [(72.3, 'MOVED 1920x1080')]
+   SHOW: focus moved after 78.7 ms; all [(78.7, 'MOVED 68x100')]
+   HIDE: focus moved after 74.3 ms; all [(74.3, 'MOVED 1920x1080')]
+   fix-round1 took 111 s; the server was asked, in all, for {"/test.m3u": 4, "/test.xml": 4, "/stream/1.m3u8": 32, "segment": 36}
