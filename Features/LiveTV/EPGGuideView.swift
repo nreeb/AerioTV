@@ -1522,7 +1522,11 @@ final class GuideStore: ObservableObject {
 
     /// History bound for the grid walk and the coverage prune: never further
     /// back than the playlist can actually replay.
-    private func historyReachSeconds(default fallback: TimeInterval) -> TimeInterval {
+    private func historyReachSeconds(default uncapped: TimeInterval) -> TimeInterval {
+        // The person's own limit is known from the start, before the channels'
+        // reach is. Without it the first load after a launch downloaded the days
+        // beyond the limit again, and the prune after it removed them.
+        let fallback = CatchupHistoryLimit.capped(seconds: uncapped, limitDays: CatchupHistoryLimit.stored)
         // Until a prune pass has read the channels' catch-up days the reach is
         // unknown, not zero. Treating it as zero shrank the bound to 24 h, and
         // the launch walk's history-bound prune then deleted every older row
