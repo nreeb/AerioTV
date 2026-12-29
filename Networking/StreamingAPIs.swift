@@ -1241,6 +1241,23 @@ extension APIError: PlaylistErrorFacts {
     }
 }
 
+/// The app's own HTTP client answers for plain http servers, after the
+/// system's failed. Without this, a server that is switched off read
+/// "Something went wrong".
+extension NWHTTPError: PlaylistErrorFacts {
+    var playlistErrorKind: PlaylistErrorCopy.Kind? {
+        switch self {
+        case .connectionFailed, .neverConnected: return .unreachable
+        case .timedOut: return .timeout
+        case .malformedResponse, .bodyTooLarge, .tooManyRedirects: return .badResponse
+        case .invalidURL, .cancelled: return nil
+        }
+    }
+    var playlistHTTPStatus: Int? { nil }
+    var playlistOwnWording: String? { nil }
+    var playlistUnderlyingError: Error? { nil }
+}
+
 // MARK: - Xtream Codes API
 struct XtreamCodesAPI {
     let baseURL: String

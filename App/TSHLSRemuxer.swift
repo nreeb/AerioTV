@@ -4974,6 +4974,13 @@ final class AVPStallWatchdog {
     /// Fired once when `audioOnlyAccept` accepts the program.
     var onAudioOnlyAccepted: ((String) -> Void)?
     private var audioOnlyAccepted = false
+    /// Live tiles only: whether the tile's display layer has shown a picture
+    /// of this item, nil when it cannot tell. A damaged video track passes the
+    /// size check below and plays its sound over a black screen for good.
+    var pictureShown: (() -> Bool?)?
+    /// Fired once, at the first poll that finds a picture.
+    var onPictureShown: (() -> Void)?
+    private var unseenPicture = UnseenPictureClock()
 
     init(player: AVPlayer, item: AVPlayerItem, label: String,
          interval: TimeInterval = 4.0,
@@ -5118,6 +5125,14 @@ final class AVPStallWatchdog {
                     die("ready but no renderable video (audio-only / undecodable video)")
                     return
                 }
+            }
+            if let pictureShown, audioOnlyExpected?() != true, !audioOnlyAccepted, !unseenPicture.seen {
+                if unseenPicture.poll(at: CMTimeGetSeconds(item.currentTime()), shown: pictureShown(),
+                                      pollInterval: interval) {
+                    die("playing but no renderable video (no picture in \(Int(UnseenPictureClock.limit))s of play)")
+                    return
+                }
+                if unseenPicture.seen { onPictureShown?() }
             }
             // Frozen clock: only count when the player claims to be
             // PLAYING with a stuck playhead (a true wedge), or when it is
@@ -6211,7 +6226,7 @@ struct AVPlayerMultiviewTile: View {
     @State private var mismatchAutoRetries = 0
     /// Fresh pipelines already spent on "sound, no picture" for this tune
     /// (NoPictureLadder). Back to 0 on a channel change, Retry, and a
-    /// picture with a known size.
+    /// picture on screen.
     @State private var noPictureRetries = 0
     /// Recovery from a part of a movie the server will not send.
     @State private var vodDeadSpot = VodDeadSpot()
@@ -10231,8 +10246,6 @@ struct AVPlayerMultiviewTile: View {
             .removeDuplicates()
             .sink { size in
                 guard size.width > 0, size.height > 0 else { return }
-                // A picture with a size: the no-picture ladder starts over.
-                if noPictureRetries != 0 { noPictureRetries = 0 }
                 let t0 = Date()
                 MultiviewStore.shared.registerVideoAspect(size.width / size.height, for: tileID)
                 let ms = Int(Date().timeIntervalSince(t0) * 1000)
@@ -10277,6 +10290,19 @@ struct AVPlayerMultiviewTile: View {
             onDead: { failOrFallback($0) })
         // Already known to be stuck: do not wait as long for each restart.
         if isVOD, vodDeadSpot.isRecovering { watchdog.waitingFuse = 2 }
+        if !isVOD, !isDVR, catchup == nil {
+            watchdog.pictureShown = { [weak avPlayer] in
+                // With AirPlay the picture is on the other screen, not here.
+                guard UIApplication.shared.applicationState == .active, let avPlayer,
+                      !avPlayer.isExternalPlaybackActive,
+                      let layer = AVPlayerDisplayLayerRegistry.layer(for: avPlayer), layer.player === avPlayer,
+                      (layer.delegate as? UIView)?.window != nil else { return nil }
+                return layer.isReadyForDisplay
+            }
+            // A picture on screen: the no-picture ladder starts over. Not at
+            // the first video size, which a damaged track has as well.
+            watchdog.onPictureShown = { if noPictureRetries != 0 { noPictureRetries = 0 } }
+        }
         if let mux = remuxer {
             watchdog.audioOnlyExpected = { [weak mux] in
                 (mux?.isAudioOnlyProgram ?? false) || (mux?.isHEVCInTS ?? false)

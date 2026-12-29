@@ -51,6 +51,9 @@ enum NWHTTPError: LocalizedError {
     case invalidURL
     case connectionFailed(Error)
     case timedOut
+    /// The time ran out before the server took the connection: it is off,
+    /// refuses, or is out of reach. The other case above means it was slow.
+    case neverConnected
     case malformedResponse(String)
     case bodyTooLarge(Int)
     case tooManyRedirects
@@ -60,7 +63,7 @@ enum NWHTTPError: LocalizedError {
         switch self {
         case .invalidURL:                 return "Invalid URL"
         case .connectionFailed(let e):    return "Connection failed: \(e.localizedDescription)"
-        case .timedOut:                   return "Connection timed out"
+        case .timedOut, .neverConnected:  return "Connection timed out"
         case .malformedResponse(let s):   return "Malformed HTTP response: \(s)"
         case .bodyTooLarge(let n):        return "Response body too large (\(n) bytes)"
         case .tooManyRedirects:           return "Too many redirects"
@@ -313,6 +316,7 @@ enum NWHTTPClient {
                 case .preparing:
                     debugLog("NWHTTP \(url.host ?? "?") state=preparing (DNS/TCP handshake)")
                 case .ready:
+                    state.connected = true
                     debugLog("NWHTTP \(url.host ?? "?") state=ready → sending \(requestBytes.count) bytes")
                     connection.send(content: requestBytes, completion: .contentProcessed { error in
                         if let error {
@@ -337,7 +341,7 @@ enum NWHTTPClient {
                     // timeout reaches the .timedOut resume below.
                     debugLog("NWHTTP \(url.host ?? "?") state=cancelled (resumed=\(state.resumed))")
                     if !state.resumed {
-                        resumeOnce(.failure(NWHTTPError.timedOut))
+                        resumeOnce(.failure(state.connected ? NWHTTPError.timedOut : NWHTTPError.neverConnected))
                     }
                 case .waiting(let error):
                     // .waiting fires when the connection can't open
@@ -753,6 +757,8 @@ enum NWHTTPClient {
     /// it's a stronger guarantee than typical Sendable structs.
     fileprivate final class State: @unchecked Sendable {
         var resumed = false
+        /// The server took the connection.
+        var connected = false
         var headerBuffer = Data()
         var bodyBuffer = Data()
         var statusLineParsed = false

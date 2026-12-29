@@ -2054,14 +2054,18 @@ final class ChannelStore: ObservableObject {
         // task in particular) can be cancelled by a re-render, and that must
         // not cancel the network fetch the user asked for.
         let task = Task { @MainActor in
-            await self.performForceRefresh(servers: servers, modelContext: modelContext)
+            await self.performForceRefresh(servers: servers, modelContext: modelContext,
+                                           unattended: !userInitiated)
         }
         forceRefreshTask = task
         await task.value
         if forceRefreshTask == task { forceRefreshTask = nil }
     }
 
-    private func performForceRefresh(servers: [ServerConnection], modelContext: ModelContext?) async {
+    /// `unattended`: the app refreshes by itself because the guide is old. The
+    /// guide is loaded again; a playlist that has not changed is not.
+    private func performForceRefresh(servers: [ServerConnection], modelContext: ModelContext?,
+                                     unattended: Bool) async {
         guard let server = servers.first(where: { $0.isActive }) ?? servers.first else { return }
         // The user asked for fresh data, so the bulk guide must actually be
         // re-downloaded even if a pass completed moments ago, and a server
@@ -2079,7 +2083,7 @@ final class ChannelStore: ObservableObject {
         RecentChannelsStore.shared.setScope(playlistID: server.id.uuidString)
         loadTask?.cancel()
         epgEnrichTask?.cancel()
-        await load(server: server)
+        await load(server: server, unattended: unattended)
 
         guard !Task.isCancelled, !channels.isEmpty else { return }
 
@@ -3501,6 +3505,7 @@ final class ChannelStore: ObservableObject {
                     await EPGCache.shared.set(upcoming, for: EPGCache.m3uKey(tvgID))
                 }
             }
+            await EPGCache.shared.noteFeedRead(epgURL)
             // Annotate each channel item with its current program.
             for idx in items.indices {
                 guard let tvgID = items[idx].tvgID,
