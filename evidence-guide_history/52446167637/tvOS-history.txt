@@ -1,0 +1,47 @@
+tvOS fix1-1-all: 3850 past programs (2.2 days back), 33100 to come (13.8 days ahead), 7.5 MB; asked for 18 past days [-16, -15, -14, -13, -12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1]; most past programs while it ran 3850
+tvOS fix1-2-history-3: ROW [Catch-up History, All, recommended]
+tvOS fix1-2-history-3: LIST 1 Day | 3 Days | 7 Days | 14 Days | All, recommended
+tvOS fix1-2-history-3: NOW [Catch-up History, 3 Days]
+tvOS fix1-2-history-3: CHOSEN
+tvOS fix1-2-history-3: DONE
+tvOS fix1-2-history-3: right after: 3850 past programs (2.2 days back), 33100 to come (13.8 days ahead), 7.6 MB
+tvOS fix1-3-started-again-1: 3850 past programs (2.2 days back), 33100 to come (13.8 days ahead), 6.8 MB; asked for 2 past days [-2, -1]; most past programs while it ran 3850
+tvOS fix1-3-started-again-2: 3850 past programs (2.2 days back), 33100 to come (13.8 days ahead), 6.9 MB; asked for 2 past days [-2, -1]; most past programs while it ran 3850
+tvOS fix1-3-started-again-3: 3900 past programs (2.3 days back), 33000 to come (13.7 days ahead), 7.2 MB; asked for 2 past days [-2, -1]; most past programs while it ran 3950
+tvOS fix: with 3 Days chosen, past days beyond the limit asked for at each start: [0, 0, 0]
+tvOS fix: the setting gives the past back and keeps what is to come: False
+tvOS fix1-4-guide-days-3: ROW [Guide Days, All (Default), about 20 MB, recommended]
+tvOS fix1-4-guide-days-3: LIST 1 Day, under 10 MB | 3 Days, under 10 MB | 7 Days, under 10 MB | 14 Days, about 20 MB | All (Default), about 20 MB, recommended | Guide Days, All (Default), about 20 MB, recommended | All Channels
+tvOS fix1-4-guide-days-3: NOW [Guide Days, 3 Days, under 10 MB]
+tvOS fix1-4-guide-days-3: CHOSEN
+tvOS fix1-4-guide-days-3: DONE
+tvOS fix1-4-guide-days-3: right after: 3900 past programs (2.3 days back), 33000 to come (13.7 days ahead), 7.3 MB
+tvOS fix1-5-guide-days-started-again: 3900 past programs (2.3 days back), 9000 to come (3.7 days ahead), 10.1 MB; asked for 2 past days [-2, -1]; most past programs while it ran 3900
+tvOS fix: fewer Guide Days give the days ahead back: True
+tvOS fix1-6-guide-days-all: ROW [Guide Days, 3 Days, under 10 MB]
+tvOS fix1-6-guide-days-all: LIST 1 Day, under 10 MB | 3 Days, under 10 MB | 7 Days, under 10 MB | 14 Days, about 20 MB | All (Default), about 20 MB, recommended | Guide Days, 3 Days, under 10 MB | All Channels
+tvOS fix1-6-guide-days-all: NOW [Guide Days, All (Default), about 20 MB, recommended]
+tvOS fix1-6-guide-days-all: CHOSEN
+tvOS fix1-6-guide-days-all: DONE
+tvOS fix1-6-guide-days-all: right after: 3900 past programs (2.3 days back), 9000 to come (3.7 days ahead), 5.5 MB
+tvOS fix1-7-history-14: ROW [Catch-up History, 3 Days]
+tvOS fix1-7-history-14: LIST 1 Day | 3 Days | 7 Days | 14 Days | All, recommended | Catch-up History, 3 Days
+tvOS fix1-7-history-14: NOW [Catch-up History, 14 Days]
+tvOS fix1-7-history-14: CHOSEN
+tvOS fix1-7-history-14: DONE
+tvOS fix1-7-history-14: right after: 3900 past programs (2.3 days back), 11400 to come (4.7 days ahead), 6.5 MB
+tvOS fix1-8-all-back: 3900 past programs (2.3 days back), 33000 to come (13.7 days ahead), 8.7 MB; asked for 13 past days [-14, -13, -12, -11, -10, -9, -8, -7, -6, -5, -4, -2, -1]; most past programs while it ran 3900
+tvOS fix: the days come back when asked for again: False
+tvOS first1-1-all: 3900 past programs (2.3 days back), 33000 to come (13.7 days ahead), 7.6 MB; asked for 18 past days [-16, -15, -14, -13, -12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1]; most past programs while it ran 3900
+tvOS first1-2-history-3: ROW [Catch-up History, All, recommended]
+tvOS first1-2-history-3: LIST 1 Day | 3 Days | 7 Days | 14 Days | All, recommended
+tvOS first1-2-history-3: NOW [Catch-up History, 3 Days]
+tvOS first1-2-history-3: CHOSEN
+tvOS first1-2-history-3: DONE
+tvOS first1-2-history-3: right after: 3900 past programs (2.3 days back), 33000 to come (13.7 days ahead), 7.6 MB
+tvOS first1-3-started-again-1: 3900 past programs (2.3 days back), 33000 to come (13.7 days ahead), 10.9 MB; asked for 2 past days [-2, -1]; most past programs while it ran 3900
+tvOS first1-3-started-again-2: 3900 past programs (2.3 days back), 33000 to come (13.7 days ahead), 6.8 MB; asked for 2 past days [-2, -1]; most past programs while it ran 3900
+tvOS first1-3-started-again-3: 3900 past programs (2.3 days back), 33000 to come (13.7 days ahead), 6.9 MB; asked for 2 past days [-2, -1]; most past programs while it ran 3900
+tvOS first: with 3 Days chosen, past days beyond the limit asked for at each start: [0, 0, 0]
+tvOS first: the setting gives the past back and keeps what is to come: False
+NOT AS EXPECTED
