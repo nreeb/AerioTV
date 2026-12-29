@@ -1,0 +1,17 @@
+tvOS parent-round1-channel3, damaged picture: no message in 120 s; the channel was opened 1 times
+tvOS fix-round1-channel3, damaged picture: the message came after 55 s; the channel was opened 3 times
+tvOS fix-round1-channel4, whole: no message in 60 s; the channel was opened 1 times
+tvOS fix-round1-channel5, cut, the next is good: no message in 60 s; the channel was opened 2 times
+tvOS fix-round2-channel3, damaged picture: the message came after 55 s; the channel was opened 3 times
+tvOS fix-round2-channel4, whole: no message in 60 s; the channel was opened 1 times
+tvOS fix-round2-channel5, cut, the next is good: no message in 60 s; the channel was opened 2 times
+tvOS parent-round2-channel3, damaged picture: no message in 120 s; the channel was opened 1 times
+tvOS parent-round3-channel3, damaged picture: no message in 120 s; the channel was opened 1 times
+tvOS fix-round3-channel3, damaged picture: the message came after 57 s; the channel was opened 3 times
+tvOS fix-round3-channel4, whole: no message in 60 s; the channel was opened 1 times
+tvOS fix-round3-channel5, cut, the next is good: no message in 60 s; the channel was opened 2 times
+tvOS parent, damaged picture: message 0 of 3 times
+tvOS fix, damaged picture: message 3 of 3 times
+tvOS fix, whole: message 0 of 3 times
+tvOS fix, cut, the next is good: message 0 of 3 times
+fault on the parent, gone with the fix
