@@ -31,4 +31,9 @@ enum CatchupHistoryLimit {
     static func capped(channelDays: Int, limitDays: Int) -> Int {
         limitDays > 0 ? min(channelDays, limitDays) : channelDays
     }
+
+    /// A span of history after the limit.
+    static func capped(seconds: TimeInterval, limitDays: Int) -> TimeInterval {
+        limitDays > 0 ? min(seconds, TimeInterval(limitDays) * 86_400) : seconds
+    }
 }
