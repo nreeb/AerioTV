@@ -1,0 +1,37 @@
+tvOS fix1-1-all: 4550 past programs (2.8 days back), 31700 to come (13.2 days ahead), 7.5 MB; asked for 18 past days [-16, -15, -14, -13, -12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1]; most past programs while it ran 4550
+tvOS filled up to two weeks of use: 17400 programs added, 21950 past programs (14.8 days back), 31700 to come (13.2 days ahead), 9.0 MB
+tvOS fix1-2-all-again: 18000 past programs (14.0 days back), 31700 to come (13.2 days ahead), 11.6 MB; asked for 2 past days [-2, -1]; most past programs while it ran 18000
+tvOS fix: All keeps the two weeks: True
+tvOS fix1-3-history-3: ROW [Catch-up History, All, recommended]
+tvOS fix1-3-history-3: LIST 1 Day | 3 Days | 7 Days | 14 Days | All, recommended
+tvOS fix1-3-history-3: NOW [Catch-up History, 3 Days]
+tvOS fix1-3-history-3: CHOSEN
+tvOS fix1-3-history-3: DONE
+tvOS fix1-3-history-3: right after: 4800 past programs (3.0 days back), 31700 to come (13.2 days ahead), 12.3 MB
+tvOS fix1-4-started-again: 4800 past programs (3.0 days back), 31700 to come (13.2 days ahead), 12.8 MB; asked for 2 past days [-2, -1]; most past programs while it ran 4800
+tvOS fix: 3 Days, at the next start: past programs 18000 to 4800, to come 31700 to 31700, 11.6 to 12.8 MB. The past is given back and what is to come is kept: True
+tvOS fix1-5-guide-days-3: ROW [Guide Days, All (Default), about 20 MB, recommended]
+tvOS fix1-5-guide-days-3: LIST 1 Day, under 10 MB | 3 Days, under 10 MB | 7 Days, under 10 MB | 14 Days, about 20 MB | All (Default), about 20 MB, recommended | Guide Days, All (Default), about 20 MB, recommended | All Channels
+tvOS fix1-5-guide-days-3: NOW [Guide Days, 3 Days, under 10 MB]
+tvOS fix1-5-guide-days-3: CHOSEN
+tvOS fix1-5-guide-days-3: DONE
+tvOS fix1-5-guide-days-3: right after: 4800 past programs (3.0 days back), 31700 to come (13.2 days ahead), 8.4 MB
+tvOS fix1-6-guide-days-started-again: 4800 past programs (3.0 days back), 7700 to come (3.2 days ahead), 10.9 MB; asked for 2 past days [-2, -1]; most past programs while it ran 4800
+tvOS fix: 3 Guide Days as well: to come 31700 to 7700, 10.9 MB: True
+tvOS fix1-7-new-install-3-days: 4550 past programs (2.8 days back), 31700 to come (13.2 days ahead), 7.4 MB; asked for 5 past days [-3, -2, -1]; most past programs while it ran 4550
+tvOS fix: a new install with 3 Days already chosen asks for 0 past days beyond the limit []
+tvOS first1-1-all: 4550 past programs (2.8 days back), 31700 to come (13.2 days ahead), 7.4 MB; asked for 18 past days [-16, -15, -14, -13, -12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1]; most past programs while it ran 4550
+tvOS filled up to two weeks of use: 17400 programs added, 21950 past programs (14.8 days back), 31700 to come (13.2 days ahead), 9.0 MB
+tvOS first1-2-all-again: 18000 past programs (14.0 days back), 31700 to come (13.2 days ahead), 11.7 MB; asked for 2 past days [-2, -1]; most past programs while it ran 18000
+tvOS first: All keeps the two weeks: True
+tvOS first1-3-history-3: ROW [Catch-up History, All, recommended]
+tvOS first1-3-history-3: LIST 1 Day | 3 Days | 7 Days | 14 Days | All, recommended
+tvOS first1-3-history-3: NOW [Catch-up History, 3 Days]
+tvOS first1-3-history-3: CHOSEN
+tvOS first1-3-history-3: DONE
+tvOS first1-3-history-3: right after: 4800 past programs (3.0 days back), 31700 to come (13.2 days ahead), 12.4 MB
+tvOS first1-4-started-again: 4800 past programs (3.0 days back), 31700 to come (13.2 days ahead), 12.8 MB; asked for 2 past days [-2, -1]; most past programs while it ran 4800
+tvOS first: 3 Days, at the next start: past programs 18000 to 4800, to come 31700 to 31700, 11.7 to 12.8 MB. The past is given back and what is to come is kept: True
+tvOS first1-7-new-install-3-days: 4550 past programs (2.8 days back), 31700 to come (13.2 days ahead), 7.5 MB; asked for 18 past days [-16, -15, -14, -13, -12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1]; most past programs while it ran 4550
+tvOS first: a new install with 3 Days already chosen asks for 12 past days beyond the limit [-16, -15, -14, -13, -12, -11, -10, -9, -8, -7, -6, -5]
+AS EXPECTED
