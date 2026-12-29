@@ -1,0 +1,51 @@
+tvOS parent-round1: 1798508013.0400128 OPEN
+tvOS parent-round1: 1798508139.980262 BACK 1
+tvOS parent-round1: 1798508222.603876 BACK 2
+tvOS parent-round1: 1798508305.631819 BACK 3
+tvOS parent-round1: 1798508388.642741 BACK 4
+tvOS parent-round1: 1798508405.247277 DONE
+   OPEN: the server sent [(200, 787224)]; list on screen [['5000', 'Channel 1']]
+   BACK 1: the server sent [(200, 787224), (200, 787224)]; list on screen not sorted again
+   BACK 2: the server sent [(200, 787224), (200, 787224)]; list on screen not sorted again
+   BACK 3: the server sent [(200, 787224), (200, 787224), (200, 787224)]; list on screen not sorted again
+   BACK 4: the server sent [(200, 787228)]; list on screen [['5000', 'New Channel 1']]
+   parent-round1 took 426 s
+tvOS fix-round1: 1798508426.877892 OPEN
+tvOS fix-round1: 1798508547.872571 BACK 1
+tvOS fix-round1: 1798508630.719936 BACK 2
+tvOS fix-round1: 1798508713.5983582 BACK 3
+tvOS fix-round1: 1798508797.140712 BACK 4
+tvOS fix-round1: 1798508813.7606869 DONE
+   OPEN: the server sent [(200, 787224)]; list on screen [['5000', 'Channel 1']]
+   BACK 1: the server sent [(304, 0), (304, 0)]; list on screen not sorted again
+   BACK 2: the server sent [(304, 0), (304, 0)]; list on screen not sorted again
+   BACK 3: the server sent [(304, 0), (304, 0), (304, 0)]; list on screen not sorted again
+   BACK 4: the server sent [(200, 787228)]; list on screen [['5000', 'New Channel 1']]
+   fix-round1 took 407 s
+tvOS fix-round2: 1798508833.604882 OPEN
+tvOS fix-round2: 1798508956.519917 BACK 1
+tvOS fix-round2: 1798509039.310326 BACK 2
+tvOS fix-round2: 1798509123.305747 BACK 3
+tvOS fix-round2: 1798509206.1235452 BACK 4
+tvOS fix-round2: 1798509223.191786 DONE
+   OPEN: the server sent [(200, 787224)]; list on screen [['5000', 'Channel 1']]
+   BACK 1: the server sent [(304, 0), (304, 0)]; list on screen not sorted again
+   BACK 2: the server sent [(304, 0), (304, 0)]; list on screen not sorted again
+   BACK 3: the server sent [(304, 0), (304, 0), (304, 0)]; list on screen not sorted again
+   BACK 4: the server sent [(200, 787228), (304, 0)]; list on screen [['5000', 'New Channel 1']]
+   fix-round2 took 407 s
+tvOS parent-round2: 1798509243.370391 OPEN
+tvOS parent-round2: 1798509369.358901 BACK 1
+tvOS parent-round2: 1798509452.2462459 BACK 2
+tvOS parent-round2: 1798509535.789335 BACK 3
+tvOS parent-round2: 1798509618.87606 BACK 4
+tvOS parent-round2: 1798509635.512007 DONE
+   OPEN: the server sent [(200, 787224)]; list on screen [['5000', 'Channel 1']]
+   BACK 1: the server sent [(200, 787224), (200, 787224)]; list on screen not sorted again
+   BACK 2: the server sent [(200, 787224), (200, 787224)]; list on screen not sorted again
+   BACK 3: the server sent [(200, 787224), (200, 787224), (200, 787224)]; list on screen not sorted again
+   BACK 4: the server sent [(200, 787228)]; list on screen [['5000', 'New Channel 1']]
+   parent-round2 took 411 s
+tvOS parent: the same list was downloaded again 6 of 6 times, 11021136 bytes; the changed list was shown 2 of 2 times
+tvOS fix: the same list was downloaded again 0 of 6 times, 0 bytes; the changed list was shown 2 of 2 times
+fault on the parent, gone with the fix
