@@ -1,0 +1,102 @@
+tvOS fix1: 107s SHOT 1-guide
+tvOS fix1: 127s AT [Program On Now]
+tvOS fix1: 191s SHOT 2-opened
+tvOS fix1: 215s SHOT 3-further-on
+tvOS fix1: 257s BACK on [Program Before]
+tvOS fix1: 277s HOLD on [Program Before]
+tvOS fix1: 283s MENU 4-before: Watch | Play from Beginning | Program Info
+tvOS fix1: 283s SHOT 4-before-menu
+tvOS fix1: 286s CHOOSE [Play from Beginning]
+tvOS fix1: 298s SHOT 5-came-back
+tvOS fix1: 336s BACK on [Program Before]
+tvOS fix1: 398s HOLD on [Program On Now]
+tvOS fix1: 404s MENU 6-on-now: Watch | Watch from Start | Record from Now | Program Info
+tvOS fix1: 405s SHOT 6-on-now-menu
+tvOS fix1: 420s SHOT 7-from-start
+tvOS fix1: 433s SHOT 8-skipped-as-far-as-it-goes
+tvOS fix1: 448s STATUS -
+tvOS fix1: 448s SHOT 9-later-01
+tvOS fix1: 463s STATUS -
+tvOS fix1: 478s STATUS -
+tvOS fix1: 478s SHOT 9-later-03
+tvOS fix1: 493s STATUS -
+tvOS fix1: 508s STATUS -
+tvOS fix1: 518s SHOT 9-later-05
+tvOS fix1: 533s STATUS -
+tvOS fix1: 547s STATUS -
+tvOS fix1: NOT FINISHED
+ginning" Button`
+    t =   403.73s Checking existence of `"Watch from Start" Button`
+    t =   404.02s Checking existence of `"Record from Now" Button`
+    t =   404.38s Checking existence of `"Program Info" Button`
+    t =   404.89s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   405.12s Find the Button (Element at index 0)
+    t =   405.35s Pressing Down button
+    t =   406.62s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   406.80s Find the Button (Element at index 0)
+    t =   407.04s Pressing Select button
+    t =   420.17s Pressing Right button
+    t =   420.69s Pressing Right button
+    t =   421.23s Pressing Right button
+    t =   421.77s Pressing Right button
+    t =   422.31s Pressing Right button
+    t =   422.85s Pressing Right button
+    t =   423.44s Pressing Right button
+    t =   423.99s Pressing Right button
+    t =   424.54s Pressing Right button
+    t =   425.08s Pressing Right button
+    t =   425.61s Pressing Right button
+    t =   426.16s Pressing Right button
+    t =   426.69s Pressing Right button
+    t =   427.22s Pressing Right button
+    t =   447.03s Checking existence of `Any (First Match)`
+    t =   462.35s Checking existence of `Any (First Match)`
+    t =   477.62s Checking existence of `Any (First Match)`
+    t =   492.78s Checking existence of `Any (First Match)`
+    t =   507.64s Checking existence of `Any (First Match)`
+    t =   532.61s Checking existence of `Any (First Match)`
+    t =   547.20s Checking existence of `Any (First Match)`
+/Users/runner/work/AerioTV/AerioTV/AerioTVUITests/AerioTVUITests.swift:17: error: -[AerioTVUITests.Start testStart] : Failed to get screenshot: Timed out while requesting screenshot.
+    t =   578.16s Tear Down
+Test Case '-[AerioTVUITests.Start testStart]' failed (578.716 seconds).
+Test Suite 'Start' failed at 2026-12-29 20:49:25.674.
+	 Executed 1 test, with 1 failure (0 unexpected) in 578.716 (578.719) seconds
+Test Suite 'AerioTVUITests.xctest' failed at 2026-12-29 20:49:25.675.
+	 Executed 1 test, with 1 failure (0 unexpected) in 578.716 (578.720) seconds
+Test Suite 'Selected tests' failed at 2026-12-29 20:49:25.676.
+	 Executed 1 test, with 1 failure (0 unexpected) in 578.716 (578.724) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/Aerio-bueaylvcvjojpigrjfctmdbuhrsy/Logs/Test/Test-Aerio_tvOS-2026.12.29_20-39-27-+0000.xcresult
+
+Testing started
+y.
+2026-12-29 20:39:27.230 xcodebuild[86874:208259] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-29 20:39:29.337 xcodebuild[86874:208259] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-29 20:39:49.260 xcodebuild[86874:208259] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-29 20:39:49.260 xcodebuild[86874:208259] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-29 20:50:40.700 xcodebuild[86874:208259] [MT] IDETestOperationsObserverDebug: 671.350 elapsed -- Testing started completed.
+2026-12-29 20:50:40.700 xcodebuild[86874:208259] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-29 20:50:40.700 xcodebuild[86874:208259] [MT] IDETestOperationsObserverDebug: 671.350 sec, +671.350 sec -- end
+Failing tests:
+	Start.testStart()
+
+** TEST EXECUTE FAILED **
+
+
+tvOS fix1: what the server saw (seconds from the start of the program that is on)
+  t=392.9 what=asks for channel=2 program=before at=0 session=s1
+  t=396.1 what=sent session=s1 of=0 to=960 open_connections=1
+  t=514.3 what=asks for channel=2 program=before at=0 session=s2
+  t=514.6 what=sent session=s2 of=0 to=960 open_connections=1
+  t=635.3 what=asks for channel=2 program=on now at=0 session=s3
+  t=635.8 what=sent session=s3 of=0 to=604 open_connections=1
+tvOS fix: finished: NO
+tvOS fix: the menu of the program watched in part has Play from Beginning: yes
+tvOS fix: it came back at the start: asked for [0, 0]: yes
+tvOS fix: the menu of the program that is on has Watch from Start: yes
+tvOS fix: opened at its start and went on with the next parts: asked for [0]: NO
+tvOS fix: a stopped archive was asked again 3 times at most, then said so: asked for []: NO
+tvOS fix: never two connections at once: yes
+tvOS parent1: NOT FINISHED
+took too long b'Command line invocation:\n    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun build/Build/Products/pick-parent1.xctestrun -destination "platform=tvOS Simulator,id=3A362129-1B7B-4479-9D71-4772037190B9" "-only-testing:AerioTVUITests/Start/testStart"\n\n'
