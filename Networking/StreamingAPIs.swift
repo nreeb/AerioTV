@@ -6824,16 +6824,15 @@ struct CatchupPlayback: Identifiable, Equatable, Sendable {
 /// [positionMs, savedAtEpoch]. Entries older than 7 days are pruned and
 /// the map is capped at 200 (oldest dropped first). Playback auto-resumes
 /// with no prompt, matching the VOD player (Continue Watching and the
-/// player itself resume silently; the Resume / Play from Beginning choice
-/// only exists as buttons on the VOD detail page, which catch-up has no
-/// equivalent of).
+/// player itself resume silently). Play from Beginning is in the program's
+/// menu beside Watch (CatchupStartOver).
 enum CatchupResumeStore {
     static let defaultsKey = "catchup.resumePositions"
     static let maxAge: TimeInterval = 7 * 24 * 60 * 60
     static let cap = 200
     /// Resume only beyond the first 60 s and before the last 2 minutes.
-    static let minResumeMs: Int32 = 60_000
-    static let endGuardMs: Int32 = 120_000
+    static let minResumeMs = CatchupStartOver.minResumeMs
+    static let endGuardMs = CatchupStartOver.endGuardMs
 
     private static func key(channelID: String, programStart: Date) -> String {
         "\(channelID)|\(Int64(programStart.timeIntervalSince1970))"
@@ -6854,15 +6853,18 @@ enum CatchupResumeStore {
     }
 
     /// Stored position when it is inside the resumable band, else nil.
-    static func position(for pb: CatchupPlayback) -> Int32? {
-        guard let cid = pb.channelID,
-              let entry = load()[key(channelID: cid, programStart: pb.programStart)],
+    static func position(channelID: String, programStart: Date, programEnd: Date) -> Int32? {
+        guard let entry = load()[key(channelID: channelID, programStart: programStart)],
               entry.count == 2,
               Date().timeIntervalSince1970 - entry[1] < maxAge else { return nil }
-        let ms = Int32(clamping: Int64(entry[0]))
-        let dur = pb.programDurationMs
-        guard ms > minResumeMs, dur <= 0 || ms < dur - endGuardMs else { return nil }
-        return ms
+        return CatchupStartOver.resumable(
+            savedMs: Int32(clamping: Int64(entry[0])),
+            durationMs: Int32(clamping: Int64(max(0, programEnd.timeIntervalSince(programStart)) * 1000)))
+    }
+
+    /// Whether the menu of a program that can be replayed has Play from Beginning.
+    static func offersStartOver(channelID: String, start: Date, end: Date) -> Bool {
+        CatchupStartOver.offered(resumeMs: position(channelID: channelID, programStart: start, programEnd: end))
     }
 
     /// Save on exit. A position at or past the last 2 minutes counts as
@@ -6877,7 +6879,7 @@ enum CatchupResumeStore {
             debugLog("[CATCHUP] resume cleared (reached end) \(pb.title)")
         } else if positionMs > 0 {
             if positionMs <= minResumeMs {
-                // Stored, but position(for:) never resumes under the floor.
+                // Stored, but position() never resumes under the floor.
                 debugLog("[CATCHUP] resume save dropped: pos=\(positionMs / 1000)s floor=\(minResumeMs / 1000)s id=\(k)")
             } else {
                 debugLog("[CATCHUP] resume saved at \(positionMs / 1000)s \(pb.title)")
@@ -6890,13 +6892,17 @@ enum CatchupResumeStore {
     }
 
     /// Stamps the channel id and the stored resume offset (if any) on a
-    /// freshly resolved playback.
-    static func prepare(_ pb: CatchupPlayback, channelID: String) -> CatchupPlayback {
+    /// freshly resolved playback. `fromStart`: Play from Beginning, the
+    /// stored offset is left alone and not used.
+    static func prepare(_ pb: CatchupPlayback, channelID: String, fromStart: Bool = false) -> CatchupPlayback {
         var out = pb
         out.channelID = channelID
-        out.resumeOffsetMs = position(for: out)
+        let saved = position(channelID: channelID, programStart: pb.programStart, programEnd: pb.programEnd)
+        out.resumeOffsetMs = CatchupStartOver.openingOffsetMs(resumeMs: saved, fromStart: fromStart)
         if let ms = out.resumeOffsetMs {
             debugLog("[CATCHUP] resuming at \(ms / 1000)s \(pb.title)")
+        } else if let ms = saved {
+            debugLog("[CATCHUP] from the beginning, not \(ms / 1000)s \(pb.title)")
         }
         return out
     }
