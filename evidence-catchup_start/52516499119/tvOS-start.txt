@@ -1,0 +1,118 @@
+tvOS fix1: 84s NO GUIDE: focus on 1:00 - 1:30
+tvOS fix1: 85s SHOT 0-no-guide
+tvOS fix1: NOT FINISHED
+=    75.84s Find the Any (Element at index 0)
+    t =    75.95s Pressing Down button
+    t =    77.18s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    77.28s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    77.37s Find the Any (Element at index 0)
+    t =    77.49s Pressing Down button
+    t =    78.72s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    78.82s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    78.93s Find the Any (Element at index 0)
+    t =    79.07s Pressing Down button
+    t =    80.31s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    80.46s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    80.61s Find the Any (Element at index 0)
+    t =    80.80s Pressing Down button
+    t =    82.04s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    82.20s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    82.36s Find the Any (Element at index 0)
+    t =    82.52s Pressing Down button
+    t =    83.76s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    83.91s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    84.07s Find the Any (Element at index 0)
+    t =    84.23s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    84.37s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    84.56s Find the Any (Element at index 0)
+    t =    85.07s Tear Down
+Test Case '-[AerioTVUITests.Start testStart]' passed (85.624 seconds).
+Test Suite 'Start' passed at 2026-12-29 13:05:53.067.
+	 Executed 1 test, with 0 failures (0 unexpected) in 85.624 (85.627) seconds
+Test Suite 'AerioTVUITests.xctest' passed at 2026-12-29 13:05:53.068.
+	 Executed 1 test, with 0 failures (0 unexpected) in 85.624 (85.630) seconds
+Test Suite 'Selected tests' passed at 2026-12-29 13:05:53.070.
+	 Executed 1 test, with 0 failures (0 unexpected) in 85.624 (85.633) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/Aerio-cvowzzhmvzqjhxepatzpoobtotpt/Logs/Test/Test-Aerio_tvOS-2026.12.29_13-03-53-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+ted platforms for the buildables in the current scheme is empty.
+2026-12-29 13:03:53.573 xcodebuild[11321:261113] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-29 13:03:58.147 xcodebuild[11321:261113] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-29 13:04:34.895 xcodebuild[11321:261113] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-29 13:04:34.895 xcodebuild[11321:261113] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-29 13:05:54.469 xcodebuild[11321:261113] [MT] IDETestOperationsObserverDebug: 116.286 elapsed -- Testing started completed.
+2026-12-29 13:05:54.469 xcodebuild[11321:261113] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-29 13:05:54.469 xcodebuild[11321:261113] [MT] IDETestOperationsObserverDebug: 116.286 sec, +116.286 sec -- end
+
+tvOS fix1: what the server saw (seconds from the start of the program that is on)
+tvOS fix: finished: NO
+tvOS fix: the menu of the program watched in part has Play from Beginning: NO
+tvOS fix: it came back at the start: asked for []: NO
+tvOS fix: the menu of the program that is on has Watch from Start: NO
+tvOS fix: opened at its start and went on with the next parts: asked for []: NO
+tvOS fix: a stopped archive was asked again 3 times at most, then said so: asked for []: NO
+tvOS fix: never two connections at once: yes
+tvOS parent1: 83s NO GUIDE: focus on 1:03 - 1:33
+tvOS parent1: 83s SHOT 0-no-guide
+tvOS parent1: NOT FINISHED
+=    73.00s Find the Any (Element at index 0)
+    t =    73.19s Pressing Down button
+    t =    74.43s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    74.63s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    74.87s Find the Any (Element at index 0)
+    t =    75.14s Pressing Down button
+    t =    76.38s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    76.53s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    76.72s Find the Any (Element at index 0)
+    t =    76.97s Pressing Down button
+    t =    78.21s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    78.38s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    78.65s Find the Any (Element at index 0)
+    t =    79.21s Pressing Down button
+    t =    80.45s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    80.64s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    80.89s Find the Any (Element at index 0)
+    t =    81.13s Pressing Down button
+    t =    82.37s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    82.52s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    82.67s Find the Any (Element at index 0)
+    t =    82.84s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    83.02s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    83.23s Find the Any (Element at index 0)
+    t =    83.72s Tear Down
+Test Case '-[AerioTVUITests.Start testStart]' passed (84.263 seconds).
+Test Suite 'Start' passed at 2026-12-29 13:07:43.355.
+	 Executed 1 test, with 0 failures (0 unexpected) in 84.263 (84.267) seconds
+Test Suite 'AerioTVUITests.xctest' passed at 2026-12-29 13:07:43.357.
+	 Executed 1 test, with 0 failures (0 unexpected) in 84.263 (84.269) seconds
+Test Suite 'Selected tests' passed at 2026-12-29 13:07:43.358.
+	 Executed 1 test, with 0 failures (0 unexpected) in 84.263 (84.272) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/Aerio-eqkbobuxcmzrclfocfxbfdcgkgxl/Logs/Test/Test-Aerio_tvOS-2026.12.29_13-06-13-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+ported platforms for the buildables in the current scheme is empty.
+2026-12-29 13:06:13.333 xcodebuild[15416:271767] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-29 13:06:13.983 xcodebuild[15416:271767] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-29 13:06:19.497 xcodebuild[15416:271767] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-29 13:06:19.497 xcodebuild[15416:271767] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-29 13:07:44.421 xcodebuild[15416:271767] [MT] IDETestOperationsObserverDebug: 90.425 elapsed -- Testing started completed.
+2026-12-29 13:07:44.422 xcodebuild[15416:271767] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-29 13:07:44.422 xcodebuild[15416:271767] [MT] IDETestOperationsObserverDebug: 90.425 sec, +90.425 sec -- end
+
+tvOS parent1: what the server saw (seconds from the start of the program that is on)
+tvOS parent: finished: NO
+tvOS parent: the menu of the program watched in part does not have Play from Beginning: NO
+tvOS parent: it came back in the middle: asked for []: NO
+tvOS parent: the menu of the program that is on does not have Watch from Start: NO
+tvOS parent: nothing of the program that is on was asked for: []: yes
+tvOS parent: never two connections at once: yes
+NOT AS EXPECTED
