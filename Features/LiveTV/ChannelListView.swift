@@ -384,7 +384,8 @@ struct ChannelListView: View {
             map: remoteStore.map,
             useGroupSidebar: remoteStore.useGroupSidebar,
             miniActive: nowPlaying.isActive && nowPlaying.isMinimized,
-            radioActive: radio.isActive
+            radioActive: radio.isActive,
+            canRecord: true
         )
     }
 
@@ -1797,6 +1798,11 @@ struct ChannelListView: View {
                             && !compactChromeHidesFilterBar {
                             groupFilterBar
                                 .padding(.vertical, 10)
+                        }
+                        // Say on the guide itself how to record. Apple TV says
+                        // it in the remote hint strip.
+                        if let server = ChannelStore.shared.activeServer {
+                            RecordHelpRow(toServer: server.recordsLaterPrograms)
                         }
                         #endif
                         EPGGuideView(

@@ -1666,6 +1666,15 @@ struct DVRView: View {
 
     // MARK: Empty
 
+    private var emptyStateHint: String {
+        #if os(tvOS)
+        let isTv = true
+        #else
+        let isTv = false
+        #endif
+        return RecordHelp.noRecordings(toServer: ChannelStore.shared.activeServer?.recordsLaterPrograms ?? false, isTv: isTv)
+    }
+
     private var emptyState: some View {
         VStack(spacing: 16) {
             Image(systemName: "record.circle")
@@ -1674,7 +1683,7 @@ struct DVRView: View {
             Text("No Recordings")
                 .scaledFont(.headlineLarge)
                 .foregroundColor(.textPrimary)
-            Text("Recordings for the active playlist show up here. Schedule one from the guide.")
+            Text(emptyStateHint)
                 .scaledFont(.bodySmall.subtext())
                 .foregroundColor(Color.contrastText(.textSecondary))
                 .multilineTextAlignment(.center)

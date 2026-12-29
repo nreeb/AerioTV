@@ -357,7 +357,8 @@ extension RemoteControlHints {
     static func liveTVPairs(map: RemoteControlMap,
                             useGroupSidebar: Bool,
                             miniActive: Bool,
-                            radioActive: Bool = false) -> [RemoteHintPair] {
+                            radioActive: Bool = false,
+                            canRecord: Bool = false) -> [RemoteHintPair] {
         var pairs: [RemoteHintPair] = []
         // Guide key rows (Logan 2026-09-14): every pair is read off the
         // effective map. Select / Hold Select / Left / Right appear only when
@@ -366,10 +367,17 @@ extension RemoteControlHints {
         let eff = { (slot: RemoteSlot) in
             map.effectiveGuideAction(slot, useGroupSidebar: useGroupSidebar)
         }
+        // Nothing else on the guide says that holding Select reaches Record, so
+        // lead with it. The mini player's and Radio Mode's pairs need the room.
+        let holdRecords = canRecord && !miniActive && !radioActive
+            && (eff(.okLong) == .programInfo || eff(.okLong) == .programDetails)
+        if holdRecords {
+            pairs.append(RemoteHintPair(key: "Hold Select", action: "Record"))
+        }
         if eff(.okShort) != .play, let phrase = stripGuideAction(eff(.okShort)) {
             pairs.append(RemoteHintPair(key: "Select", action: phrase))
         }
-        if eff(.okLong) != .programInfo, let phrase = stripGuideAction(eff(.okLong)) {
+        if !holdRecords, eff(.okLong) != .programInfo, let phrase = stripGuideAction(eff(.okLong)) {
             pairs.append(RemoteHintPair(key: "Hold Select", action: phrase))
         }
         if let phrase = stripGuideAction(eff(.leftShort)) {
