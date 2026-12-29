@@ -5147,15 +5147,15 @@ struct ChannelRow: View {
     /// schedule, Android-parity semantics adapted to SwiftUI.
     /// Catch-up: resolve an aired programme and present the player,
     /// silencing any live session first (recordings-pattern teardown).
-    private func watchCatchup(_ entry: EPGEntry) {
+    private func watchCatchup(_ entry: EPGEntry, fromStart: Bool = false) {
         guard ChannelStore.shared.activeServer != nil,
               entry.startTime != nil, entry.endTime != nil else { return }
         PlayWhereRouter.shared.request(title: entry.title, item: .nonLive) {
-            resolveCatchup(entry)
+            resolveCatchup(entry, fromStart: fromStart)
         }
     }
 
-    private func resolveCatchup(_ entry: EPGEntry) {
+    private func resolveCatchup(_ entry: EPGEntry, fromStart: Bool) {
         guard let server = ChannelStore.shared.activeServer,
               let start = entry.startTime, let end = entry.endTime else { return }
         Task { @MainActor in
@@ -5166,7 +5166,7 @@ struct ChannelRow: View {
                     programTitle: entry.title,
                     programStart: start,
                     programEnd: end
-                ), channelID: item.id)
+                ), channelID: item.id, fromStart: fromStart)
                 // Unified pipeline (task #147): catch-up plays in the
                 // SAME container/chrome as live on every platform (resume,
                 // pinch-to-mini, Options, readout). The legacy mpv cover is
@@ -5282,6 +5282,11 @@ struct ChannelRow: View {
         if let start = entry.startTime, let end = entry.endTime,
            end <= Date(), item.canReplay(start: start, end: end) {
             Button("Watch") { watchCatchup(entry) }
+            // Read only while the sheet is up: this runs with every redraw.
+            if activePopoverEntryID != nil,
+               CatchupResumeStore.offersStartOver(channelID: item.id, start: start, end: end) {
+                Button(CatchupStartOver.title) { watchCatchup(entry, fromStart: true) }
+            }
         }
         Button("Program Info") {
             let start = entry.startTime ?? Date()
@@ -5505,6 +5510,19 @@ struct ChannelRow: View {
         #endif
     }
 
+    #if os(iOS)
+    private func airedMenuItems(_ entry: EPGEntry) -> [SystemMenuItem] {
+        var items = [SystemMenuItem(title: "Watch", systemImage: "clock.arrow.circlepath") { watchCatchup(entry) }]
+        if let start = entry.startTime, let end = entry.endTime,
+           CatchupResumeStore.offersStartOver(channelID: item.id, start: start, end: end) {
+            items.append(.init(title: CatchupStartOver.title, systemImage: CatchupStartOver.symbol) {
+                watchCatchup(entry, fromStart: true)
+            })
+        }
+        return items
+    }
+    #endif
+
     private func airedEntryRow(_ row: ListScheduleRow) -> some View {
         let entry = row.entry
         let replayable = row.replayable
@@ -5547,6 +5565,15 @@ struct ChannelRow: View {
         }
         .buttonStyle(.plain)
         .disabled(!replayable)
+        #if os(iOS)
+        // A tap goes on from the saved place; holding the row offers the way
+        // back to the start, through the same anchor as the channel card.
+        .overlay {
+            if replayable {
+                SystemMenuAnchor(items: { airedMenuItems(entry) }, onTap: { watchCatchup(entry) })
+            }
+        }
+        #endif
         scheduleProgramInfoButton(entry)
         }
     }
