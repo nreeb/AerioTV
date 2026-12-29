@@ -7,6 +7,7 @@ final class Start: XCTestCase {
     private let env = ProcessInfo.processInfo.environment
     private var out: String { env["PICK_OUT"] ?? NSTemporaryDirectory() }
     private var runName: String { env["PICK_NAME"] ?? "?" }
+    private var part: String { env["PICK_PART"] ?? "past" }
     private let t0 = Date()
 
     private func pause(_ s: TimeInterval) { RunLoop.current.run(until: Date().addingTimeInterval(s)) }
@@ -56,8 +57,13 @@ final class Start: XCTestCase {
                                "-hasCompletedOnboarding", "YES", "-defaultTab", "livetv"]
         app.launch(); pause(45)
         guard go(.down, to: "Program On Now", tries: 8) else { say("NO GUIDE: focus on \(focused())"); shot("0-no-guide"); details(); return }
-        press(.down); shot("1-guide"); say("AT [\(focused())]")
+        press(.down); if part == "stopped" { press(.down) }
+        shot("1-guide"); say("AT [\(focused())]")
+        switch part { case "past": try past(); case "now": try now(); default: try stopped() }
+        app.terminate()
+    }
 
+    private func past() throws {
         // 274: watch part of a program that is over, leave, come back.
         guard go(.left, to: "Program Before", tries: 4) else { say("NO PAST: focus on \(focused())"); shot("2-no-past"); details(); return }
         press(.select, 25); shot("2-opened")
@@ -67,20 +73,23 @@ final class Start: XCTestCase {
         if past.contains("Play from Beginning") {
             guard go(.down, to: "Play from Beginning", tries: 4) else { say("NOT REACHED: focus on \(focused())"); return }
         }
-        say("CHOOSE [\(focused())]"); press(.select, 12); shot("5-came-back"); leave()
+        say("CHOOSE [\(focused())]"); press(.select, 12); shot("5-came-back"); say("DONE")
+    }
 
+    private func now() throws {
         // 275: the program that is on.
-        guard go(.right, to: "Program On Now", tries: 4) else { say("NO NOW: focus on \(focused())"); shot("6-no-now"); details(); return }
         guard menu("6-on-now").contains("Watch from Start") else { press(.menu, 2); say("NO WATCH FROM START"); say("DONE"); return }
         guard go(.down, to: "Watch from Start", tries: 4) else { say("NOT REACHED: focus on \(focused())"); return }
         press(.select, 12); shot("7-from-start")
         for _ in 0..<14 { press(.right, 0.3) }
         pause(5); shot("8-skipped-as-far-as-it-goes")
-        for i in 1...24 { pause(14); say("STATUS \(there(waiting) ? waiting : "-")"); if i % 2 == 1 { shot("9-later-\(String(format: "%02d", i))") } }
-        leave()
+        var before = ""
+        for i in 1...18 { pause(14); let s = there(waiting) ? waiting : "-"; say("STATUS \(s)"); if s != before || i % 4 == 0 { before = s; shot("9-later-\(String(format: "%02d", i))") } }
+        say("DONE")
+    }
 
+    private func stopped() throws {
         // The same on a channel whose archive stopped.
-        press(.down); _ = go(.right, to: "Program On Now", tries: 3)
         guard menu("a-stopped").contains("Watch from Start"), go(.down, to: "Watch from Start", tries: 4) else { say("NOT OFFERED"); return }
         press(.select, 10); var last = ""
         for _ in 0..<45 {
@@ -90,6 +99,5 @@ final class Start: XCTestCase {
             pause(8)
         }
         press(.left, 0.4); press(.left, 15); shot("c-gone-back"); say("DONE")
-        app.terminate()
     }
 }
