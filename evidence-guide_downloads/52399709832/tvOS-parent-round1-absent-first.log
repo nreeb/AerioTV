@@ -1,0 +1,253 @@
+[GROUPS] seeded tvOS group selector = pills (freshInstall=false)
+🗄️ SwiftData warmup fetch: 2ms (off-main)
+[REWIND] launch sweep: removed 0 rewind folder(s), 0 spool file(s), 0 temp item(s), freed 0 MB
+[DebugLogger][diag] first append OK: 91 B at /Users/runner/Library/Developer/CoreSimulator/Devices/3A362129-1B7B-4479-9D71-4772037190B9/data/Containers/Data/Application/2D4EBDA5-4C2D-41C8-9863-6F73634BF554/Library/Caches/aerio_debug_logs.txt
+[FOCUS] tracer on
+[HANG] detector armed: main-thread pings every 250ms, reporting blocks > 250ms
+🔷 ChannelStore.load: snapshotting server properties...
+🔷 ChannelStore.load: snapshot done (type=m3uPlaylist, baseURL=http://127.0.0.1:8099/absent/list.m3u, hasPw=false, hasKey=false)
+📺 GuideStore: display switch none → 7675FC66; cancelling stale in-flight EPG work
+🔵 SyncManager.startObserving: sync disabled, skipping
+[EPG grid window] coverage restored: 0 chunk(s) for 7675FC66
+🗑️ EPG cache epoch purge: dropped 0 rows written before epoch 1
+📺 GuideStore.loadFromCache: no cached programs for server 7675FC66-5A76-47E7-869F-F87A0136B2FD
+🔷 ChannelStore.load: probe ok, starting fetch...
+🔷 ChannelStore.load: calling fetchChannels attempt 1
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001700080>{number = 1, name = main}
+🔶 Initial sync starting, showing loading screen (servers=1)
+🟣 RootView.onAppear: hasCompletedOnboarding=true, hasAnySource=true, servers=1
+[REMOTE] installed, waiting for controllers
+[REMOTE] installed, waiting for controllers
+[DSYNC] start enabled=false dispatcharrPlaylist=false
+📡 tvOS LAN probe: SKIPPED, no local URL configured on any server (1 server(s) missing `localURL`). Set Settings → Server → Local URL to enable LAN routing.
+🔐 TopShelf: syncContinueWatching, 0 entries (from 0 total, 0 unfinished)
+[VOD-CAT] on screen kind=livetv -> true
+🔐 TopShelf: ❌ SecItemUpdate failed key=continueWatching status=-34018 (A required entitlement isn't present.)
+🔶 MainTabView.onAppear: allServers=1, selectedTab=liveTV, thread=<_NSMainThread: 0x600001700080>{number = 1, name = main}
+🔶 MainTabView.configureTabBarAppearance: thread=<_NSMainThread: 0x600001700080>{number = 1, name = main}
+🔶 MainTabView.onAppear: done
+🟢 [Orchestrator] BEGIN, servers=1
+🎬 VODStore: playlist switch none → 7675FC66; rebuilding On Demand from scratch
+🎬 VODDetailCaches: reset for playlist switch, dropped 0 movie and 0 series detail entries
+🔶 MainTabView.task(channelServerKey): firing, servers=1
+[BARDUMP serverKey+0s] window 0 UIWindow key=true level=0.0
+[BARDUMP serverKey+0s] done, matches=0, windows=1
+🔶 MainTabView.task(channelServerKey): refresh called
+[DVR] restored 0 recordings from cache
+[INPUT] touch spy installed on key window
+[RENDER] frame probe on (channel list)
+🔷 ChannelListView.onAppear: channels=0, isLoading=true, thread=<_NSMainThread: 0x600001700080>{number = 1, name = main}
+[GROUP] filter group=All raw=0 rows=0 first=none
+🔷 ChannelListView.onAppear: done
+🔐 TopShelf: ❌ SecItemUpdate failed key=favorites status=-34018 (A required entitlement isn't present.)
+[MPV-WARMUP] phase1 libmpv registration in 144ms (thermal=nominal), isComplete flipped, first tap hits the warm mpv path
+[HANG] main thread blocked 1114ms (ping#5, breadcrumbs: runloop=working)
+[REMOTE] controller_attached name=MFi vendor=Gamepad
+[REMOTE] controller_attached name=MFi vendor=Gamepad
+📺 GuideStore.loadFromCache: idempotent replay #1 (serverID=7675FC66-5A76-47E7-869F-F87A0136B2FD, fresh=false, programs already loaded=0 channels)
+[TAB] bodies/1s: ChannelListView=3 MainTabView=3 pub:channelStore=1 pub:favorites=1
+[HANG] main runloop turn 1401ms after loadFromCache replay #1
+🔷 ChannelStore.load: fetchChannels returned 30 items
+🔷 ChannelStore.load: published 30 channels
+🔐 TopShelf: ❌ SecItemCopyMatching failed key=watchCounts status=-34018 (A required entitlement isn't present.)
+🔐 TopShelf: syncTopChannels, 0 channels (from 30 total)
+🔐 TopShelf: ❌ SecItemUpdate failed key=topChannels status=-34018 (A required entitlement isn't present.)
+[GROUPS] launch landing group=All (default=unset)
+[GROUP] filter group=All raw=30 rows=30 first=Channel 1
+🔐 TopShelf: ❌ SecItemUpdate failed key=favorites status=-34018 (A required entitlement isn't present.)
+[GUIDE] visible window 12-29 00:01..12-29 02:49 (appear, width 1680pt) resident none loaded none programs 0
+📺 GuideStore.loadFromCache: idempotent replay #2 (serverID=7675FC66-5A76-47E7-869F-F87A0136B2FD, fresh=false, programs already loaded=0 channels)
+[GUIDE] channel set changed: rows=30 first=Channel 1
+📺 GuideStore.seedEPGCache: seeded 0 entries (background)
+🟢 [Orchestrator] phase 1 done (channels), elapsed=1s, channels=30, rss=31 MB
+🟢 [Orchestrator] phase 2 EPG: starting loadAllEPG (cache stale, fresh=false, hasFuture=false, coverage=0%), elapsed=1s
+[STARTUP] refresh running: cold launch, guide cache stale or empty (hasFuture=false, coverage=0%)
+📺 M3U EPG: already loaded from XMLTV during channel fetch
+🟢 [Orchestrator] phase 2 done (EPG), elapsed=1s, rss=31 MB
+[SETTLE] guide rendered
+🟢 [Orchestrator] phase 3 BEGIN: VOD snapshot restore, elapsed=1s
+🟢 [Orchestrator] phase 3 done (restore), elapsed=1s, movies=0, series=0, rss=31 MB
+🟢 [Orchestrator] END, total elapsed=1s
+[HANG] main thread blocked 411ms (ping#8, breadcrumbs: runloop=working)
+📺 GuideStore.fetchUpcoming: server=Test Guide, type=m3uPlaylist, channels=30, rss=31 MB
+[MEM] fetchXMLTVFromURL begin rss=31 MB
+[RENDER] live cells 0, live rows 6, layers ~123, frames 4/s, last frame 658ms, worst 658ms, frames over 100ms: 2, programs scanned 0, header labels built 22
+[FOCUS] none: nil -> UIKitFocusableViewResponderItem @870,908 180x60
+🔶 syncTabVisibility ADDING tabs (tab=livetv settingsPushed=false settingsShallow=true): rec false→false mov false→true ser false→true
+[HANG] main runloop turn 974ms after seedEPGCache return
+[TAB] bodies/1s: ChannelListView=5 GuideChannelRow=36 (6 distinct) MainTabView=5 pub:channelStore=7 pub:favorites=1 pub:guide=1 pub:guide.isLoading=1 pub:guideLoad=1
+[RENDER] rows evaluated in the last second: GuideChannelRow=36 (6 distinct)
+📺 XMLTV fetched OK from 127.0.0.1 (headers=0, 0 programs parsed) rss=32 MB
+📺 XMLTV 127.0.0.1: 0 programs matched, guide left untouched, caller falls through to its backstop
+📺 GuideStore done: 0 programs across 0 channels, 0 channels have >1 program, rss=32 MB
+📺 GuideStore: skipped saveToCache, nothing to save (refusing to blank the cache)
+📺 GuideStore.seedEPGCache: skip duplicate (signature=7675FC66-5A76-47E7-869F-F87A0136B2FD|30|0)
+🔶 Initial sync complete, dismissing loading screen (total= 2130ms, vodStillLoadingInBackground=false)
+✅ Background work COMPLETE (total 0s)
+[HANG] main runloop turn 133ms
+📺 GuideStore.seedEPGCache: skip duplicate (signature=7675FC66-5A76-47E7-869F-F87A0136B2FD|30|0)
+[DSYNC] upgrade offer: record=error decision=not-dispatcharr
+[RENDER] live cells 0, live rows 6, layers ~192, frames 28/s, last frame 17ms, worst 317ms, frames over 100ms: 2, programs scanned 0, header labels built 70
+[FOCUS] none: UIKitFocusableViewResponderItem @865,906 189x63 -> nil
+[FOCUS] none: nil -> UITabBarButton(Live TV) @568,63 135x33
+[FOCUS] nav circles mounted (tab bar holds focus)
+[HANG] main runloop turn 197ms
+[TAB] bodies/1s: ChannelListView=3 GuideChannelRow=24 (6 distinct) MainTabView=3 pub:channelStore=1 pub:guide=1 pub:guide.isLoading=1 pub:guideLoad=1
+[RENDER] rows evaluated in the last second: GuideChannelRow=24 (6 distinct)
+[RENDER] live cells 0, live rows 6, layers ~167, frames 48/s, last frame 17ms, worst 213ms, frames over 100ms: 1, programs scanned 0, header labels built 10
+[BARDUMP serverKey+3s] window 0 UIWindow key=true level=0.0
+[BARDUMP serverKey+3s] d4 UIKitPlatformViewHost<PlatformViewControllerRepresentableAdaptor<TVTabView<LazyMapSequence<_VariadicView_Children, TabItem>>>> frame=(0.0, 0.0, 1920.0, 1080.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<GuideLongPressRightDetector>> frame=(80.0, 157.0, 1760.0, 863.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<GuideLongPressLeftDetector>> frame=(80.0, 157.0, 1760.0, 863.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<TVPressOverlay>> frame=(0.0, 279.0, 240.0, 50.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<GuideLongPressRightDetector>> frame=(0.0, 329.0, 1920.0, 751.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<TVPagePressCatcher>> frame=(0.0, 329.0, 1920.0, 751.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d6 _UITabBarContainerView_TV frame=(0.0, 46.0, 1920.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d7 UITabBar frame=(0.0, 0.0, 1920.0, 68.0) hidden=false alpha=1.0 sub=5
+[BARDUMP serverKey+3s] d8 _UITabBarGlassBackground frame=(529.5, 0.0, 861.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d8 _UITabBarAccessoryView frame=(80.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIView frame=(0.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d8 _UITabBarAccessoryView frame=(1640.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIView frame=(0.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d8 UIView frame=(280.0, 0.0, 1360.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIView frame=(254.5, 5.0, 203.0, 58.0) hidden=false alpha=0.8999999761581421 sub=0
+[BARDUMP serverKey+3s] d8 UIView frame=(529.5, 0.0, 861.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIScrollView frame=(0.0, 0.0, 861.0, 68.0) hidden=false alpha=1.0 sub=4
+[BARDUMP serverKey+3s] d10 UITabBarButton frame=(36.230769230769226, 16.823076923076922, 140.53846153846155, 34.35384615384615) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+3s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 33.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d11 UITabBarButtonLabel frame=(45.0, 1.0, 90.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d10 UITabBarButton frame=(239.0, 13.5, 133.0, 41.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+3s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 41.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d11 UITabBarButtonLabel frame=(45.0, 5.0, 88.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d10 UITabBarButton frame=(437.0, 16.0, 173.0, 36.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+3s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 44.0, 36.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d11 UITabBarButtonLabel frame=(52.0, 3.0, 121.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d10 UITabBarButton frame=(675.0, 15.5, 147.0, 37.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+3s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 37.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d11 UITabBarButtonLabel frame=(45.0, 3.0, 102.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] done, matches=29, windows=1
+[RENDER] live cells 0, live rows 6, layers ~167, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~167, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[MPV-WARMUP] phase2 EAGL GPU pre-warm in 0ms, first tap hits the warm GL path
+[RENDER] live cells 0, live rows 6, layers ~167, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~167, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~167, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[BARDUMP serverKey+8s] window 0 UIWindow key=true level=0.0
+[BARDUMP serverKey+8s] d4 UIKitPlatformViewHost<PlatformViewControllerRepresentableAdaptor<TVTabView<LazyMapSequence<_VariadicView_Children, TabItem>>>> frame=(0.0, 0.0, 1920.0, 1080.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<GuideLongPressRightDetector>> frame=(80.0, 157.0, 1760.0, 863.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<GuideLongPressLeftDetector>> frame=(80.0, 157.0, 1760.0, 863.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<TVPressOverlay>> frame=(0.0, 279.0, 240.0, 50.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<GuideLongPressRightDetector>> frame=(0.0, 329.0, 1920.0, 751.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<TVPagePressCatcher>> frame=(0.0, 329.0, 1920.0, 751.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d6 _UITabBarContainerView_TV frame=(0.0, 46.0, 1920.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d7 UITabBar frame=(0.0, 0.0, 1920.0, 68.0) hidden=false alpha=1.0 sub=5
+[BARDUMP serverKey+8s] d8 _UITabBarGlassBackground frame=(529.5, 0.0, 861.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d8 _UITabBarAccessoryView frame=(80.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIView frame=(0.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d8 _UITabBarAccessoryView frame=(1640.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIView frame=(0.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d8 UIView frame=(280.0, 0.0, 1360.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIView frame=(254.5, 5.0, 203.0, 58.0) hidden=false alpha=0.8999999761581421 sub=0
+[BARDUMP serverKey+8s] d8 UIView frame=(529.5, 0.0, 861.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIScrollView frame=(0.0, 0.0, 861.0, 68.0) hidden=false alpha=1.0 sub=4
+[BARDUMP serverKey+8s] d10 UITabBarButton frame=(36.230769230769226, 16.823076923076922, 140.53846153846155, 34.35384615384615) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+8s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 33.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d11 UITabBarButtonLabel frame=(45.0, 1.0, 90.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d10 UITabBarButton frame=(239.0, 13.5, 133.0, 41.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+8s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 41.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d11 UITabBarButtonLabel frame=(45.0, 5.0, 88.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d10 UITabBarButton frame=(437.0, 16.0, 173.0, 36.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+8s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 44.0, 36.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d11 UITabBarButtonLabel frame=(52.0, 3.0, 121.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d10 UITabBarButton frame=(675.0, 15.5, 147.0, 37.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+8s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 37.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d11 UITabBarButtonLabel frame=(45.0, 3.0, 102.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] done, matches=29, windows=1
+[RENDER] live cells 0, live rows 6, layers ~167, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~167, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~167, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~167, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~167, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~167, frames 57/s, last frame 17ms, worst 57ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~167, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~167, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~167, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~167, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~167, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[SETTLE] settled (DVR refresh) after 20s
+[DVR] background refresh: 0 recordings
+[SETTLE] settled (VOD sweep (launch)) after 20s
+[VOD] background sweep: gate=skipped reason=launch (no VOD server)
+🔶 syncTabVisibility REMOVING tabs (tab=livetv settingsPushed=false vodPushed=false): rec false→false mov true→false ser true→false
+[RENDER] live cells 0, live rows 6, layers ~161, frames 44/s, last frame 718ms, worst 718ms, frames over 100ms: 1, programs scanned 0, header labels built 20
+[HANG] main thread blocked 693ms (ping#85, breadcrumbs: runloop=working)
+[HANG] main runloop turn 728ms
+[TAB] bodies/1s: ChannelListView=2 GuideChannelRow=12 (6 distinct) MainTabView=2
+[RENDER] rows evaluated in the last second: GuideChannelRow=12 (6 distinct)
+[RENDER] live cells 0, live rows 6, layers ~161, frames 61/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 59/s, last frame 17ms, worst 34ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 57/s, last frame 17ms, worst 56ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~161, frames 60/s, last frame 17ms, worst 17ms

@@ -1,0 +1,37 @@
+tvOS parent-round1-same-first, ids agree: guide downloaded 2 times (1.9 MB), at 8.5, 16.4 s; playlist 1 times
+tvOS parent-round1-same-second, ids agree: guide downloaded 2 times (1.9 MB), at 3.2, 26.2 s; playlist 1 times
+tvOS parent-round1-case-first, ids differ in case only: guide downloaded 3 times (2.8 MB), at 5.5, 9.7, 9.8 s; playlist 1 times
+tvOS parent-round1-case-second, ids differ in case only: guide downloaded 2 times (1.9 MB), at 5.8, 28.8 s; playlist 1 times
+tvOS parent-round1-absent-first, ids not in the guide: guide downloaded 22 times (20.7 MB), at 4.0, 8.5, 8.5, 12.1, 14.7, 17.5, 21.2, 24.2, 27.9, 30.6, 32.7, 35.0, 37.5, 39.8, 42.7, 45.6, 47.6, 49.7, 52.0, 55.3, 62.2, 66.0 s; playlist 1 times
+tvOS parent-round1-absent-second, ids not in the guide: guide downloaded 17 times (16.0 MB), at 3.2, 7.2, 7.2, 9.5, 12.4, 16.0, 20.1, 23.8, 27.0, 30.4, 37.6, 42.0, 46.3, 49.8, 53.3, 57.8, 60.9 s; playlist 1 times
+tvOS fix-round1-same-first, ids agree: guide downloaded 2 times (1.9 MB), at 4.4, 11.4 s; playlist 1 times
+tvOS fix-round1-same-second, ids agree: guide downloaded 2 times (1.9 MB), at 2.6, 25.5 s; playlist 1 times
+tvOS fix-round1-case-first, ids differ in case only: guide downloaded 2 times (1.9 MB), at 4.6, 9.3 s; playlist 1 times
+tvOS fix-round1-case-second, ids differ in case only: guide downloaded 2 times (1.9 MB), at 3.3, 26.6 s; playlist 1 times
+tvOS fix-round1-absent-first, ids not in the guide: guide downloaded 2 times (1.9 MB), at 5.3, 12.4 s; playlist 1 times
+tvOS fix-round1-absent-second, ids not in the guide: guide downloaded 2 times (1.9 MB), at 2.9, 6.7 s; playlist 1 times
+tvOS fix-round2-same-first, ids agree: guide downloaded 2 times (1.9 MB), at 4.0, 10.1 s; playlist 1 times
+tvOS fix-round2-same-second, ids agree: guide downloaded 2 times (1.9 MB), at 2.8, 25.9 s; playlist 1 times
+tvOS fix-round2-case-first, ids differ in case only: guide downloaded 2 times (1.9 MB), at 4.4, 10.3 s; playlist 1 times
+tvOS fix-round2-case-second, ids differ in case only: guide downloaded 2 times (1.9 MB), at 3.3, 26.4 s; playlist 1 times
+tvOS fix-round2-absent-first, ids not in the guide: guide downloaded 2 times (1.9 MB), at 4.3, 8.7 s; playlist 1 times
+tvOS fix-round2-absent-second, ids not in the guide: guide downloaded 2 times (1.9 MB), at 3.7, 9.0 s; playlist 1 times
+tvOS parent-round2-same-first, ids agree: guide downloaded 2 times (1.9 MB), at 4.4, 10.1 s; playlist 1 times
+tvOS parent-round2-same-second, ids agree: guide downloaded 2 times (1.9 MB), at 3.1, 26.3 s; playlist 1 times
+tvOS parent-round2-case-first, ids differ in case only: guide downloaded 3 times (2.8 MB), at 3.4, 8.1, 8.1 s; playlist 1 times
+tvOS parent-round2-case-second, ids differ in case only: guide downloaded 2 times (1.9 MB), at 3.5, 26.8 s; playlist 1 times
+tvOS parent-round2-absent-first, ids not in the guide: guide downloaded 22 times (20.7 MB), at 3.4, 9.3, 9.5, 17.7, 21.1, 24.7, 29.7, 32.7, 35.4, 38.2, 40.9, 44.5, 48.1, 51.4, 54.3, 56.9, 60.3, 63.8, 66.7, 69.6, 72.5, 75.9 s; playlist 1 times
+tvOS parent-round2-absent-second, ids not in the guide: guide downloaded 17 times (16.0 MB), at 3.4, 8.2, 8.2, 12.4, 15.2, 17.8, 20.7, 24.5, 28.1, 31.7, 34.8, 38.0, 42.5, 46.1, 50.0, 54.6, 58.7 s; playlist 1 times
+tvOS parent, ids agree, first start: guide downloads [2, 2]
+tvOS parent, ids agree, second start: guide downloads [2, 2]
+tvOS parent, ids differ in case only, first start: guide downloads [3, 3]
+tvOS parent, ids differ in case only, second start: guide downloads [2, 2]
+tvOS parent, ids not in the guide, first start: guide downloads [22, 22]
+tvOS parent, ids not in the guide, second start: guide downloads [17, 17]
+tvOS fix, ids agree, first start: guide downloads [2, 2]
+tvOS fix, ids agree, second start: guide downloads [2, 2]
+tvOS fix, ids differ in case only, first start: guide downloads [2, 2]
+tvOS fix, ids differ in case only, second start: guide downloads [2, 2]
+tvOS fix, ids not in the guide, first start: guide downloads [2, 2]
+tvOS fix, ids not in the guide, second start: guide downloads [2, 2]
+fault on the parent, gone with the fix
