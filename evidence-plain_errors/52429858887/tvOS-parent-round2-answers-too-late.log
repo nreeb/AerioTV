@@ -1,0 +1,55 @@
+[ERRORS] END 127.0.0.1:8099 isn't responding. Check your server and network connection.
+[GROUPS] seeded tvOS group selector = pills (freshInstall=false)
+🗄️ SwiftData warmup fetch: 2ms (off-main)
+[REWIND] launch sweep: removed 0 rewind folder(s), 0 spool file(s), 0 temp item(s), freed 0 MB
+[DebugLogger][diag] first append OK: 91 B at /Users/runner/Library/Developer/CoreSimulator/Devices/3A362129-1B7B-4479-9D71-4772037190B9/data/Containers/Data/Application/D6ACD0DF-18C1-4237-97FF-3394BFFB3C98/Library/Caches/aerio_debug_logs.txt
+[FOCUS] tracer on
+[HANG] detector armed: main-thread pings every 250ms, reporting blocks > 250ms
+🔷 ChannelStore.load: snapshotting server properties...
+🔷 ChannelStore.load: snapshot done (type=m3uPlaylist, baseURL=http://127.0.0.1:8099/late.m3u, hasPw=false, hasKey=false)
+📺 GuideStore: display switch none → 57B7437D; cancelling stale in-flight EPG work
+🔵 SyncManager.startObserving: sync disabled, skipping
+[EPG grid window] coverage restored: 0 chunk(s) for 57B7437D
+🗑️ EPG cache epoch purge: dropped 0 rows written before epoch 1
+📺 GuideStore.loadFromCache: no cached programs for server 57B7437D-7133-4902-9069-A26F26F24F59
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001700080>{number = 1, name = main}
+🔶 Initial sync starting, showing loading screen (servers=1)
+🟣 RootView.onAppear: hasCompletedOnboarding=true, hasAnySource=true, servers=1
+[REMOTE] installed, waiting for controllers
+[REMOTE] installed, waiting for controllers
+[DSYNC] start enabled=false dispatcharrPlaylist=false
+📡 tvOS LAN probe: SKIPPED, no local URL configured on any server (1 server(s) missing `localURL`). Set Settings → Server → Local URL to enable LAN routing.
+🔐 TopShelf: syncContinueWatching, 0 entries (from 0 total, 0 unfinished)
+[VOD-CAT] on screen kind=livetv -> true
+🔐 TopShelf: ❌ SecItemUpdate failed key=continueWatching status=-34018 (A required entitlement isn't present.)
+🔶 MainTabView.onAppear: allServers=1, selectedTab=liveTV, thread=<_NSMainThread: 0x600001700080>{number = 1, name = main}
+🔶 MainTabView.configureTabBarAppearance: thread=<_NSMainThread: 0x600001700080>{number = 1, name = main}
+🔶 MainTabView.onAppear: done
+🟢 [Orchestrator] BEGIN, servers=1
+🎬 VODStore: playlist switch none → 57B7437D; rebuilding On Demand from scratch
+🎬 VODDetailCaches: reset for playlist switch, dropped 0 movie and 0 series detail entries
+🔶 MainTabView.task(channelServerKey): firing, servers=1
+[BARDUMP serverKey+0s] window 0 UIWindow key=true level=0.0
+[BARDUMP serverKey+0s] done, matches=0, windows=1
+🔶 MainTabView.task(channelServerKey): refresh called
+[DVR] restored 0 recordings from cache
+[INPUT] touch spy installed on key window
+[RENDER] frame probe on (channel list)
+🔷 ChannelListView.onAppear: channels=0, isLoading=true, thread=<_NSMainThread: 0x600001700080>{number = 1, name = main}
+[GROUP] filter group=All raw=0 rows=0 first=none
+🔷 ChannelListView.onAppear: done
+🔐 TopShelf: ❌ SecItemUpdate failed key=favorites status=-34018 (A required entitlement isn't present.)
+[MPV-WARMUP] phase1 libmpv registration in 63ms (thermal=nominal), isComplete flipped, first tap hits the warm mpv path
+[HANG] main thread blocked 713ms (ping#5, breadcrumbs: runloop=working)
+[REMOTE] controller_attached name=MFi vendor=Gamepad
+[REMOTE] controller_attached name=MFi vendor=Gamepad
+📺 GuideStore.loadFromCache: idempotent replay #1 (serverID=57B7437D-7133-4902-9069-A26F26F24F59, fresh=false, programs already loaded=0 channels)
+[HANG] main runloop turn 863ms after loadFromCache replay #1
+[TAB] bodies/1s: ChannelListView=3 MainTabView=3 pub:channelStore=1 pub:favorites=1
+🔷 ChannelStore.load: probe failed, 127.0.0.1:8099 isn't responding. Check your server and network connection.
+🔶 Initial sync ended with error, dismissing loading screen so error view can show
+[FOCUS] none: nil -> UITabBarButton(Live TV) @786,63 135x33
+[FOCUS] nav circles mounted (tab bar holds focus)
+[HANG] main runloop turn 116ms
+🟢 [Orchestrator] phase 1 done (channels), elapsed=0s, channels=0, rss=24 MB
+🟠 [Orchestrator] guide failover reprobe -> LAN=
