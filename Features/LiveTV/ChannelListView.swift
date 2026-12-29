@@ -1463,8 +1463,7 @@ struct ChannelListView: View {
                 },
                 onReorder: { order in
                     groupSortMode = GroupSortMode.manual.rawValue
-                    groupOrder = order
-                    GroupOrderStore.save(order, forKey: channelGroupOrderKey)
+                    groupOrder = GroupOrderStore.saveArranged(order, forKey: channelGroupOrderKey)
                     GroupOrderStore.saveMode(GroupSortMode.manual.rawValue, forKey: channelGroupSortModeKey)
                     filterChannels()
                 },
