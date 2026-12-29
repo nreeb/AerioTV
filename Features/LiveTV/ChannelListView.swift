@@ -4898,6 +4898,13 @@ struct ChannelRow: View {
             RadioModeSession.noteWatchVideo(item)
             onTap()
         })
+        if let live = liveProgram,
+           AiringCatchup.offered(hasCatchup: item.hasCatchup, start: live.start, end: live.end) {
+            items.append(.init(title: AiringCatchup.title, systemImage: AiringCatchup.symbol) {
+                watchCatchup(EPGEntry(title: live.title, description: live.description ?? "",
+                                      startTime: live.start, endTime: live.end), fromStart: true)
+            })
+        }
         if let radioTitle = RadioModeSession.menuTitle(for: item) {
             items.append(.init(title: radioTitle, systemImage: RadioModeSession.menuSymbol) {
                 RadioModeSession.menuAction(for: item)
