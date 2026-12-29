@@ -6354,6 +6354,12 @@ final class LogoCache: @unchecked Sendable {
 /// into the M3U) don't match and pass through unauthenticated,
 /// preserving today's behavior.
 enum LogoFetcher {
+    /// When a logo that failed is asked for again while its row stays on
+    /// screen. One slow moment of the server left it blank until the row was
+    /// drawn anew. The waits grow and then stop: a playlist can hold many
+    /// logos that no longer exist. The same waits as on Android.
+    static let retryWaits: [Duration] = [.seconds(15), .seconds(60), .seconds(5 * 60), .seconds(15 * 60)]
+
     /// Returns the auth headers to apply when fetching `url`, or
     /// `nil` when no server matches (CDN passthrough). Matched against the
     /// active server's Server URL and Local URL by host AND effective port,
@@ -6563,21 +6569,32 @@ struct CachedLogoImage: View {
                 }
                 return
             }
-            do {
-                let data = try await LogoFetcher.fetch(url)
-                // GH #61: decode accepts SVG logos in addition to bitmaps.
-                // Decode AND corner sampling both run off the main actor:
-                // together they were the 100 to 220 ms main-runloop hangs
-                // right after launch (Logan 2026-09-16).
-                let decoded: UIImage? = await Task.detached(priority: .utility) {
-                    AerioImageDecoding.decode(data)
-                }.value
-                guard let img = decoded else { return }
-                LogoCache.shared.store(img, for: key)
-                uiImage = img
-                await sampleOffMain(img, key: key)
-            } catch {}
+            var waits = LogoFetcher.retryWaits[...]
+            while true {
+                // Another row may have loaded it during the wait.
+                var image = LogoCache.shared.image(for: key)
+                if image == nil { image = await load(url) }
+                if let img = image {
+                    LogoCache.shared.store(img, for: key)
+                    uiImage = img
+                    await sampleOffMain(img, key: key)
+                    return
+                }
+                // Leaving the screen cancels the task, and with it the wait.
+                guard let wait = waits.popFirst(), LogoFetcher.isAllowedTarget(url),
+                      (try? await Task.sleep(for: wait)) != nil else { return }
+            }
         }
+    }
+
+    /// The logo, or nil when the server did not deliver a picture.
+    private func load(_ url: URL) async -> UIImage? {
+        guard let data = try? await LogoFetcher.fetch(url) else { return nil }
+        // GH #61: decode accepts SVG logos in addition to bitmaps.
+        // Decode AND corner sampling both run off the main actor:
+        // together they were the 100 to 220 ms main-runloop hangs
+        // right after launch (Logan 2026-09-16).
+        return await Task.detached(priority: .utility) { AerioImageDecoding.decode(data) }.value
     }
 }
 
