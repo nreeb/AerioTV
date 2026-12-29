@@ -10686,6 +10686,11 @@ private struct GuideProgramButton: View {
                         RadioModeSession.noteWatchVideo(channelItem)
                         onSelect(channelItem)
                     }
+                    if AiringCatchup.offered(hasCatchup: channelItem.hasCatchup, start: prog.start, end: prog.end) {
+                        Button(AiringCatchup.title) {
+                            onWatchCatchup(channelItem, prog, true)
+                        }
+                    }
                 }
                 // Radio Mode: the channel's audio with no video.
                 if let radioTitle = RadioModeSession.menuTitle(for: channelItem) {
@@ -10944,6 +10949,9 @@ private struct GuideProgramButton: View {
                 RadioModeSession.noteWatchVideo(channelItem)
                 onSelect(channelItem)
             })
+            if AiringCatchup.offered(hasCatchup: channelItem.hasCatchup, start: prog.start, end: prog.end) {
+                items.append(.init(title: AiringCatchup.title, systemImage: AiringCatchup.symbol) { onWatchCatchup(channelItem, prog, true) })
+            }
         }
         if let radioTitle = RadioModeSession.menuTitle(for: channelItem) {
             items.append(.init(title: radioTitle, systemImage: RadioModeSession.menuSymbol) {
@@ -12299,6 +12307,9 @@ struct GuideCanvasRow: View {
                 RadioModeSession.noteWatchVideo(channelItem)
                 onSelect(channelItem)
             })
+            if AiringCatchup.offered(hasCatchup: channelItem.hasCatchup, start: prog.start, end: prog.end) {
+                items.append(.init(title: AiringCatchup.title, systemImage: AiringCatchup.symbol) { onWatchCatchup(channelItem, prog, true) })
+            }
         }
         if let radioTitle = RadioModeSession.menuTitle(for: channelItem) {
             items.append(.init(title: radioTitle, systemImage: RadioModeSession.menuSymbol) {
