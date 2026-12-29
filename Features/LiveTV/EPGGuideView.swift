@@ -2935,6 +2935,13 @@ final class GuideStore: ObservableObject {
         let pruned = _pendingPrograms
         _pendingPrograms = [:]
         _ = commitPrograms(pruned, for: serverID, source: "grid-window-prune")
+        // The caller saved the guide before this walk began, and the background
+        // sweep below refreshes only the last two past days. Without this save
+        // the older days were noted as cached but never stored, so they were
+        // gone from the guide after the next launch, for up to 12 hours.
+        if walk.fetched > 0, displayedServerID == serverID, let container = cachedContainer {
+            saveToCache(modelContext: ModelContext(container), serverID: serverID)
+        }
         // Source-change gate (Logan 2026-09-12). One request for the source
         // list: an explicit Refresh just rewrote every chunk in the foreground
         // so it simply ADOPTS the current fingerprint, while an ordinary load
