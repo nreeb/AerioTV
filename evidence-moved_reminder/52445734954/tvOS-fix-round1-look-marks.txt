@@ -1,0 +1,31 @@
+reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+REFRESH
+REFRESHED
+reminders 1:30 2:-30 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+reminders 1:30 2:-30 3:0 4:0 | guide 1:30 2:-30 3:120 4:0
+reminders 1:30 2:-30 3:0 4:0 | guide 1:30 2:-30 3:120 4:0
+reminders 1:30 2:-30 3:0 4:0 | guide 1:30 2:-30 3:120 4:0
+reminders 1:30 2:-30 3:0 4:0 | guide 1:30 2:-30 3:120 4:0
+reminders 1:30 2:-30 3:0 4:0 | guide 1:30 2:-30 3:120 4:0

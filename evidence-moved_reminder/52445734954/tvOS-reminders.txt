@@ -1,0 +1,21 @@
+tvOS parent-round1: opened again: reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+tvOS parent-round1: after a refresh: reminders 1:0 2:0 3:0 4:0 | guide 1:30 2:-30 3:120 4:0
+tvOS fix-round1: opened again: reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+tvOS fix-round1: after a refresh: reminders 1:30 2:-30 3:0 4:0 | guide 1:30 2:-30 3:120 4:0
+tvOS fix-round2: opened again: reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+tvOS fix-round2: after a refresh: reminders 1:30 2:-30 3:0 4:0 | guide 1:30 2:-30 3:120 4:0
+tvOS parent-round2: opened again: reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+tvOS parent-round2: after a refresh: reminders 1:0 2:0 3:0 4:0 | guide 1:30 2:-30 3:120 4:0
+tvOS parent-round3: opened again: reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+tvOS parent-round3: after a refresh: reminders 1:0 2:0 3:0 4:0 | guide 1:30 2:-30 3:120 4:0
+tvOS fix-round3: opened again: reminders 1:0 2:0 3:0 4:0 | guide 1:0 2:0 3:0 4:0
+tvOS fix-round3: after a refresh: reminders 1:30 2:-30 3:0 4:0 | guide 1:30 2:-30 3:120 4:0
+tvOS parent, moved 30 minutes later: reminder at the right time 0 of 3 times when opened again, 0 of 3 after a refresh
+tvOS parent, moved 30 minutes earlier: reminder at the right time 0 of 3 times when opened again, 0 of 3 after a refresh
+tvOS parent, moved 2 hours later (too far): reminder at the right time 3 of 3 times when opened again, 3 of 3 after a refresh
+tvOS parent, not moved: reminder at the right time 3 of 3 times when opened again, 3 of 3 after a refresh
+tvOS fix, moved 30 minutes later: reminder at the right time 0 of 3 times when opened again, 3 of 3 after a refresh
+tvOS fix, moved 30 minutes earlier: reminder at the right time 0 of 3 times when opened again, 3 of 3 after a refresh
+tvOS fix, moved 2 hours later (too far): reminder at the right time 3 of 3 times when opened again, 3 of 3 after a refresh
+tvOS fix, not moved: reminder at the right time 3 of 3 times when opened again, 3 of 3 after a refresh
+fault on the parent, gone with the fix
