@@ -10292,7 +10292,9 @@ struct AVPlayerMultiviewTile: View {
         if isVOD, vodDeadSpot.isRecovering { watchdog.waitingFuse = 2 }
         if !isVOD, !isDVR, catchup == nil {
             watchdog.pictureShown = { [weak avPlayer] in
+                // With AirPlay the picture is on the other screen, not here.
                 guard UIApplication.shared.applicationState == .active, let avPlayer,
+                      !avPlayer.isExternalPlaybackActive,
                       let layer = AVPlayerDisplayLayerRegistry.layer(for: avPlayer), layer.player === avPlayer,
                       (layer.delegate as? UIView)?.window != nil else { return nil }
                 return layer.isReadyForDisplay
