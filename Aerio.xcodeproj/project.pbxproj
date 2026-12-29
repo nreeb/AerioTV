@@ -138,6 +138,7 @@
 		E5A3C0DE0000000000000101 /* LiveSearchMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5A3C0DE0000000000000001 /* LiveSearchMatcher.swift */; };
 		5B9C3D4E2F6A718903BB5C7D /* SyncFlags.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B9C3D4E2F6A718903BB5C7D /* SyncFlags.swift */; };
 		5C8D82B12B1996C98C0B301B /* RemoteControlHints.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7548A26AF128BE1520EA3FFA /* RemoteControlHints.swift */; };
+		5E0A6C1D2F3B4A5968778802 /* AiringCatchup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E0A6C1D2F3B4A5968778801 /* AiringCatchup.swift */; };
 		5E0A6C1D2F3B4A5968778702 /* CatchupStartOver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E0A6C1D2F3B4A5968778701 /* CatchupStartOver.swift */; };
 		5DC1FF775CB2D3D2917F5D4A /* MediaServerAPIs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CCC4F9DC3019E15FB84C5DC /* MediaServerAPIs.swift */; };
 		5E77023BB2E05CCAA24A0D92 /* GeneralSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E776D8BC0A0AEA6CAAC54AC /* GeneralSettingsView.swift */; };
@@ -375,6 +376,7 @@
 		F6DA0B63B6CE27A4CE6FED9F /* GroupSidebar.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9D05502DABB3026FDA895C1 /* GroupSidebar.swift */; };
 		F7D895407ADC7A76C1959955 /* GroupSidebar.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9D05502DABB3026FDA895C1 /* GroupSidebar.swift */; };
 		F7E00AC7791418818CC81D52 /* RemoteControlHints.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7548A26AF128BE1520EA3FFA /* RemoteControlHints.swift */; };
+		5E0A6C1D2F3B4A5968778803 /* AiringCatchup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E0A6C1D2F3B4A5968778801 /* AiringCatchup.swift */; };
 		5E0A6C1D2F3B4A5968778703 /* CatchupStartOver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E0A6C1D2F3B4A5968778701 /* CatchupStartOver.swift */; };
 		FA1AC2C2B4E0577B5456A002 /* ManageGroupsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1DD47CBF4B1FE912B0A001 /* ManageGroupsSheet.swift */; };
 		FA5005705700000000000002 /* FavoritesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA5005705700000000000001 /* FavoritesStore.swift */; };
@@ -583,6 +585,7 @@
 		7427D276A24801276CF5F829 /* Pods-Aerio_iOS.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Aerio_iOS.debug.xcconfig"; path = "Target Support Files/Pods-Aerio_iOS/Pods-Aerio_iOS.debug.xcconfig"; sourceTree = "<group>"; };
 		75154966450E03A3443CF312 /* AerioCastController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AerioCastController.swift; sourceTree = "<group>"; };
 		7548A26AF128BE1520EA3FFA /* RemoteControlHints.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RemoteControlHints.swift; sourceTree = "<group>"; };
+		5E0A6C1D2F3B4A5968778801 /* AiringCatchup.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AiringCatchup.swift; sourceTree = "<group>"; };
 		5E0A6C1D2F3B4A5968778701 /* CatchupStartOver.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CatchupStartOver.swift; sourceTree = "<group>"; };
 		7A1DD47CBF4B1FE912B0A001 /* ManageGroupsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManageGroupsSheet.swift; sourceTree = "<group>"; };
 		7CE1F656E39A506614FF4497 /* MobileVLCKit.debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = MobileVLCKit.debug.xcconfig; sourceTree = "<group>"; };
@@ -1310,6 +1313,7 @@
 				0D4994E16D37F74AE4F116EC /* RemoteControlMap.swift */,
 				344E207916F518E489F82832 /* RemoteControlStore.swift */,
 				7548A26AF128BE1520EA3FFA /* RemoteControlHints.swift */,
+				5E0A6C1D2F3B4A5968778801 /* AiringCatchup.swift */,
 				5E0A6C1D2F3B4A5968778701 /* CatchupStartOver.swift */,
 				F1A434E6ED5CFF73E3A9D731 /* AerioImageDecoding.swift */,
 			);
@@ -1794,6 +1798,7 @@
 				5EA8DF9CD7FB79463D8B4264 /* RemoteControlMap.swift in Sources */,
 				DC1BFBCAE3EEC76BDFD08C51 /* RemoteControlStore.swift in Sources */,
 				5C8D82B12B1996C98C0B301B /* RemoteControlHints.swift in Sources */,
+				5E0A6C1D2F3B4A5968778802 /* AiringCatchup.swift in Sources */,
 				5E0A6C1D2F3B4A5968778702 /* CatchupStartOver.swift in Sources */,
 				F7D895407ADC7A76C1959955 /* GroupSidebar.swift in Sources */,
 				300FEAF5ADB7BB2149BF00A3 /* GuidePreviewBanner.swift in Sources */,
@@ -2005,6 +2010,7 @@
 				E915CEF210B6996327E6A4B7 /* RemoteControlMap.swift in Sources */,
 				E242B7EE7D858C8653991D1D /* RemoteControlStore.swift in Sources */,
 				F7E00AC7791418818CC81D52 /* RemoteControlHints.swift in Sources */,
+				5E0A6C1D2F3B4A5968778803 /* AiringCatchup.swift in Sources */,
 				5E0A6C1D2F3B4A5968778703 /* CatchupStartOver.swift in Sources */,
 				F6DA0B63B6CE27A4CE6FED9F /* GroupSidebar.swift in Sources */,
 				5EC13B0FAB0F82A309E38E02 /* GuidePreviewBanner.swift in Sources */,

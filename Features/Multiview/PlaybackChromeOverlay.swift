@@ -2301,7 +2301,10 @@ final class DpadScrubController: ObservableObject {
         let isVOD = store.vodSoloTile != nil
         let isCatchup = store.catchupTile != nil
         if let cu = store.catchupTile?.catchup {
-            endMs = max(1, cu.programDurationMs)
+            // A program that is still on has nothing past the live moment.
+            endMs = Int32(clamping: max(1, AiringCatchup.seekLimit(
+                position: Int(store.audioProgressStore?.currentMs ?? 0),
+                start: cu.programStart, end: cu.programEnd)))
         } else if isVOD {
             // VOD scrubs over the title's full duration; the driver
             // publishes it once the item is ready. 0 = not ready yet,

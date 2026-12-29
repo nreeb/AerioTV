@@ -679,8 +679,15 @@ final class TSHLSRemuxer: NSObject, @unchecked Sendable {
                 self.closeSegment(endPTS: start + self.targetSegmentSeconds)
             }
             self.playlistComplete = true
+            if !self.readySignaled {
+                DispatchQueue.main.async { [weak self] in self?.onCompletedEmpty?() }
+            }
         }
     }
+
+    /// Fires on the main queue when the ingest is complete and held too little
+    /// to play, so `onReady` never comes: an archive with nothing new yet.
+    var onCompletedEmpty: (() -> Void)?
 
     /// Called by the tile when Dispatcharr confirmed change_stream on this
     /// ingest's channel. The connection is kept as is; this only arms the
@@ -6228,6 +6235,14 @@ struct AVPlayerMultiviewTile: View {
     /// Position of the last dead-pipeline reconnect; a fresh reconnect
     /// is allowed only after 15s of real progress past it.
     @State private var lastCatchupReconnectMs: Int32 = -1
+    /// Watch from Start (AiringCatchup): the program was on while it was
+    /// watched, so its stream may end where the archive ended.
+    @State private var catchupWasOnAir = false
+    @State private var nextPart = AiringCatchup.Continuation()
+    /// Where the next part was asked for, until something past it played.
+    @State private var nextPartFromMs: Int32?
+    /// A stop or a seek ends the wait for the next part.
+    @State private var nextPartToken = UUID()
     /// The pipeline was quiesced by didEnterBackground (PiP inactive):
     /// ingest + loopback sockets die under app suspension anyway, so the
     /// tile tears down CLEANLY on the way out (freeing the provider
@@ -6867,7 +6882,9 @@ struct AVPlayerMultiviewTile: View {
                   let ended = note.object as? AVPlayerItem,
                   ended === player?.currentItem else { return }
             let pos = progressStore.currentMs
-            if pos < cu.programDurationMs - 30_000 {
+            if catchupWasOnAir {
+                awaitNextPart(from: pos, cu)
+            } else if pos < cu.programDurationMs - 30_000 {
                 debugLog("[AVP-CU] downloaded window exhausted at \(pos / 1000)s; re-tuning for the next window")
                 statusText = "Loading..."
                 retuneCatchupWindow(pos, cu)
@@ -7795,6 +7812,16 @@ struct AVPlayerMultiviewTile: View {
         if tileError == nil, progressStore.liveStopNotice == nil,
            let count = Self.streamLimitCount(reason) {
             showLiveStopNotice(.streamLimit(count: count), reason: reason)
+            return
+        }
+        // Watch from Start: a next part that did not open is one that is not
+        // there yet. The ladders below would ask again at once.
+        if let cu = catchup, catchupWasOnAir, tileError == nil,
+           let from = nextPartFromMs ?? (catchupBaseMs > 0 ? catchupBaseMs : nil),
+           !AiringCatchup.isNew(Int(progressStore.currentMs), since: Int(from)) {
+            debugLog("[AVP-CU] nothing at \(from / 1000)s yet (\(reason)) title=\(channelName)")
+            stop()
+            awaitNextPart(from: from, cu)
             return
         }
         // Redirect stream profile answered HLS: re-tune the redirect
@@ -8864,6 +8891,7 @@ struct AVPlayerMultiviewTile: View {
                 return
             }
         }
+        if Date() < cu.programEnd { catchupWasOnAir = true }
         statusText = "Loading..."
         progressStore.durationMs = cu.programDurationMs
         progressStore.currentMs = catchupBaseMs
@@ -8899,6 +8927,11 @@ struct AVPlayerMultiviewTile: View {
             debugLog("[AVP-CU] remux failed (\(reason)) title=\(channelName)")
             failOrFallback(reason)
         }
+        mux.onCompletedEmpty = { [weak mux] in
+            // Only while a program is on: an empty part is waited for.
+            guard catchupWasOnAir, let mux, remuxer === mux else { return }
+            failOrFallback("nothing in this part of the archive")
+        }
         mux.onVideoParameters = { [weak mux] w, h, fps, tenBit in
             applyDisplayCriteria(width: w, height: h, fps: fps, is10Bit: tenBit,
                                  declaredAtSPS: mux?.videoParamsDeclaredAtSPS == true)
@@ -8913,8 +8946,16 @@ struct AVPlayerMultiviewTile: View {
     /// old session revoked); XC-shaped rebuilds the timeshift URL floored
     /// to the minute. Both restart the remux pipeline at the new window.
     private func performCatchupSeek(_ targetMs: Int32, _ cu: CatchupPlayback) {
-        let dur = max(0, cu.programDurationMs)
-        let clamped = min(max(targetMs, 0), max(0, dur - 5_000))
+        guard let allowed = AiringCatchup.seekTarget(
+            Int(targetMs), position: Int(progressStore.currentMs),
+            start: cu.programStart, end: cu.programEnd) else {
+            debugLog("[AVP-CU] seek to \(targetMs / 1000)s ignored: the program is on and that is not there yet")
+            return
+        }
+        let clamped = Int32(clamping: allowed)
+        nextPartToken = UUID()
+        nextPartFromMs = nil
+        if statusText == AiringCatchup.waitingText { statusText = nil }
         // In-window fast path: the whole window spills to disk and the
         // ingest runs at line rate, so most targets are ALREADY local -
         // seek the player natively instead of burning a server re-tune
@@ -8934,6 +8975,44 @@ struct AVPlayerMultiviewTile: View {
             }
         }
         retuneCatchupWindow(clamped, cu)
+    }
+
+    /// Watch from Start: the stream ended at `from` in the middle of a program
+    /// that is, or was, on while it was watched. Asks for the program from
+    /// there again once there can be more, and says what the still picture is
+    /// waiting for. The ended stream is closed by then, so there is never a
+    /// second connection.
+    private func awaitNextPart(from: Int32, _ cu: CatchupPlayback) {
+        let token = UUID()
+        nextPartToken = token
+        Task { @MainActor in
+            while token == nextPartToken {
+                switch nextPart.next(position: Int(from), start: cu.programStart, end: cu.programEnd) {
+                case .leave:
+                    debugLog("[AVP-CU] programme complete at \(from / 1000)s")
+                    statusText = nil
+                    return
+                case .wait:
+                    if statusText != AiringCatchup.waitingText {
+                        debugLog("[AVP-CU] waiting for more after \(from / 1000)s title=\(channelName)")
+                        statusText = AiringCatchup.waitingText
+                    }
+                case .ask:
+                    debugLog("[AVP-CU] archive ended at \(from / 1000)s while the program is on; asking for the next part")
+                    nextPartFromMs = from
+                    retuneCatchupWindow(from, cu)
+                    return
+                case .giveUp:
+                    debugLog("[AVP-CU] nothing after \(from / 1000)s came, giving up title=\(channelName)")
+                    statusText = nil
+                    tileError = TileError(title: AiringCatchup.gaveUpText,
+                                          message: "Go back in the program, or try again later.",
+                                          version: nil)
+                    return
+                }
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+            }
+        }
     }
 
     /// The actual window re-tune (server round trip + pipeline restart),
@@ -8957,6 +9036,10 @@ struct AVPlayerMultiviewTile: View {
                     offsetSeconds: Double(clamped) / 1000.0) else {
                     debugLog("[AVP-CU] native re-mint failed; keeping current window")
                     statusText = nil
+                    if let from = nextPartFromMs {
+                        awaitNextPart(from: from, cu)
+                        return
+                    }
                     // A resume re-tune runs before any window exists: fall
                     // back to the session minted at the program start.
                     if remuxer == nil, player == nil, catchupURL == nil {
@@ -10219,6 +10302,7 @@ struct AVPlayerMultiviewTile: View {
         defer { MainActor.assumeIsolated { RadioStopTrace.log("tile stop total", since: stopT0) } }
         let firstFrameSeenAtStop = firstFrameSeen
         tileStopped = true
+        nextPartToken = UUID()
         audioOnlyProgram = false
         if progressStore.isAudioOnlyProgram { progressStore.isAudioOnlyProgram = false }
         if let keep = forceHLSKeep {
