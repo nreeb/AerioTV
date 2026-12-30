@@ -1667,14 +1667,12 @@ struct DVRView: View {
     // MARK: Empty
 
     private var emptyStateHint: String {
-        if ChannelStore.shared.activeServer?.dispatcharrCanManageDVR == false {
-            return "Your account can't schedule recordings. Ask your server administrator for DVR access."
-        }
         #if os(tvOS)
-        return "To record, hold Select on a show in the guide or on a channel and choose Record, or use the Record button in the player."
+        let isTv = true
         #else
-        return "To record, press and hold a show in the guide or a channel and choose Record, or tap Record in the player."
+        let isTv = false
         #endif
+        return RecordHelp.noRecordings(toServer: ChannelStore.shared.activeServer?.recordsLaterPrograms ?? false, isTv: isTv)
     }
 
     private var emptyState: some View {
