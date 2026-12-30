@@ -1,0 +1,6 @@
+iOS parent-m3u-guide: 1 pictures, app running
+iOS parent-m3u-player: 3 pictures, app running
+iOS new-m3u-guide: 1 pictures, app running
+iOS new-m3u-list: 1 pictures, app running
+iOS new-m3u-player: 3 pictures, app running
+the pictures have to be looked at
