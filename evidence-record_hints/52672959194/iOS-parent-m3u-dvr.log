@@ -1,0 +1,58 @@
+🗄️ SwiftData warmup fetch: 0ms (off-main)
+[REWIND] launch sweep: removed 0 rewind folder(s), 0 spool file(s), 0 temp item(s), freed 0 MB
+[DebugLogger][diag] first append OK: 121 B at /Users/runner/Library/Developer/CoreSimulator/Devices/8032D466-0CD8-413E-84DF-4E303703E126/data/Containers/Data/Application/3CA755EB-1908-438C-9CED-913CEB140079/Library/Caches/aerio_debug_logs.txt
+[Cast] next launch: web receiver (plain cast)
+[Cast] context configured appId=46B79062, discovery state=1, devices=0
+[SETUP] discovery stopped
+[HANG] detector armed: main-thread pings every 250ms, reporting blocks > 250ms
+🔷 ChannelStore.load: snapshotting server properties...
+🔷 ChannelStore.load: snapshot done (type=m3uPlaylist, baseURL=http://127.0.0.1:8099/list.m3u, hasPw=false, hasKey=false)
+📺 GuideStore: display switch none → BA9934AC; cancelling stale in-flight EPG work
+[PROFILE] main-thread sampler armed: turns > 100ms sampled every 10ms, 96 frames
+🔵 SyncManager.startObserving: sync disabled, skipping
+[Cast] didStartDiscovery category=com.google.cast.CastDevice: discovery state=1, devices=0 []
+[EPG grid window] coverage restored: 0 chunk(s) for BA9934AC
+[SETUP] discovery started
+[SETUP] discovery ready
+📺 GuideStore.loadFromCache: no cached programs for server BA9934AC-4A4D-4124-989D-BEC72EA398E3
+🔷 ChannelStore.load: probe ok, starting fetch...
+🔷 ChannelStore.load: calling fetchChannels attempt 1
+🔷 ChannelStore.load: fetchChannels returned 5 items
+🔷 ChannelStore.load: published 5 channels
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x101094410>{number = 1, name = main}
+📡 tvOS LAN probe: SKIPPED, no local URL configured on any server (1 server(s) missing `localURL`). Set Settings → Server → Local URL to enable LAN routing.
+🟣 RootView.onAppear: hasCompletedOnboarding=true, hasAnySource=true, servers=1
+[DSYNC] start enabled=false dispatcharrPlaylist=false
+[VOD-CAT] on screen kind=livetv -> true
+🔶 MainTabView.onAppear: allServers=1, selectedTab=liveTV, thread=<_NSMainThread: 0x101094410>{number = 1, name = main}
+🔶 MainTabView.configureTabBarAppearance: thread=<_NSMainThread: 0x101094410>{number = 1, name = main}
+🔶 MainTabView.onAppear: done
+🟢 [Orchestrator] BEGIN, servers=1
+🎬 VODStore: playlist switch none → BA9934AC; rebuilding On Demand from scratch
+🎬 VODDetailCaches: reset for playlist switch, dropped 0 movie and 0 series detail entries
+🔶 MainTabView.task(channelServerKey): firing, servers=1
+🔶 MainTabView.task(channelServerKey): refresh called
+[DVR] restored 0 recordings from cache
+⏳ Background work STARTED, epg
+[VOD-CAT] on screen kind=livetv -> false
+[TAB] switch liveTV -> dvr
+[SEARCH] dismiss all (tab liveTV -> dvr) player=false
+[HANG] main runloop turn 813ms
+[MPV-WARMUP] phase1 libmpv registration in 11ms (thermal=nominal), isComplete flipped, first tap hits the warm mpv path
+[MV-Tile] dock card hide
+[HANG] main thread blocked 896ms (ping#5, breadcrumbs: runloop=working)
+📺 GuideStore.loadFromCache: idempotent replay #1 (serverID=BA9934AC-4A4D-4124-989D-BEC72EA398E3, fresh=false, programs already loaded=0 channels)
+[HANG] main runloop turn 197ms after loadFromCache replay #1
+🟢 [Orchestrator] phase 1 done (channels), elapsed=0s, channels=5, rss=31 MB
+🟢 [Orchestrator] phase 2 EPG: starting loadAllEPG (cache stale, fresh=false, hasFuture=false, coverage=0%), elapsed=0s
+[STARTUP] refresh running: cold launch, guide cache stale or empty (hasFuture=false, coverage=0%)
+📺 M3U EPG: already loaded from XMLTV during channel fetch
+🟢 [Orchestrator] phase 2 done (EPG), elapsed=0s, rss=31 MB
+[SETTLE] guide rendered
+🟢 [Orchestrator] phase 3 BEGIN: VOD snapshot restore, elapsed=0s
+🟢 [Orchestrator] phase 3 done (restore), elapsed=0s, movies=0, series=0, rss=31 MB
+🟢 [Orchestrator] END, total elapsed=0s
+✅ Background work COMPLETE (total 0s)
+[PROFILE] turn 813ms: 58 samples
+  71%  _ZN2AG5Graph11UpdateStack6updateEv (AttributeGraph)
+  66%  partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) ->

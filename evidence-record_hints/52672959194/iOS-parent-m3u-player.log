@@ -1,0 +1,364 @@
+🗄️ SwiftData warmup fetch: 1ms (off-main)
+[REWIND] launch sweep: removed 0 rewind folder(s), 0 spool file(s), 0 temp item(s), freed 0 MB
+[Cast] next launch: web receiver (plain cast)
+[Cast] context configured appId=46B79062, discovery state=1, devices=0
+[DebugLogger][diag] first append OK: 73 B at /Users/runner/Library/Developer/CoreSimulator/Devices/8032D466-0CD8-413E-84DF-4E303703E126/data/Containers/Data/Application/3CA755EB-1908-438C-9CED-913CEB140079/Library/Caches/aerio_debug_logs.txt
+[SETUP] discovery stopped
+[HANG] detector armed: main-thread pings every 250ms, reporting blocks > 250ms
+🔷 ChannelStore.load: snapshotting server properties...
+🔷 ChannelStore.load: snapshot done (type=m3uPlaylist, baseURL=http://127.0.0.1:8099/list.m3u, hasPw=false, hasKey=false)
+📺 GuideStore: display switch none → BA9934AC; cancelling stale in-flight EPG work
+[PROFILE] main-thread sampler armed: turns > 100ms sampled every 10ms, 96 frames
+🔵 SyncManager.startObserving: sync disabled, skipping
+[Cast] didStartDiscovery category=com.google.cast.CastDevice: discovery state=1, devices=0 []
+[EPG grid window] coverage restored: 0 chunk(s) for BA9934AC
+[SETUP] discovery started
+[SETUP] discovery ready
+📺 GuideStore.loadFromCache: no cached programs for server BA9934AC-4A4D-4124-989D-BEC72EA398E3
+🔷 ChannelStore.load: probe ok, starting fetch...
+🔷 ChannelStore.load: calling fetchChannels attempt 1
+🔷 ChannelStore.load: fetchChannels returned 5 items
+🔷 ChannelStore.load: published 5 channels
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x102c78410>{number = 1, name = main}
+🟣 RootView.onAppear: hasCompletedOnboarding=true, hasAnySource=true, servers=1
+[DSYNC] start enabled=false dispatcharrPlaylist=false
+📡 tvOS LAN probe: SKIPPED, no local URL configured on any server (1 server(s) missing `localURL`). Set Settings → Server → Local URL to enable LAN routing.
+[VOD-CAT] on screen kind=livetv -> true
+🔶 MainTabView.onAppear: allServers=1, selectedTab=liveTV, thread=<_NSMainThread: 0x102c78410>{number = 1, name = main}
+🔶 MainTabView.configureTabBarAppearance: thread=<_NSMainThread: 0x102c78410>{number = 1, name = main}
+🔶 MainTabView.onAppear: done
+🟢 [Orchestrator] BEGIN, servers=1
+🎬 VODStore: playlist switch none → BA9934AC; rebuilding On Demand from scratch
+🎬 VODDetailCaches: reset for playlist switch, dropped 0 movie and 0 series detail entries
+🔶 MainTabView.task(channelServerKey): firing, servers=1
+🔶 MainTabView.task(channelServerKey): refresh called
+[DVR] restored 0 recordings from cache
+⏳ Background work STARTED, epg
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[MPV-WARMUP] phase1 libmpv registration in 3ms (thermal=nominal), isComplete flipped, first tap hits the warm mpv path
+🔷 ChannelListView.onAppear: channels=5, isLoading=false, thread=<_NSMainThread: 0x102c78410>{number = 1, name = main}
+[GROUPS] launch landing group=All (default=unset)
+[GROUP] filter group=All raw=5 rows=5 first=Channel 1
+🔷 ChannelListView.onAppear: done
+[INPUT] touch spy installed on key window
+[RENDER] frame probe on (channel list)
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[HANG] main thread blocked 1572ms (ping#5, breadcrumbs: runloop=working)
+[MV-Tile] dock card hide
+📺 GuideStore.loadFromCache: idempotent replay #1 (serverID=BA9934AC-4A4D-4124-989D-BEC72EA398E3, fresh=false, programs already loaded=0 channels)
+[TAB] bodies/1s: ChannelListView=2 ChannelRow=5 (5 distinct) MainTabView=3 pub:favorites=1
+[RENDER] rows evaluated in the last second: ChannelRow=5 (5 distinct)
+🟢 [Orchestrator] phase 1 done (channels), elapsed=1s, channels=5, rss=39 MB
+🟢 [Orchestrator] phase 2 EPG: starting loadAllEPG (cache stale, fresh=false, hasFuture=false, coverage=0%), elapsed=1s
+[STARTUP] refresh running: cold launch, guide cache stale or empty (hasFuture=false, coverage=0%)
+📺 M3U EPG: already loaded from XMLTV during channel fetch
+🟢 [Orchestrator] phase 2 done (EPG), elapsed=1s, rss=39 MB
+[SETTLE] guide rendered
+🟢 [Orchestrator] phase 3 BEGIN: VOD snapshot restore, elapsed=1s
+🟢 [Orchestrator] phase 3 done (restore), elapsed=1s, movies=0, series=0, rss=39 MB
+🟢 [Orchestrator] END, total elapsed=1s
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+✅ Background work COMPLETE (total 1s)
+[HANG] main runloop turn 1756ms after loadFromCache replay #1
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[HANG] main runloop turn 233ms
+[RENDER] live cells 0, live rows 0, layers ~231, frames 6/s, last frame 17ms, worst 233ms, frames over 100ms: 1, programs scanned 0, header labels built 0
+[SETUP] discovery refresh n=1 recreate listed=0
+[SETUP] discovery ready
+[PROFILE] turn 1756ms after loadFromCache replay #1: 138 samples
+  50%  _ZN2AG5Graph11UpdateStack6updateEv (AttributeGraph)
+  46%  __CFRunLoopRun (CoreFoundation)
+  46%  dyld-internal (dyld)
+  46%  GSEventRunModal (GraphicsServices)
+  46%  SwiftUI.runApp<A where A: SwiftUI.App>(A) -> Swift.Never (SwiftUI)
+  46%  UIApplicationMain (UIKitCore)
+  46%  _CFRunLoopRunSpecificWithOptions (CoreFoundation)
+  46%  _UIUpdateSequenceRunNext (UIKitCore)
+  46%  closure #1 (Swift.UnsafeMutablePointer<Swift.Optional<Swift.UnsafeMutablePointer<Swift.Int8>>>) -> Swift.Never in SwiftUI.(KitRendererCommon in _ACC2C5639A7D76F611E170E831FCA491)(Swift.AnyObject.Type) -> Swift.Never (SwiftUI)
+  46%  schedulerStepScheduledMainSectionContinue (UIKitCore)
+  46%  static (extension in SwiftUI):SwiftUI.App.main() -> () (SwiftUI)
+  46%  static Aerio.AerioApp.$main() -> () (Aerio.debug.dylib)
+[PROFILE]   leaves:
+  43%  _ZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEb (libswiftCore.dylib)
+   2%  SwiftUI.(find in _D64CE6C88E7413721C59A34C0C940F2C)(_: Swift.Optional<Swift.Unmanaged<SwiftUI.PropertyList.Element>>, key: Any.Type, filter: SwiftUI.BloomFilter) -> Swift.Optional<SwiftUI.(UnmanagedPropertyRef in _D64CE6C88E7413721C59A34C0C940F2C)> (SwiftUICore)
+   2%  dyld-internal (dyld)
+   1%  _ZL8getCacheRKN5swift27TargetTypeContextDescriptorINS_9InProcessEEE (libswiftCore.dylib)
+   1%  _platform_memmove (libsystem_platform.dylib)
+[PROFILE]   full stack of the most common sample (2 of 138, 74 frames), deepest first:
+  #00 _ZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEb +3300 (libswiftCore.dylib +0x63b08)
+  #01 _ZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEb +2608 (libswiftCore.dylib +0x63854)
+  #02 swift_conformsToProtocol2 +60 (libswiftCore.dylib +0x61838)
+  #03 (extension in Combine):Combine.ObservableObject< where A.ObjectWillChangePublisher == Combine.ObservableObjectPublisher>.(applyFields in _40FA7804DFFDD9097A0F4AE4A5702932)(_: inout Swift.Optional<Combine.ObservableObjectPublisher>, _: Swift.Int, type: Any.Type) -> Swift.Bool +56 (Combine +0x25290)
+  #04 partial apply forwarder for closure #1 (Swift.UnsafePointer<Swift.Int8>, Swift.Int, Any.Type, Swift._MetadataKind) -> Swift.Bool in (extension in Combine):Combine.ObservableObject< where A.ObjectWillChangePublisher == Combine.ObservableObjectPublisher>.objectWillChange.getter : Combine.ObservableObjectPublisher +28 (Combine +0x27620)
+  #05 Swift._forEachField(of: Any.Type, options: Swift._EachFieldOptions, body: (Swift.UnsafePointer<Swift.Int8>, Swift.Int, Any.Type, Swift._MetadataKind) -> Swift.Bool) -> Swift.Bool +280 (libswiftCore.dylib +0x23fc6c)
+  #06 (extension in Combine):Combine.ObservableObject< where A.ObjectWillChangePublisher == Combine.ObservableObjectPublisher>.objectWillChange.getter : Combine.ObservableObjectPublisher +284 (Combine +0x25570)
+  #07 protocol witness for Combine.ObservableObject.objectWillChange.getter : A.ObjectWillChangePublisher in conformance Aerio.AerioCastController : Combine.ObservableObject in Aerio +36 (Aerio.debug.dylib +0x297f964)
+  #08 closure #1 @Swift.MainActor () -> () in SwiftUI.(ObservedObjectPropertyBox in _C212C242BFEB175E53A59438AB276A7C).update(property: inout SwiftUI.ObservedObject<A>, phase: SwiftUI._GraphInputs.Phase) -> Swift.Bool +368 (SwiftUICore +0x67bec8)
+  #09 SwiftUI.(ObservedObjectPropertyBox in _C212C242BFEB175E53A59438AB276A7C).update(property: inout SwiftUI.ObservedObject<A>, phase: SwiftUI._GraphInputs.Phase) -> Swift.Bool +324 (SwiftUICore +0x67bce0)
+  #10 static SwiftUI.(BoxVTable in _F3A89CF4357225EF49A7DD673FDFEE02).update(elt: SwiftUI._UnsafeHeterogeneousBuffer_Element, property: Swift.UnsafeMutableRawPointer, phase: SwiftUI._GraphInputs.Phase) -> Swift.Bool +244 (SwiftUICore +0x531264)
+  #11 SwiftUI._DynamicPropertyBuffer.update(container: Swift.UnsafeMutableRawPointer, phase: SwiftUI._GraphInputs.Phase) -> Swift.Bool +128 (SwiftUICore +0x52faf0)
+  #12 closure #1 (Swift.UnsafeMutablePointer<A.Container>) -> () in closure #1 () -> () in SwiftUI.(DynamicBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +204 (SwiftUICore +0x5d174c)
+  #13 closure #1 () -> () in SwiftUI.(DynamicBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +232 (SwiftUICore +0x5d1388)
+  #14 SwiftUI.(DynamicBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +736 (SwiftUICore +0x5d106c)
+  #15 partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> +28 (SwiftUICore +0x3322f4)
+  #16 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #17 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #18 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #19 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #20 SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).container.getter : A.Container +80 (SwiftUICore +0x5d0610)
+  #21 closure #1 () -> () in SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +256 (SwiftUICore +0x5d0b74)
+  #22 SwiftUI.(StaticBody in _A4C1D658B3717A3062FEFC91A812D6EB).updateValue() -> () +496 (SwiftUICore +0x5d0850)
+  #23 partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> +28 (SwiftUICore +0x3322f4)
+  #24 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #25 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #26 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #27 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #28 SwiftUI.(DynamicViewList in _3FB6ABB0477B815AB3C89DD5EDC9F0F0).updateValue() -> () +260 (SwiftUICore +0xa6f6c4)
+  #29 partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> +28 (SwiftUICore +0x3322f4)
+  #30 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #31 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #32 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #33 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #34 generic specialization <SwiftUI.ViewList, (extension in SwiftUI):SwiftUI._ViewListOutputs.(ApplyModifiers in _E479C0E92CDD045BAF2EF653123E2E0B)> of implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.Rule>(A1) -> AttributeGraph.Attribute<A> +92 (SwiftUICore +0x24e4e8)
+  #35 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #36 _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj +352 (AttributeGraph +0xc824)
+  #37 _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl +576 (AttributeGraph +0x14090)
+  #38 AGGraphGetValue +260 (AttributeGraph +0x2bdd8)
+  #39 SwiftUI.(DynamicViewList in _3FB6ABB0477B815AB3C89DD5EDC9F0F0).Item.list.getter : SwiftUI.ViewList +52 (SwiftUICore +0xa7012c)
+  #40 SwiftUI.(DynamicViewList in _3FB6ABB0477B815AB3C89DD5EDC9F0F0).updateValue() -> () +1696 (SwiftUICore +0xa6fc60)
+  #41 partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> +28 (SwiftUICore +0x3322f4)
+  #42 _ZN2AG5Graph11UpdateStack6updateEv +512 (AttributeGraph +0xc134)
+  #43 _ZN2AG8Subgraph6updateEj +924 (AttributeGraph +0x1b158)
+  #44 SwiftUI.GraphHost.flushTransactions() -> () +776 (SwiftUICore +0x81f940)
+  #45 closure #1 (SwiftUI.GraphHost) -> () in SwiftUI._UIHostingView._renderForTest(interval: Swift.Double) -> () +20 (SwiftUI +0x2b5c30)
+  #46 partial apply forwarder for closure #1 (SwiftUI.ViewGraph) -> A1 in (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater.updateGraph<A>(body: (SwiftUI.GraphHost) -> A1) -> A1 +20 (SwiftUICore +0xa6a764)
+  #47 (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater._updateViewGraph<A>(body: (SwiftUI.ViewGraph) -> A1) -> Swift.Optional<A1> +212 (SwiftUICore +0xcac630)
+  #48 (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater.updateGraph<A>(body: (SwiftUI.GraphHost) -> A1) -> A1 +136 (SwiftUICore +0xcaaf9c)
+  #49 closure #1 () -> () in closure #1 () -> () in SwiftUI._UIHostingView.beginTransaction() -> () +140 (SwiftUI +0x2b5c04)
+  #50 __swift_closure_destructor.95 +476 (UIKitCore +0x1426e40)
+  #51 __swift_closure_destructor.5 +76 (UIKitCore +0x14d507c)
+  #52 __swift_closure_destructor +36 (UIKitCore +0x13b929c)
+  #53 SwiftUI.UpdateGroup.dispatchImmediately<A>(reason: Swift.Optional<SwiftUI.CustomEventTrace.ActionEventType.Reason>, _: () -> A) -> A +228 (SwiftUICore +0x42d008)
+  #54 static SwiftUI.ViewGraphHostUpdate.dispatchImmediately<A>(() -> A) -> A +84 (SwiftUICore +0x2f780c)
+  #55 __swift_closure_destructor +216 (UIKitCore +0x14d4ff0)
+  #56 __swift_closure_destructor.182 +432 (UIKitCore +0x14d4b00)
+  #57 _UIUpdateSequenceRunNext +120 (UIKitCore +0x19b700)
+  #58 schedulerStepScheduledMainSectionContinue +44 (UIKitCore +0xbfb964)
+  #59 _ZN2UC10DriverCore18continueProcessingEv +128 (UpdateCycle +0x1394)
+  #60 __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__ +24 (CoreFoundation +0x9ac40)
+  #61 __CFRunLoopDoSource0 +168 (CoreFoundation +0x9ab88)
+  #62 __CFRunLoopDoSources0 +220 (CoreFoundation +0x9a318)
+  #63 __CFRunLoopRun +760 (CoreFoundation +0x99520)
+  #64 _CFRunLoopRunSpecificWithOptions +496 (CoreFoundation +0x944d4)
+  #65 GSEventRunModal +116 (GraphicsServices +0x29ac)
+  #66 UIApplicationMain +124 (UIKitCore +0x19484d4)
+  #67 closure #1 (Swift.UnsafeMutablePointer<Swift.Optional<Swift.UnsafeMutablePointer<Swift.Int8>>>) -> Swift.Never in SwiftUI.(KitRendererCommon in _ACC2C5639A7D76F611E170E831FCA491)(Swift.AnyObject.Type) -> Swift.Never +164 (SwiftUI +0x833b4c)
+  #68 SwiftUI.runApp<A where A: SwiftUI.App>([WALK] channels 5
+2026-12-30 05:01:50.994 Aerio[57114:146879] [MV-Audio] refcount inc 0→1 caller=unknown
+2026-12-30 05:01:51.341 Aerio[57114:146879] [MV-Audio] session activated (refcount 0→1) caller=unknown
+2026-12-30 05:01:51.866 Aerio[57114:146879] [MV-Audio] refcount inc 1→2 caller=avp-tile
+A) -> Swift.Never +204 (SwiftUI +0x8339c8)
+  #69 static (extension in SwiftUI):SwiftUI.App.main() -> () +148 (SwiftUI +0x5d7394)
+  #70 static Aerio.AerioApp.$main() -> () +40 (Aerio.debug.dylib +0xdf2140)
+  #71 __debug_main_executable_dylib_entry_point +12 (Aerio.debug.dylib +0xe19df4)
+  #72 dyld-internal +20 (dyld +0x103d4)
+  #73 0x102255e80 (unknown image)
+[TAB] bodies/1s: ChannelListView=2 ChannelRow=10 (5 distinct) MainTabView=2 pub:channelStore=2
+[RENDER] rows evaluated in the last second: ChannelRow=10 (5 distinct)
+[RENDER] live cells 0, live rows 0, layers ~231, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 0, layers ~231, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TABBAR] capsule frame x=21.0 y=0.0 w=398.0 h=62.0 barW=440.0 window=440.0 lead=21.0 trail=21.0 src=_UITabBarItemPlatterView
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[TuneDirect] swap path unavailable; rebuilding session for Channel 4
+🎮 NowPlaying.stop: nil
+[MV-Audio] enterMultiview pre-increment refcount (transition float)
+🎮 NowPlaying.startPlaying: Channel 4 (id=m3u_da8962978e47cc7), isLive=true, wakeChrome=false, wasMinimized=false, wasPlaying=nil
+[SEARCH] dismiss all (fullscreen player) player=true
+[HALFFOLD] reserved regions: division [] occlusion [] in 440x860
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[TABBAR] player hide collapsed=false detail=false
+[VIDEO-SCALE] applied fit gravity=AVLayerVideoGravityResizeAspect tile=m3u_da8962978e47cc7 allowsFill=true pip=false
+[VIDEO-SCALE] applied fit gravity=AVLayerVideoGravityResizeAspect tile=m3u_da8962978e47cc7 allowsFill=true pip=false
+[VIDEO-SCALE] applied fit gravity=AVLayerVideoGravityResizeAspect tile=m3u_da8962978e47cc7 allowsFill=true pip=false
+📺 EPG prefetch: cancelled, playback started
+[MV-Chrome] chrome+info visible=false reason=tap
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[MV-Chrome] scheduleHide armed (3s) isVisible=true
+[TS-REMUX] delivery: loopback (no system proxy)
+[FAILOVER] channel=Channel 4 silent-start budget 28s (learned none, first attempt)
+[MV-Tile] onAppear id=m3u_da8962978e47cc7 name=Channel 4
+[MV-ProgressStore] register tileID=m3u_da8962978e47cc7 wasAudio=true audioTileID=m3u_da8962978e47cc7 dictCount=1
+[MV-Tile] task(id) fired id=m3u_da8962978e47cc7 name=Channel 4
+[MV-Chrome] chrome+info visible=true reason=channel change
+[VIDEO-SCALE] applied fit gravity=AVLayerVideoGravityResizeAspect tile=m3u_da8962978e47cc7 allowsFill=true pip=false
+[TS-REMUX] ingest started (headers: User-Agent)
+[TS-REMUX] ingest network policy: allowsCellular=true allowsExpensive=true allowsConstrained=true waitsForConnectivity=false multipath=0 airPlayRoute=false; path unknown lowPower=false
+[TS-REMUX] loopback server ready on port 61886
+[TS-REMUX] ingest path changed: path satisfied via wired (available wired) expensive=false constrained=false
+[TS-REMUX] first byte after 19ms (120132 B)
+[TS-REMUX] PAT: program 1 -> PMT PID 4096
+[TS-REMUX] PMT: H.264 video PID 256, audio types [0x0F] -> codec gate PASSED
+[TS-REMUX] video: declared 25.00fps progressive (H.264 SPS VUI)
+[TS-REMUX] AAC: profile=2 sr=44100 ch=2 frames/PES=16
+[TS-REMUX] seg 0 start=1.423 end=3.423 dur=2.000 bytes=81780 lead=[9, 7, 8, 6, 6]
+[TS-REMUX] segment 0 closed (2.00s, 79 KB), buffered 1
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[HANG] main thread blocked 1015ms (ping#19, breadcrumbs: runloop=working)
+[TAB] bodies/1s: ChannelListView=4 ChannelRow=20 (5 distinct) MainTabView=4 pub:nowPlaying=9
+[RENDER] rows evaluated in the last second: ChannelRow=20 (5 distinct)
+[TABBAR] collapsed mask on alpha=1.0 hidden=true
+[TABBAR] detail hidden bars=1 player=true
+[FAILOVER] channel=Channel 4 firstByte in 0.2s; learning
+[FAILOVER] learned first byte 0.2s (observed 0.2s, TTL 24h)
+[RENDER] live cells 0, live rows 0, layers ~264,2026-12-30 05:01:52.332 Aerio[57114:146879] [MV-Audio] refcount dec 2→1 caller=unknown
+ frames 39/s, last frame 1104ms, worst 1104ms, frames over 100ms: 1, programs scanned 0, header labels built 0
+[HANG] main runloop turn 1129ms
+[MV-Audio] enterMultiview float released
+[PROFILE] turn 0ms: 82 samples
+  60%  _ZN2AG5Graph11UpdateStack6updateEv (AttributeGraph)
+  50%  partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> (SwiftUICore)
+  46%  _UIUpdateSequenceRunNext (UIKitCore)
+  46%  schedulerStepScheduledMainSectionContinue (UIKitCore)
+  45%  _ZN2UC10DriverCore18continueProcessingEv (UpdateCycle)
+  45%  __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__ (CoreFoundation)
+  45%  __CFRunLoopRun (CoreFoundation)
+  44%  GSEventRunModal (GraphicsServices)
+  44%  SwiftUI.runApp<A where A: SwiftUI.App>(A) -> Swift.Never (SwiftUI)
+  44%  UIApplicationMain (UIKitCore)
+  44%  _CFRunLoopRunSpecificWithOptions (CoreFoundation)
+  44%  __CFRunLoopDoSource0 (CoreFoundation)
+[PROFILE]   leaves:
+  22%  _ZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEb (libswiftCore.dylib)
+  15%  mach_msg2_trap (libsystem_kernel.dylib)
+   6%  dyld-internal (dyld)
+   5%  -[CUIStructuredThemeStore lookupAssetForKey:] (CoreUI)
+   2%  _platform_memmove (libsystem_platform.dylib)
+[MPV-WARMUP] phase2 EAGL GPU pre-warm in 0ms, first tap hits the warm GL path
+[TS-REMUX] seg 1 start=3.423 end=5.423 dur=2.000 bytes=79712 lead=[9, 7, 8, 6, 6, 5]
+[TS-REMUX] READY on seg1 -> http://127.0.0.1:61886/live.m3u8
+[TS-REMUX] pacing active
+[AVP-MV] live edge offset 6.0s at join (3x targetDuration 2.0 = 6.0, learned 6.0, floor 6.0, stream buffer 0.0) channel=Channel 4
+[AVP-MV] live offset=server fwdBuf=automatic channel=Channel 4
+[AVP-MV] tile playing REMUXED channel=Channel 4 muted=false
+[AVP-LAYER] isReadyForDisplay=false at +0ms from layer attach
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[HANG] main runloop turn 354ms
+[AVP-STREAM] waiting to play (reason=AVPlayerWaitingWhileEvaluatingBufferingRateReason)
+[HANG] main thread blocked 330ms (ping#24, breadcrumbs: runloop=working)
+[VIDEO-SCALE] applied fit gravity=AVLayerVideoGravityResizeAspect layer=avplayer allowsFill=true pip=false
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[RENDER] live cells 0, live rows 0, layers ~265, frames 56/s, last frame 440ms, worst 440ms, frames over 100ms: 1, programs scanned 0, header labels built 0
+[PROFILE] turn 354ms: 15 samples
+  100%  @objc closure #1 (Swift.Optional<__C.CFRunLoopObserverRef>, __C.CFRunLoopActivity, Swift.Optional<Swift.UnsafeMutableRawPointer>) -> () in static (extension in SwiftUI):__C.NSRunLoop.addObserver(() -> ()) -> () (SwiftUICore)
+  100%  GSEventRunModal (GraphicsServices)
+  100%  UIApplicationMain (UIKitCore)
+  100%  _CFRunLoopRunSpecificWithOptions (CoreFoundation)
+  100%  __CFRUNLOOP_IS_CALLING_OUT_TO_AN_OBSERVER_CALLBACK_FUNCTION__ (CoreFoundation)
+  100%  __CFRunLoopDoObservers (CoreFoundation)
+  100%  __CFRunLoopRun (CoreFoundation)
+  100%  function signature specialization <Arg[0] = Dead> of static (extension in SwiftUI):__C.NSRunLoop.flushObservers() -> () (SwiftUICore)
+  93%  0x102255e80 (unknown)
+  93%  SwiftUI.runApp<A where A: SwiftUI.App>(A) -> Swift.Never (SwiftUI)
+  93%  __debug_main_executable_dylib_entry_point (Aerio.debug.dylib)
+  93%  closure #1 (Swift.UnsafeMutablePointer<Swift.Optional<Swift.UnsafeMutablePointer<Swift.Int8>>>) -> Swift.Never in SwiftUI.(KitRendererCommon in _ACC2C5639A7D76F611E170E831FCA491)(Swift.AnyObject.Type) -> Swift.Never (SwiftUI)
+[PROFILE]   leaves:
+  13%  _ZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEb (libswiftCore.dylib)
+   7%  -[FigVideoContainerLayerForVideoReceiver init] (MediaToolbox)
+   7%  FigDeferredTransactionCreate (MediaToolbox)
+   7%  FigVideoReceiverGetClassID (MediaToolbox)
+   7%  FigVideoTargetGetCorrespondingVideoReceiverPropertyForVideoTargetPropertyKey.cold.1 (MediaToolbox)
+[AVP-STREAM] waiting to play (reason=AVPlayerWaitingToMinimizeStallsReason)
+[TS-REMUX] GET /live.m3u8 -> 200 119 B (segments 0...1)
+[TS-REMUX] GET /seg0.ts -> 200 81780 B (segments 0...1)
+[AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 1, pos 0.0s
+[HANG] main runloop turn 458ms
+[TAB] bodies/1s: ChannelListView=2 ChannelRow=10 (5 distinct) MainTabView=2
+[RENDER] rows evaluated in the last second: ChannelRow=10 (5 distinct)
+[HANG] main thread blocked 363ms (ping#29, breadcrumbs: runloop=working)
+[AVP-LAYER] isReadyForDisplay=true at +1355ms from layer attach
+[PROFILE] turn 458ms: 28 samples
+  100%  (1) suspend resume partial function for closure #1 @Swift.MainActor @Sendable () async -> Swift.Optional<()> in closure #6 @Sendable (__C.NSTimer) -> () in Aerio.AVPlayerProgressDriver.(instrument in _04C678AD2CEF9AAC374738C4DE6BAF7E)(item: __C.AVPlayerItem) -> () (Aerio.debug.dylib)
+  100%  -[AVPlayerItem _currentTimeWithOptionalFoldedTimebase:] (AVFCore)
+  100%  -[AVPlayerItem currentTime] (AVFCore)
+  100%  Aerio.AVPlayerProgressDriver.(freezeTick in _04C678AD2CEF9AAC374738C4DE6BAF7E)() -> () (Aerio.debug.dylib)
+  100%  Aerio.debugLog(@autoclosure () -> Swift.String) -> () (Aerio.debug.dylib)
+  100%  _ZN5swift34runJobInEstablishedExecutorContextEPNS_3JobENS_17SerialExecutorRefENS_15TaskExecutorRefE (libswift_Concurrency.dylib)
+  100%  __psynch_mutexwait (libsystem_kernel.dylib)
+  100%  _pthread_mutex_firstfit_lock_slow (libsystem_pthread.dylib)
+  100%  _pthread_mutex_firstfit_lock_wait (libsystem_pthread.dylib)
+  100%  fpfsi_vtable_GetCurrentTime (MediaToolbox)
+  100%  implicit closure #2 () -> Swift.String in Aerio.AVPlayerProgressDriver.(freezeTick in _04C678AD2CEF9AAC374738C4DE6BAF7E)() -> () (Aerio.debug.dylib)
+  100%  itemasync_GetCurrentTime (MediaToolbox)
+[PROFILE]   leaves:
+  100%  __psynch_mutexwait (libsystem_kernel.dylib)
+[TS-REMUX] GET /seg1.ts -> 200 79712 B (segments 0...1)
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[RENDER] live cells 0, live rows 0, layers ~265, frames 45/s, last frame 500ms, worst 500ms, frames over 100ms: 1, programs scanned 0, header labels built 0
+[AVP-ITEM] AVPlayerItem readyToPlay
+[AVP-TRACKS] audible=0 [] legible=0 externalSubs=false
+[AVP-HDR] video track codec=avc1 transfer=none primaries=none
+[AVP-STREAM] first frame playing in 1589ms from screen open
+[MV-Chrome] hideTask FIRED -> isVisible=false
+[MV-Chrome] chrome+info visible=false reason=timer
+[TS-REMUX] seg 2 start=5.423 end=7.423 dur=2.000 bytes=82532 lead=[9, 7, 8, 6, 6, 5]
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[AVP-FREEZE] recovered after ~1s frozen (pos 0.4s)
+[AVP-STREAM] first frame rendered by +2128ms from screen open (clock at 0.50s, +/-0.5s sampling)
+[RENDER] live cells 0, live rows 0, layers ~264, frames 50/s, last frame 17ms, worst 72ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TAB] bodies/1s: ChannelListView=2 ChannelRow=10 (5 distinct) MainTabView=2 pub:nowPlaying=1
+[RENDER] rows evaluated in the last second: ChannelRow=10 (5 distinct)
+[TS-REMUX] GET /live.m3u8 -> 200 142 B (segments 0...2)
+[TS-REMUX] GET /seg2.ts -> 200 82532 B (segments 0...2)
+[RENDER] live cells 0, live rows 0, layers ~264, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] seg 3 start=7.423 end=9.423 dur=2.000 bytes=78772 lead=[9, 7, 8, 6, 6, 5]
+[RENDER] live cells 0, live rows 0, layers ~264, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] GET /live.m3u8 -> 200 165 B (segments 0...3)
+[TS-REMUX] GET /seg3.ts -> 200 78772 B (segments 0...3)
+[SETUP] discovery refresh n=2 recreate listed=0
+[SETUP] discovery ready
+[RENDER] live cells 0, live rows 0, layers ~264, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] seg 4 start=9.423 end=11.423 dur=2.000 bytes=78584 lead=[9, 7, 8, 6, 6, 5]
+[TS-REMUX] segment 4 closed (2.00s, 76 KB), buffered 5
+[RENDER] live cells 0, live rows 0, layers ~264, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] GET /live.m3u8 -> 200 188 B (segments 0...4)
+[TS-REMUX] GET /seg4.ts -> 200 78584 B (segments 0...4)
+[RENDER] live cells 0, live rows 0, layers ~264, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] seg 5 start=11.423 end=13.423 dur=2.000 bytes=84224 lead=[9, 7, 8, 6, 6, 5]
+[RENDER] live cells 0, live rows 0, layers ~264, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] GET /live.m3u8 -> 200 211 B (segments 0...5)
+[TS-REMUX] GET /seg5.ts -> 200 84224 B (segments 0...5)
+[RENDER] live cells 0, live rows 0, layers ~264, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] seg 6 start=13.423 end=15.423 dur=2.000 bytes=78396 lead=[9, 7, 8, 6, 6, 5]
+[RENDER] live cells 0, live rows 0, layers ~264, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] GET /live.m3u8 -> 200 234 B (segments 0...6)
+[TS-REMUX] GET /seg6.ts -> 200 78396 B (segments 0...6)
+[RENDER] live cells 0, live rows 0, layers ~264, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] seg 7 start=15.423 end=17.423 dur=2.000 bytes=82720 lead=[9, 7, 8, 6, 6, 5]
+[RENDER] live cells 0, live rows 0, layers ~264, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] GET /live.m3u8 -> 200 257 B (segments 0...7)
+[TS-REMUX] GET /seg7.ts -> 200 82720 B (segments 0...7)
+[RENDER] live cells 0, live rows 0, layers ~264, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[SETTLE] settled (DVR refresh) after 20s
+[DVR] background refresh: 0 recordings
+[TS-REMUX] seg 8 start=17.423 end=19.423 dur=2.000 bytes=78584 lead=[9, 7, 8, 6, 6, 5]
+[RENDER] live cells 0, live rows 0, layers ~264, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] GET /live.m3u8 -> 200 257 B (segments 0...8)
+[TS-REMUX] GET /seg8.ts -> 200 78584 B (segments 0...8)
+[AVP-PERF] stalls:+0(0) dropped:+0(0) observed=68943kbps mediaReqs=9 edge=-1.4s fp=53.6 MB
+[RENDER] live cells 0, live rows 0, layers ~264, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] seg 9 start=19.423 end=21.423 dur=2.000 bytes=78396 lead=[9, 7, 8, 6, 6, 5]
+[TS-REMUX] segment 9 closed (2.00s, 76 KB), buffered 10
+[RENDER] live cells 0, live rows 0, layers ~264, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] GET /live.m3u8 -> 200 257 B (segments 0...9)
+[TS-REMUX] GET /seg9.ts -> 200 78396 B (segments 0...9)
+[RENDER] live cells 0, live rows 0, layers ~264, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[SETTLE] settled (VOD sweep (launch)) after 23s
+[VOD] background sweep: gate=skipped reason=launch (no VOD server)
+[DRAWER] longest="Test" text=32 chrome=82 row=114 header=218 final=218 clamp=floor
+[HANG] main runloop turn 100ms
+[TS-REMUX] seg 10 start=21.423 end=23.423 dur=2.000 bytes=81592 lead=[9, 7, 8, 6, 6, 5]
+[RENDER] live cells 0, live rows 0, layers ~244, frames 52/s, last frame 17ms, worst 143ms, frames over 100ms: 1, programs scanned 0, header labels built 0
+[TAB] bodies/1s: ChannelListView=1 ChannelRow=5 (5 distinct) MainTabView=1
+[RENDER] rows evaluated in the last second: ChannelRow=5 (5 distinct)
+[TS-REMUX]
