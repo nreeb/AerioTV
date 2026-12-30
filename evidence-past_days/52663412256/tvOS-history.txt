@@ -1,0 +1,15 @@
+tvOS parent1-1-first-start: 3750 past programs (2.1 days back), 33300 to come (13.9 days ahead), 7.6 MB; asked for 18 past days [-16, -15, -14, -13, -12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1]; most past programs while it ran 3750
+tvOS parent1-2-second-start: 3750 past programs (2.2 days back), 33300 to come (13.8 days ahead), 7.6 MB; asked for 2 past days [-2, -1]; most past programs while it ran 3750
+tvOS fix1-1-first-start: 18000 past programs (14.0 days back), 33300 to come (13.8 days ahead), 14.8 MB; asked for 18 past days [-16, -15, -14, -13, -12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1]; most past programs while it ran 18000
+tvOS fix1-2-second-start: 18000 past programs (14.0 days back), 33300 to come (13.8 days ahead), 14.9 MB; asked for 2 past days [-2, -1]; most past programs while it ran 18000
+tvOS fix2-1-first-start: 18000 past programs (14.0 days back), 33300 to come (13.8 days ahead), 15.1 MB; asked for 18 past days [-16, -15, -14, -13, -12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1]; most past programs while it ran 18000
+tvOS fix2-2-second-start: 18000 past programs (14.0 days back), 33300 to come (13.8 days ahead), 15.1 MB; asked for 2 past days [-2, -1]; most past programs while it ran 18000
+tvOS parent2-1-first-start: 3850 past programs (2.2 days back), 33200 to come (13.8 days ahead), 7.6 MB; asked for 18 past days [-16, -15, -14, -13, -12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1]; most past programs while it ran 3850
+tvOS parent2-2-second-start: 3800 past programs (2.2 days back), 33200 to come (13.8 days ahead), 11.0 MB; asked for 2 past days [-2, -1]; most past programs while it ran 3850
+tvOS parent3-1-first-start: 3800 past programs (2.2 days back), 33200 to come (13.8 days ahead), 7.5 MB; asked for 18 past days [-16, -15, -14, -13, -12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1]; most past programs while it ran 3800
+tvOS parent3-2-second-start: 3800 past programs (2.2 days back), 33200 to come (13.8 days ahead), 7.6 MB; asked for 2 past days [-2, -1]; most past programs while it ran 3800
+tvOS fix3-1-first-start: 18000 past programs (14.0 days back), 33200 to come (13.8 days ahead), 15.1 MB; asked for 18 past days [-16, -15, -14, -13, -12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1]; most past programs while it ran 18000
+tvOS fix3-2-second-start: 18000 past programs (14.0 days back), 33200 to come (13.8 days ahead), 15.2 MB; asked for 2 past days [-2, -1]; most past programs while it ran 18000
+tvOS parent: past days asked for at the first start [16, 16, 16], days of past stored after it [2.1, 2.2, 2.2]; at the second start days older than 3 asked for [0, 0, 0], stored after it [2.2, 2.2, 2.2]
+tvOS fix: past days asked for at the first start [16, 16, 16], days of past stored after it [14.0, 14.0, 14.0]; at the second start days older than 3 asked for [0, 0, 0], stored after it [14.0, 14.0, 14.0]
+fault on the parent, gone with the fix

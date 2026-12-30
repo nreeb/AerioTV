@@ -1,0 +1,703 @@
+[GROUPS] seeded tvOS group selector = pills (freshInstall=false)
+🗄️ SwiftData warmup fetch: 3ms (off-main)
+[REWIND] launch sweep: removed 0 rewind folder(s), 0 spool file(s), 0 temp item(s), freed 0 MB
+[DebugLogger][diag] first append OK: 91 B at /Users/runner/Library/Developer/CoreSimulator/Devices/3A362129-1B7B-4479-9D71-4772037190B9/data/Containers/Data/Application/25ED8B3C-E46E-492A-A367-61FD1C450BE6/Library/Caches/aerio_debug_logs.txt
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001708100>{number = 1, name = main}
+[SPLASH] up: ends on the first screen with something to look at, at most 2.8s
+[FOCUS] tracer on
+[HANG] detector armed: main-thread pings every 250ms, reporting blocks > 250ms
+🔶 Initial sync, launch splash still up, loading cover waits for it
+🟣 RootView.onAppear: hasCompletedOnboarding=true, hasAnySource=true, servers=1
+[REMOTE] installed, waiting for controllers
+[REMOTE] installed, waiting for controllers
+[DSYNC] start enabled=false dispatcharrPlaylist=true
+📡 tvOS LAN probe: SKIPPED, no local URL configured on any server (1 server(s) missing `localURL`). Set Settings → Server → Local URL to enable LAN routing.
+🔐 TopShelf: syncContinueWatching, 0 entries (from 0 total, 0 unfinished)
+[VOD-CAT] on screen kind=livetv -> true
+🔐 TopShelf: ❌ SecItemUpdate failed key=continueWatching status=-34018 (A required entitlement isn't present.)
+🔶 MainTabView.onAppear: allServers=1, selectedTab=liveTV, thread=<_NSMainThread: 0x600001708100>{number = 1, name = main}
+🔶 MainTabView.configureTabBarAppearance: thread=<_NSMainThread: 0x600001708100>{number = 1, name = main}
+🔶 Initial sync, launch splash still up, loading cover waits for it
+🔶 MainTabView.onAppear: done
+🟢 [Orchestrator] BEGIN, servers=1
+🎬 VODStore: playlist switch none → 39AC0AD8; rebuilding On Demand from scratch
+🎬 VODDetailCaches: reset for playlist switch, dropped 0 movie and 0 series detail entries
+🔶 MainTabView.task(channelServerKey): firing, servers=1
+[BARDUMP serverKey+0s] window 0 UIWindow key=true level=0.0
+[BARDUMP serverKey+0s] window 1 UIWindow key=false level=1.0
+[BARDUMP serverKey+0s] done, matches=0, windows=2
+🔶 MainTabView.task(channelServerKey): refresh called
+[DVR] restored 0 recordings from cache
+🔶 Initial sync, launch splash still up, loading cover waits for it
+⏳ Background work STARTED, channels, epg
+🔶 Initial sync, launch splash still up, loading cover waits for it
+DispatcharrAPI verify: success with auth mode .xapikey on /api/channels/groups/?page_size=1
+[MPV-WARMUP] phase1 libmpv registration in 24ms (thermal=nominal), isComplete flipped, first tap hits the warm mpv path
+[INPUT] touch spy installed on key window
+[RENDER] frame probe on (channel list)
+🔷 ChannelListView.onAppear: channels=0, isLoading=true, thread=<_NSMainThread: 0x600001708100>{number = 1, name = main}
+[GROUP] filter group=All raw=0 rows=0 first=none
+🔷 ChannelListView.onAppear: done
+🔐 TopShelf: ❌ SecItemUpdate failed key=favorites status=-34018 (A required entitlement isn't present.)
+🔶 Initial sync, launch splash still up, loading cover waits for it
+[FOCUS] none: nil -> nil
+🔷 ChannelStore.load: snapshotting server properties...
+🔷 ChannelStore.load: snapshot done (type=dispatcharrAPI, baseURL=http://127.0.0.1:8099, hasPw=false, hasKey=true)
+📺 GuideStore: display switch none → 39AC0AD8; cancelling stale in-flight EPG work
+[REMOTE] controller_attached name=MFi vendor=Gamepad
+[REMOTE] controller_attached name=MFi vendor=Gamepad
+🔵 SyncManager.pushServers: skipped (enabled=false, merging=false)
+[TAB] bodies/1s: ChannelListView=4 MainTabView=4 pub:channelStore=7 pub:favorites=1
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001708100>{number = 1, name = main}
+🔶 Initial sync, launch splash still up, loading cover waits for it
+[EPG grid window] coverage restored: 0 chunk(s) for 39AC0AD8
+🔷 ChannelStore.load: probe ok, starting fetch...
+🔷 ChannelStore.load: calling fetchChannels attempt 1
+🔷 ChannelStore.fetchDispatcharr: starting
+🔷 ChannelStore.fetchDispatcharr: launching concurrent fetches
+[EPG grid window] coverage restored: 0 chunk(s) for 39AC0AD8
+[PROFILE] active role Admin
+[PROFILE] migrated playlist 39AC0AD8 -> default profile
+[FOCUS] nav circles mounted (tab bar holds focus)
+[FOCUS] none: nil -> UITabBarButton(Live TV) @786,63 135x33
+🔵 SyncManager.startObserving: sync disabled, skipping
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001708100>{number = 1, name = main}
+🔶 Initial sync, launch splash still up, loading cover waits for it
+🎮 Auto-resume: scenePhase inactive → active with no active player, re-trying
+[FOCUS] scene active: tab=livetv owed=false pending=false playerActive=false minimized=false last=nil engine=UITabBarButton(Live TV) @783,62 140x34
+[SETTLE] foreground return; settle window restarted
+🔷 ChannelStore.fetchDispatcharr: groups=1
+🔷 ChannelStore.fetchDispatcharr: channels=100
+🗑️ EPG cache epoch purge: dropped 0 rows written before epoch 1
+🗑️ EPG cache epoch purge: dropped 0 rows written before epoch 1
+🔷 ChannelStore.fetchDispatcharr: groupMapping, 1 groups, 1 used, 100 channels have groupID, 0 channels have nil groupID
+🔷 ChannelStore.fetchDispatcharr: sample channel, id=1, name=Channel 1, channelGroupID=Optional(1)
+📺 Dispatcharr catch-up days across 100 channels: [0d: 50, 14d: 50] e.g. Channel 2=14d, Channel 4=14d, Channel 6=14d, Channel 8=14d, Channel 10=14d, Channel 12=14d
+🔷 ChannelStore.load: fetchChannels returned 100 items
+🔷 ChannelStore.load: published 100 channels
+🔐 TopShelf: ❌ SecItemCopyMatching failed key=watchCounts status=-34018 (A required entitlement isn't present.)
+🔐 TopShelf: syncTopChannels, 0 channels (from 100 total)
+🔐 TopShelf: ❌ SecItemUpdate failed key=topChannels status=-34018 (A required entitlement isn't present.)
+[GROUPS] launch landing group=All (default=unset)
+[GROUP] filter group=All raw=100 rows=100 first=Channel 1
+🔶 syncTabVisibility ADDING tabs (tab=livetv settingsPushed=false settingsShallow=true): rec false→false mov false→true ser false→true
+[SPLASH] released after 2053 ms: Live TV notice: empty group
+[GUIDE] visible window 12-30 03:32..12-30 06:20 (appear, width 1680pt) resident none loaded none programs 0
+🔐 TopShelf: ❌ SecItemUpdate failed key=favorites status=-34018 (A required entitlement isn't present.)
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001708100>{number = 1, name = main}
+📺 GuideStore.loadFromCache: joining in-flight fetch (serverID=39AC0AD8-EFC1-4F79-8C09-DC0BB8E89390)
+[GUIDE] channel set changed: rows=100 first=Channel 1
+[TAB] bodies/1s: ChannelListView=4 GuideChannelRow=6 (6 distinct) MainTabView=4 pub:channelStore=4 pub:favorites=1
+[RENDER] rows evaluated in the last second: GuideChannelRow=6 (6 distinct)
+[HANG] main thread blocked 738ms (ping#1, breadcrumbs: runloop=unknown)
+[DSYNC] upgrade offer: record=error decision=declined-before
+📺 GuideStore.loadFromCache: no cached programs for server 39AC0AD8-EFC1-4F79-8C09-DC0BB8E89390
+📺 GuideStore.loadFromCache: no cached programs for server 39AC0AD8-EFC1-4F79-8C09-DC0BB8E89390
+[RENDER] live cells 0, live rows 6, layers ~114, frames 1/s, last frame 1576ms, worst 1576ms, frames over 100ms: 1, programs scanned 0, header labels built 26
+📺 EPG fetch: tvgID=g1
+🟢 [Orchestrator] phase 1 done (channels), elapsed=2s, channels=100, rss=31 MB
+🟢 [Orchestrator] phase 2 EPG: starting loadAllEPG (cache stale, fresh=false, hasFuture=false, coverage=0%), elapsed=2s
+[STARTUP] refresh running: cold launch, guide cache stale or empty (hasFuture=false, coverage=0%)
+📺 GuideStore.seedEPGCache: seeded 0 entries (background)
+🔵 SyncManager.pushServers: skipped (enabled=false, merging=false)
+📺 GuideStore.fetchUpcoming: server=Test Server, type=dispatcharrAPI, channels=100, rss=32 MB
+📺 GuideStore.fetchUpcoming: primed Dispatcharr version=? caps=level=10(raw 10, staff=false, su=false) dvr=manage vod=unknown series=unknown catchup=unknown switch=unknown snapshot=NO schema=0 for Test Server
+📺 [EPG source=dispatcharr-api grid] server=Test Server
+[PERMS] level unknown -> 10 trigger=foreground #1 changed=true server=Test Server
+[PERMS] probe OK level=10 staff=true su=true dvr=manage vod=true series=true catchup=true switch=allowed changed=true server=Test Server reason=foreground #1
+[PERMS] detail Test Server (foreground #1): level=10(raw 10, staff=true, su=true) dvr=manage vod=allowed series=allowed catchup=allowed switch=allowed snapshot=yes schema=1
+🔵 SyncManager.pushServers: skipped (enabled=false, merging=false)
+📺 EPG result: tvgID=g1 → 0 upcoming programs
+📺 Dispatcharr: fetched epg_data_id → tvg_id map (100 rows)
+📺 Dispatcharr: fetching EPG grid, tvgID map has 100 entries, intID map has 100 entries, uuid map has 100 entries
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001708100>{number = 1, name = main}
+[HANG] main runloop turn 707ms after seedEPGCache return
+📺 EPG fetch: tvgID=g2
+[HANG] main runloop turn 134ms
+[BARDUMP serverKey+3s] window 0 UIWindow key=true level=0.0
+[BARDUMP serverKey+3s] d4 UIKitPlatformViewHost<PlatformViewControllerRepresentableAdaptor<TVTabView<LazyMapSequence<_VariadicView_Children, TabItem>>>> frame=(0.0, 0.0, 1920.0, 1080.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<GuideLongPressRightDetector>> frame=(80.0, 157.0, 1760.0, 863.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<GuideLongPressLeftDetector>> frame=(80.0, 157.0, 1760.0, 863.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<TVPressOverlay>> frame=(0.0, 279.0, 240.0, 50.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<GuideLongPressRightDetector>> frame=(0.0, 329.0, 1920.0, 751.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<TVPagePressCatcher>> frame=(0.0, 329.0, 1920.0, 751.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d6 _UITabBarContainerView_TV frame=(0.0, 46.0, 1920.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d7 UITabBar frame=(0.0, 0.0, 1920.0, 68.0) hidden=false alpha=1.0 sub=5
+[BARDUMP serverKey+3s] d8 _UITabBarGlassBackground frame=(529.5, 0.0, 861.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d8 _UITabBarAccessoryView frame=(80.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIView frame=(0.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d8 _UITabBarAccessoryView frame=(1640.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIView frame=(0.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d8 UIView frame=(280.0, 0.0, 1360.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIView frame=(254.5, 5.0, 203.0, 58.0) hidden=false alpha=0.8999999761581421 sub=0
+[BARDUMP serverKey+3s] d8 UIView frame=(529.5, 0.0, 861.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIScrollView frame=(0.0, 0.0, 861.0, 68.0) hidden=false alpha=1.0 sub=4
+[BARDUMP serverKey+3s] d10 UITabBarButton frame=(36.230769230769226, 16.823076923076922, 140.53846153846155, 34.35384615384615) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+3s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 33.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d11 UITabBarButtonLabel frame=(45.0, 1.0, 90.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d10 UITabBarButton frame=(239.0, 13.5, 133.0, 41.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+3s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 41.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d11 UITabBarButtonLabel frame=(45.0, 5.0, 88.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d10 UITabBarButton frame=(437.0, 16.0, 173.0, 36.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+3s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 44.0, 36.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d11 UITabBarButtonLabel frame=(52.0, 3.0, 121.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d10 UITabBarButton frame=(675.0, 15.5, 147.0, 37.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+3s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 37.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d11 UITabBarButtonLabel frame=(45.0, 3.0, 102.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d4 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<CircularUIKitProgressView>> frame=(360.0, 62.0, 36.0, 36.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] done, matches=30, windows=1
+[RENDER] live cells 0, live rows 6, layers ~178, frames 9/s, last frame 48ms, worst 446ms, frames over 100ms: 3, programs scanned 0, header labels built 50
+📺 EPG result: tvgID=g2 → 0 upcoming programs
+📺 EPG fetch: tvgID=g3
+[TAB] bodies/1s: ChannelListView=3 GuideChannelRow=30 (6 distinct) MainTabView=3 pub:channelStore=2 pub:guide=1 pub:guide.isLoading=1 pub:guideLoad=1
+[RENDER] rows evaluated in the last second: GuideChannelRow=30 (6 distinct)
+📺 Bulk EPG: fetched epg_data_id → tvg_id map (100 rows)
+📺 EPG result: tvgID=g3 → 0 upcoming programs
+📺 EPG fetch: tvgID=g4
+📺 Bulk EPG loaded: 2600 programs across 100 channels
+📺 Bulk EPG: bridged 0 channels via epg_data_id, matched 0 via Dummy EPG UUID, filled 0 empty fallbacks; 100 now-airing programs ready for List view
+[GROUP] filter group=All raw=100 rows=100 first=Channel 1
+🔐 TopShelf: ❌ SecItemUpdate failed key=favorites status=-34018 (A required entitlement isn't present.)
+[HANG] main runloop turn 203ms
+🔐 TopShelf: ❌ SecItemCopyMatching failed key=watchCounts status=-34018 (A required entitlement isn't present.)
+🔐 TopShelf: syncTopChannels, 0 channels (from 100 total)
+🟢 [Orchestrator] phase 2 EPG: firing background fetchUpcoming on Dispatcharr (after loadAllEPG, fills channels the bulk grid omitted)
+🟢 [Orchestrator] phase 2 done (EPG), elapsed=4s, rss=37 MB
+[SETTLE] guide rendered
+🟢 [Orchestrator] phase 3 BEGIN: VOD snapshot restore, elapsed=4s
+🟢 [Orchestrator] phase 3 done (restore), elapsed=4s, movies=0, series=0, rss=37 MB
+[VOD] background sweep: already running, launch ignored
+🟢 [Orchestrator] END, total elapsed=4s
+📺 EPG result: tvgID=g4 → 0 upcoming programs
+🔐 TopShelf: ❌ SecItemUpdate failed key=topChannels status=-34018 (A required entitlement isn't present.)
+📺 Category enrichment: 100 currently-airing programs across 100 channels; programs search (per-program fallback)
+[EPG-ENRICH] bulk now-airing unsupported (404/405); per-program fallback for this session
+[HANG] main thread blocked 535ms (ping#9, breadcrumbs: runloop=working)
+📺 Dispatcharr: EPG grid returned 2600 programs
+[HANG] main runloop turn 692ms
+[RENDER] live cells 6, live rows 6, layers ~196, frames 19/s, last frame 899ms, worst 899ms, frames over 100ms: 1, programs scanned 0, header labels built 60
+📺 GuideStore.seedEPGCache: seeded 100 entries (background)
+[TAB] bodies/1s: ChannelListView=3 GuideChannelRow=42 (6 distinct) GuideProgramCell=6 (6 distinct) MainTabView=3 pub:channelStore=2 pub:favorites=1 pub:guide=1 pub:guide.grid=1 pub:guide.programs=1
+[RENDER] rows evaluated in the last second: GuideChannelRow=42 (6 distinct) GuideProgramCell=6 (6 distinct)
+📺 Dispatcharr: EPG grid matched 2600 programs to channels (0 via Dummy EPG UUID key)
+[MEM] commitPrograms begin rss=37 MB
+[PUBLISH] guide.programs 2600 items across 100 channels took 1ms (dispatcharr-grid) changedChannels=100 cellsFired=0
+[MEM] endBatch done rss=37 MB
+📺 GuideStore done: 2600 programs across 100 channels, 100 channels have >1 program, rss=37 MB
+📺 GuideStore.saveToCache: persisting 2600 programs across 100 channels (server 39AC0AD8-EFC1-4F79-8C09-DC0BB8E89390)
+📺 GuideStore.seedEPGCache: seeded 100 entries (background)
+[MPV-WARMUP] phase2 EAGL GPU pre-warm in 0ms, first tap hits the warm GL path
+✅ Background work COMPLETE (total 6s)
+📺 Dispatcharr category enrichment: 100 currently-airing programs; programs search (per-program fallback)
+📺 [EPG source=dispatcharr-api grid window] all available: up to 30 history + 61 forward chunk(s), history clamp 720h
+[HANG] main thread blocked 1529ms (ping#12, breadcrumbs: seedEPGCache (open 162ms) < rendering after publish guide.programs 2600 items (dispatcharr-grid) (169ms ago) < runloop=working)
+[TAB] bodies/1s: ChannelListView=1 GuideChannelRow=12 (6 distinct) GuideProgramCell=72 (36 distinct) MainTabView=1 pub:channelStore=1 pub:guide=2 pub:guide.grid=1 pub:guide.isLoading=1 pub:guide.programs=1 pub:guideLoad=2
+[RENDER] rows evaluated in the last second: GuideChannelRow=12 (6 distinct) GuideProgramCell=72 (36 distinct)
+[RENDER] live cells 36, live rows 6, layers ~266, frames 19/s, last frame 1418ms, worst 1418ms, frames over 100ms: 1, programs scanned 120, header labels built 20
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001708100>{number = 1, name = main}
+📺 Category enrichment: 0/100 channels got categories
+[HANG] main thread blocked 824ms (ping#13, breadcrumbs: rendering after seedEPGCache return (3ms ago) < runloop=working)
+📺 applyXMLTVCategories: SKIP, empty categories dict (serverID=39AC0AD8)
+📺 Category propagation: tinted 0 title-matched entries across 0 channels (title-match heuristic; one-off programs stay neutral)
+[RENDER] live cells 36, live rows 6, layers ~266, frames 1/s, last frame 1832ms, worst 1832ms, frames over 100ms: 1, programs scanned 240, header labels built 40
+[HANG] main thread blocked 703ms (ping#14, breadcrumbs: rendering after seedEPGCache return (828ms ago) < runloop=working)
+[TAB] bodies/1s: ChannelListView=2 GuideChannelRow=24 (6 distinct) GuideProgramCell=56 (36 distinct) MainTabView=2
+[RENDER] rows evaluated in the last second: GuideChannelRow=24 (6 distinct) GuideProgramCell=56 (36 distinct)
+📺 Dispatcharr category enrichment: 0/100 channels got categories, 0 reruns
+📺 enrich sample: <none>
+📺 category-apply: nothing changed, no publish
+📺 applyXMLTVCategories: SKIP, empty categories dict (serverID=39AC0AD8)
+[HANG] main runloop turn 3242ms after seedEPGCache return
+[BARDUMP serverKey+8s] window 0 UIWindow key=true level=0.0
+[BARDUMP serverKey+8s] d4 UIKitPlatformViewHost<PlatformViewControllerRepresentableAdaptor<TVTabView<LazyMapSequence<_VariadicView_Children, TabItem>>>> frame=(0.0, 0.0, 1920.0, 1080.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<GuideLongPressRightDetector>> frame=(80.0, 157.0, 1760.0, 863.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<GuideLongPressLeftDetector>> frame=(80.0, 157.0, 1760.0, 863.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<TVPressOverlay>> frame=(0.0, 279.0, 240.0, 50.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<GuideLongPressRightDetector>> frame=(0.0, 329.0, 1920.0, 751.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<TVPagePressCatcher>> frame=(0.0, 329.0, 1920.0, 751.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d6 _UITabBarContainerView_TV frame=(0.0, 46.0, 1920.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d7 UITabBar frame=(0.0, 0.0, 1920.0, 68.0) hidden=false alpha=1.0 sub=5
+[BARDUMP serverKey+8s] d8 _UITabBarGlassBackground frame=(529.5, 0.0, 861.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d8 _UITabBarAccessoryView frame=(80.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIView frame=(0.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d8 _UITabBarAccessoryView frame=(1640.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIView frame=(0.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d8 UIView frame=(280.0, 0.0, 1360.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIView frame=(254.5, 5.0, 203.0, 58.0) hidden=false alpha=0.8999999761581421 sub=0
+[BARDUMP serverKey+8s] d8 UIView frame=(529.5, 0.0, 861.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIScrollView frame=(0.0, 0.0, 861.0, 68.0) hidden=false alpha=1.0 sub=4
+[BARDUMP serverKey+8s] d10 UITabBarButton frame=(36.230769230769226, 16.823076923076922, 140.53846153846155, 34.35384615384615) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+8s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 33.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d11 UITabBarButtonLabel frame=(45.0, 1.0, 90.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d10 UITabBarButton frame=(239.0, 13.5, 133.0, 41.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+8s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 41.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d11 UITabBarButtonLabel frame=(45.0, 5.0, 88.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d10 UITabBarButton frame=(437.0, 16.0, 173.0, 36.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+8s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 44.0, 36.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d11 UITabBarButtonLabel frame=(52.0, 3.0, 121.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d10 UITabBarButton frame=(675.0, 15.5, 147.0, 37.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+8s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 37.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d11 UITabBarButtonLabel frame=(45.0, 3.0, 102.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] done, matches=29, windows=1
+📺 grid window chunk 12-29 00:00..12-30 00:00: 2400 from server, 2400 matched
+[RENDER] live cells 36, live rows 6, layers ~266, frames 61/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 grid window chunk 12-28 00:00..12-29 00:00: 2400 from server, 2400 matched
+[RENDER] live cells 36, live rows 6, layers ~266, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~266, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 grid window chunk 12-27 00:00..12-28 00:00: 2400 from server, 2400 matched
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001708100>{number = 1, name = main}
+[HANG] main runloop turn 169ms
+[HANG] main thread blocked 503ms (ping#32, breadcrumbs: runloop=working)
+[HANG] main runloop turn 544ms
+[RENDER] live cells 36, live rows 6, layers ~266, frames 56/s, last frame 721ms, worst 721ms, frames over 100ms: 1, programs scanned 180, header labels built 30
+[TAB] bodies/1s: ChannelListView=2 GuideChannelRow=18 (6 distinct) GuideProgramCell=42 (36 distinct) MainTabView=2
+[RENDER] rows evaluated in the last second: GuideChannelRow=18 (6 distinct) GuideProgramCell=42 (36 distinct)
+📺 grid window chunk 12-26 00:00..12-27 00:00: 2400 from server, 2400 matched
+[RENDER] live cells 36, live rows 6, layers ~266, frames 60/s, last frame 17ms, worst 29ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 GuideStore.saveToCache: delta added=2600 changed=0 removed=0 unchanged=0 belowHistoryFloor=0 writes=2600
+[PUBLISH] swiftdata epg save 2600 items took 9879ms (background context)
+📺 GuideStore.saveToCache: saved 2600 programs for server 39AC0AD8-EFC1-4F79-8C09-DC0BB8E89390 (background, chunked) rss=68 MB
+📺 grid window chunk 12-25 00:00..12-26 00:00: 2400 from server, 2400 matched
+[RENDER] live cells 36, live rows 6, layers ~266, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~266, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 grid window chunk 12-24 00:00..12-25 00:00: 2400 from server, 2400 matched
+[RENDER] live cells 36, live rows 6, layers ~266, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001708100>{number = 1, name = main}
+[HANG] main runloop turn 214ms
+[HANG] main runloop turn 498ms
+📺 grid window chunk 12-23 00:00..12-24 00:00: 2400 from server, 2400 matched
+[RENDER] live cells 36, live rows 6, layers ~266, frames 32/s, last frame 726ms, worst 726ms, frames over 100ms: 1, programs scanned 180, header labels built 30
+[TAB] bodies/1s: ChannelListView=2 GuideChannelRow=18 (6 distinct) GuideProgramCell=42 (36 distinct) MainTabView=2
+[RENDER] rows evaluated in the last second: GuideChannelRow=18 (6 distinct) GuideProgramCell=42 (36 distinct)
+[RENDER] live cells 36, live rows 6, layers ~266, frames 60/s, last frame 17ms, worst 24ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 grid window chunk 12-22 00:00..12-23 00:00: 2400 from server, 2400 matched
+[RENDER] live cells 36, live rows 6, layers ~266, frames 55/s, last frame 17ms, worst 70ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[SETTLE] settled (DVR refresh) after 20s
+[SETTLE] settled (EPG post-bulk window walk) after 20s
+🟢 [Orchestrator] background fetchUpcoming skipped: a guide fetch completed 15s ago (held 0s)
+[SETTLE] settled (VOD sweep (foreground)) after 20s
+[VOD] background sweep: gate=skipped reason=foreground (no VOD server)
+🔶 syncTabVisibility REMOVING tabs (tab=livetv settingsPushed=false vodPushed=false): rec false→false mov true→false ser true→false
+[HANG] main runloop turn 249ms
+[DVR] background refresh: 0 recordings
+[RENDER] live cells 36, live rows 6, layers ~260, frames 42/s, last frame 17ms, worst 300ms, frames over 100ms: 1, programs scanned 120, header labels built 20
+📺 grid window chunk 12-21 00:00..12-22 00:00: 2400 from server, 2400 matched
+[TAB] bodies/1s: ChannelListView=2 GuideChannelRow=12 (6 distinct) GuideProgramCell=6 (6 distinct) MainTabView=2
+[RENDER] rows evaluated in the last second: GuideChannelRow=12 (6 distinct) GuideProgramCell=6 (6 distinct)
+[RENDER] live cells 36, live rows 6, layers ~260, frames 46/s, last frame 58ms, worst 72ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 43/s, last frame 17ms, worst 105ms, frames over 100ms: 1, programs scanned 0, header labels built 0
+📺 grid window chunk 12-20 00:00..12-21 00:00: 2400 from server, 2400 matched
+[RENDER] live cells 36, live rows 6, layers ~260, frames 56/s, last frame 17ms, worst 43ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 grid window chunk 12-19 00:00..12-20 00:00: 2400 from server, 2400 matched
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 grid window chunk 12-18 00:00..12-19 00:00: 2400 from server, 2400 matched
+[RENDER] live cells 36, live rows 6, layers ~260, frames 57/s, last frame 17ms, worst 52ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 grid window chunk 12-17 00:00..12-18 00:00: 2400 from server, 2400 matched
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 56/s, last frame 17ms, worst 85ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 grid window chunk 12-16 00:00..12-17 00:00: 2400 from server, 2400 matched
+[RENDER] live cells 36, live rows 6, layers ~260, frames 53/s, last frame 17ms, worst 126ms, frames over 100ms: 1, programs scanned 0, header labels built 0
+📺 grid window: 2 empty chunk(s) in a row, direction done
+[MEM] commitPrograms begin rss=76 MB
+[PUBLISH] guide.programs 36200 items across 100 channels took 1ms (dispatcharr-grid-window) changedChannels=100 cellsFired=0
+📺 grid window extension done: 33600 programmes merged over 16 fetched chunk(s) of 30
+[HANG] main runloop turn 160ms after publish guide.programs 36200 items (dispatcharr-grid-window)
+[RENDER] live cells 36, live rows 6, layers ~260, frames 17/s, last frame 17ms, worst 374ms, frames over 100ms: 3, programs scanned 108, header labels built 10
+[TAB] bodies/1s: GuideChannelRow=6 (6 distinct) GuideProgramCell=6 (6 distinct) pub:guide=1 pub:guide.grid=1 pub:guide.programs=1
+[RENDER] rows evaluated in the last second: GuideChannelRow=6 (6 distinct) GuideProgramCell=6 (6 distinct)
+📺 grid window chunk 12-30 00:00..12-31 00:00: 2400 from server, 2400 matched
+[MEM] commitPrograms begin rss=83 MB
+[PUBLISH] guide.programs 36400 items across 100 channels took 1ms (dispatcharr-grid-window) changedChannels=100 cellsFired=0
+[HANG] main runloop turn 134ms after publish guide.programs 36400 items (dispatcharr-grid-window)
+[RENDER] live cells 36, live rows 6, layers ~260, frames 50/s, last frame 17ms, worst 152ms, frames over 100ms: 1, programs scanned 108, header labels built 10
+[TAB] bodies/1s: GuideChannelRow=6 (6 distinct) pub:guide=1 pub:guide.grid=1 pub:guide.programs=1
+[RENDER] rows evaluated in the last second: GuideChannelRow=6 (6 distinct)
+[RENDER] live cells 36, live rows 6, layers ~260, frames 38/s, last frame 14ms, worst 150ms, frames over 100ms: 2, programs scanned 0, header labels built 0
+📺 grid window chunk 12-31 00:00..01-01 00:00: 2400 from server, 2400 matched
+[MEM] commitPrograms begin rss=85 MB
+[PUBLISH] guide.programs 38400 items across 100 channels took 1ms (dispatcharr-grid-window) changedChannels=100 cellsFired=0
+[HANG] main runloop turn 131ms after publish guide.programs 38400 items (dispatcharr-grid-window)
+[RENDER] live cells 36, live rows 6, layers ~260, frames 40/s, last frame 137ms, worst 137ms, frames over 100ms: 1, programs scanned 108, header labels built 10
+[TAB] bodies/1s: GuideChannelRow=6 (6 distinct) pub:guide=1 pub:guide.grid=1 pub:guide.programs=1
+[RENDER] rows evaluated in the last second: GuideChannelRow=6 (6 distinct)
+[RENDER] live cells 36, live rows 6, layers ~260, frames 41/s, last frame 17ms, worst 307ms, frames over 100ms: 1, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 50/s, last frame 17ms, worst 106ms, frames over 100ms: 1, programs scanned 0, header labels built 0
+📺 grid window chunk 01-01 00:00..01-02 00:00: 2400 from server, 2400 matched
+[MEM] commitPrograms begin rss=86 MB
+[PUBLISH] guide.programs 40800 items across 100 channels took 1ms (dispatcharr-grid-window) changedChannels=100 cellsFired=0
+[HANG] main runloop turn 162ms after publish guide.programs 40800 items (dispatcharr-grid-window)
+[RENDER] live cells 36, live rows 6, layers ~260, frames 50/s, last frame 17ms, worst 179ms, frames over 100ms: 1, programs scanned 108, header labels built 10
+[TAB] bodies/1s: GuideChannelRow=6 (6 distinct) GuideProgramCell=6 (6 distinct) pub:guide=1 pub:guide.grid=1 pub:guide.programs=1
+[RENDER] rows evaluated in the last second: GuideChannelRow=6 (6 distinct) GuideProgramCell=6 (6 distinct)
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 grid window chunk 01-02 00:00..01-03 00:00: 2400 from server, 2400 matched
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 grid window chunk 01-03 00:00..01-04 00:00: 2400 from server, 2400 matched
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 grid window chunk 01-04 00:00..01-05 00:00: 2400 from server, 2400 matched
+[RENDER] live cells 36, live rows 6, layers ~260, frames 56/s, last frame 101ms, worst 101ms, frames over 100ms: 1, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 61/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 grid window chunk 01-05 00:00..01-06 00:00: 2400 from server, 2400 matched
+[RENDER] live cells 36, live rows 6, layers ~260, frames 55/s, last frame 17ms, worst 91ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 grid window chunk 01-06 00:00..01-07 00:00: 2400 from server, 2400 matched
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 grid window chunk 01-07 00:00..01-08 00:00: 2400 from server, 2400 matched
+[RENDER] live cells 36, live rows 6, layers ~260, frames 57/s, last frame 17ms, worst 55ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 grid window chunk 01-08 00:00..01-09 00:00: 2400 from server, 2400 matched
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 grid window chunk 01-09 00:00..01-10 00:00: 2400 from server, 2400 matched
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 grid window chunk 01-10 00:00..01-11 00:00: 2400 from server, 2400 matched
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 grid window chunk 01-11 00:00..01-12 00:00: 2400 from server, 2400 matched
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 grid window chunk 01-12 00:00..01-13 00:00: 2400 from server, 2400 matched
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 grid window: 2 empty chunk(s) in a row, direction done
+[MEM] commitPrograms begin rss=101 MB
+[PUBLISH] guide.programs 67200 items across 100 channels took 1ms (dispatcharr-grid-window) changedChannels=100 cellsFired=0
+📺 grid window extension done: 33600 programmes merged over 16 fetched chunk(s) of 61
+📺 grid window: all available, back 14d ahead 14d
+📺 grid window: 32 of 32 chunk(s) fetched (0 cached)
+📺 [EPG grid window] 32 of 32 chunk(s) fetched (0 cached), history 720h, forward +1440h
+[HANG] main runloop turn 256ms after publish guide.programs 67200 items (dispatcharr-grid-window)
+[EPG grid window] coverage saved: 30 chunk(s)
+[MEM] commitPrograms begin rss=103 MB
+[PUBLISH] guide.programs catchup-reach-prune staged for one publish
+[EPG grid window] pruned 0 programs older than catch-up reach (max 14 days), 15900 resident, 2 coverage entry(ies)
+[MEM] commitPrograms begin rss=103 MB
+[PUBLISH] guide.programs 51300 items across 100 channels took 4ms (grid-window-prune) changedChannels=100 cellsFired=0
+[EPG grid window] sources changed (0 of 0 refreshed since cache, all channels, gate: guide load); scheduling background re-sweep
+[HANG] main runloop turn 200ms after publish guide.programs 51300 items (grid-window-prune)
+[EPG grid window] background re-sweep starting: 63 day(s), 1500ms apart
+[EPG grid window] coverage saved: 30 chunk(s)
+[GUIDE] filler cleanup removed 0 stored row(s)
+📺 GuideStore.saveToCache: persisting 51300 programs across 100 channels (server 39AC0AD8-EFC1-4F79-8C09-DC0BB8E89390)
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001708100>{number = 1, name = main}
+[HANG] main runloop turn 157ms
+[TAB] bodies/1s: ChannelListView=2 GuideChannelRow=30 (6 distinct) GuideProgramCell=42 (36 distinct) MainTabView=2 pub:guide=2 pub:guide.grid=2 pub:guide.programs=2
+[RENDER] rows evaluated in the last second: GuideChannelRow=30 (6 distinct) GuideProgramCell=42 (36 distinct)
+[HANG] main thread blocked 289ms (ping#273, breadcrumbs: runloop=working)
+[HANG] main runloop turn 505ms
+[RENDER] live cells 36, live rows 6, layers ~260, frames 27/s, last frame 665ms, worst 665ms, frames over 100ms: 3, programs scanned 576, header labels built 50
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 25ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] liCoreData: debug: WAL checkpoint: Database did checkpoint. Log size: 1062 checkpointed: 1062
+ve cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001708100>{number = 1, name = main}
+[HANG] main runloop turn 126ms
+[HANG] main runloop turn 298ms
+[RENDER] live cells 36, live rows 6, layers ~260, frames 35/s, last frame 17ms, worst 427ms, frames over 100ms: 1, programs scanned 342, header labels built 30
+[TAB] bodies/1s: ChannelListView=2 GuideChannelRow=18 (6 distinct) GuideProgramCell=42 (36 distinct) MainTabView=2
+[RENDER] rows evaluated in the last second: GuideChannelRow=18 (6 distinct) GuideProgramCell=42 (36 distinct)
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001708100>{number = 1, name = main}
+[HANG] main runloop turn 112ms
+[HANG] main thread blocked 254ms (ping#324, breadcrumbs: runloop=working)
+[HANG] main runloop turn 269ms
+[RENDER] live cells 36, live rows 6, layers ~260, frames 37/s, last frame 17ms, worst 391ms, frames over 100ms: 1, programs scanned 342, header labels built 30
+[TAB] bodies/1s: ChannelListView=2 GuideChannelRow=18 (6 distinct) GuideProgramCell=42 (36 distinct) MainTabView=2
+[RENDER] rows evaluated in the last second: GuideChannelRow=18 (6 distinct) GuideProgramCell=42 (36 distinct)
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001708100>{number = 1, name = main}
+[HANG] main runloop turn 128ms
+[HANG] main runloop turn 321ms
+[RENDER] live cells 36, live rows 6, layers ~260, frames 33/s, last frame 17ms, worst 466ms, frames over 100ms: 1, programs scanned 342, header labels built 30
+[TAB] bodies/1s: ChannelListView=2 GuideChannelRow=18 (6 distinct) GuideProgramCell=42 (36 distinct) MainTabView=2
+[RENDER] rows evaluated in the last second: GuideChannelRow=18 (6 distinct) GuideProgramCell=42 (36 distinct)
+[RENDERCoreData: debug: WAL checkpoint: Database did checkpoint. Log size: 1371 checkpointed: 1371
+] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001708100>{number = 1, name = main}
+[HANG] main runloop turn 121ms
+[HANG] main runloop turn 281ms
+[RENDER] live cells 36, live rows 6, layers ~260, frames 36/s, last frame 17ms, worst 416ms, frames over 100ms: 1, programs scanned 342, header labels built 30
+[TAB] bodies/1s: ChannelListView=2 GuideChannelRow=18 (6 distinct) GuideProgramCell=42 (36 distinct) MainTabView=2
+[RENDER] rows evaluated in the last second: GuideChannelRow=18 (6 distinct) GuideProgramCell=42 (36 distinct)
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001708100>{number = 1, name = main}
+[HANG] main runloop turn 115ms
+[HANG] main runloop turn 319ms
+[RENDER] live cells 36, live rows 6, layers ~260, frames 39/s, last frame 447ms, worst 447ms, frames over 100ms: 1, programs scanned 342, header labels built 30
+[TAB] bodies/1s: ChannelListView=2 GuideChannelRow=18 (6 distinct) GuideProgramCell=42 (36 distinct) MainTabView=2
+[RENDER] rows evaluated in the last second: GuideChannelRow=18 (6 distinct) GuideProgramCell=42 (36 distinct)
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 19ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+📺 GuideStore.saveToCache: delta added=48700 changed=0 removed=0 unchanged=2600 belowHistoryFloor=0 writes=48700
+[PUBLISH] swiftdata epg save 48700 items took 40928ms (background context)
+📺 GuideStore.saveToCache: saved 48700 programs for server 39AC0AD8-EFC1-4F79-8C09-DC0BB8E89390 (background, chunked) rss=83 MB
+[GUIDE] epg cache write swept day waited 20281ms for the previous write
+[EPG grid window] sweep day=12-30 00:00 fetched=2400 inScope=2400 unchanged=2400 added=0 removed=0 changed=0 writes=0 idOnly=0 fetchMs=571 diffMs=472 ms=21541
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] sweep day=12-31 00:00 fetched=2400 inScope=2400 unchanged=2400 added=0 removed=0 changed=0 writes=0 idOnly=0 fetchMs=265 diffMs=501 ms=953
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] sweep day=01-01 00:00 fetched=2400 inScope=2400 unchanged=2400 added=0 removed=0 changed=0 writes=0 idOnly=0 fetchMs=281 diffMs=561 ms=1066
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] sweep day=01-02 00:00 fetched=2400 inScope=2400 unchanged=2400 added=0 removed=0 changed=0 writes=0 idOnly=0 fetchMs=301 diffMs=748 ms=1267
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] sweep day=01-03 00:00 fetched=2400 inScope=2400 unchanged=2400 added=0 removed=0 changed=0 writes=0 idOnly=0 fetchMs=260 diffMs=476 ms=905
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] sweep day=01-04 00:00 fetched=2400 inScope=2400 unchanged=2400 added=0 removed=0 changed=0 writes=0 idOnly=0 fetchMs=223 diffMs=499 ms=895
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] sweep day=01-05 00:00 fetched=2400 inScope=2400 unchanged=2400 added=0 removed=0 changed=0 writes=0 idOnly=0 fetchMs=274 diffMs=507 ms=980
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] sweep day=01-06 00:00 fetched=2400 inScope=2400 unchanged=2400 added=0 removed=0 changed=0 writes=0 idOnly=0 fetchMs=273 diffMs=579 ms=1043
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 56/s, last frame 17ms, worst 75ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] sweep day=01-07 00:00 fetched=2400 inScope=2400 unchanged=2400 added=0 removed=0 changed=0 writes=0 idOnly=0 fetchMs=283 diffMs=583 ms=1063
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] sweep day=01-08 00:00 fetched=2400 inScope=2400 unchanged=2400 added=0 removed=0 changed=0 writes=0 idOnly=0 fetchMs=294 diffMs=547 ms=1032
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] sweep day=01-09 00:00 fetched=2400 inScope=2400 unchanged=2400 added=0 removed=0 changed=0 writes=0 idOnly=0 fetchMs=249 diffMs=478 ms=889
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] sweep day=01-10 00:00 fetched=2400 inScope=2400 unchanged=2400 added=0 removed=0 changed=0 writes=0 idOnly=0 fetchMs=272 diffMs=473 ms=917
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] sweep day=01-11 00:00 fetched=2400 inScope=2400 unchanged=2400 added=0 removed=0 changed=0 writes=0 idOnly=0 fetchMs=284 diffMs=477 ms=930
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] sweep day=01-12 00:00 fetched=2400 inScope=2400 unchanged=2400 added=0 removed=0 changed=0 writes=0 idOnly=0 fetchMs=228 diffMs=498 ms=894
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 01-13 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 01-14 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 01-15 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 01-16 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 01-17 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 01-18 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 01-19 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 01-20 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 59/s, last frame 17ms, worst 33ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 01-21 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 01-22 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 01-23 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 01-24 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 01-25 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 01-26 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 01-27 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 01-28 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 01-29 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 01-30 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 01-31 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-01 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-02 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-03 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-04 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-05 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-06 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-07 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-08 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 58/s, last frame 17ms, worst 45ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-09 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-10 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-11 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-12 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-13 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-14 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-15 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-16 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-17 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-18 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-19 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-20 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-21 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-22 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-23 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-24 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-25 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-26 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-27 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] background re-sweep chunk 02-28 00:00: server returned nothing, keeping the cached day
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] sweep day=12-29 00:00 fetched=2400 inScope=2250 unchanged=2250 added=0 removed=0 changed=0 writes=0 idOnly=0 fetchMs=325 diffMs=529 ms=1138
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] sweep day=12-28 00:00 fetched=2400 inScope=1200 unchanged=1200 added=0 removed=0 changed=0 writes=0 idOnly=0 fetchMs=280 diffMs=294 ms=744
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[EPG grid window] coverage saved: 30 chunk(s)
+[EPG grid window] background re-sweep complete: 63 of 63 day(s) fetched, 16 applied, writes=0 idOnly=0 in 135718 ms
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 58/s, last frame 17ms, worst 45ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 59/s, last frame 17ms, worst 35ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 53/s, last frame 17ms, worst 130ms, frames over 100ms: 1, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 50/s, last frame 17ms, worst 111ms, frames over 100ms: 1, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 58/s, last frame 17ms, worst 39ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 56/s, last frame 23ms, worst 77ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 56/s, last frame 17ms, worst 85ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 59/s, last frame 17ms, worst 34ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 36, live rows 6, layers ~260, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs 
