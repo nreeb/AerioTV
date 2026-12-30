@@ -3,7 +3,7 @@ import Foundation
 // Manual order with groups that come and go, such as a day's sports leagues.
 // The same cases as the Android GroupOrderTest.
 
-@MainActor var failures = 0
+var failures = 0
 @MainActor func check(_ got: [String], _ want: [String], _ name: String) {
     if got == want { print("ok    \(name)") } else { failures += 1; print("FAILED: \(name): \(got), expected \(want)") }
 }
