@@ -1,0 +1,129 @@
+tvOS parent-round1: NOT FINISHED
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun build/Build/Products/logo-parent-round1.xctestrun -destination "platform=tvOS Simulator,id=3A362129-1B7B-4479-9D71-4772037190B9" "-only-testing:AerioTVUITests/LogoRetry/testLogos"
+
+2026-12-29 23:25:04.315 xcodebuild[63502:155925] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-29 23:25:04.376 xcodebuild[63502:155925] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-29 23:25:05.151 xcodebuild[63502:155925] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Test Suite 'Selected tests' started at 2026-12-29 23:25:27.596.
+Test Suite 'AerioTVUITests.xctest' started at 2026-12-29 23:25:27.597.
+Test Suite 'LogoRetry' started at 2026-12-29 23:25:27.598.
+Test Case '-[AerioTVUITests.LogoRetry testLogos]' started.
+    t =     0.00s Start Test at 2026-12-29 23:25:27.600
+    t =     0.67s Set Up
+    t =     0.67s Open app.molinete.aerio
+    t =     0.67s     Launch app.molinete.aerio
+2026-12-29 23:25:31.028 xcodebuild[63502:155925] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-29 23:25:31.029 xcodebuild[63502:155925] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     6.93s         Setting up automation session
+    t =    12.87s         Wait for app.molinete.aerio to idle
+
+tvOS parent-round1: 8 logo requests refused for 8 channels; pink on screen 0.0 of 1000; server good again: after 25 s 0.0, after 100 s 0.0, logos asked for again 0; one tab away and back: None
+tvOS fix-round1: NOT FINISHED
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun build/Build/Products/logo-fix-round1.xctestrun -destination "platform=tvOS Simulator,id=3A362129-1B7B-4479-9D71-4772037190B9" "-only-testing:AerioTVUITests/LogoRetry/testLogos"
+
+2026-12-29 23:33:01.674 xcodebuild[81549:197225] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-29 23:33:01.953 xcodebuild[81549:197225] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-29 23:33:02.129 xcodebuild[81549:197225] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Test Suite 'Selected tests' started at 2026-12-29 23:33:11.779.
+Test Suite 'AerioTVUITests.xctest' started at 2026-12-29 23:33:11.780.
+Test Suite 'LogoRetry' started at 2026-12-29 23:33:11.781.
+Test Case '-[AerioTVUITests.LogoRetry testLogos]' started.
+    t =     0.00s Start Test at 2026-12-29 23:33:11.784
+    t =     0.04s Set Up
+    t =     0.04s Open app.molinete.aerio
+    t =     0.04s     Launch app.molinete.aerio
+2026-12-29 23:33:12.282 xcodebuild[81549:197225] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-29 23:33:12.282 xcodebuild[81549:197225] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     3.44s         Setting up automation session
+    t =     7.68s         Wait for app.molinete.aerio to idle
+
+tvOS fix-round1: 7 logo requests refused for 7 channels; pink on screen 0.0 of 1000; server good again: after 25 s 23.1, after 100 s 23.1, logos asked for again 6, the first 0 s after it was good; one tab away and back: None
+tvOS fix-round2: NOT FINISHED
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun build/Build/Products/logo-fix-round2.xctestrun -destination "platform=tvOS Simulator,id=3A362129-1B7B-4479-9D71-4772037190B9" "-only-testing:AerioTVUITests/LogoRetry/testLogos"
+
+2026-12-29 23:40:28.049 xcodebuild[833:239422] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-29 23:40:28.150 xcodebuild[833:239422] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-29 23:40:29.029 xcodebuild[833:239422] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Test Suite 'Selected tests' started at 2026-12-29 23:40:35.084.
+Test Suite 'AerioTVUITests.xctest' started at 2026-12-29 23:40:35.086.
+Test Suite 'LogoRetry' started at 2026-12-29 23:40:35.086.
+Test Case '-[AerioTVUITests.LogoRetry testLogos]' started.
+    t =     0.00s Start Test at 2026-12-29 23:40:35.089
+    t =     0.03s Set Up
+    t =     0.03s Open app.molinete.aerio
+    t =     0.04s     Launch app.molinete.aerio
+2026-12-29 23:40:35.623 xcodebuild[833:239422] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-29 23:40:35.623 xcodebuild[833:239422] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     3.79s         Setting up automation session
+    t =     9.99s         Wait for app.molinete.aerio to idle
+
+tvOS fix-round2: 8 logo requests refused for 8 channels; pink on screen 0.0 of 1000; server good again: after 25 s 23.1, after 100 s 23.1, logos asked for again 6, the first 0 s after it was good; one tab away and back: None
+tvOS parent-round2: NOT FINISHED
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun build/Build/Products/logo-parent-round2.xctestrun -destination "platform=tvOS Simulator,id=3A362129-1B7B-4479-9D71-4772037190B9" "-only-testing:AerioTVUITests/LogoRetry/testLogos"
+
+2026-12-29 23:47:54.605 xcodebuild[18161:277741] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-29 23:47:54.663 xcodebuild[18161:277741] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-29 23:47:55.515 xcodebuild[18161:277741] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Test Suite 'Selected tests' started at 2026-12-29 23:48:00.716.
+Test Suite 'AerioTVUITests.xctest' started at 2026-12-29 23:48:00.721.
+Test Suite 'LogoRetry' started at 2026-12-29 23:48:00.723.
+Test Case '-[AerioTVUITests.LogoRetry testLogos]' started.
+    t =     0.01s Start Test at 2026-12-29 23:48:00.742
+    t =     0.03s Set Up
+2026-12-29 23:48:01.046 xcodebuild[18161:277741] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-29 23:48:01.046 xcodebuild[18161:277741] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     0.04s Open app.molinete.aerio
+    t =     0.04s     Launch app.molinete.aerio
+    t =     7.39s         Setting up automation session
+    t =    12.07s         Wait for app.molinete.aerio to idle
+
+tvOS parent-round2: 8 logo requests refused for 8 channels; pink on screen 0.0 of 1000; server good again: after 25 s 0.0, after 100 s 0.0, logos asked for again 0; one tab away and back: None
+tvOS parent-round3: NOT FINISHED
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun build/Build/Products/logo-parent-round3.xctestrun -destination "platform=tvOS Simulator,id=3A362129-1B7B-4479-9D71-4772037190B9" "-only-testing:AerioTVUITests/LogoRetry/testLogos"
+
+2026-12-29 23:55:21.312 xcodebuild[35370:316856] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-29 23:55:21.362 xcodebuild[35370:316856] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-29 23:55:22.299 xcodebuild[35370:316856] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Test Suite 'Selected tests' started at 2026-12-29 23:55:28.533.
+Test Suite 'AerioTVUITests.xctest' started at 2026-12-29 23:55:28.534.
+Test Suite 'LogoRetry' started at 2026-12-29 23:55:28.535.
+Test Case '-[AerioTVUITests.LogoRetry testLogos]' started.
+    t =     0.05s Start Test at 2026-12-29 23:55:28.580
+    t =     0.08s Set Up
+    t =     0.11s Open app.molinete.aerio
+    t =     0.11s     Launch app.molinete.aerio
+2026-12-29 23:55:29.014 xcodebuild[35370:316856] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-29 23:55:29.014 xcodebuild[35370:316856] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     4.21s         Setting up automation session
+    t =     8.37s         Wait for app.molinete.aerio to idle
+
+tvOS parent-round3: 8 logo requests refused for 8 channels; pink on screen 0.0 of 1000; server good again: after 25 s 0.0, after 100 s 0.0, logos asked for again 0; one tab away and back: None
+tvOS fix-round3: NOT FINISHED
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun build/Build/Products/logo-fix-round3.xctestrun -destination "platform=tvOS Simulator,id=3A362129-1B7B-4479-9D71-4772037190B9" "-only-testing:AerioTVUITests/LogoRetry/testLogos"
+
+2026-12-30 00:02:52.598 xcodebuild[52464:355507] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-30 00:02:52.747 xcodebuild[52464:355507] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-30 00:02:52.785 xcodebuild[52464:355507] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Test Suite 'Selected tests' started at 2026-12-30 00:03:00.907.
+Test Suite 'AerioTVUITests.xctest' started at 2026-12-30 00:03:00.909.
+Test Suite 'LogoRetry' started at 2026-12-30 00:03:00.909.
+Test Case '-[AerioTVUITests.LogoRetry testLogos]' started.
+    t =     0.00s Start Test at 2026-12-30 00:03:00.911
+    t =     0.23s Set Up
+    t =     0.24s Open app.molinete.aerio
+    t =     0.24s     Launch app.molinete.aerio
+2026-12-30 00:03:01.423 xcodebuild[52464:355507] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-30 00:03:01.423 xcodebuild[52464:355507] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     3.02s         Setting up automation session
+    t =     7.53s         Wait for app.molinete.aerio to idle
+
+tvOS fix-round3: 7 logo requests refused for 7 channels; pink on screen 0.0 of 1000; server good again: after 25 s 23.1, after 100 s 23.1, logos asked for again 6, the first 0 s after it was good; one tab away and back: None
+tvOS parent: logos there after 100 s in 0 of 3 rounds, after one tab away and back in 0 of 3
+tvOS fix: logos there after 100 s in 3 of 3 rounds, after one tab away and back in 0 of 3
+fault on the parent, gone with the fix
