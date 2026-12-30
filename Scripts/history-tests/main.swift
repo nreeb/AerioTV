@@ -9,6 +9,10 @@ check(CatchupHistoryLimit.capped(channelDays: 7, limitDays: 0) == 7, "All keeps 
 check(CatchupHistoryLimit.capped(channelDays: 7, limitDays: 3) == 3, "the limit shortens")
 check(CatchupHistoryLimit.capped(channelDays: 2, limitDays: 14) == 2, "the limit never lengthens")
 check(CatchupHistoryLimit.capped(channelDays: 0, limitDays: 3) == 0, "no archive stays none")
+let month: TimeInterval = 30 * 86_400
+check(CatchupHistoryLimit.capped(seconds: month, limitDays: 3) == 3 * 86_400, "the guide load stops at the limit")
+check(CatchupHistoryLimit.capped(seconds: month, limitDays: 0) == month, "All loads what the server has")
+check(CatchupHistoryLimit.capped(seconds: 6 * 3_600, limitDays: 3) == 6 * 3_600, "a shorter span stays")
 check(CatchupHistoryLimit.choices.map(CatchupHistoryLimit.label) == ["1 Day", "3 Days", "7 Days", "14 Days", "All"],
       "same wording as Android")
 

@@ -1734,7 +1734,11 @@ final class GuideStore: ObservableObject {
 
     /// History bound for the grid walk and the coverage prune: never further
     /// back than the playlist can actually replay.
-    private func historyReachSeconds(default fallback: TimeInterval) -> TimeInterval {
+    private func historyReachSeconds(default uncapped: TimeInterval) -> TimeInterval {
+        // The person's own limit is known from the start, before the channels'
+        // reach is. Without it the first load after a launch downloaded the days
+        // beyond the limit again, and the prune after it removed them.
+        let fallback = CatchupHistoryLimit.capped(seconds: uncapped, limitDays: CatchupHistoryLimit.stored)
         // Until a prune pass has read the channels' catch-up days the reach is
         // unknown, not zero. Treating it as zero shrank the bound to 24 h, and
         // the launch walk's history-bound prune then deleted every older row
@@ -3202,7 +3206,17 @@ final class GuideStore: ObservableObject {
         let pruned = _pendingPrograms
         _pendingPrograms = [:]
         _ = commitPrograms(pruned, for: serverID, source: "grid-window-prune")
-        Task { [weak self] in await self?.removeStoredFiller(channels: channels, serverID: serverID) }
+        // The caller saved the guide before this walk began, and the background
+        // sweep below refreshes only the last two past days. Without this save
+        // the older days were noted as cached but never stored, so they were
+        // gone from the guide after the next launch, for up to 12 hours. It
+        // waits for the filler cleanup, so it cannot write filler back.
+        let fetchedDays = walk.fetched > 0
+        Task { [weak self] in
+            await self?.removeStoredFiller(channels: channels, serverID: serverID)
+            guard let self, fetchedDays, self.displayedServerID == serverID, let container = self.cachedContainer else { return }
+            self.saveToCache(modelContext: ModelContext(container), serverID: serverID)
+        }
         // Source-change gate (Logan 2026-09-12). One request for the source
         // list: an explicit Refresh just rewrote every chunk in the foreground
         // so it simply ADOPTS the current fingerprint, while an ordinary load
@@ -8780,7 +8794,7 @@ struct EPGGuideView: View {
                     shortTimeFormatter: shortTimeFormatter, scroll: hScroll,
                     onSelect: onSelectChannel,
                     onMultiviewIntent: { handleMultiviewIntent(channel: $0) },
-                    onWatchCatchup: { ch, gp in handleWatchCatchup(channel: ch, prog: gp) }
+                    onWatchCatchup: { ch, gp, fromStart in handleWatchCatchup(channel: ch, prog: gp, fromStart: fromStart) }
                 )
                 .equatable()
                 .frame(width: sliceWidth, height: rowHeight)
@@ -8880,7 +8894,7 @@ struct EPGGuideView: View {
             shortTimeFormatter: shortTimeFormatter,
             onSelect: onSelectChannel,
             onMultiviewIntent: { handleMultiviewIntent(channel: $0) },
-            onWatchCatchup: { ch, gp in handleWatchCatchup(channel: ch, prog: gp) },
+            onWatchCatchup: { ch, gp, fromStart in handleWatchCatchup(channel: ch, prog: gp, fromStart: fromStart) },
             focusedProgramID: $focusedProgramID,
             sidebarOpen: sidebarOpen,
             compact: previewMode,
@@ -8899,7 +8913,7 @@ struct EPGGuideView: View {
             shortTimeFormatter: shortTimeFormatter,
             onSelect: onSelectChannel,
             onMultiviewIntent: { handleMultiviewIntent(channel: $0) },
-            onWatchCatchup: { ch, gp in handleWatchCatchup(channel: ch, prog: gp) }
+            onWatchCatchup: { ch, gp, fromStart in handleWatchCatchup(channel: ch, prog: gp, fromStart: fromStart) }
         )
         .equatable()
         }
@@ -9042,14 +9056,14 @@ struct EPGGuideView: View {
     /// (the recordings-pattern teardown) so live audio can't keep playing
     /// under the catch-up programme. Resolve failures (missing XC password,
     /// unsupported server type) surface as an alert.
-    private func handleWatchCatchup(channel: ChannelDisplayItem, prog: GuideProgram) {
+    private func handleWatchCatchup(channel: ChannelDisplayItem, prog: GuideProgram, fromStart: Bool) {
         guard ChannelStore.shared.activeServer != nil else { return }
         PlayWhereRouter.shared.request(title: prog.title, item: .nonLive) {
-            resolveCatchup(channel: channel, prog: prog)
+            resolveCatchup(channel: channel, prog: prog, fromStart: fromStart)
         }
     }
 
-    private func resolveCatchup(channel: ChannelDisplayItem, prog: GuideProgram) {
+    private func resolveCatchup(channel: ChannelDisplayItem, prog: GuideProgram, fromStart: Bool) {
         guard let server = ChannelStore.shared.activeServer else { return }
         Task { @MainActor in
             do {
@@ -9059,7 +9073,7 @@ struct EPGGuideView: View {
                     programTitle: prog.title,
                     programStart: prog.start,
                     programEnd: prog.end
-                ), channelID: channel.id)
+                ), channelID: channel.id, fromStart: fromStart)
                 // Unified pipeline (task #147): catch-up plays in the
                 // SAME container/chrome as live on every platform (resume,
                 // pinch-to-mini, Options, readout). The legacy mpv cover is
@@ -9903,7 +9917,8 @@ private struct GuideProgramButton: View {
     /// back to `EPGGuideView`, which resolves the timeshift URL and
     /// presents the player. The same `canReplayNow` gate drives the
     /// cell badge and this action so the two can never disagree.
-    let onWatchCatchup: (ChannelDisplayItem, GuideProgram) -> Void
+    /// The last value: from the beginning, not from the saved place.
+    let onWatchCatchup: (ChannelDisplayItem, GuideProgram, Bool) -> Void
     #if os(tvOS)
     /// Parent's program-focus binding. The cell binds
     /// `.focused(focusedProgramID, equals: prog.id)` so the guide can
@@ -10444,7 +10459,7 @@ private struct GuideProgramButton: View {
             // replayable program PLAYS it rather than tuning the channel
             // live. Select-and-hold keeps the full program menu.
             if canReplayNow {
-                onWatchCatchup(channelItem, prog)
+                onWatchCatchup(channelItem, prog, false)
             } else {
                 onSelect(channelItem)
             }
@@ -10653,7 +10668,15 @@ private struct GuideProgramButton: View {
                 // (the primary action for a show that already aired).
                 if canReplayNow {
                     Button("Watch") {
-                        onWatchCatchup(channelItem, prog)
+                        onWatchCatchup(channelItem, prog, false)
+                    }
+                    // Read only while the menu is up: this builder runs with
+                    // every redraw of the cell.
+                    if showCtxDialog, CatchupResumeStore.offersStartOver(
+                        channelID: channelItem.id, start: prog.start, end: prog.end) {
+                        Button(CatchupStartOver.title) {
+                            onWatchCatchup(channelItem, prog, true)
+                        }
                     }
                 } else if prog.isLive {
                     // Watch always leads a live program's menu (2026-10-14
@@ -10662,6 +10685,11 @@ private struct GuideProgramButton: View {
                     Button("Watch") {
                         RadioModeSession.noteWatchVideo(channelItem)
                         onSelect(channelItem)
+                    }
+                    if AiringCatchup.offered(hasCatchup: channelItem.hasCatchup, start: prog.start, end: prog.end) {
+                        Button(AiringCatchup.title) {
+                            onWatchCatchup(channelItem, prog, true)
+                        }
                     }
                 }
                 // Radio Mode: the channel's audio with no video.
@@ -10816,7 +10844,7 @@ private struct GuideProgramButton: View {
                         // Catch-up (Logan 2026-09-16): a single tap on a past,
                         // replayable program PLAYS it. The long-press menu
                         // still carries record / Program Info / the rest.
-                        onWatchCatchup(channelItem, prog)
+                        onWatchCatchup(channelItem, prog, false)
                     } else {
                         onSelect(channelItem)
                     }
@@ -10912,12 +10940,18 @@ private struct GuideProgramButton: View {
     private var guideMenuItems: [SystemMenuItem] {
         var items: [SystemMenuItem] = []
         if canReplayNow {
-            items.append(.init(title: "Watch", systemImage: "clock.arrow.circlepath") { onWatchCatchup(channelItem, prog) })
+            items.append(.init(title: "Watch", systemImage: "clock.arrow.circlepath") { onWatchCatchup(channelItem, prog, false) })
+            if CatchupResumeStore.offersStartOver(channelID: channelItem.id, start: prog.start, end: prog.end) {
+                items.append(.init(title: CatchupStartOver.title, systemImage: CatchupStartOver.symbol) { onWatchCatchup(channelItem, prog, true) })
+            }
         } else if prog.isLive {
             items.append(.init(title: "Watch", systemImage: "play.fill") {
                 RadioModeSession.noteWatchVideo(channelItem)
                 onSelect(channelItem)
             })
+            if AiringCatchup.offered(hasCatchup: channelItem.hasCatchup, start: prog.start, end: prog.end) {
+                items.append(.init(title: AiringCatchup.title, systemImage: AiringCatchup.symbol) { onWatchCatchup(channelItem, prog, true) })
+            }
         }
         if let radioTitle = RadioModeSession.menuTitle(for: channelItem) {
             items.append(.init(title: radioTitle, systemImage: RadioModeSession.menuSymbol) {
@@ -10998,7 +11032,7 @@ private struct GuideProgramButton: View {
     @ViewBuilder
     private var guideMenuButtons: some View {
         if canReplayNow {
-            Button { onWatchCatchup(channelItem, prog) } label: {
+            Button { onWatchCatchup(channelItem, prog, false) } label: {
                 Label("Watch", systemImage: "clock.arrow.circlepath")
             }
         } else if prog.isLive {
@@ -12081,7 +12115,8 @@ struct GuideCanvasRow: View {
     let scroll: GuideHScroll
     let onSelect: (ChannelDisplayItem) -> Void
     let onMultiviewIntent: (ChannelDisplayItem) -> Void
-    let onWatchCatchup: (ChannelDisplayItem, GuideProgram) -> Void
+    /// The last value: from the beginning, not from the saved place.
+    let onWatchCatchup: (ChannelDisplayItem, GuideProgram, Bool) -> Void
 
     @ObservedObject private var recordingCoordinator = RecordingCoordinator.shared
     /// Not observed (iPad 2026-10-14: every MultiviewStore publish, e.g. a
@@ -12239,7 +12274,7 @@ struct GuideCanvasRow: View {
         if multiviewStore.isStagingFromGuide {
             onMultiviewIntent(channel)
         } else if channel.canReplay(start: prog.start, end: prog.end) {
-            onWatchCatchup(channel, prog)
+            onWatchCatchup(channel, prog, false)
         } else {
             onSelect(channel)
         }
@@ -12263,12 +12298,18 @@ struct GuideCanvasRow: View {
         let canReplayNow = channelItem.canReplay(start: prog.start, end: prog.end)
         var items: [SystemMenuItem] = []
         if canReplayNow {
-            items.append(.init(title: "Watch", systemImage: "clock.arrow.circlepath") { onWatchCatchup(channelItem, prog) })
+            items.append(.init(title: "Watch", systemImage: "clock.arrow.circlepath") { onWatchCatchup(channelItem, prog, false) })
+            if CatchupResumeStore.offersStartOver(channelID: channelItem.id, start: prog.start, end: prog.end) {
+                items.append(.init(title: CatchupStartOver.title, systemImage: CatchupStartOver.symbol) { onWatchCatchup(channelItem, prog, true) })
+            }
         } else if prog.isLive {
             items.append(.init(title: "Watch", systemImage: "play.fill") {
                 RadioModeSession.noteWatchVideo(channelItem)
                 onSelect(channelItem)
             })
+            if AiringCatchup.offered(hasCatchup: channelItem.hasCatchup, start: prog.start, end: prog.end) {
+                items.append(.init(title: AiringCatchup.title, systemImage: AiringCatchup.symbol) { onWatchCatchup(channelItem, prog, true) })
+            }
         }
         if let radioTitle = RadioModeSession.menuTitle(for: channelItem) {
             items.append(.init(title: radioTitle, systemImage: RadioModeSession.menuSymbol) {

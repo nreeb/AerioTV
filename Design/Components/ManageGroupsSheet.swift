@@ -53,6 +53,15 @@ enum GroupOrderStore {
         UserDefaults.standard.set(order, forKey: key)
     }
 
+    /// Stores what the user just arranged and returns the order as stored:
+    /// saved groups that were not in the list keep their place in it.
+    /// `save` replaces the order as it is, for sync.
+    static func saveArranged(_ order: [String], forKey key: String) -> [String] {
+        let kept = GroupOrderKeep.keepAbsentGroups(saved: load(forKey: key), order: order, limit: DsyncLimits.GROUP_NAMES)
+        save(kept, forKey: key)
+        return kept
+    }
+
     static func loadMode(forKey key: String) -> String {
         UserDefaults.standard.string(forKey: key) ?? GroupSortMode.default.rawValue
     }
@@ -64,7 +73,7 @@ enum GroupOrderStore {
     /// Apply a saved manual order to a fresh server-ordered group list:
     /// groups present in `order` come first (in saved order), then any
     /// groups not in `order` (new since the order was saved) appended in
-    /// server order; entries in `order` no longer present are dropped.
+    /// server order; entries in `order` not present now are left out.
     static func apply(_ groups: [String], order: [String]) -> [String] {
         guard !order.isEmpty else { return groups }
         let present = Set(groups)
@@ -301,8 +310,8 @@ struct ManageGroupsSheet: View {
     private func persistConfig() {
         guard let key = orderStorageKey, let mKey = modeKey else { return }
         GroupOrderStore.saveMode(sortMode.rawValue, forKey: mKey)
-        GroupOrderStore.save(manualOrder, forKey: key)
-        onConfigChanged?(sortMode.rawValue, manualOrder)
+        let stored = GroupOrderStore.saveArranged(manualOrder, forKey: key)
+        onConfigChanged?(sortMode.rawValue, stored)
     }
 
     private func moveGroups(from source: IndexSet, to destination: Int) {

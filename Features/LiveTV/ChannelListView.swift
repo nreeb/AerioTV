@@ -1463,8 +1463,7 @@ struct ChannelListView: View {
                 },
                 onReorder: { order in
                     groupSortMode = GroupSortMode.manual.rawValue
-                    groupOrder = order
-                    GroupOrderStore.save(order, forKey: channelGroupOrderKey)
+                    groupOrder = GroupOrderStore.saveArranged(order, forKey: channelGroupOrderKey)
                     GroupOrderStore.saveMode(GroupSortMode.manual.rawValue, forKey: channelGroupSortModeKey)
                     filterChannels()
                 },
@@ -4899,6 +4898,13 @@ struct ChannelRow: View {
             RadioModeSession.noteWatchVideo(item)
             onTap()
         })
+        if let live = liveProgram,
+           AiringCatchup.offered(hasCatchup: item.hasCatchup, start: live.start, end: live.end) {
+            items.append(.init(title: AiringCatchup.title, systemImage: AiringCatchup.symbol) {
+                watchCatchup(EPGEntry(title: live.title, description: live.description ?? "",
+                                      startTime: live.start, endTime: live.end), fromStart: true)
+            })
+        }
         if let radioTitle = RadioModeSession.menuTitle(for: item) {
             items.append(.init(title: radioTitle, systemImage: RadioModeSession.menuSymbol) {
                 RadioModeSession.menuAction(for: item)
@@ -5162,15 +5168,15 @@ struct ChannelRow: View {
     /// schedule, Android-parity semantics adapted to SwiftUI.
     /// Catch-up: resolve an aired programme and present the player,
     /// silencing any live session first (recordings-pattern teardown).
-    private func watchCatchup(_ entry: EPGEntry) {
+    private func watchCatchup(_ entry: EPGEntry, fromStart: Bool = false) {
         guard ChannelStore.shared.activeServer != nil,
               entry.startTime != nil, entry.endTime != nil else { return }
         PlayWhereRouter.shared.request(title: entry.title, item: .nonLive) {
-            resolveCatchup(entry)
+            resolveCatchup(entry, fromStart: fromStart)
         }
     }
 
-    private func resolveCatchup(_ entry: EPGEntry) {
+    private func resolveCatchup(_ entry: EPGEntry, fromStart: Bool) {
         guard let server = ChannelStore.shared.activeServer,
               let start = entry.startTime, let end = entry.endTime else { return }
         Task { @MainActor in
@@ -5181,7 +5187,7 @@ struct ChannelRow: View {
                     programTitle: entry.title,
                     programStart: start,
                     programEnd: end
-                ), channelID: item.id)
+                ), channelID: item.id, fromStart: fromStart)
                 // Unified pipeline (task #147): catch-up plays in the
                 // SAME container/chrome as live on every platform (resume,
                 // pinch-to-mini, Options, readout). The legacy mpv cover is
@@ -5297,6 +5303,11 @@ struct ChannelRow: View {
         if let start = entry.startTime, let end = entry.endTime,
            end <= Date(), item.canReplay(start: start, end: end) {
             Button("Watch") { watchCatchup(entry) }
+            // Read only while the sheet is up: this runs with every redraw.
+            if activePopoverEntryID != nil,
+               CatchupResumeStore.offersStartOver(channelID: item.id, start: start, end: end) {
+                Button(CatchupStartOver.title) { watchCatchup(entry, fromStart: true) }
+            }
         }
         Button("Program Info") {
             let start = entry.startTime ?? Date()
@@ -5520,6 +5531,19 @@ struct ChannelRow: View {
         #endif
     }
 
+    #if os(iOS)
+    private func airedMenuItems(_ entry: EPGEntry) -> [SystemMenuItem] {
+        var items = [SystemMenuItem(title: "Watch", systemImage: "clock.arrow.circlepath") { watchCatchup(entry) }]
+        if let start = entry.startTime, let end = entry.endTime,
+           CatchupResumeStore.offersStartOver(channelID: item.id, start: start, end: end) {
+            items.append(.init(title: CatchupStartOver.title, systemImage: CatchupStartOver.symbol) {
+                watchCatchup(entry, fromStart: true)
+            })
+        }
+        return items
+    }
+    #endif
+
     private func airedEntryRow(_ row: ListScheduleRow) -> some View {
         let entry = row.entry
         let replayable = row.replayable
@@ -5562,6 +5586,15 @@ struct ChannelRow: View {
         }
         .buttonStyle(.plain)
         .disabled(!replayable)
+        #if os(iOS)
+        // A tap goes on from the saved place; holding the row offers the way
+        // back to the start, through the same anchor as the channel card.
+        .overlay {
+            if replayable {
+                SystemMenuAnchor(items: { airedMenuItems(entry) }, onTap: { watchCatchup(entry) })
+            }
+        }
+        #endif
         scheduleProgramInfoButton(entry)
         }
     }
@@ -6369,6 +6402,12 @@ final class LogoCache: @unchecked Sendable {
 /// into the M3U) don't match and pass through unauthenticated,
 /// preserving today's behavior.
 enum LogoFetcher {
+    /// When a logo that failed is asked for again while its row stays on
+    /// screen. One slow moment of the server left it blank until the row was
+    /// drawn anew. The waits grow and then stop: a playlist can hold many
+    /// logos that no longer exist. The same waits as on Android.
+    static let retryWaits: [Duration] = [.seconds(15), .seconds(60), .seconds(5 * 60), .seconds(15 * 60)]
+
     /// Returns the auth headers to apply when fetching `url`, or
     /// `nil` when no server matches (CDN passthrough). Matched against the
     /// active server's Server URL and Local URL by host AND effective port,
@@ -6578,21 +6617,32 @@ struct CachedLogoImage: View {
                 }
                 return
             }
-            do {
-                let data = try await LogoFetcher.fetch(url)
-                // GH #61: decode accepts SVG logos in addition to bitmaps.
-                // Decode AND corner sampling both run off the main actor:
-                // together they were the 100 to 220 ms main-runloop hangs
-                // right after launch (Logan 2026-09-16).
-                let decoded: UIImage? = await Task.detached(priority: .utility) {
-                    AerioImageDecoding.decode(data)
-                }.value
-                guard let img = decoded else { return }
-                LogoCache.shared.store(img, for: key)
-                uiImage = img
-                await sampleOffMain(img, key: key)
-            } catch {}
+            var waits = LogoFetcher.retryWaits[...]
+            while true {
+                // Another row may have loaded it during the wait.
+                var image = LogoCache.shared.image(for: key)
+                if image == nil { image = await load(url) }
+                if let img = image {
+                    LogoCache.shared.store(img, for: key)
+                    uiImage = img
+                    await sampleOffMain(img, key: key)
+                    return
+                }
+                // Leaving the screen cancels the task, and with it the wait.
+                guard let wait = waits.popFirst(), LogoFetcher.isAllowedTarget(url),
+                      (try? await Task.sleep(for: wait)) != nil else { return }
+            }
         }
+    }
+
+    /// The logo, or nil when the server did not deliver a picture.
+    private func load(_ url: URL) async -> UIImage? {
+        guard let data = try? await LogoFetcher.fetch(url) else { return nil }
+        // GH #61: decode accepts SVG logos in addition to bitmaps.
+        // Decode AND corner sampling both run off the main actor:
+        // together they were the 100 to 220 ms main-runloop hangs
+        // right after launch (Logan 2026-09-16).
+        return await Task.detached(priority: .utility) { AerioImageDecoding.decode(data) }.value
     }
 }
 
