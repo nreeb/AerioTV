@@ -7,7 +7,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from nopicture import feed
 PORT = int(sys.argv[1]); CLIP = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'clip.ts'), 'rb').read(); BAD = feed(CLIP, 'damaged'); LENGTH = 170
 log = []; count = {}; lock = threading.Lock()
-LIST = ('#EXTM3U\n' + ''.join(f'#EXTINF:-1 tvg-chno="{n}" group-title="Test",Channel {n}\nhttp://127.0.0.1:{PORT}/live/{n}.ts\n' for n in range(1, 6))).encode()
+LIST = ('#EXTM3U\n' + ''.join(f'#EXTINF:-1 tvg-id="g{n}" tvg-chno="{n}" group-title="Test",Channel {n}\nhttp://127.0.0.1:{PORT}/live/{n}.ts\n' for n in range(1, 6))).encode()
+def guide():
+    """One program an hour, from 6 hours ago to a day ahead."""
+    at = lambda t: time.strftime('%Y%m%d%H%M%S +0000', time.gmtime(t)); h = int(time.time()) // 3600
+    return ('<?xml version="1.0" encoding="UTF-8"?><tv>' + ''.join(f'<channel id="g{n}"><display-name>Channel {n}</display-name></channel>' for n in range(1, 6))
+        + ''.join(f'<programme start="{at(t * 3600)}" stop="{at(t * 3600 + 3600)}" channel="g{n}"><title>Program {t % 24}</title><desc>Made-up test data.</desc></programme>'
+                  for n in range(1, 6) for t in range(h - 6, h + 24)) + '</tv>').encode()
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def note(self, what, n, k): log.append([time.time(), what, n, k])
@@ -18,6 +24,7 @@ class H(BaseHTTPRequestHandler):
         if p == '/ctl/log': return self.send(json.dumps(log).encode())
         if p == '/ctl/reset': log.clear(); count.clear(); return self.send(b'"ok"')
         if p == '/list.m3u': return self.send(LIST)
+        if p == '/guide.xml': return self.send(guide())
         m = re.fullmatch(r'/live/(\d)\.ts', p)
         if not m: return self.send(b'ok', 200 if p == '/' else 404)
         n = int(m[1])

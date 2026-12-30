@@ -7,7 +7,7 @@ os.makedirs(out, exist_ok=True); report = open(f'{out}/{plat}-hints.txt', 'a'); 
 def say(x): print(x, flush=True); report.write(x + '\n'); report.flush()
 sim = lambda *a: subprocess.run(['xcrun', 'simctl', *a], capture_output=True, text=True, timeout=600)
 subprocess.Popen([sys.executable, '-u', f'{here}/fake_dispatcharr.py', '8098', '12'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(2)
-LIST = {'m3u': ['-uiTestM3U', 'http://127.0.0.1:8099/list.m3u'], 'server': ['-uiTestDispatcharr', 'http://127.0.0.1:8098']}
+LIST = {'m3u': ['-uiTestM3U', 'http://127.0.0.1:8099/list.m3u', '-uiTestEPG', 'http://127.0.0.1:8099/guide.xml'], 'server': ['-uiTestDispatcharr', 'http://127.0.0.1:8098']}
 def look(name, playlist, shots, *more):
     global bad
     f = f'{out}/{plat}-{name}'; p = sim('launch', '--terminate-running-process', f'--stdout={f}.log', f'--stderr={f}.log', udid, bid, *LIST[playlist], '-whatsNew.permanentlyDisabled', 'YES', '-dsyncUpgradeOfferDeclined', 'YES',
@@ -22,13 +22,10 @@ def look(name, playlist, shots, *more):
     alive = f'UIKitApplication:{bid}' in sim('spawn', udid, 'launchctl', 'list').stdout
     say(f'{plat} {name}: {len(shots)} pictures, app {"running" if alive else "NOT RUNNING"}'); bad += not alive
     sim('terminate', udid, bid); time.sleep(2)
+# The rest was seen in run 52672959194. Only what that run did not show: the guide of a playlist, and the player with its controls up.
 for build, app in (('parent', before), ('new', after)):
-    for pl in LIST:
-        sim('uninstall', udid, bid); p = sim('install', udid, app); assert p.returncode == 0, p.stderr
-        look(f'{build}-{pl}-guide', pl, (45,), '-defaultTab', 'livetv')
-        look(f'{build}-{pl}-guide-again', pl, (30,), '-defaultTab', 'livetv')
-        look(f'{build}-{pl}-dvr', pl, (30,), '-defaultTab', 'dvr', '-uiTestDVR', 'YES')
-        if plat == 'iOS' and build == 'new': look(f'{build}-{pl}-list', pl, (30,), '-defaultTab', 'livetv', '-uiTestHelp', 'YES')
-        if plat == 'iOS' and pl == 'm3u':
-            urllib.request.urlopen('http://127.0.0.1:8099/ctl/reset'); look(f'{build}-{pl}-player', pl, (2, 4, 6, 10), '-defaultTab', 'livetv', '-uiTestWalk', '4')
+    sim('uninstall', udid, bid); p = sim('install', udid, app); assert p.returncode == 0, p.stderr
+    look(f'{build}-m3u-guide', 'm3u', (45,), '-defaultTab', 'livetv')
+    if build == 'new': look(f'{build}-m3u-list', 'm3u', (30,), '-defaultTab', 'livetv', '-uiTestHelp', 'YES')
+    urllib.request.urlopen('http://127.0.0.1:8099/ctl/reset'); look(f'{build}-m3u-player', 'm3u', (4, 8, 12), '-defaultTab', 'livetv', '-uiTestWalk', '4', '-uiTestChrome', 'YES')
 say('the pictures have to be looked at'); sys.exit(bad > 0)

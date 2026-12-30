@@ -63,3 +63,12 @@ a = 'SWIFT_VERSION = 6.0;\n\t\t\t\tTARGETED_DEVICE_FAMILY = 3;\n\t\t\t\tTEST_TAR
 if a in s:
     assert s.count(a) == 2, s.count(a)
     p.write_text(s.replace(a, a.replace('6.0', '5.0'))); print('hook: remote-control test target')
+
+# -uiTestChrome YES keeps the player's controls on screen, as after a tap.
+p = pathlib.Path('Features/Multiview/MultiviewContainerView.swift'); s = p.read_text()
+for a in ('    @Published var isVisible: Bool = false\n', '    @Published private(set) var isPinned: Bool = false\n'):
+    assert s.count(a) == 1, 'controls moved'
+    s = s.replace(a, a.replace('= false', '= UserDefaults.standard.bool(forKey: "uiTestChrome")'))
+a = '        guard isPinned != shouldPin else { return }\n'; assert s.count(a) == 1, 'pin moved'
+s = s.replace(a, '        if UserDefaults.standard.bool(forKey: "uiTestChrome") { return }\n' + a)
+p.write_text(s); print('hook: controls stay up')

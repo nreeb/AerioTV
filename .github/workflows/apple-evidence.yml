@@ -118,6 +118,20 @@ jobs:
             git add "$DIR"; git commit -q -m "Evidence: $CHECK $PLATFORM (run $GITHUB_RUN_ID)"
             if G push -q "$URL" ci-screenshots; then break; fi; sleep $((n * 3))
           done
+      # The evidence is kept by now, so this can only add to the result. EnhancedMain is what the fork owner uses.
+      - name: Build EnhancedMain (iOS)
+        if: ${{ !cancelled() }}
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          rm -rf build apps; UDID=$(cat .sim-iOS)
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64)
+          git -c credential.helper= -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" clone -q --depth 1 --branch EnhancedMain "https://github.com/${GITHUB_REPOSITORY}.git" em
+          cd em; git log --oneline -1; pod install > pods.log 2>&1 || { tail -20 pods.log; exit 1; }
+          script -q /dev/null xcodebuild -workspace Aerio.xcworkspace -scheme Aerio_iOS -configuration Debug -sdk iphonesimulator \
+            -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            -skipPackagePluginValidation -skipMacroValidation build > em.log 2>&1 || true
+          if grep -q "BUILD SUCCEEDED" em.log; then echo "EnhancedMain builds for the iPhone"; else
+            echo "---- distinct compiler errors ----"; grep -E "error:" em.log | sort -u | head -30; tail -20 em.log; exit 1; fi
 
   none1:
     name: No Mac on try 1?
