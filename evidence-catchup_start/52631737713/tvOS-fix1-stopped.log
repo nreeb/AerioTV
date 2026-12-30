@@ -1,0 +1,13 @@
+112s SHOT 1-guide
+136s AT [Program On Now]
+152s HOLD on [Program On Now]
+158s MENU a-stopped: Watch | Watch from Start | Record from Now | Program Info
+158s SHOT a-stopped-menu
+173s STATUS -
+173s SHOT b-playing
+229s STATUS Waiting for more of this program
+230s SHOT b-waiting
+411s STATUS No more of this program is available yet
+411s SHOT b-no-more
+428s SHOT c-gone-back
+428s DONE

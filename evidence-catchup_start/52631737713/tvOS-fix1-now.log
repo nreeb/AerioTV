@@ -1,0 +1,32 @@
+113s SHOT 1-guide
+131s AT [Program On Now]
+151s HOLD on [Program On Now]
+158s MENU 6-on-now: Watch | Watch from Start | Record from Now | Program Info
+158s SHOT 6-on-now-menu
+174s SHOT 7-from-start
+187s SHOT 8-skipped-as-far-as-it-goes
+201s STATUS Waiting for more of this program
+201s SHOT 9-later-01
+215s STATUS Waiting for more of this program
+230s STATUS Waiting for more of this program
+244s STATUS Waiting for more of this program
+244s SHOT 9-later-04
+259s STATUS -
+260s SHOT 9-later-05
+275s STATUS -
+292s STATUS -
+307s STATUS -
+307s SHOT 9-later-08
+322s STATUS -
+337s STATUS -
+352s STATUS -
+367s STATUS -
+367s SHOT 9-later-12
+383s STATUS -
+398s STATUS -
+413s STATUS -
+428s STATUS -
+428s SHOT 9-later-16
+443s STATUS -
+460s STATUS -
+460s DONE

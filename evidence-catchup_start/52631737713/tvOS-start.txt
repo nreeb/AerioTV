@@ -1,0 +1,120 @@
+tvOS fix1-past: 100s SHOT 1-guide
+tvOS fix1-past: 114s AT [Program On Now]
+tvOS fix1-past: 167s SHOT 2-opened
+tvOS fix1-past: 191s SHOT 3-further-on
+tvOS fix1-past: 224s BACK on [Program Before]
+tvOS fix1-past: 237s HOLD on [Program Before]
+tvOS fix1-past: 243s MENU 4-before: Watch | Play from Beginning | Program Info
+tvOS fix1-past: 243s SHOT 4-before-menu
+tvOS fix1-past: 246s CHOOSE [Play from Beginning]
+tvOS fix1-past: 259s SHOT 5-came-back
+tvOS fix1-past: 259s DONE
+tvOS fix1-past: what the server saw (seconds from the start of the program that is on)
+  t=412.6 what=asks for channel=2 program=before at=0 session=s1
+  t=415.9 what=sent session=s1 of=0 to=960 open_connections=1
+  t=518.0 what=asks for channel=2 program=before at=0 session=s2
+  t=518.4 what=sent session=s2 of=0 to=960 open_connections=1
+tvOS fix: watched in part: finished: yes
+tvOS fix: the menu of the program watched in part has Play from Beginning: yes
+tvOS fix: it came back at the start: asked for [0, 0]: yes
+tvOS fix1-now: 113s SHOT 1-guide
+tvOS fix1-now: 131s AT [Program On Now]
+tvOS fix1-now: 151s HOLD on [Program On Now]
+tvOS fix1-now: 158s MENU 6-on-now: Watch | Watch from Start | Record from Now | Program Info
+tvOS fix1-now: 158s SHOT 6-on-now-menu
+tvOS fix1-now: 174s SHOT 7-from-start
+tvOS fix1-now: 187s SHOT 8-skipped-as-far-as-it-goes
+tvOS fix1-now: 201s STATUS Waiting for more of this program
+tvOS fix1-now: 201s SHOT 9-later-01
+tvOS fix1-now: 215s STATUS Waiting for more of this program
+tvOS fix1-now: 230s STATUS Waiting for more of this program
+tvOS fix1-now: 244s STATUS Waiting for more of this program
+tvOS fix1-now: 244s SHOT 9-later-04
+tvOS fix1-now: 259s STATUS -
+tvOS fix1-now: 260s SHOT 9-later-05
+tvOS fix1-now: 275s STATUS -
+tvOS fix1-now: 292s STATUS -
+tvOS fix1-now: 307s STATUS -
+tvOS fix1-now: 307s SHOT 9-later-08
+tvOS fix1-now: 322s STATUS -
+tvOS fix1-now: 337s STATUS -
+tvOS fix1-now: 352s STATUS -
+tvOS fix1-now: 367s STATUS -
+tvOS fix1-now: 367s SHOT 9-later-12
+tvOS fix1-now: 383s STATUS -
+tvOS fix1-now: 398s STATUS -
+tvOS fix1-now: 413s STATUS -
+tvOS fix1-now: 428s STATUS -
+tvOS fix1-now: 428s SHOT 9-later-16
+tvOS fix1-now: 443s STATUS -
+tvOS fix1-now: 460s STATUS -
+tvOS fix1-now: 460s DONE
+tvOS fix1-now: what the server saw (seconds from the start of the program that is on)
+  t=412.5 what=asks for channel=2 program=on now at=0 session=s3
+  t=413.5 what=sent session=s3 of=0 to=382 open_connections=1
+  t=502.0 what=asks for channel=2 program=on now at=381 session=s4
+  t=502.1 what=sent session=s4 of=380 to=472 open_connections=1
+  t=594.2 what=asks for channel=2 program=on now at=472 session=s5
+  t=594.5 what=sent session=s5 of=472 to=564 open_connections=1
+  t=687.0 what=asks for channel=2 program=on now at=564 session=s6
+  t=687.5 what=sent session=s6 of=564 to=656 open_connections=1
+tvOS fix: the program that is on: finished: yes
+tvOS fix: the menu of the program that is on has Watch from Start: yes
+tvOS fix: opened at its start and went on with the next parts: asked for [0, 381, 472, 564]: yes
+tvOS fix1-stopped: 112s SHOT 1-guide
+tvOS fix1-stopped: 136s AT [Program On Now]
+tvOS fix1-stopped: 152s HOLD on [Program On Now]
+tvOS fix1-stopped: 158s MENU a-stopped: Watch | Watch from Start | Record from Now | Program Info
+tvOS fix1-stopped: 158s SHOT a-stopped-menu
+tvOS fix1-stopped: 173s STATUS -
+tvOS fix1-stopped: 173s SHOT b-playing
+tvOS fix1-stopped: 229s STATUS Waiting for more of this program
+tvOS fix1-stopped: 230s SHOT b-waiting
+tvOS fix1-stopped: 411s STATUS No more of this program is available yet
+tvOS fix1-stopped: 411s SHOT b-no-more
+tvOS fix1-stopped: 428s SHOT c-gone-back
+tvOS fix1-stopped: 428s DONE
+tvOS fix1-stopped: what the server saw (seconds from the start of the program that is on)
+  t=421.7 what=asks for channel=3 program=on now at=0 session=s7
+  t=422.5 what=sent session=s7 of=0 to=60 open_connections=1
+  t=484.3 what=asks for channel=3 program=on now at=59 session=s8
+  t=484.5 what=sent session=s8 of=58 to=60 open_connections=1
+  t=544.1 what=asks for channel=3 program=on now at=59 session=s9
+  t=544.1 what=sent session=s9 of=58 to=60 open_connections=1
+  t=604.6 what=asks for channel=3 program=on now at=59 session=s10
+  t=604.7 what=sent session=s10 of=58 to=60 open_connections=1
+tvOS fix: a stopped archive was asked again 3 times at most, then said so: asked for [0, 59, 59, 59]: yes
+tvOS fix: never two connections at once: yes
+tvOS parent1-past: 115s SHOT 1-guide
+tvOS parent1-past: 134s AT [Program On Now]
+tvOS parent1-past: 199s SHOT 2-opened
+tvOS parent1-past: 223s SHOT 3-further-on
+tvOS parent1-past: 259s BACK on [Program Before]
+tvOS parent1-past: 270s HOLD on [Program Before]
+tvOS parent1-past: 275s MENU 4-before: Watch | Program Info
+tvOS parent1-past: 276s SHOT 4-before-menu
+tvOS parent1-past: 276s CHOOSE [Watch]
+tvOS parent1-past: 289s SHOT 5-came-back
+tvOS parent1-past: 289s DONE
+tvOS parent1-past: what the server saw (seconds from the start of the program that is on)
+  t=416.4 what=asks for channel=2 program=before at=0 session=s11
+  t=419.7 what=sent session=s11 of=0 to=960 open_connections=1
+  t=519.9 what=asks for channel=2 program=before at=0 session=s12
+  t=520.7 what=asks for channel=2 program=before at=188 session=s13
+  t=521.3 what=sent session=s13 of=188 to=960 open_connections=1
+tvOS parent: watched in part: finished: yes
+tvOS parent: the menu of the program watched in part does not have Play from Beginning: yes
+tvOS parent: it came back in the middle: asked for [0, 0, 188]: yes
+tvOS parent1-now: 97s SHOT 1-guide
+tvOS parent1-now: 110s AT [Program On Now]
+tvOS parent1-now: 124s HOLD on [Program On Now]
+tvOS parent1-now: 130s MENU 6-on-now: Watch | Record from Now | Program Info
+tvOS parent1-now: 130s SHOT 6-on-now-menu
+tvOS parent1-now: 132s NO WATCH FROM START
+tvOS parent1-now: 132s DONE
+tvOS parent1-now: what the server saw (seconds from the start of the program that is on)
+tvOS parent: the program that is on: finished: yes
+tvOS parent: the menu of the program that is on does not have Watch from Start: yes
+tvOS parent: nothing of the program that is on was asked for: []: yes
+tvOS parent: never two connections at once: yes
+AS EXPECTED
