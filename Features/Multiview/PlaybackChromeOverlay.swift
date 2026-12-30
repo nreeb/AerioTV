@@ -425,9 +425,7 @@ struct PlaybackChromeOverlay: View {
             // Labelled Record button: the overflow menu alone left recording
             // hard to find. It sits down here because the top row has no room
             // left on a narrow phone.
-            if !panelMode, store.vodSoloTile == nil, store.catchupTile == nil,
-               canRecordCurrentProgram_iOS,
-               ChannelStore.shared.activeServer?.dispatcharrCanManageDVR ?? true {
+            if !panelMode, store.vodSoloTile == nil, store.catchupTile == nil, canRecordCurrentProgram_iOS {
                 HStack {
                     Spacer(minLength: 0)
                     Button {
@@ -444,7 +442,6 @@ struct PlaybackChromeOverlay: View {
                         .background(.ultraThinMaterial, in: Capsule())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityHint("Record what's airing on this channel")
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 8)

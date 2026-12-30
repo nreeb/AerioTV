@@ -547,6 +547,8 @@ final class ServerConnection {
     /// May schedule, stop, cancel and delete recordings and rules.
     /// Unknown = yes; a 403 then self-corrects the snapshot.
     var dispatcharrCanManageDVR: Bool { dispatcharrCapabilities.canManageDvr.isAllowed }
+    /// Only a Dispatcharr server records a program that is not on yet.
+    var recordsLaterPrograms: Bool { type == .dispatcharrAPI && dispatcharrCanManageDVR }
     /// Catch-up / timeshift allowed for this account.
     var dispatcharrCanUseCatchup: Bool { dispatcharrCapabilities.canUseCatchup.isAllowed }
     /// Movies catalog allowed for this account.
