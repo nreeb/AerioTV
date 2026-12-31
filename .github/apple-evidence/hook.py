@@ -34,7 +34,9 @@ p = pathlib.Path(H); p.write_text(p.read_text() + '''
 @MainActor final class UITestBack: NSObject {
     static let shared = UITestBack()
     private var file: FileHandle?, started = false, link: CADisplayLink?
-    private var busyMs = 0.0, press = 0.0, left = 0.0, land = 0.0, last = 0.0, worst = 0.0, onCell = false, busy = false
+    private var cpu = 0.0, cpuLand = 0.0, busyMs = 0.0, press = 0.0, left = 0.0, land = 0.0, last = 0.0, worst = 0.0, onCell = false, busy = false
+    /// What the main thread itself has worked, in ms: other work on the Mac does not count.
+    static var work: Double { Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)) / 1_000_000 }
     static var now: Double { ProcessInfo.processInfo.systemUptime * 1000 }
     static func mark(_ s: String) {
         if shared.file == nil, let path = UserDefaults.standard.string(forKey: "uiTestMarks") {
@@ -44,17 +46,17 @@ p = pathlib.Path(H); p.write_text(p.read_text() + '''
     }
     static var loading: Bool { let v = VODStore.shared; return v.isLoadingMovies || v.isLoadingSeries || v.isRefillingMovies || v.isRefillingSeries }
     static func pressed() {
-        let s = shared; s.busy = loading; s.press = now; s.left = 0; s.land = 0; s.last = now; s.worst = 0; s.busyMs = 0; UITestCount.n = [:]
+        let s = shared; s.busy = loading; s.press = now; s.left = 0; s.land = 0; s.last = now; s.worst = 0; s.busyMs = 0; s.cpu = work; s.cpuLand = 0; UITestCount.n = [:]
         s.link?.invalidate(); s.link = CADisplayLink(target: s, selector: #selector(tick)); s.link?.add(to: .main, forMode: .common)
     }
     static func leaves() { if shared.press > 0, shared.left == 0 { shared.left = now } }
-    static func landed(_ ok: Bool) { if shared.press > 0, shared.land == 0 { shared.land = now; shared.onCell = ok } }
+    static func landed(_ ok: Bool) { if shared.press > 0, shared.land == 0 { shared.land = now; shared.cpuLand = work; shared.onCell = ok } }
     /// Every frame: the longest time without one, up to a second after the guide has the focus.
     @objc private func tick() {
         let t = Self.now; worst = max(worst, t - last); if t - last > 34 { busyMs += t - last - 17 }; last = t
         guard land > 0, t - land > 1000 else { return }
         Self.mark(String(format: "BACK guide after %.0f ms, player left after %.0f ms, longest without a frame %.0f ms, on the channel: %@, library loading: %@", land - press, left - press, worst, onCell ? "yes" : "NO", busy || Self.loading ? "yes" : "no"))
-        Self.mark(String(format: "BUILT frames missed %.0f ms, ", busyMs) + UITestCount.n.filter { ["MainTabView", "ChannelListView", "MoviesView", "SettingsView", "GuideProgramCell", "GuideCanvasRow", "GuideChannelRow", "pub:nowPlaying"].contains($0.key) }.sorted { $0.key < $1.key }.map { "\\($0.key)=\\($0.value)" }.joined(separator: " "))
+        Self.mark(String(format: "BUILT frames missed %.0f ms, worked=%.0f workedAll=%.0f ", busyMs, cpuLand - cpu, Self.work - cpu) + UITestCount.n.filter { ["MainTabView", "ChannelListView", "MoviesView", "SettingsView", "GuideProgramCell", "GuideCanvasRow", "GuideChannelRow", "pub:nowPlaying"].contains($0.key) }.sorted { $0.key < $1.key }.map { "\\($0.key)=\\($0.value)" }.joined(separator: " "))
         press = 0; link?.invalidate(); link = nil
     }
     static func tabs(_ ready: @escaping @MainActor () -> Bool, _ open: @escaping @MainActor (AppTab) -> Void) {
@@ -65,7 +67,8 @@ p = pathlib.Path(H); p.write_text(p.read_text() + '''
             mark("LOADED tabs there: \\(ready()), channels \\(ChannelStore.shared.channels.count)")
             try? await Task.sleep(for: .seconds(30))
             if UserDefaults.standard.bool(forKey: "uiTestTabs") {
-                for t in [AppTab.movies, .tvShows, .settings] { open(t); mark("TAB \\(t.rawValue)"); try? await Task.sleep(for: .seconds(12)) }
+                let only = UserDefaults.standard.string(forKey: "uiTestOnly") ?? ""
+                for t in only == "movi" ? [AppTab.movies] : only == "sett" ? [.settings] : [AppTab.movies, .tvShows, .settings] { open(t); mark("TAB \\(t.rawValue)"); try? await Task.sleep(for: .seconds(12)) }
                 open(.liveTV); mark("TAB back"); try? await Task.sleep(for: .seconds(5))
             } else { try? await Task.sleep(for: .seconds(41)) }
             // Until the library has not been loading for 20 s in a row, at most 200 s; then a minute more, the same in both ways.

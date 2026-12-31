@@ -29,11 +29,11 @@ final class BackGuide: XCTestCase {
     }
 
     func testBack() throws {
-        let part = env["PICK_PART"] ?? "", tabs = part.hasPrefix("tabs")
+        let part = env["PICK_PART"] ?? "", tabs = !part.hasPrefix("none")
         app.launchArguments = ["-uiTestDispatcharr", "http://127.0.0.1:8099", "-whatsNew.permanentlyDisabled", "YES", "-dsyncUpgradeOfferDeclined", "YES",
-                               "-hasCompletedOnboarding", "YES", "-defaultTab", "livetv", "-uiTestMarks", marksPath, "-uiTestTabs", tabs ? "YES" : "NO", "-uiTestHold", String(part.suffix(1))]
+                               "-hasCompletedOnboarding", "YES", "-defaultTab", "livetv", "-uiTestMarks", marksPath, "-uiTestTabs", tabs ? "YES" : "NO", "-uiTestHold", String(part.suffix(1)), "-uiTestOnly", String(part.prefix(4))]
         app.launch()
-        if tabs { for t in ["movies", "tvshows", "settings"] { if wait("TAB \(t)", 0, 170) { pause(7); shot("1-tab-\(t)") } else { say("TAB NOT OPENED \(t)") } } }
+        if tabs { for t in part.hasPrefix("movi") ? ["movies"] : part.hasPrefix("sett") ? ["settings"] : ["movies", "tvshows", "settings"] { if wait("TAB \(t)", 0, 170) { pause(7); shot("1-tab-\(t)") } else { say("TAB NOT OPENED \(t)") } } }
         guard wait("GO", 0, 500) else { say("NOT READY"); shot("0-not-ready"); return }
         shot("2-guide")
         for n in 1...12 {
@@ -52,6 +52,8 @@ final class BackGuide: XCTestCase {
             if n == 1 || marks("BACK") == before { shot("5-back-\(n)") }
             pause(3)
         }
+        // One more, not timed: the Mac looks at what the app is doing meanwhile.
+        remote.press(.select); pause(10); say("LOOK"); pause(2); remote.press(.menu); pause(9)
         say("DONE"); app.terminate()
     }
 }
