@@ -1,25 +1,27 @@
-# FORK-ONLY, throwaway: can this Mac record what it plays?
-name: Audio probe
-on: {push: {branches: ['sim/probe-audio']}}
-permissions: {contents: read}
+name: Probe sound (fork-only)
+on: { push: { branches: ['sim/probe-audio'] } }
+concurrency: { group: probe-audio, cancel-in-progress: true }
 jobs:
   probe:
     if: github.repository_owner == 'nreeb'
-    strategy: {fail-fast: false, matrix: {os: [macos-26-intel, macos-26]}}
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-26-intel
     timeout-minutes: 15
     steps:
-    - run: |
-        which sox rec ffmpeg SwitchAudioSource || true
-        system_profiler SPAudioDataType || true
-        if ! system_profiler SPAudioDataType | grep -qi blackhole; then
-          time brew install --cask blackhole-2ch || true; sudo killall coreaudiod || true; sleep 5
-        fi
-        which SwitchAudioSource || brew install switchaudio-osx || true
-        which ffmpeg || time brew install ffmpeg || true
-        SwitchAudioSource -a; SwitchAudioSource -t output -s "BlackHole 2ch"; SwitchAudioSource -t input -s "BlackHole 2ch"; SwitchAudioSource -c
-        ffmpeg -hide_banner -f avfoundation -list_devices true -i "" 2>&1 | head -20 || true
-        ffmpeg -v error -f lavfi -i "sine=1000:duration=6" beep.wav
-        (ffmpeg -v error -y -f avfoundation -i ":BlackHole 2ch" -t 8 rec.wav < /dev/null & P=$!; sleep 30; kill -9 $P 2>/dev/null) &
-        sleep 2; afplay beep.wav; sleep 6
-        ls -l rec.wav; ffmpeg -hide_banner -i rec.wav -af volumedetect -f null - 2>&1 | grep volume
+    - uses: actions/checkout@v4
+    - name: Mac plays
+      run: |
+        # Before the simulator starts, so that its sound goes to the virtual device.
+        for n in 1 2 3; do system_profiler SPAudioDataType | grep -qi blackhole && break; brew install --cask blackhole-2ch || true; sudo killall coreaudiod || true; sleep 8; done
+        swiftc -O -o sound .github/apple-evidence/sound.swift
+        mkdir -p evidence; nohup ./sound evidence/tvOS-sound.txt > sound.log 2>&1 &
+        sleep 5; osascript -e 'set volume output volume 100' || true
+        python3 -c "import math,struct,wave; w=wave.open('beep.wav','wb'); w.setparams((1,2,48000,0,'NONE','')); w.writeframes(b''.join(struct.pack('<h',int(16000*math.sin(i*2*math.pi*1000/48000))) for i in range(24000)))"
+        for n in 1 2 3; do python3 -c "import time;print(time.time())"; afplay beep.wav; sleep 1; done; cat evidence/tvOS-sound.txt sound.log
+        [ "$(grep -c "BEEP$" evidence/tvOS-sound.txt)" = 3 ]
+    - name: Simulator plays
+      run: |
+        ls -d /Applications/Xcode_26*; sudo xcode-select -s "$(ls -d /Applications/Xcode_26.6*.app | head -1)"
+        U=$(xcrun simctl list devices available | grep "Apple TV 4K" | tail -1 | grep -oE '[0-9A-F-]{36}'); xcrun simctl boot $U; xcrun simctl bootstatus $U
+        xcrun -sdk appletvsimulator swiftc -target x86_64-apple-tvos26.0-simulator -o play .github/apple-evidence/play.swift
+        python3 -c "import math,struct,wave; w=wave.open('long.wav','wb'); w.setparams((1,2,48000,0,'NONE','')); w.writeframes(b''.join(struct.pack('<h',int(16000*math.sin(i*2*math.pi*1000/48000)) if i%96000<14400 else 0) for i in range(48000*16)))"
+        xcrun simctl spawn $U "$PWD/play" "$PWD/beep.wav"; sleep 2; echo long; xcrun simctl spawn $U "$PWD/play" "$PWD/long.wav" long; sleep 2; cat evidence/tvOS-sound.txt sound.log
