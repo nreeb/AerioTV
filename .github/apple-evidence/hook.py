@@ -34,7 +34,7 @@ p = pathlib.Path(H); p.write_text(p.read_text() + '''
 @MainActor final class UITestBack: NSObject {
     static let shared = UITestBack()
     private var file: FileHandle?, started = false, link: CADisplayLink?
-    private var press = 0.0, left = 0.0, land = 0.0, last = 0.0, worst = 0.0, onCell = false, busy = false
+    private var busyMs = 0.0, press = 0.0, left = 0.0, land = 0.0, last = 0.0, worst = 0.0, onCell = false, busy = false
     static var now: Double { ProcessInfo.processInfo.systemUptime * 1000 }
     static func mark(_ s: String) {
         if shared.file == nil, let path = UserDefaults.standard.string(forKey: "uiTestMarks") {
@@ -44,16 +44,17 @@ p = pathlib.Path(H); p.write_text(p.read_text() + '''
     }
     static var loading: Bool { let v = VODStore.shared; return v.isLoadingMovies || v.isLoadingSeries || v.isRefillingMovies || v.isRefillingSeries }
     static func pressed() {
-        let s = shared; s.busy = loading; s.press = now; s.left = 0; s.land = 0; s.last = now; s.worst = 0
+        let s = shared; s.busy = loading; s.press = now; s.left = 0; s.land = 0; s.last = now; s.worst = 0; s.busyMs = 0; UITestCount.n = [:]
         s.link?.invalidate(); s.link = CADisplayLink(target: s, selector: #selector(tick)); s.link?.add(to: .main, forMode: .common)
     }
     static func leaves() { if shared.press > 0, shared.left == 0 { shared.left = now } }
     static func landed(_ ok: Bool) { if shared.press > 0, shared.land == 0 { shared.land = now; shared.onCell = ok } }
     /// Every frame: the longest time without one, up to a second after the guide has the focus.
     @objc private func tick() {
-        let t = Self.now; worst = max(worst, t - last); last = t
+        let t = Self.now; worst = max(worst, t - last); if t - last > 34 { busyMs += t - last - 17 }; last = t
         guard land > 0, t - land > 1000 else { return }
         Self.mark(String(format: "BACK guide after %.0f ms, player left after %.0f ms, longest without a frame %.0f ms, on the channel: %@, library loading: %@", land - press, left - press, worst, onCell ? "yes" : "NO", busy || Self.loading ? "yes" : "no"))
+        Self.mark(String(format: "BUILT frames missed %.0f ms, ", busyMs) + UITestCount.n.filter { ["MainTabView", "ChannelListView", "MoviesView", "SettingsView", "GuideProgramCell", "GuideCanvasRow", "GuideChannelRow", "pub:nowPlaying"].contains($0.key) }.sorted { $0.key < $1.key }.map { "\\($0.key)=\\($0.value)" }.joined(separator: " "))
         press = 0; link?.invalidate(); link = nil
     }
     static func tabs(_ ready: @escaping @MainActor () -> Bool, _ open: @escaping @MainActor (AppTab) -> Void) {
@@ -85,3 +86,24 @@ a = 'SWIFT_VERSION = 6.0;\n\t\t\t\tTARGETED_DEVICE_FAMILY = 3;\n\t\t\t\tTEST_TAR
 if a in s:
     assert s.count(a) == 2, s.count(a)
     p.write_text(s.replace(a, a.replace('6.0', '5.0'))); print('hook: remote-control test target')
+
+# Which of the ways to leave the hidden tabs alone is on: 0 none (as the parent), 1 not rebuilt with the parent view, 2 that and disabled while hidden.
+a = 'private struct LazyTabContent<Content: View>: View {\n'; put(H, a, 'private struct LazyTabContent<Content: View>: View, Equatable {\n    nonisolated static func == (a: Self, b: Self) -> Bool { UITestHold.mode >= 1 && !a.isSelected && !b.isSelected }\n')
+a = '                content()\n            } else {\n                Color.appBackground\n'; put(H, a, a.replace('content()\n', 'content().disabled(UITestHold.mode == 2 && !isSelected)\n'))
+p = pathlib.Path(H); s = p.read_text()
+a = '                }\n                    .aerioPadHidesSystemTabBar()\n'; assert s.count(a) == 2, s.count(a)
+s = s.replace(a, '                }\n                    .equatable()\n                    .aerioPadHidesSystemTabBar()\n')
+a = """            SettingsView(selectedTab: $selectedTab,
+                         isSubviewPushed: $isSettingsSubviewPushed,
+                         popRequested: $settingsPopRequested)
+"""; assert s.count(a) == 1
+s = s.replace(a, '            LazyTabContent(isSelected: selectedTab == .settings) {\n' + a + '            }\n            .equatable()\n')
+p.write_text(s + """
+enum UITestHold { nonisolated static let mode = UserDefaults.standard.integer(forKey: "uiTestHold") }
+""")
+# How often each screen is built again between the press and a second after the guide has the focus.
+a = '    static func body(_ name: String, key: String? = nil) {\n'; put('App/DebugLogger.swift', a, a + '        UITestCount.n[name, default: 0] += 1\n')
+p = pathlib.Path('App/DebugLogger.swift'); p.write_text(p.read_text() + '\n@MainActor enum UITestCount { static var n: [String: Int] = [:] }\n')
+p = pathlib.Path('Features/Settings/SettingsView.swift'); s = p.read_text(); a = '    var body: some View {\n'; i = s.index(a) + len(a)
+p.write_text(s[:i] + '        let _ = TabProbe.body("SettingsView")\n' + s[i:])
+print('hook: hidden tabs can be left alone, and every rebuild is counted')

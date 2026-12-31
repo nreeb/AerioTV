@@ -18,9 +18,9 @@ def fresh():
     for a, limit in ((['shutdown', udid], 90), (['boot', udid], 90), (['bootstatus', udid, '-b'], 240)):
         try: subprocess.run(['xcrun', 'simctl', *a], capture_output=True, timeout=limit)
         except subprocess.TimeoutExpired: say(f'{plat} simctl {a[0]} did not answer in {limit} s')
-got = {'none': [], 'tabs': []}; starts = {'none': [], 'tabs': []}
+parts = ['none0', 'tabs0', 'tabs1', 'tabs2']; got = {p: [] for p in parts}; starts = {p: [] for p in parts}
 for r in range(1, rounds + 1):
-    for part in ('none', 'tabs') if r % 2 else ('tabs', 'none'):
+    for part in parts if r % 2 else parts[::-1]:
         name = f'{part}-round{r}'; plan = copy.deepcopy(base); ts = [t for t in targets(plan) if 'UITargetAppPath' in t]; assert ts, 'no app to test in the plan'
         for t in ts:
             old = t['UITargetAppPath']; t['UITargetAppPath'] = os.path.abspath(app)
@@ -35,14 +35,17 @@ for r in range(1, rounds + 1):
         for l in (text + marks).splitlines(): say(f'{plat} {name}: {l}')
         if 'DONE' not in text: say(f'{plat} {name}: NOT FINISHED'); say(tail)
         new = [(int(a), int(b), int(c)) for a, b, c, d in re.findall(r'BACK guide after (\d+) ms, player left after (-?\d+) ms, longest without a frame (\d+) ms, on the channel: (\w+), library loading: no', marks) if d == 'yes']
-        if part == 'none' or marks.count('TAB ') == 4: got[part] += new; starts[part].append([u[0] for u in new])
+        if part == 'none0' or marks.count('TAB ') == 4: got[part] += new; starts[part].append([u[0] for u in new])
         say(f'   {name}: {marks.count("library loading: yes")} presses left out because the library was loading')
         say(f'   {name} took {time.time() - t0:.0f} s; the server was asked, in all, for ' + urllib.request.urlopen('http://127.0.0.1:8099/ctl/log').read().decode())
 for part, v in got.items():
-    what = 'no other tab opened' if part == 'none' else 'Movies, TV Shows and Settings opened'
+    what = part
     for k, x in enumerate(('from the press until the guide has the focus', 'of it until the player leaves', 'longest without a new frame')):
         t = sorted(u[k] for u in v); say(f'{plat} {what}: {x}: ' + (f'{len(t)} times, middle {statistics.median(t):.0f} ms, {t[0]} to {t[-1]}' if t else 'nothing measured'))
 for part, v in starts.items():
     say(f'{plat} {part}: middle of each start {[round(statistics.median(t)) for t in v if t]}, without its first press {[round(statistics.median(t[1:])) for t in v if len(t) > 1]}')
     say(f'{plat} {part}: middle by press, 1st to 8th {[round(statistics.median([t[k] for t in v if len(t) > k])) for k in range(8) if any(len(t) > k for t in v)]}')
+for part in parts:
+    b = [dict(re.findall(r'(\S+)=(\d+)', l), missed=re.search(r'missed (\d+)', l)[1]) for f in glob.glob(f'{out}/{plat}-{part}-round*-marks.txt') for l in open(f) if l.startswith('BUILT')]
+    say(f'{plat} {part}: middle of what was built again: ' + ', '.join(f'{k} {statistics.median([int(x.get(k, 0)) for x in b]):.0f}' for k in sorted({k for x in b for k in x})))
 ok = all(len(v) >= rounds * 6 for v in got.values()); say('MEASURED' if ok else 'NOT ENOUGH MEASURED'); sys.exit(not ok)

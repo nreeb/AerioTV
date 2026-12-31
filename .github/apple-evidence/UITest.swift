@@ -29,9 +29,9 @@ final class BackGuide: XCTestCase {
     }
 
     func testBack() throws {
-        let tabs = env["PICK_PART"] == "tabs"
+        let part = env["PICK_PART"] ?? "", tabs = part.hasPrefix("tabs")
         app.launchArguments = ["-uiTestDispatcharr", "http://127.0.0.1:8099", "-whatsNew.permanentlyDisabled", "YES", "-dsyncUpgradeOfferDeclined", "YES",
-                               "-hasCompletedOnboarding", "YES", "-defaultTab", "livetv", "-uiTestMarks", marksPath, "-uiTestTabs", tabs ? "YES" : "NO"]
+                               "-hasCompletedOnboarding", "YES", "-defaultTab", "livetv", "-uiTestMarks", marksPath, "-uiTestTabs", tabs ? "YES" : "NO", "-uiTestHold", String(part.suffix(1))]
         app.launch()
         if tabs { for t in ["movies", "tvshows", "settings"] { if wait("TAB \(t)", 0, 170) { pause(7); shot("1-tab-\(t)") } else { say("TAB NOT OPENED \(t)") } } }
         guard wait("GO", 0, 500) else { say("NOT READY"); shot("0-not-ready"); return }

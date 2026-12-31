@@ -1,12 +1,12 @@
 # FORK-ONLY (nreeb/AerioTV), and only on throwaway sim/*-tv branches. The Apple TV half of the evidence run, on the
 # regular Macs with Xcode 26. Made from the Xcode 27 workflow; that one has the comments.
-name: Apple evidence (TV, Xcode 26)
+name: Back timing (fork-only)
 permissions:
   contents: write
   actions: read
   checks: read
 concurrency:
-  group: apple-evidence-tv
+  group: back-hold
   cancel-in-progress: false
 env:
   BASE: 0b82d855faa722e8dea5b35ce196954a9338abea
@@ -16,7 +16,7 @@ jobs:
     name: Mac, try 1
     if: github.repository_owner == 'nreeb'
     runs-on: macos-26-intel
-    timeout-minutes: 120
+    timeout-minutes: 170
     outputs:
       started: ${{ steps.started.outputs.yes }}
     steps:
@@ -56,7 +56,7 @@ jobs:
         SCHEME: Aerio_tvOS
         SDK: appletvsimulator
         DEVICE: Apple TV 4K
-        ROUNDS: '4'
+        ROUNDS: '3'
       run: |
         UDID=$(xcrun simctl list devices available -j | python3 -c '
         import json, os, re, sys
@@ -91,7 +91,7 @@ jobs:
         SCHEME: Aerio_tvOS
         SDK: appletvsimulator
         DEVICE: Apple TV 4K
-        ROUNDS: '4'
+        ROUNDS: '3'
       run: |
         UDID=$(cat ".sim-$PLATFORM"); xcrun simctl bootstatus "$UDID" -b > /dev/null
         python3 .github/apple-evidence/$CHECK.py "$PLATFORM" "$UDID" "apps/$PLATFORM-before/Aerio.app" evidence "$ROUNDS" || R=$?
@@ -137,7 +137,7 @@ jobs:
     needs: none1
     if: ${{ always() && needs.none1.outputs.again == '1' }}
     runs-on: macos-26
-    timeout-minutes: 120
+    timeout-minutes: 170
     outputs:
       started: ${{ steps.started.outputs.yes }}
     steps:
@@ -177,7 +177,7 @@ jobs:
         SCHEME: Aerio_tvOS
         SDK: appletvsimulator
         DEVICE: Apple TV 4K
-        ROUNDS: '4'
+        ROUNDS: '3'
       run: |
         UDID=$(xcrun simctl list devices available -j | python3 -c '
         import json, os, re, sys
@@ -212,7 +212,7 @@ jobs:
         SCHEME: Aerio_tvOS
         SDK: appletvsimulator
         DEVICE: Apple TV 4K
-        ROUNDS: '4'
+        ROUNDS: '3'
       run: |
         UDID=$(cat ".sim-$PLATFORM"); xcrun simctl bootstatus "$UDID" -b > /dev/null
         python3 .github/apple-evidence/$CHECK.py "$PLATFORM" "$UDID" "apps/$PLATFORM-before/Aerio.app" evidence "$ROUNDS" || R=$?
@@ -258,7 +258,7 @@ jobs:
     needs: none2
     if: ${{ always() && needs.none2.outputs.again == '1' }}
     runs-on: macos-26-intel
-    timeout-minutes: 120
+    timeout-minutes: 170
     outputs:
       started: ${{ steps.started.outputs.yes }}
     steps:
@@ -298,7 +298,7 @@ jobs:
         SCHEME: Aerio_tvOS
         SDK: appletvsimulator
         DEVICE: Apple TV 4K
-        ROUNDS: '4'
+        ROUNDS: '3'
       run: |
         UDID=$(xcrun simctl list devices available -j | python3 -c '
         import json, os, re, sys
@@ -333,7 +333,7 @@ jobs:
         SCHEME: Aerio_tvOS
         SDK: appletvsimulator
         DEVICE: Apple TV 4K
-        ROUNDS: '4'
+        ROUNDS: '3'
       run: |
         UDID=$(cat ".sim-$PLATFORM"); xcrun simctl bootstatus "$UDID" -b > /dev/null
         python3 .github/apple-evidence/$CHECK.py "$PLATFORM" "$UDID" "apps/$PLATFORM-before/Aerio.app" evidence "$ROUNDS" || R=$?
@@ -379,7 +379,7 @@ jobs:
     needs: none3
     if: ${{ always() && needs.none3.outputs.again == '1' }}
     runs-on: macos-26
-    timeout-minutes: 120
+    timeout-minutes: 170
     outputs:
       started: ${{ steps.started.outputs.yes }}
     steps:
@@ -419,7 +419,7 @@ jobs:
         SCHEME: Aerio_tvOS
         SDK: appletvsimulator
         DEVICE: Apple TV 4K
-        ROUNDS: '4'
+        ROUNDS: '3'
       run: |
         UDID=$(xcrun simctl list devices available -j | python3 -c '
         import json, os, re, sys
@@ -454,7 +454,7 @@ jobs:
         SCHEME: Aerio_tvOS
         SDK: appletvsimulator
         DEVICE: Apple TV 4K
-        ROUNDS: '4'
+        ROUNDS: '3'
       run: |
         UDID=$(cat ".sim-$PLATFORM"); xcrun simctl bootstatus "$UDID" -b > /dev/null
         python3 .github/apple-evidence/$CHECK.py "$PLATFORM" "$UDID" "apps/$PLATFORM-before/Aerio.app" evidence "$ROUNDS" || R=$?
