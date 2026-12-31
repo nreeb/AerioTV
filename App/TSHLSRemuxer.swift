@@ -2892,6 +2892,7 @@ final class TSHLSRemuxer: NSObject, @unchecked Sendable {
         // then jumped back 9 s (session5.txt:489-519). One GOP of start
         // time is not worth that; the gain has to come from upstream.
         if !readySignaled, segments.count >= readyThreshold,
+           audioSyncReady,
            localPort != 0,
            fmp4 == nil || fmp4InitSegment != nil {
             readySignaled = true
@@ -2950,6 +2951,82 @@ final class TSHLSRemuxer: NSObject, @unchecked Sendable {
             }
             RewindDiskGovernor.shared.update(dirName: dir.lastPathComponent, segmentBytes: spilledBytes)
         }
+    }
+
+    // MARK: Audio Sync (this device's player only)
+
+    /// The channel's Audio Sync in ms, positive = sound later. Touched only
+    /// on `queue`.
+    private var audioSyncMs = 0
+    /// Shifted segments for the inlined playlist, base64, by seq.
+    private var audioSyncBase64: [Int: String] = [:]
+
+    /// Applies to every segment the local player reads from now on. Stored
+    /// segments and the LAN copy stay as they came in. A player item already
+    /// playing has to be replaced to hear it (AudioSyncControl).
+    func setAudioSync(_ ms: Int) {
+        queue.async {
+            guard self.audioSyncMs != ms else { return }
+            self.audioSyncMs = ms
+            self.audioSyncBase64.removeAll()
+            debugLog("[AUDIO-SYNC] remuxer \(self.deliveryID.prefix(6)): \(ms) ms")
+        }
+    }
+
+    private var audioSyncActive: Bool { audioSyncMs != 0 && !audioOnly }
+
+    /// The stored segments on the playlist timeline, oldest first.
+    private func audioSyncSlots() -> [AudioSyncShift.Slot] {
+        let stored: [(seq: Int, duration: Double)] = spillDir != nil && !spilled.isEmpty
+            ? spilled.map { ($0.seq, $0.duration) } : segments.map { ($0.seq, $0.duration) }
+        return stored.compactMap { s in
+            guard let start = segmentTimelineStart[s.seq] else { return nil }
+            return AudioSyncShift.Slot(seq: s.seq, start: start, end: segmentTimelineStart[s.seq + 1] ?? timelineEnd,
+                                       newSource: discontinuitySeqs.contains(s.seq))
+        }
+    }
+
+    /// The READY gate with moved sound: the segments that can be listed, and
+    /// one more than usual. The wait for the sound uses up the head start a
+    /// feed gives on connect; with the usual two, the buffer ran empty once,
+    /// 9.5 s in, for 2.5 to 3.5 s (Apple TV simulator, 2026-12-31).
+    /// Sound moved earlier always waits for the next segment as well, so there
+    /// it takes one more again: with three, a single 4 s segment among 2 s ones
+    /// emptied the buffer in 5 of 12 plays.
+    private var audioSyncReady: Bool {
+        guard audioSyncActive else { return true }
+        let listed = AudioSyncShift.listable(audioSyncSlots(), offsetMs: audioSyncMs)?.count ?? 0
+        return listed > readyThreshold + (audioSyncMs < 0 ? 1 : 0)
+    }
+
+    /// One stored segment as the local player gets it.
+    private func audioSynced(seq: Int, data: Data) -> Data {
+        guard audioSyncActive else { return data }
+        let slots = audioSyncSlots()
+        guard let slot = slots.first(where: { $0.seq == seq }) else { return data }
+        let sources = AudioSyncShift.sources(for: seq, slots: slots, offsetMs: audioSyncMs)
+            .compactMap { $0 == seq ? data : segmentData(seq: $0) }
+        if fmp4 != nil {
+            return AudioSyncShift.fmp4Segment(target: data, sources: sources, duration: slot.end - slot.start,
+                                              offsetMs: audioSyncMs)
+        }
+        guard let start = segmentSourceStart[seq] else { return data }
+        // The next segment's own first picture, so the two never both take or
+        // both leave a piece of sound at the cut.
+        var duration = slot.end - slot.start
+        if let next = segmentSourceStart[seq + 1], !discontinuitySeqs.contains(seq + 1),
+           next > start, next - start < 15 { duration = next - start }
+        return AudioSyncShift.tsSegment(target: data, sources: sources, start: start, duration: duration,
+                                        offsetMs: audioSyncMs, audioPIDs: audioPIDs)
+    }
+
+    private func audioSyncInlined(seq: Int) -> String? {
+        if let cached = audioSyncBase64[seq] { return cached }
+        guard let data = segmentData(seq: seq) else { return nil }
+        let text = audioSynced(seq: seq, data: data).base64EncodedString()
+        audioSyncBase64[seq] = text
+        for old in audioSyncBase64.keys where old < seq - inlineWindowSegments * 2 { audioSyncBase64[old] = nil }
+        return text
     }
 
     // MARK: Feed-jitter telemetry (read the [TS-REMUX] feed-jitter lines)
@@ -3262,8 +3339,13 @@ final class TSHLSRemuxer: NSObject, @unchecked Sendable {
             guard let cap = edgeCap else { return items }
             return items.filter { seq($0) <= cap && seq($0) >= floorSeq }
         }
+        // Audio Sync: only segments whose sound is complete (local copy only).
+        let synced = !lan && audioSyncActive
+            ? AudioSyncShift.listable(audioSyncSlots(), offsetMs: audioSyncMs) : nil
+        if let synced { edgeCap = min(edgeCap ?? Int.max, synced.upperBound); floorSeq = synced.lowerBound }
+        let inlinable = synced == nil ? segments : capped(segments, { $0.seq })
         let window: [(seq: Int, duration: Double)] = inProcessDelivery
-            ? segments.suffix(inlineWindowSegments).map { (seq: $0.seq, duration: $0.duration) }
+            ? inlinable.suffix(inlineWindowSegments).map { (seq: $0.seq, duration: $0.duration) }
             : (spillDir != nil && !spilled.isEmpty)
                 ? capped(spilled, { $0.seq }).map { (seq: $0.seq, duration: $0.duration) }
                 : capped(segments, { $0.seq }).suffix(lan ? lanRingSegments : liveWindowSegments)
@@ -3300,7 +3382,7 @@ final class TSHLSRemuxer: NSObject, @unchecked Sendable {
         let mime = fmp4 != nil ? "video/iso.segment" : "video/mp2t"
         let entries = window.map { segment -> TSHLSPlaylist.Entry in
             let uri: String
-            if inProcessDelivery, let b64 = deliveryBase64[segment.seq] {
+            if inProcessDelivery, let b64 = audioSyncActive ? audioSyncInlined(seq: segment.seq) : deliveryBase64[segment.seq] {
                 uri = "data:\(mime);base64,\(b64)"
             } else {
                 uri = "seg\(segment.seq).\(segmentFileExtension)"
@@ -4540,13 +4622,15 @@ final class TSHLSRemuxer: NSObject, @unchecked Sendable {
                     return
                 }
                 if !lan, self.audioOnly { self.audioOnlyDumper?.segment(seq: seq, data: data) }
-                r = ServedResource(status: 200, body: data, contentType: "video/mp2t", uti: "public.mpeg-2-transport-stream")
+                r = ServedResource(status: 200, body: lan ? data : self.audioSynced(seq: seq, data: data),
+                                   contentType: "video/mp2t", uti: "public.mpeg-2-transport-stream")
             } else if path.hasPrefix("/seg"), path.hasSuffix(".m4s"),
                       let seq = Int(path.dropFirst(4).dropLast(4)),
                       let data = self.segmentData(seq: seq) {
                 if lan { self.lanHighestRequestedSeq = max(self.lanHighestRequestedSeq, seq) }
                 else { self.pacedHighestRequestedSeq = max(self.pacedHighestRequestedSeq, seq) }
-                r = ServedResource(status: 200, body: data, contentType: "video/iso.segment", uti: "public.mpeg-4")
+                r = ServedResource(status: 200, body: lan ? data : self.audioSynced(seq: seq, data: data),
+                                   contentType: "video/iso.segment", uti: "public.mpeg-4")
             } else {
                 r = ServedResource(status: 404, body: Data("not found".utf8), contentType: "text/plain", uti: "public.plain-text")
             }
@@ -6129,6 +6213,7 @@ struct AVPlayerMultiviewTile: View {
     @State private var player: AVPlayer?
     @State private var driver: AVPlayerProgressDriver?
     @State private var remuxer: TSHLSRemuxer?
+    @State private var audioSyncControl = AudioSyncControl()
     /// Live direct-HLS tile that failed on the server's redirect target
     /// (field 2026-09-03: a Redirect stream profile 302s to raw upstream
     /// TS, AVPlayer -11850): the same channel re-tuned once through the
@@ -8821,6 +8906,7 @@ struct AVPlayerMultiviewTile: View {
             LivePrewarm.shared.cancel(reason: "tile started its own ingest")
             let mux = TSHLSRemuxer(sourceURL: sourceURL, headers: headers,
                                    rewindWindowSeconds: rewindSeconds)
+            mux.setAudioSync(AudioSyncControl.saved(channelID))
             #if os(iOS)
             if AirPlayMonitor.shared.willServeReceiver {
                 mux.setHEVCArm(AirPlayTileDelivery.plannedHEVCArm(channelName: channelName))
@@ -9897,6 +9983,21 @@ struct AVPlayerMultiviewTile: View {
             driver?.liveOffsetFloor = driverOffsetFloor
             driver?.liveTargetDuration = { mux.advertisedTargetDuration.get() }
         }
+        // Audio Sync: live over the remuxer only. A LAN (AirPlay) item plays
+        // the unshifted copy, so the control goes with the local address.
+        audioSyncControl.detach()
+        if isLiveTune, !audioOnlyNow, let mux = remuxer, let localURL = readyLocalURL {
+            audioSyncControl.attach(
+                player: avPlayer, remuxer: mux, url: localURL, channelID: channelID, store: progressStore,
+                isServing: {
+                    #if os(iOS)
+                    return airPlayDelivery.isServing || avPlayer.isExternalPlaybackActive
+                    #else
+                    return false
+                    #endif
+                },
+                onNewItem: { stallWatchdog?.setSuspended(false, item: $0) })
+        }
         // First frame closes the press-to-picture clock and releases any
         // display-mode switch that was deferred out of the tune.
         driver?.onFirstFrame = {
@@ -10139,6 +10240,14 @@ struct AVPlayerMultiviewTile: View {
                                  declaredAtSPS: mux?.videoParamsDeclaredAtSPS == true)
         }
         mux.onFirstByte = { noteFirstByte() }
+        // Audio Sync belongs to the channel this remuxer now reads.
+        mux.setAudioSync(AudioSyncControl.saved(channelID))
+        if let avPlayer = player, let localURL = readyLocalURL {
+            audioSyncControl.attach(player: avPlayer, remuxer: mux, url: localURL, channelID: channelID,
+                                    store: progressStore,
+                                    isServing: { airPlayDelivery.isServing || avPlayer.isExternalPlaybackActive },
+                                    onNewItem: { stallWatchdog?.setSuspended(false, item: $0) })
+        }
         mux.onNewSourceStarted = { seq, codec in
             inPlaceFlipAwaitingSource = false
             airPlayDelivery.newSourceStarted(seq: seq, audioCodec: codec)
@@ -10177,6 +10286,7 @@ struct AVPlayerMultiviewTile: View {
         let mins = UserDefaults.standard.integer(forKey: "liveRewindDepthMinutes")
         let rewindSeconds = Double(mins > 0 ? mins : 30) * 60
         let mux = TSHLSRemuxer(sourceURL: url, headers: headers, rewindWindowSeconds: rewindSeconds)
+        mux.setAudioSync(AudioSyncControl.saved(keep.channelID))
         let name = keep.name
         mux.onReady = { [mux] localURL in
             Task { @MainActor in
@@ -10299,6 +10409,7 @@ struct AVPlayerMultiviewTile: View {
         }
         driver?.teardown()
         driver = nil
+        audioSyncControl.detach()
         if let p = retainedPlayer, let key = sessionRetainKey, let chID = sessionRetainChannelID {
             LiveChannelRetention.shared.retainDirectHLS(
                 key: key, channelID: chID,

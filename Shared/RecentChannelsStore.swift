@@ -40,7 +40,7 @@ final class RecentChannelsStore: ObservableObject {
 
     /// Active playlist (server) identifier, or nil before the first
     /// `setScope` call.
-    private var scopeID: String?
+    private(set) var scopeID: String?
 
     /// Where the current scope persists. Unscoped falls back to the
     /// legacy key so a push before the first channel load is not lost.
