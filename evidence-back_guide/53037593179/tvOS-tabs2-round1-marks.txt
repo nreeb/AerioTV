@@ -1,0 +1,23 @@
+LOADED tabs there: true, channels 300
+TAB movies
+TAB tvshows
+TAB settings
+TAB back
+LIBRARY quiet: yes after 64 s
+GO
+BACK guide after 2913 ms, player left after 320 ms, longest without a frame 756 ms, on the channel: yes, library loading: no
+BUILT frames missed 2488 ms, ChannelListView=4 GuideChannelRow=36 GuideProgramCell=7 MainTabView=3 pub:nowPlaying=5
+BACK guide after 1805 ms, player left after 322 ms, longest without a frame 501 ms, on the channel: yes, library loading: no
+BUILT frames missed 1410 ms, ChannelListView=4 GuideChannelRow=30 GuideProgramCell=7 MainTabView=3 pub:nowPlaying=5
+BACK guide after 1465 ms, player left after 320 ms, longest without a frame 300 ms, on the channel: yes, library loading: no
+BUILT frames missed 897 ms, ChannelListView=4 GuideChannelRow=30 GuideProgramCell=7 MainTabView=3 pub:nowPlaying=5
+BACK guide after 1497 ms, player left after 310 ms, longest without a frame 629 ms, on the channel: yes, library loading: no
+BUILT frames missed 1339 ms, ChannelListView=4 GuideChannelRow=30 GuideProgramCell=12 MainTabView=3 pub:nowPlaying=5
+BACK guide after 1901 ms, player left after 319 ms, longest without a frame 602 ms, on the channel: yes, library loading: no
+BUILT frames missed 1692 ms, ChannelListView=4 GuideChannelRow=30 GuideProgramCell=7 MainTabView=3 pub:nowPlaying=5
+BACK guide after 1667 ms, player left after 315 ms, longest without a frame 398 ms, on the channel: yes, library loading: no
+BUILT frames missed 1116 ms, ChannelListView=4 GuideChannelRow=30 GuideProgramCell=7 MainTabView=3 pub:nowPlaying=5
+BACK guide after 1861 ms, player left after 314 ms, longest without a frame 482 ms, on the channel: yes, library loading: no
+BUILT frames missed 1423 ms, ChannelListView=4 GuideChannelRow=30 GuideProgramCell=7 MainTabView=3 pub:nowPlaying=5
+BACK guide after 1768 ms, player left after 305 ms, longest without a frame 496 ms, on the channel: yes, library loading: no
+BUILT frames missed 1426 ms, ChannelListView=4 GuideChannelRow=30 GuideProgramCell=7 MainTabView=3 pub:nowPlaying=5

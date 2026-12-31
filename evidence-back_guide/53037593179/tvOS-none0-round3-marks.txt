@@ -1,0 +1,19 @@
+LOADED tabs there: true, channels 300
+LIBRARY quiet: yes after 74 s
+GO
+BACK guide after 1315 ms, player left after 303 ms, longest without a frame 318 ms, on the channel: yes, library loading: no
+BUILT frames missed 611 ms, ChannelListView=4 GuideChannelRow=42 GuideProgramCell=9 MainTabView=3 pub:nowPlaying=5
+BACK guide after 1170 ms, player left after 303 ms, longest without a frame 151 ms, on the channel: yes, library loading: no
+BUILT frames missed 412 ms, ChannelListView=4 GuideChannelRow=36 GuideProgramCell=9 MainTabView=3 pub:nowPlaying=5
+BACK guide after 1186 ms, player left after 304 ms, longest without a frame 158 ms, on the channel: yes, library loading: no
+BUILT frames missed 536 ms, ChannelListView=4 GuideChannelRow=36 GuideProgramCell=9 MainTabView=3 pub:nowPlaying=5
+BACK guide after 1190 ms, player left after 319 ms, longest without a frame 158 ms, on the channel: yes, library loading: no
+BUILT frames missed 595 ms, ChannelListView=4 GuideChannelRow=36 GuideProgramCell=9 MainTabView=3 pub:nowPlaying=5
+BACK guide after 1238 ms, player left after 307 ms, longest without a frame 208 ms, on the channel: yes, library loading: no
+BUILT frames missed 563 ms, ChannelListView=4 GuideChannelRow=36 GuideProgramCell=14 MainTabView=3 pub:nowPlaying=5
+BACK guide after 1261 ms, player left after 305 ms, longest without a frame 184 ms, on the channel: yes, library loading: no
+BUILT frames missed 618 ms, ChannelListView=4 GuideChannelRow=36 GuideProgramCell=9 MainTabView=3 pub:nowPlaying=5
+BACK guide after 1193 ms, player left after 302 ms, longest without a frame 186 ms, on the channel: yes, library loading: no
+BUILT frames missed 555 ms, ChannelListView=4 GuideChannelRow=36 GuideProgramCell=9 MainTabView=3 pub:nowPlaying=5
+BACK guide after 1222 ms, player left after 310 ms, longest without a frame 158 ms, on the channel: yes, library loading: no
+BUILT frames missed 600 ms, ChannelListView=4 GuideChannelRow=36 GuideProgramCell=9 MainTabView=3 pub:nowPlaying=5
