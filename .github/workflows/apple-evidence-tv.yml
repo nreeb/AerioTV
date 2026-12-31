@@ -71,7 +71,7 @@ jobs:
         echo "$UDID" > ".sim-$PLATFORM"
         (xcrun simctl boot "$UDID" || true)
         build() {
-          pod install > pods.log 2>&1 || { tail -20 pods.log; return 1; }
+          for n in 1 2 3 4 5; do if pod install > pods.log 2>&1; then break; fi; tail -4 pods.log; [ $n -lt 5 ] || return 1; sleep $((n * 30)); done
           script -q /dev/null xcodebuild -workspace Aerio.xcworkspace -scheme "$SCHEME" -configuration Debug -sdk $SDK \
             -destination "platform=$PLATFORM Simulator,id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
             'OTHER_SWIFT_FLAGS=$(inherited) -Xfrontend -solver-scope-threshold=20000000 -Xfrontend -solver-memory-threshold=3000000000' \
@@ -199,7 +199,7 @@ jobs:
         echo "$UDID" > ".sim-$PLATFORM"
         (xcrun simctl boot "$UDID" || true)
         build() {
-          pod install > pods.log 2>&1 || { tail -20 pods.log; return 1; }
+          for n in 1 2 3 4 5; do if pod install > pods.log 2>&1; then break; fi; tail -4 pods.log; [ $n -lt 5 ] || return 1; sleep $((n * 30)); done
           script -q /dev/null xcodebuild -workspace Aerio.xcworkspace -scheme "$SCHEME" -configuration Debug -sdk $SDK \
             -destination "platform=$PLATFORM Simulator,id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
             'OTHER_SWIFT_FLAGS=$(inherited) -Xfrontend -solver-scope-threshold=20000000 -Xfrontend -solver-memory-threshold=3000000000' \
@@ -327,7 +327,7 @@ jobs:
         echo "$UDID" > ".sim-$PLATFORM"
         (xcrun simctl boot "$UDID" || true)
         build() {
-          pod install > pods.log 2>&1 || { tail -20 pods.log; return 1; }
+          for n in 1 2 3 4 5; do if pod install > pods.log 2>&1; then break; fi; tail -4 pods.log; [ $n -lt 5 ] || return 1; sleep $((n * 30)); done
           script -q /dev/null xcodebuild -workspace Aerio.xcworkspace -scheme "$SCHEME" -configuration Debug -sdk $SDK \
             -destination "platform=$PLATFORM Simulator,id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
             'OTHER_SWIFT_FLAGS=$(inherited) -Xfrontend -solver-scope-threshold=20000000 -Xfrontend -solver-memory-threshold=3000000000' \
@@ -455,7 +455,7 @@ jobs:
         echo "$UDID" > ".sim-$PLATFORM"
         (xcrun simctl boot "$UDID" || true)
         build() {
-          pod install > pods.log 2>&1 || { tail -20 pods.log; return 1; }
+          for n in 1 2 3 4 5; do if pod install > pods.log 2>&1; then break; fi; tail -4 pods.log; [ $n -lt 5 ] || return 1; sleep $((n * 30)); done
           script -q /dev/null xcodebuild -workspace Aerio.xcworkspace -scheme "$SCHEME" -configuration Debug -sdk $SDK \
             -destination "platform=$PLATFORM Simulator,id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
             'OTHER_SWIFT_FLAGS=$(inherited) -Xfrontend -solver-scope-threshold=20000000 -Xfrontend -solver-memory-threshold=3000000000' \
