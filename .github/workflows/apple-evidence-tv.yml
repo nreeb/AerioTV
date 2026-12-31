@@ -90,7 +90,7 @@ jobs:
         bash .github/apple-evidence/prep.sh
         build before
         git checkout -q HEAD -- .; bash .github/apple-evidence/prep.sh
-        zsh Scripts/no-picture-tests/run.sh
+        zsh Scripts/feed-rate-tests/run.sh
         build after
     - name: Before and after (tvOS)
       if: ${{ !cancelled() && steps.tvos.outcome == 'success' }}
@@ -219,7 +219,7 @@ jobs:
         bash .github/apple-evidence/prep.sh
         build before
         git checkout -q HEAD -- .; bash .github/apple-evidence/prep.sh
-        zsh Scripts/no-picture-tests/run.sh
+        zsh Scripts/feed-rate-tests/run.sh
         build after
     - name: Before and after (tvOS)
       if: ${{ !cancelled() && steps.tvos.outcome == 'success' }}
@@ -348,7 +348,7 @@ jobs:
         bash .github/apple-evidence/prep.sh
         build before
         git checkout -q HEAD -- .; bash .github/apple-evidence/prep.sh
-        zsh Scripts/no-picture-tests/run.sh
+        zsh Scripts/feed-rate-tests/run.sh
         build after
     - name: Before and after (tvOS)
       if: ${{ !cancelled() && steps.tvos.outcome == 'success' }}
@@ -477,7 +477,7 @@ jobs:
         bash .github/apple-evidence/prep.sh
         build before
         git checkout -q HEAD -- .; bash .github/apple-evidence/prep.sh
-        zsh Scripts/no-picture-tests/run.sh
+        zsh Scripts/feed-rate-tests/run.sh
         build after
     - name: Before and after (tvOS)
       if: ${{ !cancelled() && steps.tvos.outcome == 'success' }}
