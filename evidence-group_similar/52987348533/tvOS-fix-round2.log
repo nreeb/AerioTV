@@ -1,0 +1,7 @@
+ROWS 1 before: Films; Kids; Music; All Channels; Hockey | AHL; News; Films; Kids; Music
+ROWS 1 after: Films; Music; Kids; All Channels; Hockey | AHL; News; Films; Music; Kids
+DONE 1
+ROWS 2 before: Films; Music; Kids; Hockey | NHL; All Channels; Hockey | AHL; News; Films; Music; Kids; Hockey | NHL
+NOT CHOSEN On: focus (693.3499755859375, 270.1000061035156, 132.300048828125, 58.79998779296875), chip (0.0, 0.0, 0.0, 0.0)
+ROWS 3 before: Films; Music; Kids; Hockey | NHL; All Channels; Hockey | AHL; News; Films; Music; Kids; Hockey | NHL
+DONE 3

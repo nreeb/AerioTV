@@ -1,0 +1,137 @@
+tvOS parent-round1 step 1: rows {'before': ['Films', 'Kids', 'Music', 'All Channels', 'Hockey | NHL', 'News', 'Films', 'Kids', 'Music'], 'after': ['Films', 'Music', 'Kids', 'All Channels', 'Hockey | NHL', 'News', 'Films', 'Music', 'Kids']}; first channels of the guide ['Hockey NHL 1, Hockey NHL 2, News 1, News 2']; saved order ; playlist read as ["Hockey | AHL"]
+tvOS parent-round1 step 2: rows {'before': ['Films', 'Music', 'Kids', 'Hockey | AHL', 'All Channels', 'Hockey | NHL', 'News', 'Films', 'Music', 'Kids', 'Hockey | AHL']}; first channels of the guide ['Hockey NHL 1, Hockey NHL 2, News 1, News 2']; saved order ; playlist read as ["all there"]
+tvOS parent-round1 step 3: rows {'before': ['Films', 'Music', 'Kids', 'Hockey | AHL', 'All Channels', 'Hockey | NHL', 'News', 'Films', 'Music', 'Kids', 'Hockey | AHL']}; first channels of the guide ['Hockey NHL 1, Hockey NHL 2, News 1, News 2']; saved order ; playlist read as ["all there", "all there"]
+tvOS parent-round1: new group Hockey | AHL; at first: somewhere else, after a restart: somewhere else  NOT AS EXPECTED
+tvOS fix-round1 step 1: rows {'before': ['Films', 'Kids', 'Music', 'All Channels', 'Hockey | NHL', 'News', 'Films', 'Kids', 'Music'], 'after': ['Films', 'Music', 'Kids', 'All Channels', 'Hockey | NHL', 'News', 'Films', 'Music', 'Kids']}; first channels of the guide ['Hockey NHL 1, Hockey NHL 2, News 1, News 2']; saved order ; playlist read as ["Hockey | AHL"]
+tvOS fix-round1 step 2: NOT FINISHED
+lar Ones" StaticText
+    t =    64.54s Get all elements bound by index for: Elements matching predicate 'label == "On"'
+    t =    64.65s Find the StaticText (Element at index 0)
+    t =    64.74s Find the StaticText (Element at index 1)
+    t =    64.84s Find the StaticText (Element at index 2)
+    t =    64.94s Find the StaticText (Element at index 3)
+    t =    65.03s Find the StaticText (Element at index 4)
+    t =    65.15s Find the StaticText (Element at index 5)
+    t =    65.26s Find the StaticText (Element at index 6)
+    t =    65.36s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    65.44s Find the Any (Element at index 0)
+    t =    65.54s Pressing Up button
+    t =    66.36s Find the "New Groups Next to Similar Ones" StaticText
+    t =    66.75s Get all elements bound by index for: Elements matching predicate 'label == "On"'
+    t =    66.87s Find the StaticText (Element at index 0)
+    t =    66.97s Find the StaticText (Element at index 1)
+    t =    67.06s Find the StaticText (Element at index 2)
+    t =    67.15s Find the StaticText (Element at index 3)
+    t =    67.25s Find the StaticText (Element at index 4)
+    t =    67.35s Find the StaticText (Element at index 5)
+    t =    67.46s Find the StaticText (Element at index 6)
+    t =    67.56s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    67.65s Find the Any (Element at index 0)
+    t =    67.74s Pressing Up button
+    t =    68.56s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    68.66s Find the Any (Element at index 0)
+    t =    68.76s Find the "New Groups Next to Similar Ones" StaticText
+    t =    69.10s Get all elements bound by index for: Elements matching predicate 'label == "On"'
+    t =    69.19s Find the StaticText (Element at index 0)
+    t =    69.30s Find the StaticText (Element at index 1)
+    t =    69.40s Find the StaticText (Element at index 2)
+    t =    69.52s Find the StaticText (Element at index 3)
+    t =    69.61s Find the StaticText (Element at index 4)
+    t =    69.72s Find the StaticText (Element at index 5)
+    t =    69.82s Find the StaticText (Element at index 6)
+    t =    70.12s Tear Down
+Test Case '-[AerioTVUITests.GroupSimilar testStep]' passed (70.447 seconds).
+Test Suite 'GroupSimilar' passed at 2026-12-31 16:44:44.906.
+	 Executed 1 test, with 0 failures (0 unexpected) in 70.447 (70.451) seconds
+Test Suite 'AerioTVUITests.xctest' passed at 2026-12-31 16:44:44.907.
+	 Executed 1 test, with 0 failures (0 unexpected) in 70.447 (70.453) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 16:44:44.908.
+	 Executed 1 test, with 0 failures (0 unexpected) in 70.447 (70.477) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/Aerio-hcjjpakzisamojdlmglrvimygzjx/Logs/Test/Test-Aerio_tvOS-2026.12.31_16-43-30-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+2026-12-31 16:43:30.711 xcodebuild[68971:168877] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 16:43:30.736 xcodebuild[68971:168877] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 16:43:31.164 xcodebuild[68971:168877] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 16:43:34.684 xcodebuild[68971:168877] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-31 16:43:34.684 xcodebuild[68971:168877] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-31 16:44:45.808 xcodebuild[68971:168877] [MT] IDETestOperationsObserverDebug: 74.633 elapsed -- Testing started completed.
+2026-12-31 16:44:45.808 xcodebuild[68971:168877] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 16:44:45.809 xcodebuild[68971:168877] [MT] IDETestOperationsObserverDebug: 74.633 sec, +74.633 sec -- end
+
+tvOS fix-round1 step 2: rows {'before': ['Films', 'Music', 'Kids', 'Hockey | AHL', 'All Channels', 'Hockey | NHL', 'News', 'Films', 'Music', 'Kids', 'Hockey | AHL']}; first channels of the guide ['Hockey NHL 1, Hockey NHL 2, News 1, News 2']; saved order ; playlist read as ["all there"]
+tvOS fix-round1 step 3: rows {'before': ['Films', 'Music', 'Kids', 'Hockey | AHL', 'All Channels', 'Hockey | NHL', 'News', 'Films', 'Music', 'Kids', 'Hockey | AHL']}; first channels of the guide ['Hockey NHL 1, Hockey NHL 2, News 1, News 2']; saved order ; playlist read as ["all there", "all there"]
+tvOS fix-round1: new group Hockey | AHL; at first: somewhere else, option on: missing, off: missing, on again: missing, after a restart: somewhere else  NOT AS EXPECTED
+tvOS fix-round2 step 1: rows {'before': ['Films', 'Kids', 'Music', 'All Channels', 'Hockey | AHL', 'News', 'Films', 'Kids', 'Music'], 'after': ['Films', 'Music', 'Kids', 'All Channels', 'Hockey | AHL', 'News', 'Films', 'Music', 'Kids']}; first channels of the guide ['Hockey AHL 1, Hockey AHL 2, News 1, News 2']; saved order ; playlist read as ["Hockey | NHL"]
+tvOS fix-round2 step 2: NOT FINISHED
+lar Ones" StaticText
+    t =    62.05s Get all elements bound by index for: Elements matching predicate 'label == "On"'
+    t =    62.15s Find the StaticText (Element at index 0)
+    t =    62.25s Find the StaticText (Element at index 1)
+    t =    62.37s Find the StaticText (Element at index 2)
+    t =    62.49s Find the StaticText (Element at index 3)
+    t =    62.59s Find the StaticText (Element at index 4)
+    t =    62.71s Find the StaticText (Element at index 5)
+    t =    62.81s Find the StaticText (Element at index 6)
+    t =    62.93s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    63.02s Find the Any (Element at index 0)
+    t =    63.14s Pressing Up button
+    t =    63.96s Find the "New Groups Next to Similar Ones" StaticText
+    t =    64.38s Get all elements bound by index for: Elements matching predicate 'label == "On"'
+    t =    64.50s Find the StaticText (Element at index 0)
+    t =    64.60s Find the StaticText (Element at index 1)
+    t =    64.76s Find the StaticText (Element at index 2)
+    t =    64.89s Find the StaticText (Element at index 3)
+    t =    65.00s Find the StaticText (Element at index 4)
+    t =    65.13s Find the StaticText (Element at index 5)
+    t =    65.25s Find the StaticText (Element at index 6)
+    t =    65.38s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    65.50s Find the Any (Element at index 0)
+    t =    65.63s Pressing Up button
+    t =    66.46s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    66.55s Find the Any (Element at index 0)
+    t =    66.66s Find the "New Groups Next to Similar Ones" StaticText
+    t =    67.00s Get all elements bound by index for: Elements matching predicate 'label == "On"'
+    t =    67.14s Find the StaticText (Element at index 0)
+    t =    67.25s Find the StaticText (Element at index 1)
+    t =    67.39s Find the StaticText (Element at index 2)
+    t =    67.52s Find the StaticText (Element at index 3)
+    t =    67.65s Find the StaticText (Element at index 4)
+    t =    67.77s Find the StaticText (Element at index 5)
+    t =    67.89s Find the StaticText (Element at index 6)
+    t =    68.19s Tear Down
+Test Case '-[AerioTVUITests.GroupSimilar testStep]' passed (68.570 seconds).
+Test Suite 'GroupSimilar' passed at 2026-12-31 16:48:25.448.
+	 Executed 1 test, with 0 failures (0 unexpected) in 68.570 (68.575) seconds
+Test Suite 'AerioTVUITests.xctest' passed at 2026-12-31 16:48:25.449.
+	 Executed 1 test, with 0 failures (0 unexpected) in 68.570 (68.577) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 16:48:25.450.
+	 Executed 1 test, with 0 failures (0 unexpected) in 68.570 (68.580) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/Aerio-delhgkdszgxcpfdrdznfdgtqixgt/Logs/Test/Test-Aerio_tvOS-2026.12.31_16-47-12-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+2026-12-31 16:47:12.368 xcodebuild[77169:188594] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 16:47:12.414 xcodebuild[77169:188594] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 16:47:12.999 xcodebuild[77169:188594] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 16:47:17.063 xcodebuild[77169:188594] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-31 16:47:17.063 xcodebuild[77169:188594] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-31 16:48:26.396 xcodebuild[77169:188594] [MT] IDETestOperationsObserverDebug: 73.385 elapsed -- Testing started completed.
+2026-12-31 16:48:26.396 xcodebuild[77169:188594] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 16:48:26.397 xcodebuild[77169:188594] [MT] IDETestOperationsObserverDebug: 73.385 sec, +73.385 sec -- end
+
+tvOS fix-round2 step 2: rows {'before': ['Films', 'Music', 'Kids', 'Hockey | NHL', 'All Channels', 'Hockey | AHL', 'News', 'Films', 'Music', 'Kids', 'Hockey | NHL']}; first channels of the guide ['Hockey AHL 1, Hockey AHL 2, News 1, News 2']; saved order ; playlist read as ["all there"]
+tvOS fix-round2 step 3: rows {'before': ['Films', 'Music', 'Kids', 'Hockey | NHL', 'All Channels', 'Hockey | AHL', 'News', 'Films', 'Music', 'Kids', 'Hockey | NHL']}; first channels of the guide ['Hockey AHL 1, Hockey AHL 2, News 1, News 2']; saved order ; playlist read as ["all there", "all there"]
+tvOS fix-round2: new group Hockey | NHL; at first: somewhere else, option on: missing, off: missing, on again: missing, after a restart: somewhere else  NOT AS EXPECTED
+tvOS parent-round2 step 1: rows {'before': ['Films', 'Kids', 'Music', 'All Channels', 'Hockey | AHL', 'News', 'Films', 'Kids', 'Music'], 'after': ['Films', 'Music', 'Kids', 'All Channels', 'Hockey | AHL', 'News', 'Films', 'Music', 'Kids']}; first channels of the guide ['Hockey AHL 1, Hockey AHL 2, News 1, News 2']; saved order ; playlist read as ["Hockey | NHL"]
+tvOS parent-round2 step 2: rows {'before': ['Films', 'Music', 'Kids', 'Hockey | NHL', 'All Channels', 'Hockey | AHL', 'News', 'Films', 'Music', 'Kids', 'Hockey | NHL']}; first channels of the guide ['Hockey AHL 1, Hockey AHL 2, News 1, News 2']; saved order ; playlist read as ["all there"]
+tvOS parent-round2 step 3: rows {'before': ['Films', 'Music', 'Kids', 'Hockey | NHL', 'All Channels', 'Hockey | AHL', 'News', 'Films', 'Music', 'Kids', 'Hockey | NHL']}; first channels of the guide ['Hockey AHL 1, Hockey AHL 2, News 1, News 2']; saved order ; playlist read as ["all there", "all there"]
+tvOS parent-round2: new group Hockey | NHL; at first: somewhere else, after a restart: somewhere else  NOT AS EXPECTED
+NOT AS EXPECTED
