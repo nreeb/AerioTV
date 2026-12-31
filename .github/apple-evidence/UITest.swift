@@ -31,7 +31,8 @@ final class Blackout: XCTestCase {
         for _ in 0..<14 {
             let c = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", words)).allElementsBoundByIndex.map(\.frame).last { $0.height > 0 } ?? .zero, f = focusFrame()
             if c.height > 0, f.insetBy(dx: -4, dy: -4).contains(CGPoint(x: c.midX, y: c.midY)), f.height < 200 { remote.press(.select); return true }
-            if c.height == 0 { remote.press(.select) }   // the controls are hidden: Select shows them
+            // The controls are hidden (their buttons can still have a place on the screen): Select shows them.
+            if c.height == 0 || f.height > 900 { remote.press(.select); pause(1) }
             else if f.minY <= c.midY, c.midY <= f.maxY { remote.press(c.midX > f.midX ? .right : .left) }
             else { remote.press(f.midY < c.midY ? .down : .up) }
             pause(0.7)
