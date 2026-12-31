@@ -628,6 +628,7 @@ struct ChannelListView: View {
     private var channelGroupSortModeKey: String { channelGroupOrderKey + ".sortMode" }
     @State private var groupOrder: [String] = []
     @State private var groupSortMode: String = GroupSortMode.default.rawValue
+    @KeyedAppStorage(GroupOrderStore.besideSimilarKey) private var newGroupsBesideSimilar = false
 
     var body: some View {
         let _ = TabProbe.body("ChannelListView")
@@ -2916,7 +2917,7 @@ struct ChannelListView: View {
     // MARK: - Filtering
 
     private var visibleGroups: [String] {
-        GroupOrderStore.displayOrder(channelStore.orderedGroups, mode: groupSortMode, order: groupOrder)
+        GroupOrderStore.displayOrder(channelStore.orderedGroups, mode: groupSortMode, order: groupOrder, besideSimilar: newGroupsBesideSimilar)
             .filter { !hiddenGroups.contains($0) }
     }
 
@@ -2988,7 +2989,8 @@ struct ChannelListView: View {
         // 2026-09-06); orders that never mention them keep them in front.
         guard groupSortMode == GroupSortMode.manual.rawValue else { return all }
         return GroupOrderStore.applyTokens(all, order: groupOrder,
-                                           pinnedFirst: [favoritesToken, recentlyWatchedToken, "All"])
+                                           pinnedFirst: [favoritesToken, recentlyWatchedToken, "All"],
+                                           besideSimilar: newGroupsBesideSimilar)
     }
 
     private func pillIcon(for token: String) -> String? {
