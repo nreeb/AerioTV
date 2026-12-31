@@ -49,6 +49,11 @@ check(listed(-3000, slots) == Array(0..<6), "3 s earlier: the edge waits for the
 check(listed(-100, slots) == Array(0..<7), "0.1 s earlier: one segment back")
 check(listed(-3000, twoSources) == [0, 1, 2, 3, 4, 5], "the end of an old source is listed, its sound is complete")
 
+for ms in [0, 100, -100, 3000, -3000] {
+    check(AudioSyncShift.listable(slots, offsetMs: ms).map(Array.init) == listed(ms, slots), "\(ms) ms: first to last is the same list")
+}
+check(AudioSyncShift.listable([], offsetMs: 100) == nil && AudioSyncShift.listable([slots[0]], offsetMs: 3000) == nil, "nothing to list yet")
+
 // MARK: MPEG-TS
 
 let videoPID = 256, audioPID = 257
@@ -82,7 +87,7 @@ func stream(from first: Int64, segments: Int, lag: Double) -> [Data] {
             let n = Int64(s * 25 + i)
             let at = (first + n * 9000) % (1 << 33)
             d += packet(videoPID, vc, pts: at, tag: 1); vc += 1
-            let sound = first + n * 9000 - Int64(lag * 90_000)
+            let sound = first + n * 9000 - Int64((lag * 90_000).rounded())
             if sound >= first {
                 d += packet(audioPID, ac, pts: sound % (1 << 33), tag: UInt8(((sound - first) / 9000) % 200)); ac += 1
                 d += packet(audioPID, ac, tag: UInt8(((sound - first) / 9000) % 200)); ac += 1
