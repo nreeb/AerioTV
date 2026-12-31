@@ -32,8 +32,12 @@ def step(name, app, n, option):
     if f'DONE {n}' not in text: say(f'{plat} {name} step {n}: NOT FINISHED'); say(tail)
     got = {m[1]: m[2].split('; ') for m in re.finditer(rf'^ROWS {n} (before|after|on|off|on again): (.*)$', text, re.M)}
     marks = f'{out}/{plat}-{name}-marks.txt'; guide = open(marks).read().splitlines()[-1:] if os.path.exists(marks) else []
-    saved = subprocess.run(['xcrun', 'simctl', 'spawn', udid, 'defaults', 'read', bid, 'channelGroupOrder'], capture_output=True, text=True).stdout
+    saved = stored()
     say(f'{plat} {name} step {n}: rows {got}; first channels of the guide {guide}; saved order {re.sub(chr(10) + " *", " ", saved).strip()}; playlist read as {ask("/ctl/log")}'); return got
+def stored():
+    d = subprocess.run(['xcrun', 'simctl', 'get_app_container', udid, bid, 'data'], capture_output=True, text=True).stdout.strip()
+    try: x = plistlib.load(open(f'{d}/Library/Preferences/{bid}.plist', 'rb')); return f"{x.get('channelGroupOrder')}, option {x.get('channelGroupOrder.newBesideSimilar')}"
+    except Exception as e: return f'not read ({e})'
 def where(l, new, similar):
     if new not in l: return 'missing'
     i = l.index(new); return 'behind ' + similar if i and l[i - 1] == similar else 'the bottom' if i == len(l) - 1 else 'somewhere else'
