@@ -285,7 +285,7 @@ struct ManageGroupsSheet: View {
             if newMode == .manual {
                 manualOrder = seededOrder(manualOrder)
             }
-            persistConfig()
+            persistMode()
         }
     }
 
@@ -302,6 +302,17 @@ struct ManageGroupsSheet: View {
         if hiddenGroups.contains(group) { hiddenGroups.remove(group) }
         else { hiddenGroups.insert(group) }
         HiddenGroupsStore.save(hiddenGroups, forKey: storageKey)
+    }
+
+    /// Opening the page sets the mode too, so this saves the order only when
+    /// there is none yet: a saved order fixes the new groups where they are,
+    /// before the user could choose where they go.
+    private func persistMode() {
+        guard let key = orderStorageKey, let mKey = modeKey else { return }
+        GroupOrderStore.saveMode(sortMode.rawValue, forKey: mKey)
+        var stored = GroupOrderStore.load(forKey: key)
+        if sortMode == .manual, stored.isEmpty { stored = GroupOrderStore.saveArranged(manualOrder, forKey: key) }
+        onConfigChanged?(sortMode.rawValue, stored)
     }
 
     private func persistConfig() {
