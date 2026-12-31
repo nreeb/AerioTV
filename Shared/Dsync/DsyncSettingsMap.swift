@@ -114,6 +114,7 @@ enum DsyncSettingsMap {
         Entry(name: "guideTuneInMini", appleKey: "guideTuneInMini.tv", kind: .bool),
         // Group Order item (rides `settings`)
         Entry(name: "defaultGroup", appleKey: "defaultChannelGroup", kind: .groupToken),
+        Entry(name: "newGroupsBesideSimilar", appleKey: "channelGroupOrder.newBesideSimilar", kind: .bool),
     ]
 
     private static let byName: [String: Entry] = Dictionary(ENTRIES.map { ($0.name, $0) }, uniquingKeysWith: { a, _ in a })

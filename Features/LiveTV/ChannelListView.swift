@@ -623,6 +623,7 @@ struct ChannelListView: View {
     private var channelGroupSortModeKey: String { channelGroupOrderKey + ".sortMode" }
     @State private var groupOrder: [String] = []
     @State private var groupSortMode: String = GroupSortMode.default.rawValue
+    @KeyedAppStorage(GroupOrderStore.besideSimilarKey) private var newGroupsBesideSimilar = false
 
     var body: some View {
         let _ = TabProbe.body("ChannelListView")
@@ -2897,7 +2898,7 @@ struct ChannelListView: View {
     // MARK: - Filtering
 
     private var visibleGroups: [String] {
-        GroupOrderStore.displayOrder(channelStore.orderedGroups, mode: groupSortMode, order: groupOrder)
+        GroupOrderStore.displayOrder(channelStore.orderedGroups, mode: groupSortMode, order: groupOrder, besideSimilar: newGroupsBesideSimilar)
             .filter { !hiddenGroups.contains($0) }
     }
 
@@ -2969,7 +2970,8 @@ struct ChannelListView: View {
         // 2026-09-06); orders that never mention them keep them in front.
         guard groupSortMode == GroupSortMode.manual.rawValue else { return all }
         return GroupOrderStore.applyTokens(all, order: groupOrder,
-                                           pinnedFirst: [favoritesToken, recentlyWatchedToken, "All"])
+                                           pinnedFirst: [favoritesToken, recentlyWatchedToken, "All"],
+                                           besideSimilar: newGroupsBesideSimilar)
     }
 
     private func pillIcon(for token: String) -> String? {
@@ -3268,7 +3270,7 @@ struct ChannelListView: View {
         // channel sort untouched (pre-existing behavior). Drives both the
         // list and the guide, which both render `filteredChannels`.
         if !preservesOrder, (GroupSortMode(rawValue: groupSortMode) ?? .default) != .default {
-            let ordered = GroupOrderStore.displayOrder(channelStore.orderedGroups, mode: groupSortMode, order: groupOrder)
+            let ordered = GroupOrderStore.displayOrder(channelStore.orderedGroups, mode: groupSortMode, order: groupOrder, besideSimilar: newGroupsBesideSimilar)
             let rank = Dictionary(ordered.enumerated().map { ($0.element, $0.offset) }, uniquingKeysWith: { first, _ in first })
             result = result.enumerated().sorted { lhs, rhs in
                 let rl = rank[lhs.element.group] ?? Int.max

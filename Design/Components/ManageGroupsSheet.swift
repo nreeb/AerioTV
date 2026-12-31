@@ -62,6 +62,11 @@ enum GroupOrderStore {
         return kept
     }
 
+    /// Manual order: a new group goes behind the last similar one, not to the
+    /// bottom. Syncs with Group Order.
+    static let besideSimilarKey = "channelGroupOrder.newBesideSimilar"
+    static var besideSimilar: Bool { UserDefaults.standard.bool(forKey: besideSimilarKey) }
+
     static func loadMode(forKey key: String) -> String {
         UserDefaults.standard.string(forKey: key) ?? GroupSortMode.default.rawValue
     }
@@ -74,35 +79,26 @@ enum GroupOrderStore {
     /// groups present in `order` come first (in saved order), then any
     /// groups not in `order` (new since the order was saved) appended in
     /// server order; entries in `order` not present now are left out.
-    static func apply(_ groups: [String], order: [String]) -> [String] {
-        guard !order.isEmpty else { return groups }
-        let present = Set(groups)
-        var result = order.filter { present.contains($0) }
-        let placed = Set(result)
-        result.append(contentsOf: groups.filter { !placed.contains($0) })
-        return result
+    /// `besideSimilar` puts such a new group behind the last similar one.
+    static func apply(_ groups: [String], order: [String], besideSimilar: Bool = false) -> [String] {
+        GroupOrderKeep.arrange(groups, saved: order, besideSimilar: besideSimilar)
     }
 
     /// Like `apply`, for the full pill token list (Favorites, All Channels,
     /// groups). Tokens the saved order does not mention keep their place:
     /// the pinned ones stay in front (orders saved before All Channels was
     /// movable, Roman via Discord 2026-09-06), new groups go to the end.
-    static func applyTokens(_ tokens: [String], order: [String], pinnedFirst: Set<String>) -> [String] {
-        guard !order.isEmpty else { return tokens }
-        let present = Set(tokens)
-        let ordered = order.filter { present.contains($0) }
-        let placed = Set(ordered)
-        let unlisted = tokens.filter { !placed.contains($0) }
-        return unlisted.filter { pinnedFirst.contains($0) } + ordered + unlisted.filter { !pinnedFirst.contains($0) }
+    static func applyTokens(_ tokens: [String], order: [String], pinnedFirst: Set<String>, besideSimilar: Bool) -> [String] {
+        GroupOrderKeep.arrange(tokens, saved: order, besideSimilar: besideSimilar, pinned: pinnedFirst)
     }
 
     /// Resolve the effective display order for a sort mode.
-    static func displayOrder(_ groups: [String], mode: String, order: [String]) -> [String] {
+    static func displayOrder(_ groups: [String], mode: String, order: [String], besideSimilar: Bool) -> [String] {
         switch GroupSortMode(rawValue: mode) ?? .default {
         case .alphabetical:
             return groups.sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
         case .manual:
-            return apply(groups, order: order)
+            return apply(groups, order: order, besideSimilar: besideSimilar)
         case .default:
             return groups
         }
@@ -175,6 +171,7 @@ struct ManageGroupsSheet: View {
     /// The reconciled full manual order (every current group, in saved
     /// sequence). Mutated by drag (iOS) / d-pad move (tvOS).
     @State private var manualOrder: [String] = []
+    @State private var besideSimilar = GroupOrderStore.besideSimilar
     #if os(tvOS)
     /// The group currently picked up for d-pad reordering, or nil.
     @State private var grabbedGroup: String? = nil
@@ -204,7 +201,7 @@ struct ManageGroupsSheet: View {
     private var orderableTokens: [String] { pinnedAreOrderable ? pinnedTokens + allGroups : allGroups }
     private func seededOrder(_ saved: [String]) -> [String] {
         pinnedAreOrderable
-            ? GroupOrderStore.applyTokens(orderableTokens, order: saved, pinnedFirst: Set(pinnedTokens))
+            ? GroupOrderStore.applyTokens(orderableTokens, order: saved, pinnedFirst: Set(pinnedTokens), besideSimilar: besideSimilar)
             : GroupOrderStore.apply(allGroups, order: saved)
     }
     /// True when the pinned rows are folded into the movable list.
@@ -288,7 +285,7 @@ struct ManageGroupsSheet: View {
             if newMode == .manual {
                 manualOrder = seededOrder(manualOrder)
             }
-            persistConfig()
+            persistMode()
         }
     }
 
@@ -307,12 +304,38 @@ struct ManageGroupsSheet: View {
         HiddenGroupsStore.save(hiddenGroups, forKey: storageKey)
     }
 
+    /// Opening the page sets the mode too, so this saves the order only when
+    /// there is none yet: a saved order fixes the new groups where they are,
+    /// before the user could choose where they go.
+    private func persistMode() {
+        guard let key = orderStorageKey, let mKey = modeKey else { return }
+        GroupOrderStore.saveMode(sortMode.rawValue, forKey: mKey)
+        var stored = GroupOrderStore.load(forKey: key)
+        if sortMode == .manual, stored.isEmpty { stored = GroupOrderStore.saveArranged(manualOrder, forKey: key) }
+        onConfigChanged?(sortMode.rawValue, stored)
+    }
+
     private func persistConfig() {
         guard let key = orderStorageKey, let mKey = modeKey else { return }
         GroupOrderStore.saveMode(sortMode.rawValue, forKey: mKey)
         let stored = GroupOrderStore.saveArranged(manualOrder, forKey: key)
         onConfigChanged?(sortMode.rawValue, stored)
     }
+
+    /// Shows where the new groups go now. Nothing is saved but the choice: a
+    /// saved order would fix the new groups where they are.
+    private func setBesideSimilar(_ on: Bool) {
+        guard let key = orderStorageKey, on != besideSimilar else { return }
+        besideSimilar = on
+        UserDefaults.standard.set(on, forKey: GroupOrderStore.besideSimilarKey)
+        let saved = GroupOrderStore.load(forKey: key)
+        manualOrder = seededOrder(saved)
+        onConfigChanged?(sortMode.rawValue, saved)
+    }
+
+    private static let besideSimilarTitle = "New Groups Next to Similar Ones"
+    private static let besideSimilarHelp =
+        "A new group such as Hockey | WHL goes after your last Hockey group. When off, new groups go to the bottom."
 
     private func moveGroups(from source: IndexSet, to destination: Int) {
         guard sortMode == .manual else { return }
@@ -386,6 +409,20 @@ struct ManageGroupsSheet: View {
                     }
                     .pickerStyle(.segmented)
                     .listRowBackground(Color.cardBackground)
+                    if sortMode == .manual {
+                        Toggle(isOn: Binding(get: { besideSimilar }, set: { setBesideSimilar($0) })) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(Self.besideSimilarTitle)
+                                    .scaledFont(.bodyMedium)
+                                    .foregroundColor(.textPrimary)
+                                Text(Self.besideSimilarHelp)
+                                    .scaledFont(.labelSmall.subtext())
+                                    .foregroundColor(Color.contrastText(.textTertiary))
+                            }
+                        }
+                        .tint(.accentPrimary)
+                        .listRowBackground(Color.cardBackground)
+                    }
                 } header: {
                     Text("Order")
                         .scaledFont(.labelSmall.subtext())
@@ -552,6 +589,26 @@ struct ManageGroupsSheet: View {
                     .padding(.bottom, 16)
                     // Lock the mode selector out while a group is grabbed.
                     .disabled(grabbedGroup != nil)
+                }
+
+                if reorderEnabled && sortMode == .manual {
+                    Text(Self.besideSimilarTitle)
+                        .scaledFont(.labelSmall.subtext())
+                        .foregroundColor(Color.contrastText(.textSecondary))
+                        .padding(.horizontal, 48)
+                        .padding(.bottom, 12)
+                    HStack(spacing: 12) {
+                        TVModeChip(title: "Off", selected: !besideSimilar) { setBesideSimilar(false) }
+                        TVModeChip(title: "On", selected: besideSimilar) { setBesideSimilar(true) }
+                    }
+                    .padding(.horizontal, 48)
+                    .padding(.bottom, 12)
+                    .disabled(grabbedGroup != nil)
+                    Text(Self.besideSimilarHelp)
+                        .scaledFont(.labelSmall.subtext())
+                        .foregroundColor(Color.contrastText(.textTertiary))
+                        .padding(.horizontal, 48)
+                        .padding(.bottom, 16)
                 }
 
                 if sidebarLayoutAvailable {

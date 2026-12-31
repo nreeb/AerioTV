@@ -1289,7 +1289,8 @@ struct AddToMultiviewSheet: View {
         // platform). Keys match ChannelListView's channelGroupOrderKey.
         GroupOrderStore.displayOrder(channelStore.orderedGroups,
                                      mode: GroupOrderStore.loadMode(forKey: "channelGroupOrder.sortMode"),
-                                     order: GroupOrderStore.load(forKey: "channelGroupOrder"))
+                                     order: GroupOrderStore.load(forKey: "channelGroupOrder"),
+                                     besideSimilar: GroupOrderStore.besideSimilar)
             .filter { !hiddenGroups.contains($0) }
     }
 
