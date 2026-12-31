@@ -74,13 +74,26 @@ enum AudioSyncShift {
     /// segments, which must have arrived. Sound moved later leaves the start
     /// of a tune without any, so those first segments are passed over.
     static func isListable(_ seq: Int, slots: [Slot], offsetMs: Int) -> Bool {
-        guard offsetMs != 0 else { return true }
         guard let i = slots.firstIndex(where: { $0.seq == seq }) else { return false }
+        return offsetMs == 0 || isListable(i, in: slots, offsetMs: offsetMs)
+    }
+
+    private static func isListable(_ i: Int, in slots: [Slot], offsetMs: Int) -> Bool {
         let offset = Double(offsetMs) / 1000
         if offset > 0 { return slots[i].start >= offset - 0.001 }
         let need = slots[i].end - offset
         if let last = slots.last, last.end >= need - 0.001 { return true }
         return slots[(i + 1)...].contains(where: \.newSource)
+    }
+
+    /// First and last segment the playlist may list, or nil when none.
+    static func listable(_ slots: [Slot], offsetMs: Int) -> ClosedRange<Int>? {
+        guard var low = slots.indices.first, var high = slots.indices.last else { return nil }
+        if offsetMs != 0 {
+            while low <= high, !isListable(low, in: slots, offsetMs: offsetMs) { low += 1 }
+            while high >= low, !isListable(high, in: slots, offsetMs: offsetMs) { high -= 1 }
+        }
+        return low <= high ? slots[low].seq...slots[high].seq : nil
     }
 
     // MARK: MPEG-TS
