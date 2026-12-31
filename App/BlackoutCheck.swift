@@ -1,7 +1,6 @@
 import AVFoundation
 import CoreImage
 import SwiftUI
-import Vision
 
 // MARK: - Blackout check, the player's side
 //
@@ -56,6 +55,9 @@ final class BlackoutCheck: ObservableObject {
 
     // MARK: Lifecycle
 
+    /// When the automatic check may act; a walk from the menu tells it too.
+    private var autoWatch = BlackoutAutoWatch()
+
     /// Runs for as long as the player shows `tile` on the same channel.
     func watch(tile: MultiviewTile) async {
         detach()
@@ -86,9 +88,7 @@ final class BlackoutCheck: ObservableObject {
         feeds = list
         offeredTileID = tile.id
 
-        if UserDefaults.standard.bool(forKey: Self.autoDetectKey) {
-            await autoCheck()
-        }
+        await autoCheck()
     }
 
     /// The channel changed, or the player closed.
@@ -114,7 +114,7 @@ final class BlackoutCheck: ObservableObject {
     func request() {
         guard !busy, offeredTileID != nil else { return }
         runTask?.cancel()
-        runTask = Task { await self.run(preSample: nil, auto: false) }
+        runTask = Task { await self.run() }
     }
 
     // MARK: The walk
@@ -123,62 +123,98 @@ final class BlackoutCheck: ObservableObject {
         MultiviewStore.shared.tiles.first { $0.id == tileID && $0.item.id == channelID }
     }
 
-    /// Only a picture that does not move is read for words, and only a notice
-    /// or a blank screen starts the walk.
+    /// Looks at the picture every ten seconds while the setting is on, and lets
+    /// BlackoutAutoWatch decide when to try the other feeds.
     private func autoCheck() async {
-        let deadline = Date().addingTimeInterval(30)
-        while !isPlaying() {
-            guard Date() < deadline, !Task.isCancelled else { return }
-            try? await Task.sleep(for: .milliseconds(500))
+        autoWatch = BlackoutAutoWatch()
+        var item: AVPlayerItem?
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(BlackoutAutoWatch.interval))
+            guard !Task.isCancelled else { return }
+            guard UserDefaults.standard.bool(forKey: Self.autoDetectKey), showsLivePicture() else {
+                autoWatch.reset()
+                continue
+            }
+            let now = tileID.flatMap { BlackoutPlayers.shared.player(for: $0)?.currentItem }
+            guard let frames = await sampleNow(), now === item else {
+                item = now
+                autoWatch.reset()
+                continue
+            }
+            guard !Task.isCancelled, !busy, autoWatch.observe(frames, now: Date()) else { continue }
+            debugLog("[BLACKOUT] auto: the picture stands still, trying the other feeds")
+            let walk = Task { await self.run(picture: frames) }
+            runTask = walk
+            await walk.value
         }
-        try? await Task.sleep(for: .seconds(4))
-        guard !Task.isCancelled, !busy, let sample = await sampleNow() else { return }
-        guard BlackoutJudge.isStill(sample.frames) else {
-            debugLog("[BLACKOUT] moving picture, left alone")
-            return
-        }
-        let text = await sample.readText()
-        let verdict = BlackoutJudge.judge(sample.frames, noticeText: text, reference: nil)
-        debugLog("[BLACKOUT] still picture: \(text?.count ?? -1) characters read, verdict \(verdict)")
-        guard !Task.isCancelled, !busy, case .blackout(let reason) = verdict else { return }
-        debugLog("[BLACKOUT] auto-detected (\(reason))")
-        await run(preSample: sample, auto: true)
     }
 
-    private func run(preSample: FrameSample?, auto: Bool) async {
-        guard !busy, let tile, let channelID, feeds.count >= 2 else { return }
-        busy = true
-        defer { if self.channelID == channelID { busy = false } }
+    /// Whether the player shows live picture now: not paused, rewound,
+    /// buffering, sound only, or in the background.
+    private func showsLivePicture() -> Bool {
+        guard !busy, isPlaying(), UIApplication.shared.applicationState == .active,
+              !RadioModeSession.shared.isActive, let tileID,
+              let store = MultiviewStore.shared.progressStore(forTile: tileID) else { return false }
+        return !store.behindLiveEdge && !store.isAudioOnly && !store.isAudioOnlyProgram
+    }
 
-        say(auto ? "Blackout detected. Trying another feed..." : "Checking the picture...")
-        var sample = preSample
-        if sample == nil { sample = await sampleNow() }
+    /// Walks the feeds, comparing each with `picture` (the automatic check), or
+    /// with what is on screen now.
+    private func run(picture: [LumaFrame]? = nil) async {
+        guard !busy, let tile, let channelID, feeds.count >= 2 else { return }
+        let auto = picture != nil
+        busy = true
+        var found = false
+        defer {
+            if self.channelID == channelID {
+                busy = false
+                autoWatch.walkDone(found: found, now: Date())
+            }
+        }
+
+        say(auto ? "The picture stands still. Checking the other feeds..." : "Checking the picture...")
+        var frames = picture
+        if frames == nil { frames = await sampleNow() }
         guard !Task.isCancelled else { return }
-        guard let reference = sample?.frames.first else {
+        guard let reference = frames?.first else {
             say("Can't read the picture right now. Try again in a moment.", for: 6)
             return
         }
         let pin = BlackoutPin.shared.isPinned(channelID) ? BlackoutPin.shared.current : nil
         let original = pin?.original ?? tile.streamURL
+        let ports = Ports(owner: self, channelID: channelID, original: original)
         var marks = tracker
         let result = await BlackoutWalker.walk(
             channelID: channelID, feeds: feeds, currentFeedID: pin?.feedID,
-            reference: reference, tracker: &marks,
-            ports: Ports(owner: self, channelID: channelID, original: original))
+            reference: reference, requireMotion: auto, tracker: &marks, ports: ports)
         tracker = marks
         guard !Task.isCancelled else { return }
         switch result {
         case .found(let feed, let skipped):
+            found = true
             debugLog("[BLACKOUT] playing feed \(feed.id) after skipping \(skipped.count)")
             say("Playing \(feed.name)", for: 5)
         case .allBlackedOut:
             debugLog("[BLACKOUT] every feed is blacked out")
-            BlackoutPin.shared.clear()
-            _ = MultiviewStore.shared.setLiveFeedURL(tileID: tile.id, url: original)
+            restore(original)
             say("All streams are blacked out for this channel.", for: 10)
+        case .noneMoving:
+            // Never known to be a blackout: back to what the viewer was on.
+            debugLog("[BLACKOUT] no other feed is moving")
+            var back = false
+            if let start = feeds.first(where: { $0.id == pin?.feedID }) { back = await ports.play(start) }
+            guard !Task.isCancelled else { return }
+            if !back { restore(original) }
+            say("No other feed is playing either.", for: 6)
         case .notCheckable:
             say("Can't read the picture right now. Try again in a moment.", for: 6)
         }
+    }
+
+    /// The channel's own address again, as a normal tune plays it.
+    private func restore(_ original: URL) {
+        BlackoutPin.shared.clear()
+        if let tileID { _ = MultiviewStore.shared.setLiveFeedURL(tileID: tileID, url: original) }
     }
 
     private struct Ports: BlackoutWalkPorts {
@@ -186,7 +222,7 @@ final class BlackoutCheck: ObservableObject {
         let channelID: String
         let original: URL
 
-        func sample() async -> FrameSample? { await owner.sampleNow() }
+        func sample() async -> [LumaFrame]? { await owner.sampleNow() }
 
         func play(_ feed: BlackoutFeed) async -> Bool {
             guard !Task.isCancelled, let tile = owner.tile,
@@ -227,8 +263,8 @@ final class BlackoutCheck: ObservableObject {
         return false
     }
 
-    /// Four frames about 0.7 s apart, and a lazy text read of the last one.
-    private func sampleNow() async -> FrameSample? {
+    /// Four frames about 0.7 s apart, or nil when the picture can't be read.
+    private func sampleNow() async -> [LumaFrame]? {
         guard let tileID,
               let item = BlackoutPlayers.shared.player(for: tileID)?.currentItem else { return nil }
         let output = AVPlayerItemVideoOutput(pixelBufferAttributes: [
@@ -238,15 +274,12 @@ final class BlackoutCheck: ObservableObject {
         defer { item.remove(output) }
 
         var frames: [LumaFrame] = []
-        var last: CGImage?
         for i in 0..<4 {
             if i > 0 { try? await Task.sleep(for: .milliseconds(700)) }
             guard let image = await grab(output), let frame = Self.luma(image) else { return nil }
             frames.append(frame)
-            last = image
         }
-        guard let last else { return nil }
-        return FrameSample(frames: frames, readText: { await Self.readText(last) })
+        return frames
     }
 
     private func grab(_ output: AVPlayerItemVideoOutput) async -> CGImage? {
@@ -273,23 +306,6 @@ final class BlackoutCheck: ObservableObject {
             return true
         }
         return drawn ? LumaFrame(width: width, height: height, luma: bytes) : nil
-    }
-
-    /// On-device text recognition. A failure reads as "no words".
-    private nonisolated static func readText(_ image: CGImage) async -> String? {
-        await withCheckedContinuation { continuation in
-            DispatchQueue.global(qos: .userInitiated).async {
-                let request = VNRecognizeTextRequest()
-                request.recognitionLevel = .accurate
-                do {
-                    try VNImageRequestHandler(cgImage: image).perform([request])
-                    let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
-                    continuation.resume(returning: lines.joined(separator: " "))
-                } catch {
-                    continuation.resume(returning: nil)
-                }
-            }
-        }
     }
 
     private func say(_ text: String?, for seconds: Double = 0) {

@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Unit tests for the blackout check's pure rules (Shared/BlackoutLogic.swift):
-# the still-picture and notice-text judge, the feed walk, the marks and the
+# the still-picture judge, the automatic look, the feed walk, the marks and the
 # single-feed URL. The repo has no unit-test target, so this compiles the
 # shipping source with swiftc and runs on macOS. Must end with ALL TESTS PASSED.
 set -e

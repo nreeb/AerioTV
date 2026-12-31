@@ -151,7 +151,7 @@ struct PlayerSettingsView: View {
     @AppStorage("appBehaviorsAutoRecoverFrozenStreams")
     private var autoRecoverFrozenStreams = true
     @AppStorage(BlackoutCheck.autoDetectKey) private var autoDetectBlackouts = false
-    private static let autoDetectFooter = "On a channel with more than one feed, check a few seconds after you tune in. If the picture is frozen on a blackout or \"not available\" notice, AerioTV tries the other feeds for you. A moving picture is never changed."
+    private static let autoDetectFooter = "For channels with more than one stream. If the picture stands still for a while, as on a blackout notice, AerioTV tries the other streams and switches only to one that is moving."
 
     // MARK: - Gestures
     /// Storage-key name kept as `appBehaviorsAppleTVChannelFlip` for
