@@ -1,0 +1,540 @@
+🗄️ SwiftData warmup fetch: 1ms (off-main)
+[REWIND] launch sweep: removed 0 rewind folder(s), 0 spool file(s), 0 temp item(s), freed 0 MB
+[DebugLogger][diag] first append OK: 73 B at /Users/runner/Library/Developer/CoreSimulator/Devices/3A362129-1B7B-4479-9D71-4772037190B9/data/Containers/Data/Application/5B550B32-BEAB-4256-8B21-B73E697B791F/Library/Caches/aerio_debug_logs.txt
+[FOCUS] tracer on
+[HANG] detector armed: main-thread pings every 250ms, reporting blocks > 250ms
+🔷 ChannelStore.load: snapshotting server properties...
+🔷 ChannelStore.load: snapshot done (type=m3uPlaylist, baseURL=http://127.0.0.1:8099/list.m3u, hasPw=false, hasKey=false)
+📺 GuideStore: display switch none → 754F7D2B; cancelling stale in-flight EPG work
+🔵 SyncManager.startObserving: sync disabled, skipping
+[EPG grid window] coverage restored: 0 chunk(s) for 754F7D2B
+📺 GuideStore.loadFromCache: no cached programs for server 754F7D2B-2726-4F6D-A9C9-E4CBE99110EC
+🔷 ChannelStore.load: probe ok, starting fetch...
+🔷 ChannelStore.load: calling fetchChannels attempt 1
+🔷 ChannelStore.load: fetchChannels returned 10 items
+🔷 ChannelStore.load: published 10 channels
+🔐 TopShelf: ❌ SecItemCopyMatching failed key=watchCounts status=-34018 (A required entitlement isn't present.)
+🔐 TopShelf: syncTopChannels, 0 channels (from 10 total)
+🔐 TopShelf: ❌ SecItemUpdate failed key=topChannels status=-34018 (A required entitlement isn't present.)
+🔶🔶 MainTabView.init(), NEW INSTANCE CREATED, thread=<_NSMainThread: 0x600001708040>{number = 1, name = main}
+🟣 RootView.onAppear: hasCompletedOnboarding=true, hasAnySource=true, servers=1
+[REMOTE] installed, waiting for controllers
+[REMOTE] installed, waiting for controllers
+[DSYNC] start enabled=false dispatcharrPlaylist=false
+📡 tvOS LAN probe: SKIPPED, no local URL configured on any server (1 server(s) missing `localURL`). Set Settings → Server → Local URL to enable LAN routing.
+🔐 TopShelf: syncContinueWatching, 0 entries (from 0 total, 0 unfinished)
+[VOD-CAT] on screen kind=livetv -> true
+🔶 MainTabView.onAppear: allServers=1, selectedTab=liveTV, thread=<_NSMainThread: 0x600001708040>{number = 1, name = main}
+🔶 MainTabView.configureTabBarAppearance: thread=<_NSMainThread: 0x600001708040>{number = 1, name = main}
+🔶 MainTabView.onAppear: done
+🟢 [Orchestrator] BEGIN, servers=1
+🎬 VODStore: playlist switch none → 754F7D2B; rebuilding On Demand from scratch
+🎬 VODDetailCaches: reset for playlist switch, dropped 0 movie and 0 series detail entries
+🔶 MainTabView.task(channelServerKey): firing, servers=1
+[BARDUMP serverKey+0s] window 0 UIWindow key=true level=0.0
+🔐 TopShelf: ❌ SecItemUpdate failed key=continueWatching status=-34018 (A required entitlement isn't present.)
+[BARDUMP serverKey+0s] done, matches=0, windows=1
+🔶 MainTabView.task(channelServerKey): refresh called
+[DVR] restored 0 recordings from cache
+⏳ Background work STARTED, epg
+[INPUT] touch spy installed on key window
+[RENDER] frame probe on (channel list)
+🔷 ChannelListView.onAppear: channels=10, isLoading=false, thread=<_NSMainThread: 0x600001708040>{number = 1, name = main}
+[GROUPS] launch landing group=All (default=unset)
+[GROUP] filter group=All raw=10 rows=10 first=Channel 1
+🔷 ChannelListView.onAppear: done
+[GUIDE] visible window 12-31 15:43..12-31 18:31 (appear, width 1680pt) resident none loaded none programs 0
+🔐 TopShelf: ❌ SecItemUpdate failed key=favorites status=-34018 (A required entitlement isn't present.)
+[MPV-WARMUP] phase1 libmpv registration in 6ms (thermal=nominal), isComplete flipped, first tap hits the warm mpv path
+📺 GuideStore.loadFromCache: idempotent replay #1 (serverID=754F7D2B-2726-4F6D-A9C9-E4CBE99110EC, fresh=false, programs already loaded=0 channels)
+[GUIDE] channel set changed: rows=10 first=Channel 1
+📺 GuideStore.seedEPGCache: seeded 0 entries (background)
+[FOCUS] none: nil -> UITabBarButton(Live TV) @786,63 135x33
+[FOCUS] nav circles mounted (tab bar holds focus)
+[HANG] main thread blocked 693ms (ping#5, breadcrumbs: runloop=working)[WALK] channels 10
+2026-12-31 15:58:08.141 Aerio[42466:330570] [MV-Audio] refcount inc 0→1 caller=unknown
+
+[REMOTE] controller_attached name=MFi vendor=Gamepad
+[REMOTE] controller_attached name=MFi vendor=Gamepad
+📺 GuideStore.loadFromCache: idempotent replay #2 (serverID=754F7D2B-2726-4F6D-A9C9-E4CBE99110EC, fresh=false, programs already loaded=0 channels)
+📺 GuideStore.fetchUpcoming: server=Test Guide, type=m3uPlaylist, channels=10, rss=29 MB
+📺 GuideStore done: 0 programs across 0 channels, 0 channels have >1 program, rss=29 MB
+📺 GuideStore: skipped saveToCache, nothing to save (refusing to blank the cache)
+📺 GuideStore.seedEPGCache: skip duplicate (signature=754F7D2B-2726-4F6D-A9C9-E4CBE99110EC|10|0)
+🟢 [Orchestrator] phase 1 done (channels), elapsed=0s, channels=10, rss=29 MB
+🟢 [Orchestrator] phase 2 EPG: starting loadAllEPG (cache stale, fresh=false, hasFuture=false, coverage=0%), elapsed=0s
+[STARTUP] refresh running: cold launch, guide cache stale or empty (hasFuture=false, coverage=0%)
+📺 M3U EPG: already loaded from XMLTV during channel fetch
+🟢 [Orchestrator] phase 2 done (EPG), elapsed=0s, rss=29 MB
+[SETTLE] guide rendered
+🟢 [Orchestrator] phase 3 BEGIN: VOD snapshot restore, elapsed=0s
+🟢 [Orchestrator] phase 3 done (restore), elapsed=0s, movies=0, series=0, rss=29 MB
+🟢 [Orchestrator] END, total elapsed=0s
+✅ Background work COMPLETE (total 0s)
+[HANG] main runloop turn 1017ms after seedEPGCache return
+📺 GuideStore.seedEPGCache: skip duplicate (signature=754F7D2B-2726-4F6D-A9C9-E4CBE99110EC|10|0)
+🔶 syncTabVisibility ADDING tabs (tab=livetv settingsPushed=false settingsShallow=true): rec false→false mov false→true ser false→true
+[HANG] main runloop turn 155ms
+[TAB] bodies/1s: ChannelListView=9 GuideChannelRow=78 (8 distinct) MainTabView=7 pub:channelStore=5 pub:favorites=1 pub:guide=2 pub:guide.isLoading=2 pub:guideLoad=2
+[RENDER] rows evaluated in the last second: GuideChannelRow=78 (8 distinct)
+[RENDER] live cells 0, live rows 6, layers ~167, frames 14/s, last frame 17ms, worst 163ms, frames over 100ms: 1, programs scanned 0, header labels built 102
+[RENDER] live cells 0, live rows 6, layers ~167, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~167, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[BARDUMP serverKey+3s] window 0 UIWindow key=true level=0.0
+[BARDUMP serverKey+3s] d4 UIKitPlatformViewHost<PlatformViewControllerRepresentableAdaptor<TVTabView<LazyMapSequence<_VariadicView_Children, TabItem>>>> frame=(0.0, 0.0, 1920.0, 1080.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<GuideLongPressRightDetector>> frame=(80.0, 157.0, 1760.0, 863.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<GuideLongPressLeftDetector>> frame=(80.0, 157.0, 1760.0, 863.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<TVPressOverlay>> frame=(0.0, 279.0, 240.0, 50.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<GuideLongPressRightDetector>> frame=(0.0, 329.0, 1920.0, 751.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<TVPagePressCatcher>> frame=(0.0, 329.0, 1920.0, 751.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d6 _UITabBarContainerView_TV frame=(0.0, 46.0, 1920.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d7 UITabBar frame=(0.0, 0.0, 1920.0, 68.0) hidden=false alpha=1.0 sub=5
+[BARDUMP serverKey+3s] d8 _UITabBarGlassBackground frame=(529.5, 0.0, 861.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d8 _UITabBarAccessoryView frame=(80.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIView frame=(0.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d8 _UITabBarAccessoryView frame=(1640.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=2026-12-31 15:58:08.342 Aerio[42466:330570] [MV-Audio] session activated (refcount 0→1) caller=unknown
+2026-12-31 15:58:08.553 Aerio[42466:330570] [MV-Audio] refcount inc 1→2 caller=avp-tile
+1
+[BARDUMP serverKey+3s] d9 UIView frame=(0.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d8 UIView frame=(280.0, 0.0, 1360.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIView frame=(254.5, 5.0, 203.0, 58.0) hidden=false alpha=0.8999999761581421 sub=0
+[BARDUMP serverKey+3s] d8 UIView frame=(529.5, 0.0, 861.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+3s] d9 UIScrollView frame=(0.0, 0.0, 861.0, 68.0) hidden=false alpha=1.0 sub=4
+[BARDUMP serverKey+3s] d10 UITabBarButton frame=(36.230769230769226, 16.823076923076922, 140.53846153846155, 34.35384615384615) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+3s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 33.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d11 UITabBarButtonLabel frame=(45.0, 1.0, 90.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d10 UITabBarButton frame=(239.0, 13.5, 133.0, 41.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+3s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 41.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d11 UITabBarButtonLabel frame=(45.0, 5.0, 88.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d10 UITabBarButton frame=(437.0, 16.0, 173.0, 36.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+3s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 44.0, 36.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d11 UITabBarButtonLabel frame=(52.0, 3.0, 121.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d10 UITabBarButton frame=(675.0, 15.5, 147.0, 37.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+3s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 37.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] d11 UITabBarButtonLabel frame=(45.0, 3.0, 102.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+3s] done, matches=29, windows=1
+[TuneDirect] swap path unavailable; rebuilding session for Channel 5
+🎮 NowPlaying.stop: nil
+[MV-Audio] enterMultiview pre-increment refcount (transition float)
+🎮 NowPlaying.startPlaying: Channel 5 (id=m3u_8bf24831bc4a925a), isLive=true, wakeChrome=false, wasMinimized=false, wasPlaying=nil
+[SEARCH] dismiss all (fullscreen player) player=true
+🔐 TopShelf: ❌ SecItemCopyMatching failed key=watchCounts status=-34018 (A required entitlement isn't present.)
+🔐 TopShelf: ❌ SecItemUpdate failed key=watchCounts status=-34018 (A required entitlement isn't present.)
+[MV-Cmd] tile menu built tile=m3u_8bf2 sole=true
+[VIDEO-SCALE] applied fit gravity=AVLayerVideoGravityResizeAspect tile=m3u_8bf24831bc4a925a allowsFill=true pip=false
+[VIDEO-SCALE] applied fit gravity=AVLayerVideoGravityResizeAspect tile=m3u_8bf24831bc4a925a allowsFill=true pip=false
+📺 EPG prefetch: cancelled, playback started
+[MV-Chrome] chrome+info visible=false reason=tap
+[TS-REMUX] delivery: loopback (no system proxy)
+[TS-REMUX] ingest started (headers: User-Agent)
+[TS-REMUX] ingest network policy: allowsCellular=true allowsExpensive=true allowsConstrained=true waitsForConnectivity=false multipath=n/a airPlayRoute=false; path unknown lowPower=false
+[FAILOVER] channel=Channel 5 silent-start budget 28s (learned 0.2s, first attempt)
+[TS-REMUX] loopback server ready on port 58598
+[TS-REMUX] ingest path changed: path satisfied via wired (available wired) expensive=false constrained=false
+[MV-Tile] onAppear id=m3u_8bf24831bc4a925a name=Channel 5
+[MV-ProgressStore] register tileID=m3u_8bf24831bc4a925a wasAudio=true audioTileID=m3u_8bf24831bc4a925a dictCount=1
+[MV-Tile] task(id) fired id=m3u_8bf24831bc4a925a name=Channel 5
+[VIDEO-SCALE] applied fit gravity=AVLayerVideoGravityResizeAspect tile=m3u_8bf24831bc4a925a allowsFill=true pip=false
+[TS-REMUX] first byte after 9ms (26508 B)
+[TS-REMUX] PAT: program 1 -> PMT PID 4096
+[TS-REMUX] PMT: H.264 video PID 256, audio types [0x0F] -> codec gate PASSED
+[TS-REMUX] video: declared 10.00fps progressive (H.264 SPS VUI)
+[TS-REMUX] AAC: profile=2 sr=44100 ch=1 frames/PES=16
+[TS-REMUX] seg 0 start=1.423 end=3.423 dur=2.000 bytes=15228 lead=[9, 7, 8, 6]
+[TS-REMUX] segment 0 2026-12-31 15:58:08.945 Aerio[42466:330570] [MV-Audio] refcount dec 2→1 caller=unknown
+[WATCH] 1798732690.14 PICTURE
+closed (2.00s, 14 KB), buffered 1
+[MV-Cmd] tile menu built tile=m3u_8bf2 sole=true
+[HANG] main thread blocked 329ms (ping#20, breadcrumbs: runloop=working)
+[FAILOVER] channel=Channel 5 firstByte in 0.1s; learning
+[FAILOVER] learned first byte 0.2s (observed 0.1s, TTL 24h)
+[CHROME] focus -> Pause (chrome opened by Select)
+[RENDER] live cells 0, live rows 6, layers ~182, frames 29/s, last frame 559ms, worst 559ms, frames over 100ms: 1, programs scanned 0, header labels built 20
+[HANG] main runloop turn 575ms
+[FOCUS] none: UITabBarButton(Live TV) @565,62 140x34 -> UIKitFocusableViewResponderItem @0,0 1920x1080
+[MV-Audio] enterMultiview float released
+[TAB] bodies/1s: ChannelListView=2 GuideChannelRow=12 (6 distinct) MainTabView=2 pub:nowPlaying=6
+[RENDER] rows evaluated in the last second: GuideChannelRow=12 (6 distinct)
+[TS-REMUX] seg 1 start=3.423 end=5.423 dur=2.000 bytes=16168 lead=[9, 7, 8, 5]
+[TS-REMUX] READY on seg1 -> http://127.0.0.1:58598/live.m3u8
+[TS-REMUX] pacing active
+[AVP-HOLDBACK] learned value re-stamped on use
+[AVP-MV] live edge offset 15.0s at join (3x targetDuration 2.0 = 6.0, learned 15.0, floor 6.0, stream buffer 0.0) channel=Channel 5
+[AVP-MV] live offset=server fwdBuf=automatic channel=Channel 5
+[AVP-MV] tile playing REMUXED channel=Channel 5 muted=false
+[AVP-LAYER] isReadyForDisplay=false at +0ms from layer attach
+[AVP-STREAM] waiting to play (reason=AVPlayerWaitingWhileEvaluatingBufferingRateReason)
+[VIDEO-SCALE] applied fit gravity=AVLayerVideoGravityResizeAspect layer=avplayer allowsFill=true pip=false
+[AVP-STREAM] waiting to play (reason=AVPlayerWaitingWithNoItemToPlayReason)
+[AVP-STREAM] waiting to play (reason=AVPlayerWaitingToMinimizeStallsReason)
+[TS-REMUX] GET /live.m3u8 -> 200 119 B (segments 0...1)
+[RENDER] live cells 0, live rows 6, layers ~191, frames 56/s, last frame 29ms, worst 55ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] GET /seg0.ts -> 200 15228 B (segments 0...1)
+[HANG] main runloop turn 160ms
+[AVP-LAYER] isReadyForDisplay=true at +295ms from layer attach
+[TS-REMUX] GET /seg1.ts -> 200 16168 B (segments 0...1)
+[MV-Cmd] tile menu built tile=m3u_8bf2 sole=true
+[AVP-ITEM] AVPlayerItem readyToPlay
+[AVP-HDR] video track codec=avc1 transfer=none primaries=none
+[AVP-STREAM] error log: status=-16832 domain=CoreMediaErrorDomain Warning: restarting 4.000000s from end of live playlist; target duration 2s - stall danger
+[AVP-STREAM] first frame rendered by +396ms from screen open (clock at 0.02s, +/-0.5s sampling)
+[AVP-TRACKS] audible=0 [] legible=0 externalSubs=false
+[AVP-STREAM] first frame playing in 404ms from screen open
+[MPV-WARMUP] phase2 EAGL GPU pre-warm in 0ms, first tap hits the warm GL path
+[RENDER] live cells 0, live rows 6, layers ~191, frames 45/s, last frame 17ms, worst 171ms, frames over 100ms: 2, programs scanned 0, header labels built 10
+[TAB] bodies/1s: ChannelListView=1 GuideChannelRow=6 (6 distinct) MainTabView=1
+[RENDER] rows evaluated in the last second: GuideChannelRow=6 (6 distinct)
+[TS-REMUX] seg 2 start=5.423 end=7.423 dur=2.000 bytes=18048 lead=[9, 7, 8, 5]
+[TS-REMUX] GET /live.m3u8 -> 200 142 B (segments 0...2)
+[TS-REMUX] GET /seg2.ts -> 200 18048 B (segments 0...2)
+[RENDER] live cells 0, live rows 6, layers ~191, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~191, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[BARDUMP serverKey+8s] window 0 UIWindow key=true level=0.0
+[BARDUMP serverKey+8s] d4 UIKitPlatformViewHost<PlatformViewControllerRepresentableAdaptor<TVTabView<LazyMapSequence<_VariadicView_Children, TabItem>>>> frame=(0.0, 0.0, 1920.0, 1080.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<GuideLongPressRightDetector>> frame=(80.0, 157.0, 1760.0, 863.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<GuideLongPressLeftDetector>> frame=(80.0, 157.0, 1760.0, 863.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<TVPressOverlay>> frame=(0.0, 279.0, 240.0, 50.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<GuideLongPressRightDetector>> frame=(0.0, 329.0, 1920.0, 751.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<TVPagePressCatcher>> frame=(0.0, 329.0, 1920.0, 751.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d6 _UITabBarContainerView_TV frame=(0.0, 46.0, 1920.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d7 UITabBar frame=(0.0, 0.0, 1920.0, 68.0) hidden=false alpha=1.0 sub=5
+[BARDUMP serverKey+8s] d8 _UITabBarGlassBackground frame=(529.5, 0.0, 861.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d8 _UITabBarAccessoryView frame=(80.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIView frame=(0.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d8 _UITabBarAccessoryView frame=(1640.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIView frame=(0.0, 0.0, 200.0, 68.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d8 UIView frame=(280.0, 0.0, 1360.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIView frame=(258.5, 9.0, 195.0, 50.0) hidden=false alpha=0.10000000149011612 sub=0
+[BARDUMP serverKey+8s] d8 UIView frame=(529.5, 0.0, 861.0, 68.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIScrollView frame=(0.0, 0.0, 861.0, 68.0) hidden=false alpha=1.0 sub=4
+[BARDUMP serverKey+8s] d10 UITabBarButton frame=(39.0, 17.5, 135.0, 33.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+8s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 33.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d11 UITabBarButtonLabel frame=(45.0, 1.0, 90.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d10 UITabBarButton frame=(239.0, 13.5, 133.0, 41.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+8s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 41.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d11 UITabBarButtonLabel frame=(45.0, 5.0, 88.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d10 UITabBarButton frame=(437.0, 16.0, 173.0, 36.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+8s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 44.0, 36.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d11 UITabBarButtonLabel frame=(52.0, 3.0, 121.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d10 UITabBarButton frame=(675.0, 15.5, 147.0, 37.0) hidden=false alpha=1.0 sub=2
+[BARDUMP serverKey+8s] d11 UITabBarSwappableImageView frame=(0.0, 0.0, 37.0, 37.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d11 UITabBarButtonLabel frame=(45.0, 3.0, 102.0, 30.0) hidden=false alpha=1.0 sub=0
+[BARDUMP serverKey+8s] d6 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<PlayerLongPressDetector>> frame=(0.0, 0.0, 1920.0, 1080.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d6 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<ScrubHoldDetector>> frame=(0.0, 0.0, 1920.0, 1080.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] d9 UIKitPlatformViewHost<PlatformViewRepresentableAdaptor<AVPlayerLayerView>> frame=(0.0, 0.0, 1920.0, 1080.0) hidden=false alpha=1.0 sub=1
+[BARDUMP serverKey+8s] done, matches=32, windows=1
+[TS-REMUX] seg 3 start=7.423 end=9.423 dur=2.000 bytes=17296 lead=[9, 7, 8, 5]
+[TS-REMUX] GET /live.m3u8 -> 200 165 B (segments 0...3)
+[TS-REMUX] GET /seg3.ts -> 200 17296 B (segments 0...3)
+[MV-Cmd] tile menu built tile=m3u_8bf2 sole=true
+[RENDER] live cells 0, live rows 6, layers ~191, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~187, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] seg 4 start=9.423 end=11.[WATCH] 1798732699.94 at 9.9, in hand 1.7 s
+423 dur=2.000 bytes=18236 lead=[9, 7, 8, 5]
+[TS-REMUX] segment 4 closed (2.00s, 17 KB), buffered 5
+[TS-REMUX] GET /live.m3u8 -> 200 188 B (segments 0...4)
+[TS-REMUX] GET /seg4.ts -> 200 18236 B (segments 0...4)
+[RENDER] live cells 0, live rows 6, layers ~187, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~187, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] GET /live.m3u8 -> 200 188 B (segments 0...4)
+[TS-REMUX] seg 5 start=11.423 end=13.423 dur=2.000 bytes=19364 lead=[9, 7, 8, 5]
+[RENDER] live cells 0, live rows 6, layers ~187, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] GET /live.m3u8 -> 200 211 B (segments 0...5)
+[TS-REMUX] GET /seg5.ts -> 200 19364 B (segments 0...5)
+[RENDER] live cells 0, live rows 6, layers ~187, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] seg 6 start=13.423 end=15.423 dur=2.000 bytes=18612 lead=[9, 7, 8, 5]
+[RENDER] live cells 0, live rows 6, layers ~187, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] GET /live.m3u8 -> 200 234 B (segments 0...6)
+[TS-REMUX] GET /seg6.ts -> 200 18612 B (segments 0...6)
+[RENDER] live cells 0, live rows 6, layers ~187, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] seg 7 start=15.423 end=17.423 dur=2.000 bytes=20304 lead=[9, 7, 8, 5]
+[RENDER] live cells 0, live rows 6, layers ~187, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] GET /live.m3u8 -> 200 257 B (segments 0...7)
+[TS-REMUX] GET /seg7.ts -> 200 20304 B (segments 0...7)
+[RENDER] live cells 0, live rows 6, layers ~187, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] seg 8 start=17.423 end=19.423 dur=2.000 bytes=19364 lead=[9, 7, 8, 5]
+[RENDER] live cells 0, live rows 6, layers ~187, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[SETTLE] settled (DVR refresh) after 20s
+[DVR] background refresh: 0 recordings
+[SETTLE] settled (VOD sweep (launch)) after 20s
+[VOD] background sweep: gate=skipped reason=launch (no VOD server)
+[MV-Cmd] tile menu built tile=m3u_8bf2 sole=true
+🔶 syncTabVisibility REMOVING tabs (tab=livetv settingsPushed=false vodPushed=false): rec false→false mov true→false ser true→false
+[MV-Cmd] tile menu built tile=m3u_8bf2 sole=true
+[AVP-PERF] stalls:+0(0) dropped:+0(0) observed=23019kbps mediaReqs=8 edge=-13.6s fp=41.4 MB
+[RENDER] live cells 0, live rows 6, layers ~181, frames 56/s, last frame 17ms, worst 83ms, frames over 100ms: 0, programs scanned 0, header labels built 20
+[TS-REMUX] GET /live.m3u8 -> 200 257 B (segments 0...8)
+[TS-REMUX] GET /seg8.ts -> 200 19364 B (segments 0...8)
+[TAB] bodies/1s: ChannelListView=2 GuideChannelRow=12 (6 distinct) MainTabView=2
+[RENDER] rows evaluated in the last second: GuideChannelRow=12 (6 distinct)
+[TS-REMUX] seg 9 start=19.423 end=21.423 dur=2.000 bytes=20116 lead=[9, 7, 8, 5]
+[TS-REMUX] segment 9 closed (2.00s, 19 KB), buffered 10
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] GET /live.m3u8 -> 200 257 B (segments 0...9)
+[TS-REMUX] GET /seg9.ts -> 200 20116 B (segments 0...9)
+[TS-REMUX] seg 10 start=21.423 end=23.423 dur=2.000 bytes=21808 lead=[9, 7, 8, 5]
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live [WATCH] 1798732710.23 at 20.2, in hand 1.3 s
+[WATCH] 1798732720.44 at 30.4, in hand 1.1 s
+[WATCH] 1798732730.65 at 40.6, in hand 1.0 s
+rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] GET /live.m3u8 -> 200 258 B (segments 0...10)
+[TS-REMUX] GET /seg10.ts -> 200 21808 B (segments 0...10)
+[TS-REMUX] seg 11 start=23.423 end=25.423 dur=2.000 bytes=20680 lead=[9, 7, 8, 5]
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] GET /live.m3u8 -> 200 259 B (segments 0...11)
+[TS-REMUX] GET /seg11.ts -> 200 20680 B (segments 0...11)
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] segment 14 closed (2.00s, 21 KB), buffered 12
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[AVP-PERF] stalls:+0(0) dropped:+0(0) observed=28848kbps mediaReqs=16 edge=-12.6s fp=41.6 MB
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] GET /live.m3u8 -> 200 264 B (segments 5...16)
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] segment 19 closed (2.00s, 21 KB), buffered 12
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, heade[WATCH] 1798732740.88 at 50.8, in hand 2.6 s
+[WATCH] 1798732751.09 at 61.0, in hand 0.2 s
+[WATCH] 1798732751.19 STANDS
+r labels built 0
+[TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 10...21)
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[AVP-PERF] stalls:+0(0) dropped:+0(0) observed=30150kbps mediaReqs=23 edge=-13.6s fp=41.8 MB
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] segment 24 closed (2.00s, 21 KB), buffered 12
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 15...26)
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] segment 29 closed (2.00s, 21 KB), buffered 12
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[AVP-PERF] stalls:+0(0) dropped:+0(0) observed=30273kbps mediaReqs=31 edge=-12.6s fp=41.9 MB
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 19...30)
+[TS-REMUX] ingest silent for 2.3s (>= 2s); reporting stall
+[AVP-STREAM] STALL at +61610ms (buffer ran empty)
+[AVP-NUDGE] holding after stall until 2.2 s buffered (gap 0.1 s), timeout 25 s
+[AVP-STREAM] waiting to play (reason=AVPlayerWaitingToMinimizeStallsReason)
+[AVP-STREAM] STALL: playback stalled (status=1, frozen=false) with 0.1s loaded ahead; showing Reconnecting channel=Channel 5
+[AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 1, pos 61.1s
+[RENDER] live cells 0, live rows 6, l[WATCH] 1798732755.67 MOVES
+[WATCH] 1798732761.29 at 66.9, in hand 6.6 s
+ayers ~186, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[AVP-STREAM] error log: status=-12888 domain=CoreMediaErrorDomain The operation couldn’t be completed. (CoreMediaErrorDomain error -12888 - Playlist File unchanged for longer than 1.5 * target duration)
+[AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 2, pos 61.1s
+[RENDER] live cells 0, live rows 6, layers ~186, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 3, pos 61.1s
+[AVP-NUDGE] holding 2 s until 2.2 s buffered (gap 0.1 s), 0.1 s loaded ahead
+[RENDER] live cells 0, live rows 6, layers ~186, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] feed starved: 6.9s wall for a 2.0s segment (1 so far)
+[TS-REMUX] paced: starvation release seg 32
+[TS-REMUX] paced: seg 33 held 1999 ms (reservoir 1 segs, 2.0 s)
+[AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 4, pos 61.1s
+[AVP-NUDGE] holding 3 s until 2.2 s buffered (gap 4.9 s), 0.1 s loaded ahead
+[RENDER] live cells 0, live rows 6, layers ~186, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] ingest bytes resumed; clearing stall
+[AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 5, pos 61.1s
+[AVP-NUDGE] resume gate satisfied after 4 s: 4.2 s buffered (wanted 2.2 s)
+[AVP-NUDGE] resume gate: playImmediately with 4.2s loaded ahead
+[AVP-STREAM] waiting to play (reason=AVPlayerWaitingToMinimizeStallsReason)
+[TS-REMUX] segment 34 closed (2.00s, 21 KB), buffered 12
+[TS-REMUX] paced: starvation release seg 33
+[TS-REMUX] paced: seg 34 held 2000 ms (reservoir 1 segs, 2.0 s)
+[RENDER] live cells 0, live rows 6, layers ~187, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[AVP-STREAM] playback advancing with 3.7s ahead; cleared Reconnecting channel=Channel 5
+[AVP-FREEZE] recovered after ~5s frozen (pos 62.2s)
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] paced: starvation release seg 34
+[TS-REMUX] paced: starvation release seg 35
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 25...36)
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[AVP-HOLDBACK] learned value re-stamped on use
+[HOLDBACK] learned 18s at 2026-12-31T15:59:24Z (expires in 30m)
+[AVP-HOLDBACK] stall #1: bursty feed (rate 1.00, worst gap 4.9s), live edge offset 15s -> 18s for the NEXT tune of this channel and for Return to Live
+[AVP-PERF] stalls:+1(1) dropped:+0(0) observed=33122kbps mediaReqs=38 edge=-9.2s fp=42.0 MB
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] segment 39 closed (2.00s, 20 KB), bu[WATCH] 1798732771.48 at 77.0, in hand 6.5 s
+[WATCH] 1798732781.72 at 87.3, in hand 4.0 s
+ffered 12
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 30...41)
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] segment 44 closed (2.00s, 22 KB), buffered 12
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[AVP-PERF] stalls:+0(1) dropped:+0(0) observed=32346kbps mediaReqs=46 edge=-8.2s fp=42.3 MB
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] ingest silent for 2.0s (>= 2s); reporting stall
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 34...45)
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[AVP-STREAM] error log: status=-12888 domain=CoreMediaErrorDomain The operation couldn’t be completed. (CoreMediaErrorDomain error -12888 - Playlist File unchanged for longer than 1.5 * target duration)
+[TS-REMUX] feed starved: 5.0s wall for a 2.0s segment (2 so far)
+[TS-REMUX] paced: starvation release seg 47
+[TS-REMUX] ingest bytes resumed; clearing stall
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] paced: seg 48 held 932 ms (reservoir 1 segs, 2.0 s)
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] segment 49 closed (2.00s, 23 KB), buffered 12
+[TS-REMUX] paced: starvation release seg 49
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, hea[WATCH] 1798732791.98 at 97.5, in hand 5.7 s
+[WATCH] 1798732802.22 at 107.8, in hand 5.5 s
+der labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 40...51)
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[AVP-PERF] stalls:+0(1) dropped:+0(0) observed=34285kbps mediaReqs=53 edge=-9.2s fp=42.5 MB
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] segment 54 closed (2.00s, 22 KB), buffered 12
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 45...56)
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] segment 59 closed (2.00s, 22 KB), buffered 12
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[AVP-PERF] stalls:+0(1) dropped:+0(0) observed=33313kbps mediaReqs=61 edge=-8.2s fp=42.8 MB
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames [WATCH] 1798732812.46 at 118.0, in hand 3.4 s
+[WATCH] 1798732815.84 STANDS
+[WATCH] 1798732821.69 MOVES
+over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] ingest silent for 2.1s (>= 2s); reporting stall
+[TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 49...60)
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[AVP-STREAM] error log: status=-12888 domain=CoreMediaErrorDomain The operation couldn’t be completed. (CoreMediaErrorDomain error -12888 - Playlist File unchanged for longer than 1.5 * target duration)
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[AVP-STREAM] STALL at +126162ms (buffer ran empty)
+[AVP-NUDGE] holding after stall until 6.4 s buffered (gap 3.0 s), timeout 25 s
+[AVP-STREAM] waiting to play (reason=AVPlayerWaitingToMinimizeStallsReason)
+[AVP-STREAM] STALL: playback stalled (status=1, frozen=false) with 0.1s loaded ahead; showing Reconnecting channel=Channel 5
+[AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 1, pos 121.3s
+[TS-REMUX] feed starved: 9.1s wall for a 2.0s segment (3 so far)
+[TS-REMUX] paced: starvation release seg 62
+[TS-REMUX] paced: seg 63 held 1999 ms (reservoir 1 segs, 2.0 s)
+[TS-REMUX] segment 64 closed (2.00s, 22 KB), buffered 12
+[RENDER] live cells 0, live rows 6, layers ~186, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] ingest bytes resumed; clearing stall
+[AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 2, pos 121.3s
+[RENDER] live cells 0, live rows 6, layers ~186, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 3, pos 121.3s
+[AVP-NUDGE] holding 3 s until 6.4 s buffered (gap 7.1 s), 0.1 s loaded ahead
+[RENDER] live cells 0, live rows 6, layers ~186, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] paced: seg 64 held 2000 ms (reservoir 2 segs, 4.0 s)
+[AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 4, pos 121.3s
+[AVP-NUDGE] holding 4 s until 6.4 s buffered (gap 7.1 s), 6.0 s loaded ahead
+[TS-REMUX] paced: starvation release seg 64
+[RENDER] live cells 0, live rows 6, layers ~187, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 5, pos 121.3s
+[AVP-NUDGE] holding 5 s until 6.4 s buffered (gap 7.1 s), 6.0 s loaded ahead
+[RENDER] live cells 0, live rows 6, layers ~187, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] paced: starvation release seg 65
+[TS-REMUX] paced: seg 66 held 2000 ms (reservoir 1 segs, 2.0 s)
+[TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 55...66)
+[AVP-FREEZE] waiting (AVPlayerWaitingToMinimizeStallsReason) tick 6, pos 121.3s
+[AVP-NUDGE] resume gate satisfied after 6 s: 10.1 s buffered (wanted 6.4 s)
+[AVP-NUDGE] resume gate: playImmediately with 10.1s loaded ahead
+[AVP-STREAM] waiting to play (reason=AVPlayerWaitingToMinimizeStallsReason)
+[TS-REMUX] paced: starvation release seg 66
+[RENDER] live cells 0, live rows 6, layers ~187, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[A[WATCH] 1798732822.73 at 122.4, in hand 9.0 s
+[WATCH] 1798732833.01 at 132.7, in hand 10.6 s
+VP-STREAM] playback advancing with 9.7s ahead; cleared Reconnecting channel=Channel 5
+[AVP-FREEZE] recovered after ~6s frozen (pos 122.3s)
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] paced: starvation release seg 67
+[TS-REMUX] paced: starvation release seg 68
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[AVP-HOLDBACK] learned value re-stamped on use
+[AVP-HOLDBACK] stall #2: bursty feed (rate 1.00, worst gap 7.1s), live edge offset 18s -> 18s for the NEXT tune of this channel and for Return to Live
+[AVP-PERF] stalls:+1(2) dropped:+0(0) observed=36124kbps mediaReqs=68 edge=-3.3s fp=43.2 MB
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] segment 69 closed (2.00s, 21 KB), buffered 12
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 60...71)
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] segment 74 closed (2.00s, 22 KB), buffered 12
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[AVP-PERF] stalls:+0(2) dropped:+0(0) observed=37898kbps mediaReqs=76 edge=-2.3s fp=43.3 MB
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] ingest silent for 2.0s (>= 2s); reporting stall
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[TS-REMUX] GET /live.m3u8 -> 200 266 B (segments 64...75)
+[RENDER] live cells 0, live rows 6, layers ~181, frames 60/s, last frame 17ms, worst 17ms, frames over 100ms: 0, programs scanned 0, header labels built 0
+[AVP-STREAM] error log repeated 1 more times
+[AVP-STREAM] error log: status=-12888 domain=CoreMedi[WATCH] 1798732843.27 at 143.0, in hand 8.5 s
