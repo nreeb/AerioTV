@@ -1,0 +1,5 @@
+1798738230.68 OPEN
+1798738286.66 SAYS The picture stands still. Checking the other feeds...
+1798738286.66 SAYS Checking feed 1 of 3: Feed 2
+1798738293.07 SAYS Checking feed 2 of 3: Feed 3
+1798738299.83 SAYS Playing Feed 3

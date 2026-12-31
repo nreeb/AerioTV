@@ -1,0 +1,5 @@
+1798738349.54 OPEN
+1798738407.97 SAYS The picture stands still. Checking the other feeds...
+1798738407.97 SAYS Checking feed 1 of 3: Feed 2
+1798738414.73 SAYS Checking feed 2 of 3: Feed 3
+1798738422.12 SAYS Playing Feed 3

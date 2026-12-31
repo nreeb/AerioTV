@@ -1,0 +1,144 @@
+tvOS button-round1: DONE
+      0.0 s stream 1 opened: feed 1, notice1, asked for the channel
+     26.9 s the screen says: Checking the picture...
+     31.2 s the screen says: Checking feed 1 of 3: Feed 2
+     31.4 s stream 2 opened: feed 2, notice1, asked for by its hash
+     31.6 s stream 1 closed
+     38.3 s the screen says: Checking feed 2 of 3: Feed 3
+     38.4 s stream 3 opened: feed 3, program, asked for by its hash
+     38.8 s stream 2 closed
+     45.3 s the screen says: Playing Feed 3
+     62.6 s stream 3 closed
+tvOS button-round1: AS WANTED; feeds opened [1, 2, 3], last words 'Playing Feed 3', longest time with two streams open 0.3 s, took 147 s
+tvOS button-two-notices-round1: DONE
+      0.0 s stream 4 opened: feed 1, notice1, asked for the channel
+     29.0 s the screen says: Checking the picture...
+     33.7 s the screen says: Checking feed 1 of 3: Feed 2
+     34.0 s stream 5 opened: feed 2, notice2, asked for by its hash
+     34.2 s stream 4 closed
+     41.5 s the screen says: Playing Feed 2
+    103.3 s the screen says: Checking the picture...
+    107.7 s the screen says: Checking feed 1 of 2: Feed 3
+    108.2 s stream 6 opened: feed 3, program, asked for by its hash
+    108.3 s stream 5 closed
+    115.5 s the screen says: Playing Feed 3
+    132.0 s stream 6 closed
+tvOS button-two-notices-round1: AS WANTED; feeds opened [1, 2, 3], last words 'Playing Feed 3', longest time with two streams open 0.2 s, took 164 s
+tvOS button-all-out-round1: DONE
+      0.0 s stream 7 opened: feed 1, notice1, asked for the channel
+     35.4 s the screen says: Checking the picture...
+     40.4 s the screen says: Checking feed 1 of 2: Feed 2
+     40.7 s stream 8 opened: feed 2, notice1, asked for by its hash
+     40.7 s stream 7 closed
+     47.5 s the screen says: Checking feed 2 of 2: Feed 1
+     47.7 s stream 9 opened: feed 1, notice1, asked for by its hash
+     48.0 s stream 8 closed
+     54.5 s the screen says: All streams are blacked out for this channel.
+     54.7 s stream 10 opened: feed 1, notice1, asked for the channel
+     54.8 s stream 9 closed
+     70.5 s stream 10 closed
+tvOS button-all-out-round1: AS WANTED; feeds opened [1, 2, 1, 1], last words 'All streams are blacked out for this channel.', longest time with two streams open 0.3 s, took 111 s
+tvOS itself-round1: DONE
+      0.0 s stream 11 opened: feed 1, notice1, asked for the channel
+     55.4 s the screen says: Checking feed 1 of 3: Feed 2
+     55.4 s the screen says: The picture stands still. Checking the other feeds...
+     55.5 s stream 12 opened: feed 2, notice1, asked for by its hash
+     55.7 s stream 11 closed
+     61.8 s the screen says: Checking feed 2 of 3: Feed 3
+     62.0 s stream 13 opened: feed 3, program, asked for by its hash
+     62.1 s stream 12 closed
+     68.6 s the screen says: Playing Feed 3
+     84.6 s stream 13 closed
+tvOS itself-round1: AS WANTED; feeds opened [1, 2, 3], last words 'Playing Feed 3', longest time with two streams open 0.3 s, took 121 s
+tvOS itself-two-notices-round1: DONE
+      0.0 s stream 14 opened: feed 1, notice1, asked for the channel
+     57.9 s the screen says: Checking feed 1 of 3: Feed 2
+     57.9 s the screen says: The picture stands still. Checking the other feeds...
+     58.1 s stream 15 opened: feed 2, notice2, asked for by its hash
+     58.4 s stream 14 closed
+     64.7 s the screen says: Checking feed 2 of 3: Feed 3
+     64.8 s stream 16 opened: feed 3, program, asked for by its hash
+     65.1 s stream 15 closed
+     72.1 s the screen says: Playing Feed 3
+     87.7 s stream 16 closed
+tvOS itself-two-notices-round1: AS WANTED; feeds opened [1, 2, 3], last words 'Playing Feed 3', longest time with two streams open 0.3 s, took 120 s
+tvOS itself-program-round1: DONE
+      0.0 s stream 17 opened: feed 1, program, asked for the channel
+    119.5 s stream 17 closed
+tvOS itself-program-round1: AS WANTED; feeds opened [1], last words None, longest time with two streams open 0.0 s, took 146 s
+tvOS button-round2: DONE
+      0.0 s stream 18 opened: feed 1, notice1, asked for the channel
+     28.1 s the screen says: Checking the picture...
+     32.2 s the screen says: Checking feed 1 of 3: Feed 2
+     32.4 s stream 19 opened: feed 2, notice1, asked for by its hash
+     32.6 s stream 18 closed
+     38.8 s the screen says: Checking feed 2 of 3: Feed 3
+     38.9 s stream 20 opened: feed 3, program, asked for by its hash
+     39.4 s stream 19 closed
+     45.5 s the screen says: Playing Feed 3
+     62.2 s stream 20 closed
+tvOS button-round2: AS WANTED; feeds opened [1, 2, 3], last words 'Playing Feed 3', longest time with two streams open 0.4 s, took 87 s
+tvOS button-two-notices-round2: DONE
+      0.0 s stream 21 opened: feed 1, notice1, asked for the channel
+     26.4 s the screen says: Checking the picture...
+     30.4 s the screen says: Checking feed 1 of 3: Feed 2
+     30.5 s stream 22 opened: feed 2, notice2, asked for by its hash
+     30.9 s stream 21 closed
+     37.1 s the screen says: Playing Feed 2
+     64.9 s the screen says: Checking the picture...
+     68.8 s the screen says: Checking feed 1 of 2: Feed 3
+     69.0 s stream 23 opened: feed 3, program, asked for by its hash
+     69.1 s stream 22 closed
+     75.5 s the screen says: Playing Feed 3
+     92.3 s stream 23 closed
+tvOS button-two-notices-round2: AS WANTED; feeds opened [1, 2, 3], last words 'Playing Feed 3', longest time with two streams open 0.3 s, took 118 s
+tvOS button-all-out-round2: DONE
+      0.0 s stream 24 opened: feed 1, notice1, asked for the channel
+     30.4 s the screen says: Checking the picture...
+     35.1 s the screen says: Checking feed 1 of 2: Feed 2
+     35.3 s stream 25 opened: feed 2, notice1, asked for by its hash
+     35.6 s stream 24 closed
+     41.9 s the screen says: Checking feed 2 of 2: Feed 1
+     42.0 s stream 26 opened: feed 1, notice1, asked for by its hash
+     42.2 s stream 25 closed
+     48.7 s the screen says: All streams are blacked out for this channel.
+     48.8 s stream 27 opened: feed 1, notice1, asked for the channel
+     49.0 s stream 26 closed
+     65.6 s stream 27 closed
+tvOS button-all-out-round2: AS WANTED; feeds opened [1, 2, 1, 1], last words 'All streams are blacked out for this channel.', longest time with two streams open 0.2 s, took 98 s
+tvOS itself-round2: DONE
+      0.0 s stream 28 opened: feed 1, notice1, asked for the channel
+     56.6 s the screen says: Checking feed 1 of 3: Feed 2
+     56.6 s the screen says: The picture stands still. Checking the other feeds...
+     56.8 s stream 29 opened: feed 2, notice1, asked for by its hash
+     57.0 s stream 28 closed
+     63.6 s the screen says: Checking feed 2 of 3: Feed 3
+     63.8 s stream 30 opened: feed 3, program, asked for by its hash
+     63.9 s stream 29 closed
+     70.8 s the screen says: Playing Feed 3
+     85.7 s stream 30 closed
+tvOS itself-round2: AS WANTED; feeds opened [1, 2, 3], last words 'Playing Feed 3', longest time with two streams open 0.1 s, took 122 s
+tvOS itself-two-notices-round2: DONE
+      0.0 s stream 31 opened: feed 1, notice1, asked for the channel
+     57.3 s the screen says: Checking feed 1 of 3: Feed 2
+     57.3 s the screen says: The picture stands still. Checking the other feeds...
+     57.4 s stream 32 opened: feed 2, notice2, asked for by its hash
+     57.8 s stream 31 closed
+     64.2 s the screen says: Checking feed 2 of 3: Feed 3
+     64.5 s stream 33 opened: feed 3, program, asked for by its hash
+     64.5 s stream 32 closed
+     71.3 s the screen says: Playing Feed 3
+     87.2 s stream 33 closed
+tvOS itself-two-notices-round2: AS WANTED; feeds opened [1, 2, 3], last words 'Playing Feed 3', longest time with two streams open 0.4 s, took 114 s
+tvOS itself-program-round2: DONE
+      0.0 s stream 34 opened: feed 1, program, asked for the channel
+    119.1 s stream 34 closed
+tvOS itself-program-round2: AS WANTED; feeds opened [1], last words None, longest time with two streams open 0.0 s, took 155 s
+tvOS button (channel 5): as wanted 2 of 2 times
+tvOS button-two-notices (channel 7): as wanted 2 of 2 times
+tvOS button-all-out (channel 6): as wanted 2 of 2 times
+tvOS itself (channel 5): as wanted 2 of 2 times
+tvOS itself-two-notices (channel 7): as wanted 2 of 2 times
+tvOS itself-program (channel 8): as wanted 2 of 2 times
+tvOS longest time with two streams open at once 0.4 s; tries to switch the channel for everybody 0
+ALL AS WANTED
