@@ -37,23 +37,27 @@ final class GroupSimilar: XCTestCase {
 
     private func rows() -> [String] {
         let list = page()
+        // The group buttons of the guide behind the page have the same words: only what lines up with the page's own rows counts.
+        let left = app.staticTexts.matching(NSPredicate(format: "label == 'Recently Watched'")).allElementsBoundByIndex.map(\.frame.minX).first { $0 >= list.minX } ?? 0
         let names = ["All Channels", "Hockey | NHL", "Hockey | AHL", "News", "Films", "Kids", "Music"]
         return app.staticTexts.allElementsBoundByIndex.map { ($0.label, $0.frame) }
-            .filter { names.contains($0.0) && $0.1.minX >= list.minX && $0.1.maxX <= list.maxX && $0.1.height > 0 }
+            .filter { names.contains($0.0) && $0.1.minX >= list.minX && $0.1.maxX <= list.maxX && $0.1.height > 0 && abs($0.1.minX - left) < 6 }
             .sorted { $0.1.minY < $1.1.minY }.map(\.0)
     }
     /// Presses Off or On under the option's title. The rows below have the same words, so take the ones right under the title.
     private func choose(_ word: String) -> Bool {
         func chip() -> CGRect {
-            let t = app.staticTexts["New Groups Next to Similar Ones"].firstMatch.frame
-            return app.staticTexts.matching(NSPredicate(format: "label == %@", word)).allElementsBoundByIndex.map(\.frame)
-                .filter { $0.minY > t.minY && $0.minY < t.maxY + 90 }.min(by: { $0.minY < $1.minY }) ?? .zero
+            // The two choices are buttons, the rows' On and Off are texts: look at both, right under the title.
+            let any = app.descendants(matching: .any)
+            let t = any.matching(NSPredicate(format: "label == 'New Groups Next to Similar Ones'")).firstMatch.frame
+            return any.matching(NSPredicate(format: "label == %@", word)).allElementsBoundByIndex.map(\.frame)
+                .filter { $0.height > 0 && $0.minY > t.minY && $0.minY < t.maxY + 90 }.min(by: { $0.minY < $1.minY }) ?? .zero
         }
         for _ in 0..<12 {
             let c = chip(), f = focusFrame()
             if c.height > 0, f.contains(CGPoint(x: c.midX, y: c.midY)), f.height < 200 { remote.press(.select); pause(1.5); return true }
             if c.height > 0, f.minY <= c.midY, c.midY <= f.maxY { remote.press(c.midX > f.midX ? .right : .left) }
-            else { remote.press(f.midY < c.midY ? .down : .up) }
+            else { remote.press(c.height == 0 || f.midY < c.midY ? .down : .up) }
             pause(0.6)
         }
         say("NOT CHOSEN \(word): focus \(focusFrame()), chip \(chip())"); return false
