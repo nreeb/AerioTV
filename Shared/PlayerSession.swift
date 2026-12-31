@@ -1644,6 +1644,7 @@ final class LivePrewarm {
         guard let url = URL(string: key) else { return }
         let mux = TSHLSRemuxer(sourceURL: url, headers: headers,
                                rewindWindowSeconds: rewindSeconds)
+        mux.setAudioSync(AudioSyncControl.saved(channelID))
         pending = Pending(key: key, channelID: channelID,
                           rewindSeconds: rewindSeconds, remuxer: mux)
         mux.onReady = { [weak self] url in

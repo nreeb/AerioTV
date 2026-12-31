@@ -1789,6 +1789,9 @@ struct MultiviewContainerView: View {
                         setAudioTrack: { audioStore.setAudioTrackAction?($0) },
                         setSubtitleTrack: { audioStore.setSubtitleTrackAction?($0) },
                         setSpeed: { audioStore.setSpeedAction?($0) },
+                        audioSyncMs: audioStore.audioSyncMs,
+                        setAudioSync: audioStore.setAudioSyncAction == nil
+                            ? nil : { audioStore.setAudioSyncAction?($0) },
                         onDismiss: {
                             withAnimation(.easeInOut(duration: 0.15)) {
                                 showTVOptions = false
