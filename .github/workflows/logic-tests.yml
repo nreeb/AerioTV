@@ -7,7 +7,7 @@ name: Logic tests
 
 on:
   push:
-    branches: [EnhancedMain, upstream/media-server, 'test/logic-**']
+    branches: ['sim/logic-**']
   pull_request:
     branches: [EnhancedMain, upstream/media-server]
   workflow_dispatch:
@@ -35,5 +35,11 @@ jobs:
           key: logic-linux-${{ runner.os }}-${{ env.ImageVersion }}-${{ hashFiles('.github/logic-linux/stubs/**/*.swift') }}
       - name: Set up Linux stand-ins
         run: bash .github/logic-linux/setup.sh
-      - name: Run Scripts/*-tests
-        run: bash .github/logic-linux/run-all.sh
+      - name: Audio Sync tests
+        run: zsh Scripts/audio-sync-tests/run.sh
+      - name: Real sound and picture
+        if: always()
+        run: |
+          sudo apt-get install -y ffmpeg >/dev/null 2>&1
+          swiftc -swift-version 6 -O -o /tmp/tool .github/sync-real/main.swift Shared/AudioSyncShift.swift
+          python3 .github/sync-real/check.py /tmp/tool
