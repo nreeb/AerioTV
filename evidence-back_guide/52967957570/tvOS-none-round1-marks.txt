@@ -1,0 +1,10 @@
+LOADED tabs there: true, channels 300
+GO
+BACK guide after 2538 ms, player left after 325 ms, longest without a frame 1225 ms, on the channel: yes
+BACK guide after 2779 ms, player left after 326 ms, longest without a frame 1599 ms, on the channel: yes
+BACK guide after 1695 ms, player left after 322 ms, longest without a frame 445 ms, on the channel: yes
+BACK guide after 1819 ms, player left after 307 ms, longest without a frame 466 ms, on the channel: yes
+BACK guide after 2079 ms, player left after 304 ms, longest without a frame 559 ms, on the channel: yes
+BACK guide after 1355 ms, player left after 323 ms, longest without a frame 325 ms, on the channel: yes
+BACK guide after 1562 ms, player left after 318 ms, longest without a frame 535 ms, on the channel: yes
+BACK guide after 1834 ms, player left after 306 ms, longest without a frame 687 ms, on the channel: yes

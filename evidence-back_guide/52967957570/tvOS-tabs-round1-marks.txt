@@ -1,0 +1,14 @@
+LOADED tabs there: true, channels 300
+TAB movies
+TAB tvshows
+TAB settings
+TAB back
+GO
+BACK guide after 3651 ms, player left after 312 ms, longest without a frame 1877 ms, on the channel: yes
+BACK guide after 3060 ms, player left after 308 ms, longest without a frame 1256 ms, on the channel: yes
+BACK guide after 2740 ms, player left after 322 ms, longest without a frame 1277 ms, on the channel: yes
+BACK guide after 2689 ms, player left after 309 ms, longest without a frame 1271 ms, on the channel: yes
+BACK guide after 1856 ms, player left after 303 ms, longest without a frame 825 ms, on the channel: yes
+BACK guide after 1884 ms, player left after 314 ms, longest without a frame 814 ms, on the channel: yes
+BACK guide after 2874 ms, player left after 311 ms, longest without a frame 1602 ms, on the channel: yes
+BACK guide after 2329 ms, player left after 311 ms, longest without a frame 781 ms, on the channel: yes
