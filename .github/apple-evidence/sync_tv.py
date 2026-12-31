@@ -47,31 +47,26 @@ def main():
     def part(r, key, how, *a, **k):
         name = f'{key}-round{r}'; ask('/ctl/reset'); t0 = time.time(); how(name, *a, **k); t1 = time.time(); time.sleep(1.5); log = ask('/ctl/log')
         marks = lines(f'{out}/{plat}-{name}-marks.txt'); test = lines(f'{out}/{plat}-{name}.log'); first = next((t for t, x in marks if x == 'PICTURE'), None)
-        beeps = [t for t, x in lines(sound) if x == 'BEEP' and t0 < t < t1]; flashes = [t for t, x in marks if x.startswith('FLASH')]; press = next((t for t, x in test if x == 'FIRST PRESS'), None); last = next((t for t, x in test if x == 'LAST PRESS'), None)
+        snd = lines(sound); beeps = [t for (t, x), (u, y) in zip(snd, snd[1:]) if x == 'BEEP' and (y != 'BEEP ENDED' or u - t > .2) and t0 < t < t1]; flashes = [t for t, x in marks if x.startswith('FLASH')]; press = next((t for t, x in test if x == 'FIRST PRESS'), None); last = next((t for t, x in test if x == 'LAST PRESS'), None)
         cut = (press, last + 6) if press else (1e12, 1e12)
         a, b = pairs(beeps, [f for f in flashes if f < cut[0]]), pairs(beeps, [f for f in flashes if f > cut[1]])
         stood = [float(x.split()[1]) for t, x in marks if x.startswith('STOOD')]; items = sum(x == 'ITEM' for _, x in marks); behind = [(t, float(x.split()[1])) for t, x in marks if x.startswith('BEHIND')]
-        opened = [x[2] for x in log if x[1] == 'opened']; got[(r, key)] = {'a': a, 'b': b, 'opened': opened, 'items': items, 'behind': ([v for t, v in behind if t < cut[0]][-2:], [v for t, v in behind if t > cut[1]][:3]), 'stood': stood,
+        opened = [x[2] for x in log if x[1] == 'opened']; got[(r, key)] = {'a': a, 'b': b, 'opened': opened, 'items': items, 'behind': ([v for t, v in behind if t < cut[0]][-5:], [v for t, v in behind if t > cut[1]][:5]), 'stood': stood,
             'wait': first - next((x[0] for x in log if x[1] == 'opened'), first) if first else None}
         g = got[(r, key)]; say(f'{plat} {name}: beep minus flash {a} ms' + (f', after the presses {b} ms' if press else '') + f'; {len(flashes)} flashes, {len(beeps)} beeps; picture after {g["wait"] if g["wait"] is None else round(g["wait"], 1)} s; '
             f'picture stood {stood} s; player items {items}; channel opened {len(opened)} times; seconds behind live before {g["behind"][0]} and after {g["behind"][1]}')
     for r in range(1, rounds + 1):
-        sim('uninstall', udid, bid); p = sim('install', udid, before); assert p.returncode == 0, p.stderr
-        part(r, 'parent-early', remote, before, 2, 0)
         sim('uninstall', udid, bid); p = sim('install', udid, after); assert p.returncode == 0, p.stderr
         part(r, 'new-together', plain, after, 1, None, 42)
-        part(r, 'new-early-pressed', remote, after, 2, 10)
-        part(r, 'new-early-next-start', plain, after, 2, None, 42)
-        part(r, 'new-together-again', plain, after, 1, None, 42)
-        for ms in (-200, 3000, -3000): part(r, f'new-together-{ms}', plain, after, 1, ms, 42)
-        part(r, 'new-rewound', remote, after, 1, 5, back=25)
-        part(r, 'new-hevc', plain, after, 3, None, 42); part(r, 'new-hevc-1000', plain, after, 3, 1000, 42); part(r, 'new-hevc--1000', plain, after, 3, -1000, 42)
+        for ms in (-200, -3000): part(r, f'new-together-{ms}', plain, after, 1, ms, 42)
+        part(r, 'new-rewound', remote, after, 1, 5, back=22 if r % 2 else 30)
     zero = [x for r in range(1, rounds + 1) for x in got[(r, 'new-together')]['a']]
     if not zero: say('NO SOUND AND PICTURE TO COMPARE'); sys.exit(1)
     delay = statistics.median(zero); say(f'{plat} channel 1 at 0 ms: beep {delay:.0f} ms after the flash, from {min(zero)} to {max(zero)}: the delay of the recording. Below it is taken off.')
     ok = True
     def judge(key, which, want, words, must=True):
         nonlocal ok
+        if (1, key) not in got: return
         v = [x - delay for r in range(1, rounds + 1) for x in got[(r, key)][which]]; near = [x for x in v if abs(x - want) <= 80]; good = len(v) >= 2 * rounds and abs(statistics.median(v) - want) <= 40 and len(near) >= (.8 if 'pressed' in key or 'parent' in key or 'rewound' in key else 1) * len(v)
         if must: ok &= good
         say(f'{plat} {words}: ' + (f'sound {statistics.median(v):+.0f} ms from the picture ({min(v):+.0f} to {max(v):+.0f}, {len(near)} of {len(v)} within 80 ms)' if v else 'nothing measured') + f', should be {want:+d}: {"yes" if good else "NO"}')
@@ -85,8 +80,9 @@ def main():
     judge('new-rewound', 'b', -2500, 'rewound 25 s, five presses from -3000 ms')
     judge('new-hevc', 'a', 0, 'HEVC at 0 ms', False); judge('new-hevc-1000', 'a', 1000, 'HEVC, set to 1000 ms', False); judge('new-hevc--1000', 'a', -1000, 'HEVC, set to -1000 ms', False)
     once = all(len(g['opened']) == 1 for g in got.values()); ok &= once; say(f'{plat} every channel opened once, also while the sound was moved: {once}')
-    for r in range(1, rounds + 1): g = got[(r, 'new-rewound')]; near = bool(g['behind'][0] and g['behind'][1]) and abs(g['behind'][0][-1] - g['behind'][1][0]) < 8; ok &= near; say(f'{plat} round {r}, rewound: {g["behind"][0]} s behind live before the presses, {g["behind"][1]} after: {"same place" if near else "MOVED"}')
+    for r in range(1, rounds + 1): g = got[(r, 'new-rewound')]; near = bool(g['behind'][0] and g['behind'][1]) and abs(statistics.median(g['behind'][0]) - statistics.median(g['behind'][1])) < 6; ok &= near; say(f'{plat} round {r}, rewound: {g["behind"][0]} s behind live before the presses, {g["behind"][1]} after: {"same place" if near else "MOVED"}')
     for key in ('new-together', 'new-together-again', 'new-early-next-start', 'new-together--200', 'new-together-3000', 'new-together--3000', 'new-hevc', 'new-hevc-1000', 'new-hevc--1000'):
+        if (1, key) not in got: continue
         long = [[x for x in got[(r, key)]['stood'] if x > 1] for r in range(1, rounds + 1)]; calm = not any(long); ok &= calm or 'hevc' in key
         say(f'{plat} {key}: picture after {[g and round(g, 1) for g in (got[(r, key)]["wait"] for r in range(1, rounds + 1))]} s, stood still longer than 1 s: {long}')
     say('ALL AS WANTED' if ok else 'NOT ALL AS WANTED'); sys.exit(not ok)

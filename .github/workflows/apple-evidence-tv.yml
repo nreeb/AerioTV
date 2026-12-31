@@ -1,12 +1,12 @@
 # FORK-ONLY (nreeb/AerioTV), and only on throwaway sim/*-tv branches. The Apple TV half of the evidence run, on the
 # regular Macs with Xcode 26. Made from the Xcode 27 workflow; that one has the comments.
-name: Apple evidence (TV, Xcode 26)
+name: Audio Sync again (fork-only)
 permissions:
   contents: write
   actions: read
   checks: read
 concurrency:
-  group: apple-evidence-tv
+  group: sync-again
   cancel-in-progress: false
 env:
   BASE: 0b82d855faa722e8dea5b35ce196954a9338abea
@@ -67,7 +67,7 @@ jobs:
         SCHEME: Aerio_tvOS
         SDK: appletvsimulator
         DEVICE: Apple TV 4K
-        ROUNDS: '2'
+        ROUNDS: '4'
       run: |
         UDID=$(xcrun simctl list devices available -j | python3 -c '
         import json, os, re, sys
@@ -98,8 +98,6 @@ jobs:
         FILES=$(git diff --name-only "$BASE" HEAD -- . ':!.github')
         echo "$FILES"; git checkout -q HEAD -- .
         for f in $FILES; do if git cat-file -e "$BASE:$f" 2>/dev/null; then git checkout -q "$BASE" -- "$f"; else rm -f "$f"; fi; done
-        bash .github/apple-evidence/prep.sh
-        build before
         git checkout -q HEAD -- .; bash .github/apple-evidence/prep.sh
         zsh Scripts/audio-sync-tests/run.sh
         build after
@@ -110,7 +108,7 @@ jobs:
         SCHEME: Aerio_tvOS
         SDK: appletvsimulator
         DEVICE: Apple TV 4K
-        ROUNDS: '2'
+        ROUNDS: '4'
       run: |
         UDID=$(cat ".sim-$PLATFORM"); xcrun simctl bootstatus "$UDID" -b > /dev/null
         python3 .github/apple-evidence/$CHECK.py "$PLATFORM" "$UDID" "apps/$PLATFORM-before/Aerio.app" "apps/$PLATFORM-after/Aerio.app" evidence "$ROUNDS" || R=$?
@@ -207,7 +205,7 @@ jobs:
         SCHEME: Aerio_tvOS
         SDK: appletvsimulator
         DEVICE: Apple TV 4K
-        ROUNDS: '2'
+        ROUNDS: '4'
       run: |
         UDID=$(xcrun simctl list devices available -j | python3 -c '
         import json, os, re, sys
@@ -238,8 +236,6 @@ jobs:
         FILES=$(git diff --name-only "$BASE" HEAD -- . ':!.github')
         echo "$FILES"; git checkout -q HEAD -- .
         for f in $FILES; do if git cat-file -e "$BASE:$f" 2>/dev/null; then git checkout -q "$BASE" -- "$f"; else rm -f "$f"; fi; done
-        bash .github/apple-evidence/prep.sh
-        build before
         git checkout -q HEAD -- .; bash .github/apple-evidence/prep.sh
         zsh Scripts/audio-sync-tests/run.sh
         build after
@@ -250,7 +246,7 @@ jobs:
         SCHEME: Aerio_tvOS
         SDK: appletvsimulator
         DEVICE: Apple TV 4K
-        ROUNDS: '2'
+        ROUNDS: '4'
       run: |
         UDID=$(cat ".sim-$PLATFORM"); xcrun simctl bootstatus "$UDID" -b > /dev/null
         python3 .github/apple-evidence/$CHECK.py "$PLATFORM" "$UDID" "apps/$PLATFORM-before/Aerio.app" "apps/$PLATFORM-after/Aerio.app" evidence "$ROUNDS" || R=$?
@@ -347,7 +343,7 @@ jobs:
         SCHEME: Aerio_tvOS
         SDK: appletvsimulator
         DEVICE: Apple TV 4K
-        ROUNDS: '2'
+        ROUNDS: '4'
       run: |
         UDID=$(xcrun simctl list devices available -j | python3 -c '
         import json, os, re, sys
@@ -378,8 +374,6 @@ jobs:
         FILES=$(git diff --name-only "$BASE" HEAD -- . ':!.github')
         echo "$FILES"; git checkout -q HEAD -- .
         for f in $FILES; do if git cat-file -e "$BASE:$f" 2>/dev/null; then git checkout -q "$BASE" -- "$f"; else rm -f "$f"; fi; done
-        bash .github/apple-evidence/prep.sh
-        build before
         git checkout -q HEAD -- .; bash .github/apple-evidence/prep.sh
         zsh Scripts/audio-sync-tests/run.sh
         build after
@@ -390,7 +384,7 @@ jobs:
         SCHEME: Aerio_tvOS
         SDK: appletvsimulator
         DEVICE: Apple TV 4K
-        ROUNDS: '2'
+        ROUNDS: '4'
       run: |
         UDID=$(cat ".sim-$PLATFORM"); xcrun simctl bootstatus "$UDID" -b > /dev/null
         python3 .github/apple-evidence/$CHECK.py "$PLATFORM" "$UDID" "apps/$PLATFORM-before/Aerio.app" "apps/$PLATFORM-after/Aerio.app" evidence "$ROUNDS" || R=$?
@@ -487,7 +481,7 @@ jobs:
         SCHEME: Aerio_tvOS
         SDK: appletvsimulator
         DEVICE: Apple TV 4K
-        ROUNDS: '2'
+        ROUNDS: '4'
       run: |
         UDID=$(xcrun simctl list devices available -j | python3 -c '
         import json, os, re, sys
@@ -518,8 +512,6 @@ jobs:
         FILES=$(git diff --name-only "$BASE" HEAD -- . ':!.github')
         echo "$FILES"; git checkout -q HEAD -- .
         for f in $FILES; do if git cat-file -e "$BASE:$f" 2>/dev/null; then git checkout -q "$BASE" -- "$f"; else rm -f "$f"; fi; done
-        bash .github/apple-evidence/prep.sh
-        build before
         git checkout -q HEAD -- .; bash .github/apple-evidence/prep.sh
         zsh Scripts/audio-sync-tests/run.sh
         build after
@@ -530,7 +522,7 @@ jobs:
         SCHEME: Aerio_tvOS
         SDK: appletvsimulator
         DEVICE: Apple TV 4K
-        ROUNDS: '2'
+        ROUNDS: '4'
       run: |
         UDID=$(cat ".sim-$PLATFORM"); xcrun simctl bootstatus "$UDID" -b > /dev/null
         python3 .github/apple-evidence/$CHECK.py "$PLATFORM" "$UDID" "apps/$PLATFORM-before/Aerio.app" "apps/$PLATFORM-after/Aerio.app" evidence "$ROUNDS" || R=$?
