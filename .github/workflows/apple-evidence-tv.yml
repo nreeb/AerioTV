@@ -83,7 +83,6 @@ jobs:
           mkdir -p "apps/$PLATFORM-$1"; ditto "$APP" "apps/$PLATFORM-$1/Aerio.app"
           echo "$1 built with: $(grep -c "AiringCatchup" App/TSHLSRemuxer.swift || true) (parent only)"
         }
-        bash .github/apple-evidence/prep.sh
         build before
     - name: Before and after (tvOS)
       if: ${{ !cancelled() && steps.tvos.outcome == 'success' }}
@@ -205,7 +204,6 @@ jobs:
           mkdir -p "apps/$PLATFORM-$1"; ditto "$APP" "apps/$PLATFORM-$1/Aerio.app"
           echo "$1 built with: $(grep -c "AiringCatchup" App/TSHLSRemuxer.swift || true) (parent only)"
         }
-        bash .github/apple-evidence/prep.sh
         build before
     - name: Before and after (tvOS)
       if: ${{ !cancelled() && steps.tvos.outcome == 'success' }}
@@ -327,7 +325,6 @@ jobs:
           mkdir -p "apps/$PLATFORM-$1"; ditto "$APP" "apps/$PLATFORM-$1/Aerio.app"
           echo "$1 built with: $(grep -c "AiringCatchup" App/TSHLSRemuxer.swift || true) (parent only)"
         }
-        bash .github/apple-evidence/prep.sh
         build before
     - name: Before and after (tvOS)
       if: ${{ !cancelled() && steps.tvos.outcome == 'success' }}
@@ -449,7 +446,6 @@ jobs:
           mkdir -p "apps/$PLATFORM-$1"; ditto "$APP" "apps/$PLATFORM-$1/Aerio.app"
           echo "$1 built with: $(grep -c "AiringCatchup" App/TSHLSRemuxer.swift || true) (parent only)"
         }
-        bash .github/apple-evidence/prep.sh
         build before
     - name: Before and after (tvOS)
       if: ${{ !cancelled() && steps.tvos.outcome == 'success' }}
