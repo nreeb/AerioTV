@@ -1,0 +1,359 @@
+tvOS parent-early-round1: NOT CHOSEN Options: focus (921.9199829101562, 900.9199829101562, 76.1600341796875, 104.08001708984375)
+tvOS parent-early-round1: Attributes: Application, 0x109b8bd10, pid: 14496, label: 'AerioTV'
+tvOS parent-early-round1: NOT FINISHED
+ement at index 1)
+    t =   143.84s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   144.31s Find the Any (Element at index 0)
+    t =   145.07s Pressing Select button
+    t =   147.00s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =   147.94s Find the Any (Element at index 0)
+    t =   149.65s Find the Any (Element at index 1)
+    t =   150.26s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   150.78s Find the Any (Element at index 0)
+    t =   151.48s Pressing Select button
+    t =   153.53s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =   154.64s Find the Any (Element at index 0)
+    t =   155.01s Find the Any (Element at index 1)
+    t =   156.68s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   157.90s Find the Any (Element at index 0)
+    t =   158.39s Pressing Select button
+    t =   160.35s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =   160.79s Find the Any (Element at index 0)
+    t =   161.45s Find the Any (Element at index 1)
+    t =   162.66s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   163.14s Find the Any (Element at index 0)
+    t =   163.31s Pressing Select button
+    t =   165.26s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   165.40s Find the Any (Element at index 0)
+    t =   166.06s Requesting snapshot of accessibility hierarchy for app with pid 14496
+    t =   168.43s Requesting snapshot of accessibility hierarchy for app with pid 14496
+    t =   168.60s Tear Down
+Test Case '-[AerioTVUITests.Sync testSync]' passed (169.461 seconds).
+Test Suite 'Sync' passed at 2026-12-31 18:40:54.645.
+	 Executed 1 test, with 0 failures (0 unexpected) in 169.461 (169.464) seconds
+Test Suite 'AerioTVUITests.xctest' passed at 2026-12-31 18:40:54.646.
+	 Executed 1 test, with 0 failures (0 unexpected) in 169.461 (169.466) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 18:40:54.647.
+	 Executed 1 test, with 0 failures (0 unexpected) in 169.461 (169.469) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/Aerio-dtmrucesvstwbobnsopemjplxrzx/Logs/Test/Test-Aerio_tvOS-2026.12.31_18-37-38-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+ted platforms for the buildables in the current scheme is empty.
+2026-12-31 18:37:38.149 xcodebuild[13222:265197] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 18:37:41.585 xcodebuild[13222:265197] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 18:38:09.141 xcodebuild[13222:265197] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-31 18:38:09.141 xcodebuild[13222:265197] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-31 18:40:56.525 xcodebuild[13222:265197] [MT] IDETestOperationsObserverDebug: 194.923 elapsed -- Testing started completed.
+2026-12-31 18:40:56.526 xcodebuild[13222:265197] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 18:40:56.526 xcodebuild[13222:265197] [MT] IDETestOperationsObserverDebug: 194.923 sec, +194.922 sec -- end
+
+tvOS parent-early-round1: beep minus flash [-1005, -1005, -1005, -1038, -1005, -1005, -1171, -1005, -1005, -1271, -1205, -1005, -1005, -1005] ms; 14 flashes, 14 beeps; picture after 2.5 s; picture stood [0.56, 0.5, 0.77, 0.63, 0.6, 0.56, 0.51] s; player items 1; channel opened 1 times; seconds behind live before [-5.0, -5.0] and after []
+tvOS new-together-round1: beep minus flash [-5, -5, -5, -5] ms; 4 flashes, 4 beeps; picture after 0.7 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-7.5, -7.5] and after []
+tvOS new-early-pressed-round1: NOT CHOSEN Options: focus (0.0, 0.0, 1920.0, 1080.0)
+tvOS new-early-pressed-round1: Attributes: Application, 0x103028b40, pid: 20355, label: 'AerioTV'
+tvOS new-early-pressed-round1: NOT FINISHED
+ement at index 1)
+    t =   138.64s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   138.92s Find the Any (Element at index 0)
+    t =   139.35s Pressing Select button
+    t =   141.29s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =   141.85s Find the Any (Element at index 0)
+    t =   142.23s Find the Any (Element at index 1)
+    t =   143.70s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   144.01s Find the Any (Element at index 0)
+    t =   144.28s Pressing Select button
+    t =   146.23s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =   146.40s Find the Any (Element at index 0)
+    t =   147.00s Find the Any (Element at index 1)
+    t =   147.32s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   147.71s Find the Any (Element at index 0)
+    t =   149.05s Pressing Select button
+    t =   151.00s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =   152.66s Find the Any (Element at index 0)
+    t =   154.80s Find the Any (Element at index 1)
+    t =   155.65s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   156.02s Find the Any (Element at index 0)
+    t =   156.35s Pressing Select button
+    t =   158.34s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   161.66s Find the Any (Element at index 0)
+    t =   163.54s Requesting snapshot of accessibility hierarchy for app with pid 20355
+    t =   165.64s Requesting snapshot of accessibility hierarchy for app with pid 20355
+    t =   165.81s Tear Down
+Test Case '-[AerioTVUITests.Sync testSync]' passed (166.910 seconds).
+Test Suite 'Sync' passed at 2026-12-31 18:45:08.599.
+	 Executed 1 test, with 0 failures (0 unexpected) in 166.910 (166.952) seconds
+Test Suite 'AerioTVUITests.xctest' passed at 2026-12-31 18:45:08.602.
+	 Executed 1 test, with 0 failures (0 unexpected) in 166.910 (166.955) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 18:45:08.603.
+	 Executed 1 test, with 0 failures (0 unexpected) in 166.910 (166.958) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/Aerio-dorwheactabsquathoqsydizvfxu/Logs/Test/Test-Aerio_tvOS-2026.12.31_18-42-15-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+ted platforms for the buildables in the current scheme is empty.
+2026-12-31 18:42:15.440 xcodebuild[19678:281454] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 18:42:16.646 xcodebuild[19678:281454] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 18:42:22.170 xcodebuild[19678:281454] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-31 18:42:22.175 xcodebuild[19678:281454] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-31 18:45:10.543 xcodebuild[19678:281454] [MT] IDETestOperationsObserverDebug: 173.880 elapsed -- Testing started completed.
+2026-12-31 18:45:10.543 xcodebuild[19678:281454] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 18:45:10.543 xcodebuild[19678:281454] [MT] IDETestOperationsObserverDebug: 173.880 sec, +173.880 sec -- end
+
+tvOS new-early-pressed-round1: beep minus flash [-1004, -1004, -1004, -1004, -1004, -1004, -1038, -1004, -1004, -1004, -1004, -1004, -1004, -1004] ms; 14 flashes, 15 beeps; picture after 1.4 s; picture stood [1.2, 0.62, 0.91, 0.54, 0.62, 0.77, 0.73] s; player items 1; channel opened 1 times; seconds behind live before [-5.8, -5.9] and after []
+tvOS new-early-next-start-round1: beep minus flash [-1004, -1004, -1004, -1004] ms; 4 flashes, 4 beeps; picture after 0.8 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-7.3, -7.3] and after []
+tvOS new-together-again-round1: beep minus flash [-4, -4, -4, -4] ms; 4 flashes, 4 beeps; picture after 0.5 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-7.5, -7.5] and after []
+tvOS new-together--200-round1: beep minus flash [-4, -4, -4, -4] ms; 4 flashes, 4 beeps; picture after 0.6 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-7.4, -7.4] and after []
+tvOS new-together-3000-round1: beep minus flash [2995, 2995, 2995, 2995] ms; 4 flashes, 5 beeps; picture after 2.4 s; picture stood [3.52] s; player items 1; channel opened 1 times; seconds behind live before [-6.1, -6.1] and after []
+tvOS new-together--3000-round1: beep minus flash [2996, 2994, 3143, 3143] ms; 4 flashes, 5 beeps; picture after 2.3 s; picture stood [3.58] s; player items 1; channel opened 1 times; seconds behind live before [-6.1, -6.1] and after []
+tvOS new-rewound-round1: NOT CHOSEN Options: focus (921.9199829101562, 900.9199829101562, 76.1600341796875, 104.08001708984375)
+tvOS new-rewound-round1: Attributes: Application, 0x105b23c80, pid: 34577, label: 'AerioTV'
+tvOS new-rewound-round1: NOT FINISHED
+ement at index 1)
+    t =   155.43s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   156.88s Find the Any (Element at index 0)
+    t =   158.09s Pressing Select button
+    t =   160.22s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =   164.51s Find the Any (Element at index 0)
+    t =   165.01s Find the Any (Element at index 1)
+    t =   166.08s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   166.33s Find the Any (Element at index 0)
+    t =   166.61s Pressing Select button
+    t =   168.55s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =   169.05s Find the Any (Element at index 0)
+    t =   171.30s Find the Any (Element at index 1)
+    t =   172.87s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   173.20s Find the Any (Element at index 0)
+    t =   173.59s Pressing Select button
+    t =   175.56s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =   176.71s Find the Any (Element at index 0)
+    t =   178.22s Find the Any (Element at index 1)
+    t =   178.66s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   180.21s Find the Any (Element at index 0)
+    t =   180.86s Pressing Select button
+    t =   182.81s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   183.30s Find the Any (Element at index 0)
+    t =   185.27s Requesting snapshot of accessibility hierarchy for app with pid 34577
+    t =   187.95s Requesting snapshot of accessibility hierarchy for app with pid 34577
+    t =   188.29s Tear Down
+Test Case '-[AerioTVUITests.Sync testSync]' passed (190.963 seconds).
+Test Suite 'Sync' passed at 2026-12-31 18:53:25.418.
+	 Executed 1 test, with 0 failures (0 unexpected) in 190.963 (190.967) seconds
+Test Suite 'AerioTVUITests.xctest' passed at 2026-12-31 18:53:25.420.
+	 Executed 1 test, with 0 failures (0 unexpected) in 190.963 (190.969) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 18:53:25.422.
+	 Executed 1 test, with 0 failures (0 unexpected) in 190.963 (190.973) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/Aerio-duwwnyqjxxbcwthjcpaxcvcvjthp/Logs/Test/Test-Aerio_tvOS-2026.12.31_18-50-08-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+ted platforms for the buildables in the current scheme is empty.
+2026-12-31 18:50:08.507 xcodebuild[34216:316087] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 18:50:09.378 xcodebuild[34216:316087] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 18:50:14.777 xcodebuild[34216:316087] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-31 18:50:14.777 xcodebuild[34216:316087] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-31 18:53:27.604 xcodebuild[34216:316087] [MT] IDETestOperationsObserverDebug: 198.188 elapsed -- Testing started completed.
+2026-12-31 18:53:27.605 xcodebuild[34216:316087] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 18:53:27.605 xcodebuild[34216:316087] [MT] IDETestOperationsObserverDebug: 198.188 sec, +198.188 sec -- end
+
+tvOS new-rewound-round1: beep minus flash [2995, 2995, 2995, 2995, 2995, 2995, 2995, 2995, 2795, 2995, 2995, 2995, 2995, 2995, 2995, 2995] ms; 16 flashes, 18 beeps; picture after 2.6 s; picture stood [0.65, 2.23, 0.66, 1.53, 0.77] s; player items 1; channel opened 1 times; seconds behind live before [19.0, 19.0] and after []
+tvOS new-hevc-round1: beep minus flash [-4, -6, -6, -6] ms; 4 flashes, 4 beeps; picture after 0.8 s; picture stood [2.88] s; player items 1; channel opened 1 times; seconds behind live before [-8.6, -8.7] and after []
+tvOS new-hevc-1000-round1: beep minus flash [3561, 995, 995, 995] ms; 4 flashes, 4 beeps; picture after 2.4 s; picture stood [2.63] s; player items 1; channel opened 1 times; seconds behind live before [-6.9, -6.9] and after []
+tvOS new-hevc--1000-round1: beep minus flash [3539, 995, 1158, 995] ms; 4 flashes, 4 beeps; picture after 2.3 s; picture stood [2.61] s; player items 1; channel opened 1 times; seconds behind live before [-6.8, -6.8] and after []
+tvOS parent-early-round2: NOT CHOSEN Options: focus (921.9199829101562, 900.9199829101562, 76.1600341796875, 104.08001708984375)
+tvOS parent-early-round2: Attributes: Application, 0x1069b7e50, pid: 45208, label: 'AerioTV'
+tvOS parent-early-round2: NOT FINISHED
+lement at index 1)
+    t =   178.88s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   179.18s Find the Any (Element at index 0)
+    t =   179.82s Pressing Right button
+    t =   180.76s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =   181.01s Find the Any (Element at index 0)
+    t =   181.25s Find the Any (Element at index 1)
+    t =   181.88s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   182.30s Find the Any (Element at index 0)
+    t =   182.44s Pressing Select button
+    t =   184.41s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =   184.84s Find the Any (Element at index 0)
+    t =   185.39s Find the Any (Element at index 1)
+    t =   185.81s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   186.50s Find the Any (Element at index 0)
+    t =   187.24s Pressing Select button
+    t =   189.18s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =   189.35s Find the Any (Element at index 0)
+    t =   189.72s Find the Any (Element at index 1)
+    t =   190.31s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   190.62s Find the Any (Element at index 0)
+    t =   191.20s Pressing Select button
+    t =   193.20s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   193.34s Find the Any (Element at index 0)
+    t =   193.95s Requesting snapshot of accessibility hierarchy for app with pid 45208
+    t =   196.15s Requesting snapshot of accessibility hierarchy for app with pid 45208
+    t =   196.51s Tear Down
+Test Case '-[AerioTVUITests.Sync testSync]' passed (197.305 seconds).
+Test Suite 'Sync' passed at 2026-12-31 19:00:07.300.
+	 Executed 1 test, with 0 failures (0 unexpected) in 197.305 (197.312) seconds
+Test Suite 'AerioTVUITests.xctest' passed at 2026-12-31 19:00:07.302.
+	 Executed 1 test, with 0 failures (0 unexpected) in 197.305 (197.315) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 19:00:07.303.
+	 Executed 1 test, with 0 failures (0 unexpected) in 197.305 (197.319) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/Aerio-euiccmkpqbsfgmddjqsfgnxnvmvr/Logs/Test/Test-Aerio_tvOS-2026.12.31_18-56-41-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+ted platforms for the buildables in the current scheme is empty.
+2026-12-31 18:56:41.580 xcodebuild[44597:341147] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 18:56:42.449 xcodebuild[44597:341147] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 18:56:50.492 xcodebuild[44597:341147] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-31 18:56:50.492 xcodebuild[44597:341147] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-31 19:00:08.843 xcodebuild[44597:341147] [MT] IDETestOperationsObserverDebug: 206.375 elapsed -- Testing started completed.
+2026-12-31 19:00:08.843 xcodebuild[44597:341147] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 19:00:08.843 xcodebuild[44597:341147] [MT] IDETestOperationsObserverDebug: 206.375 sec, +206.375 sec -- end
+
+tvOS parent-early-round2: beep minus flash [-1005, -1005, -1005, -1105, -1005, -1005, -1005, -1005, -1005, -1006, -986, -986, -986, -986] ms; 14 flashes, 17 beeps; picture after 1.2 s; picture stood [0.52, 0.53, 0.53, 0.52, 0.78, 0.51, 2.34, 0.83, 0.68, 0.57, 5.74, 0.78, 0.98, 0.86, 0.76, 0.72, 0.83, 0.65, 0.53, 0.56, 0.8, 0.62] s; player items 1; channel opened 1 times; seconds behind live before [-6.6, -6.6] and after []
+tvOS new-together-round2: beep minus flash [-5, -5, -5, -5] ms; 4 flashes, 4 beeps; picture after 0.7 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-7.3, -7.3] and after []
+tvOS new-early-pressed-round2: NOT CHOSEN Options: focus (0.0, 0.0, 1920.0, 1080.0)
+tvOS new-early-pressed-round2: Attributes: Application, 0x1092739b0, pid: 51132, label: 'AerioTV'
+tvOS new-early-pressed-round2: NOT FINISHED
+ement at index 1)
+    t =   168.10s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   169.59s Find the Any (Element at index 0)
+    t =   172.15s Pressing Select button
+    t =   174.14s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =   178.47s Find the Any (Element at index 0)
+    t =   180.09s Find the Any (Element at index 1)
+    t =   182.41s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   182.91s Find the Any (Element at index 0)
+    t =   183.56s Pressing Select button
+    t =   185.56s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =   185.92s Find the Any (Element at index 0)
+    t =   188.61s Find the Any (Element at index 1)
+    t =   190.17s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   192.76s Find the Any (Element at index 0)
+    t =   193.83s Pressing Select button
+    t =   195.81s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =   197.77s Find the Any (Element at index 0)
+    t =   198.87s Find the Any (Element at index 1)
+    t =   201.27s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   202.34s Find the Any (Element at index 0)
+    t =   203.14s Pressing Select button
+    t =   205.10s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   207.57s Find the Any (Element at index 0)
+    t =   211.35s Requesting snapshot of accessibility hierarchy for app with pid 51132
+    t =   215.27s Requesting snapshot of accessibility hierarchy for app with pid 51132
+    t =   215.88s Tear Down
+Test Case '-[AerioTVUITests.Sync testSync]' passed (217.096 seconds).
+Test Suite 'Sync' passed at 2026-12-31 19:05:25.296.
+	 Executed 1 test, with 0 failures (0 unexpected) in 217.096 (217.100) seconds
+Test Suite 'AerioTVUITests.xctest' passed at 2026-12-31 19:05:25.297.
+	 Executed 1 test, with 0 failures (0 unexpected) in 217.096 (217.102) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 19:05:25.298.
+	 Executed 1 test, with 0 failures (0 unexpected) in 217.096 (217.105) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/Aerio-dfmzmxsyhcrvwqgtpxrnqgdgsloj/Logs/Test/Test-Aerio_tvOS-2026.12.31_19-01-35-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+ted platforms for the buildables in the current scheme is empty.
+2026-12-31 19:01:35.191 xcodebuild[49724:354424] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 19:01:37.985 xcodebuild[49724:354424] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 19:01:48.738 xcodebuild[49724:354424] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-31 19:01:48.738 xcodebuild[49724:354424] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-31 19:05:27.761 xcodebuild[49724:354424] [MT] IDETestOperationsObserverDebug: 229.747 elapsed -- Testing started completed.
+2026-12-31 19:05:27.761 xcodebuild[49724:354424] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 19:05:27.761 xcodebuild[49724:354424] [MT] IDETestOperationsObserverDebug: 229.747 sec, +229.747 sec -- end
+
+tvOS new-early-pressed-round2: beep minus flash [-1005, -1005, -1005, -1005, -1205, -936, -936, -936, -936, -936, -1036, -936, -1002, -936, -936, -936, -936, -936, -936] ms; 19 flashes, 19 beeps; picture after 1.4 s; picture stood [1.15, 0.56, 0.53, 0.57, 0.54, 0.51, 0.75, 0.75, 0.53, 0.61, 1.03, 0.74, 0.89, 0.53, 0.54] s; player items 1; channel opened 1 times; seconds behind live before [-5.7, -5.4] and after []
+tvOS new-early-next-start-round2: beep minus flash [-974, -974, -974, -974] ms; 4 flashes, 4 beeps; picture after 0.7 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-7.4, -7.4] and after []
+tvOS new-together-again-round2: beep minus flash [-4, -4, -4, -4] ms; 4 flashes, 4 beeps; picture after 0.8 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-7.3, -7.3] and after []
+tvOS new-together--200-round2: beep minus flash [15, 15, 15, 15] ms; 4 flashes, 4 beeps; picture after 0.6 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-7.4, -7.4] and after []
+tvOS new-together-3000-round2: beep minus flash [2996, 2995, 3016, 3016] ms; 4 flashes, 5 beeps; picture after 2.5 s; picture stood [2.47] s; player items 1; channel opened 1 times; seconds behind live before [-7.1, -7.1] and after []
+tvOS new-together--3000-round2: beep minus flash [2996, 2994, 2994, 3007, 3092] ms; 5 flashes, 6 beeps; picture after 2.4 s; picture stood [2.48, 0.7] s; player items 1; channel opened 1 times; seconds behind live before [-5.8, -5.8] and after []
+tvOS new-rewound-round2: NOT CHOSEN Options: focus (0.0, 0.0, 1920.0, 1080.0)
+tvOS new-rewound-round2: Attributes: Application, 0x10fe61e00, pid: 64180, label: 'AerioTV'
+tvOS new-rewound-round2: NOT FINISHED
+x for: Elements matching predicate 'hasFocus == 1'
+    t =   190.07s Find the Any (Element at index 0)
+    t =   192.35s Pressing Select button
+    t =   194.43s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =   197.46s Find the Any (Element at index 0)
+    t =   199.61s Find the Any (Element at index 1)
+    t =   202.38s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   203.14s Find the Any (Element at index 0)
+    t =   205.65s Pressing Select button
+    t =   207.74s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =   210.55s Find the Any (Element at index 0)
+    t =   213.11s Find the Any (Element at index 1)
+    t =   217.52s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   219.48s Find the Any (Element at index 0)
+    t =   221.17s Pressing Select button
+    t =   223.39s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =   228.16s Find the Any (Element at index 0)
+    t =   233.41s Find the Any (Element at index 1)
+    t =   236.58s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   238.73s Find the Any (Element at index 0)
+    t =   240.58s Pressing Select button
+    t =   242.69s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =   244.08s Find the Any (Element at index 0)
+    t =   246.31s     Find the Any (Element at index 0) (retry 1)
+    t =   249.87s Requesting snapshot of accessibility hierarchy for app with pid 64180
+    t =   253.56s Requesting snapshot of accessibility hierarchy for app with pid 64180
+    t =   254.33s Tear Down
+Test Case '-[AerioTVUITests.Sync testSync]' passed (256.869 seconds).
+Test Suite 'Sync' passed at 2026-12-31 19:15:19.212.
+	 Executed 1 test, with 0 failures (0 unexpected) in 256.869 (256.872) seconds
+Test Suite 'AerioTVUITests.xctest' passed at 2026-12-31 19:15:19.214.
+	 Executed 1 test, with 0 failures (0 unexpected) in 256.869 (256.875) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 19:15:19.216.
+	 Executed 1 test, with 0 failures (0 unexpected) in 256.869 (256.880) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/Aerio-flrcidujhyroyvgarquuuznwgqex/Logs/Test/Test-Aerio_tvOS-2026.12.31_19-10-52-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+ted platforms for the buildables in the current scheme is empty.
+2026-12-31 19:10:52.792 xcodebuild[63565:387796] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 19:10:53.736 xcodebuild[63565:387796] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 19:11:03.395 xcodebuild[63565:387796] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-31 19:11:03.408 xcodebuild[63565:387796] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-31 19:15:20.486 xcodebuild[63565:387796] [MT] IDETestOperationsObserverDebug: 266.734 elapsed -- Testing started completed.
+2026-12-31 19:15:20.486 xcodebuild[63565:387796] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 19:15:20.486 xcodebuild[63565:387796] [MT] IDETestOperationsObserverDebug: 266.734 sec, +266.734 sec -- end
+
+tvOS new-rewound-round2: beep minus flash [3007, 2995, 2995, 3018, 3018, 3018, 3018, 3018, 3018, 3018, 3018, 3018, 2752, 3018, 3018, 3018, 3018, 3018, 3018, 3051] ms; 20 flashes, 23 beeps; picture after 2.6 s; picture stood [0.7, 2.18, 1.25, 0.55, 0.51, 1.27, 1.75, 0.52, 0.85, 0.56, 1.27, 0.73, 0.52, 1.51] s; player items 1; channel opened 1 times; seconds behind live before [18.1, 18.0] and after []
+tvOS new-hevc-round2: beep minus flash [17, -5, 73, 73] ms; 4 flashes, 4 beeps; picture after 1.1 s; picture stood [2.58] s; player items 1; channel opened 1 times; seconds behind live before [-8.7, -6.5] and after []
+tvOS new-hevc-1000-round2: beep minus flash [3454, 995, 995, 995, 995] ms; 5 flashes, 5 beeps; picture after 2.5 s; picture stood [2.53] s; player items 1; channel opened 1 times; seconds behind live before [-8.8, -9.0] and after []
+tvOS new-hevc--1000-round2: beep minus flash [3435, 995, 995, 1018, 1018, 1018] ms; 6 flashes, 6 beeps; picture after 2.5 s; picture stood [2.5] s; player items 1; channel opened 1 times; seconds behind live before [-7.0, -7.0] and after []
+tvOS channel 1 at 0 ms: beep -5 ms after the flash, from -5 to -5: the delay of the recording. Below it is taken off.
+tvOS parent, the channel with early sound: sound -1000 ms from the picture (-1266 to -981, 28 times), should be -1000: NO
+tvOS new code, the same channel before anything is pressed: sound -999 ms from the picture (-1200 to -931, 33 times), should be -1000: NO
+tvOS after ten presses of "Audio later +100 ms": nothing measured, should be +0: NO
+tvOS the same channel after the app was closed and opened: sound -984 ms from the picture (-999 to -969, 8 times), should be +0: NO
+tvOS the other channel: sound +1 ms from the picture (+1 to +1, 8 times), should be +0: yes
+tvOS a channel in sync, set to -200 ms: sound +10 ms from the picture (+1 to +20, 8 times), should be -200: NO
+tvOS a channel in sync, set to 3000 ms: sound +3000 ms from the picture (+3000 to +3021, 8 times), should be +3000: yes
+tvOS a channel in sync, set to -3000 ms: sound +3001 ms from the picture (+2999 to +3148, 9 times), should be -3000: NO
+tvOS rewound 25 s, five presses from -3000 ms: nothing measured, should be -2500: NO
+tvOS HEVC at 0 ms: sound +0 ms from the picture (-1 to +78, 8 times), should be +0: yes
+tvOS HEVC, set to 1000 ms: sound +1000 ms from the picture (+1000 to +3566, 9 times), should be +1000: NO
+tvOS HEVC, set to -1000 ms: sound +1023 ms from the picture (+1000 to +3544, 10 times), should be -1000: NO
+tvOS every channel opened once, also while the sound was moved: True
+tvOS round 1, rewound: [19.0, 19.0] s behind live before the presses, [] after: MOVED
+tvOS round 2, rewound: [18.1, 18.0] s behind live before the presses, [] after: MOVED
+NOT ALL AS WANTED

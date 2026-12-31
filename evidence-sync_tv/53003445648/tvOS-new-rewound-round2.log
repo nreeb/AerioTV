@@ -1,0 +1,54 @@
+1798744511.147 NOT CHOSEN Options: focus (0.0, 0.0, 1920.0, 1080.0)
+1798744516.655 Attributes: Application, 0x10fe61e00, pid: 64180, label: 'AerioTV'
+Element subtree:
+ →Application, 0x10fe61e00, pid: 64180, label: 'AerioTV'
+    Window (Main), 0x10ff4c550, {{0.0, 0.0}, {1920.0, 1080.0}}
+      Other, 0x10ff4ebb0, {{0.0, 0.0}, {1920.0, 1080.0}}
+        Other, 0x10fd24890, {{0.0, 0.0}, {1920.0, 1080.0}}
+          Other, 0x10fc340d0, {{0.0, 0.0}, {1920.0, 1080.0}}
+            Other, 0x10fc2d890, {{0.0, 0.0}, {1920.0, 1080.0}}
+              Other, 0x10fc2ed20, {{0.0, 0.0}, {1920.0, 1080.0}}, Disabled
+                Other, 0x10fc2ae20, {{0.0, 0.0}, {1920.0, 1080.0}}
+                  Other, 0x10fc2f400, {{0.0, 0.0}, {1920.0, 1080.0}}
+                    Other, 0x10fc2f770, {{0.0, 0.0}, {1920.0, 1080.0}}
+                      Other, 0x10fc2faf0, {{0.0, 0.0}, {1920.0, 1080.0}}, Disabled
+                        Other, 0x10fc30cd0, {{-14010.0, 0.0}, {28800.0, 1080.0}}, Disabled
+                          Other, 0x10fc31070, {{80.0, 157.0}, {1760.0, 863.0}}, Disabled
+                          Other, 0x10fc30950, {{80.0, 157.0}, {1760.0, 863.0}}, Disabled
+                          StaticText, 0x10fc322b0, {{803.0, 157.0}, {314.0, 35.0}}, label: 'Hold Left  Earlier  ·  Back  Top channel', Disabled
+                          ScrollView, 0x10fd23da0, {{0.0, 204.0}, {1920.0, 65.0}}, Disabled
+                            Other, 0x10fd24c20, {{80.0, 204.0}, {437.0, 65.0}}
+                              Button, 0x10fd24f90, {{240.0, 211.0}, {51.0, 51.0}}, identifier: 'line.3.horizontal.decrease.circle', label: 'Filter', Disabled
+                              StaticText, 0x10fd25300, {{325.0, 223.0}, {25.0, 27.0}}, label: 'All', Disabled
+                              Image, 0x10fd25690, {{359.0, 228.0}, {11.0, 17.0}}, identifier: 'pin.fill', label: 'Pin', Disabled
+                              StaticText, 0x10fd259f0, {{407.0, 210.0}, {94.0, 53.0}}, label: 'Test', Disabled
+                          StaticText, 0x10fd25d50, {{-353.0, 292.0}, {72.0, 24.0}}, label: '6:00pm', Disabled
+                          StaticText, 0x10fd260b0, {{-53.0, 292.0}, {72.0, 24.0}}, label: '6:30pm', Disabled
+                          StaticText, 0x10fd26430, {{247.0, 292.0}, {70.0, 24.0}}, label: '7:00pm', Disabled
+                          StaticText, 0x10fd267a0, {{547.0, 292.0}, {70.0, 24.0}}, label: '7:30pm', Disabled
+                          StaticText, 0x10fd26b10, {{847.0, 292.0}, {72.0, 24.0}}, label: '8:00pm', Disabled
+                          StaticText, 0x10fd26e80, {{1147.0, 292.0}, {72.0, 24.0}}, label: '8:30pm', Disabled
+                          StaticText, 0x10fd27220, {{1447.0, 292.0}, {72.0, 24.0}}, label: '9:00pm', Disabled
+                          StaticText, 0x10fd275b0, {{1747.0, 292.0}, {72.0, 24.0}}, label: '9:30pm', Disabled
+                          StaticText, 0x10fd27930, {{2047.0, 292.0}, {81.0, 24.0}}, label: '10:00pm', Disabled
+                          StaticText, 0x10fd27c90, {{2347.0, 292.0}, {81.0, 24.0}}, label: '10:30pm', Disabled
+                          StaticText, 0x10fd28020, {{82.0, 292.0}, {76.0, 24.0}}, label: '7:15 PM', Disabled
+                          Other, 0x10fd28370, {{0.0, 279.0}, {240.0, 50.0}}, Disabled
+                            Other, 0x10fd286f0, {{0.0, 279.0}, {240.0, 50.0}}
+                          Other, 0x10fd28a70, {{0.0, 329.0}, {1920.0, 751.0}}, Disabled
+                          Other, 0x10fe3ace0, {{0.0, 329.0}, {1920.0, 751.0}}, Disabled
+                          ScrollView, 0x10fe3e170, {{0.0, 329.0}, {1920.0, 751.0}}, Disabled
+                            Other, 0x10fe625f0, {{0.0, 329.0}, {1920.0, 399.0}}
+                              Other, 0x10fe5ece0, {{8.0, 330.0}, {1912.0, 398.0}}, Disabled
+                                StaticText, 0x10fe655f0, {{8.0, 338.0}, {12.0, 22.0}}, label: '1', Disabled
+                                StaticText, 0x10fe52690, {{8.0, 360.0}, {224.0, 94.0}}, label: 'Channel 1', Disabled
+                                  Image, 0x10fe5d710, {{110.0, 384.0}, {20.0, 20.0}}, label: 'AerioLogo', Disabled
+                                  StaticText, 0x10fe5e190, {{80.0, 432.0}, {81.0, 22.0}}, label: 'Channel 1', Disabled
+                                Button, 0x10fe68a60, {{240.0, 330.0}, {1680.0, 132.0}}, label: 'Channel 1', Disabled
+                                StaticText, 0x10fe68c80, {{8.0, 471.0}, {12.0, 22.0}}, label: '2', Disabled
+                                StaticText, 0x10fe68da0, {{8.0, 493.0}, {224.0, 94.0}}, label: 'Channel 2', Disabled
+                                  Image, 0x10fe68ec0, {{110.0, 517.0}, {20.0, 20.0}}, label: 'AerioLogo', Disabled
+                                  StaticText, 0x10fe68fe0, {{79.0, 565.0}, {83.0, 22.0}}, label: 'Channel 2', Disabled
+                                Button, 0x10fe69100, {{240.0, 463.0}, {1680.0, 132.0}}, label: 'Channel 2', Disabled
+                                StaticText, 0x10fe69220, {{8.0, 604.0}, {12.0, 22.0}}, label: '3', Disabled
+                           
