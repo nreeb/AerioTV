@@ -150,6 +150,8 @@ struct PlayerSettingsView: View {
     @AppStorage("streamBufferSize") private var streamBufferSize = "default"
     @AppStorage("appBehaviorsAutoRecoverFrozenStreams")
     private var autoRecoverFrozenStreams = true
+    @AppStorage(BlackoutCheck.autoDetectKey) private var autoDetectBlackouts = false
+    private static let autoDetectFooter = "For channels with more than one stream. If the picture stands still for a while, as on a blackout notice, AerioTV tries the other streams and switches only to one that is moving."
 
     // MARK: - Gestures
     /// Storage-key name kept as `appBehaviorsAppleTVChannelFlip` for
@@ -377,6 +379,19 @@ struct PlayerSettingsView: View {
                     Text("Auto-Recover Frozen Streams")
                         .scaledFont(.bodyMedium)
                         .foregroundColor(.textPrimary)
+                }
+                .tint(theme.accent)
+                .listRowBackground(Color.cardBackground)
+
+                Toggle(isOn: $autoDetectBlackouts) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Auto-Detect Blackouts")
+                            .scaledFont(.bodyMedium)
+                            .foregroundColor(.textPrimary)
+                        Text(Self.autoDetectFooter)
+                            .font(.footnote)
+                            .foregroundColor(.secondary)
+                    }
                 }
                 .tint(theme.accent)
                 .listRowBackground(Color.cardBackground)
@@ -766,6 +781,13 @@ struct PlayerSettingsView: View {
                     title: "Auto-Recover Frozen Streams",
                     subtitle: "If a live stream stops sending video, the player reloads it to recover. Turn this off if live channels restart or stutter during commercial breaks; a brief freeze may show instead.",
                     isOn: $autoRecoverFrozenStreams
+                ) { _ in }
+                TVSettingsToggleRow(
+                    icon: BlackoutCheck.menuSymbol,
+                    iconColor: theme.accent,
+                    title: "Auto-Detect Blackouts",
+                    subtitle: Self.autoDetectFooter,
+                    isOn: $autoDetectBlackouts
                 ) { _ in }
             }
 
