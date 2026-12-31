@@ -34,7 +34,7 @@ p = pathlib.Path(H); p.write_text(p.read_text() + '''
 @MainActor final class UITestBack: NSObject {
     static let shared = UITestBack()
     private var file: FileHandle?, started = false, link: CADisplayLink?
-    private var press = 0.0, left = 0.0, land = 0.0, last = 0.0, worst = 0.0, onCell = false
+    private var press = 0.0, left = 0.0, land = 0.0, last = 0.0, worst = 0.0, onCell = false, busy = false
     static var now: Double { ProcessInfo.processInfo.systemUptime * 1000 }
     static func mark(_ s: String) {
         if shared.file == nil, let path = UserDefaults.standard.string(forKey: "uiTestMarks") {
@@ -42,8 +42,9 @@ p = pathlib.Path(H); p.write_text(p.read_text() + '''
         }
         shared.file?.write(Data((s + "\\n").utf8))
     }
+    static var loading: Bool { let v = VODStore.shared; return v.isLoadingMovies || v.isLoadingSeries || v.isRefillingMovies || v.isRefillingSeries }
     static func pressed() {
-        let s = shared; s.press = now; s.left = 0; s.land = 0; s.last = now; s.worst = 0
+        let s = shared; s.busy = loading; s.press = now; s.left = 0; s.land = 0; s.last = now; s.worst = 0
         s.link?.invalidate(); s.link = CADisplayLink(target: s, selector: #selector(tick)); s.link?.add(to: .main, forMode: .common)
     }
     static func leaves() { if shared.press > 0, shared.left == 0 { shared.left = now } }
@@ -52,7 +53,7 @@ p = pathlib.Path(H); p.write_text(p.read_text() + '''
     @objc private func tick() {
         let t = Self.now; worst = max(worst, t - last); last = t
         guard land > 0, t - land > 1000 else { return }
-        Self.mark(String(format: "BACK guide after %.0f ms, player left after %.0f ms, longest without a frame %.0f ms, on the channel: %@", land - press, left - press, worst, onCell ? "yes" : "NO"))
+        Self.mark(String(format: "BACK guide after %.0f ms, player left after %.0f ms, longest without a frame %.0f ms, on the channel: %@, library loading: %@", land - press, left - press, worst, onCell ? "yes" : "NO", busy || Self.loading ? "yes" : "no"))
         press = 0; link?.invalidate(); link = nil
     }
     static func tabs(_ ready: @escaping @MainActor () -> Bool, _ open: @escaping @MainActor (AppTab) -> Void) {
@@ -66,6 +67,11 @@ p = pathlib.Path(H); p.write_text(p.read_text() + '''
                 for t in [AppTab.movies, .tvShows, .settings] { open(t); mark("TAB \\(t.rawValue)"); try? await Task.sleep(for: .seconds(12)) }
                 open(.liveTV); mark("TAB back"); try? await Task.sleep(for: .seconds(5))
             } else { try? await Task.sleep(for: .seconds(41)) }
+            // Until the library has not been loading for 20 s in a row, at most 200 s; then a minute more, the same in both ways.
+            var quiet = 0, waited = 0
+            while quiet < 20, waited < 200 { try? await Task.sleep(for: .seconds(1)); waited += 1; quiet = loading ? 0 : quiet + 1 }
+            mark("LIBRARY quiet: \\(quiet >= 20 ? "yes" : "NO") after \\(waited) s")
+            try? await Task.sleep(for: .seconds(60))
             mark("GO")
         }
     }

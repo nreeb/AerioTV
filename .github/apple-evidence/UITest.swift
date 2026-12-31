@@ -34,7 +34,7 @@ final class BackGuide: XCTestCase {
                                "-hasCompletedOnboarding", "YES", "-defaultTab", "livetv", "-uiTestMarks", marksPath, "-uiTestTabs", tabs ? "YES" : "NO"]
         app.launch()
         if tabs { for t in ["movies", "tvshows", "settings"] { if wait("TAB \(t)", 0, 170) { pause(7); shot("1-tab-\(t)") } else { say("TAB NOT OPENED \(t)") } } }
-        guard wait("GO", 0, 220) else { say("NOT READY"); shot("0-not-ready"); return }
+        guard wait("GO", 0, 500) else { say("NOT READY"); shot("0-not-ready"); return }
         shot("2-guide")
         for n in 1...12 {
             let f = focusFrame(); say("focus \(n) is at \(Int(f.minX)),\(Int(f.minY)) \(Int(f.width))x\(Int(f.height))")
