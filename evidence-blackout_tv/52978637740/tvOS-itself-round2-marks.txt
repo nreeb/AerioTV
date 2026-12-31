@@ -1,0 +1,5 @@
+1798729106.34 OPEN
+1798729163.94 SAYS The picture stands still. Checking the other feeds...
+1798729163.94 SAYS Checking feed 1 of 3: Feed 2
+1798729171.65 SAYS Checking feed 2 of 3: Feed 3
+1798729178.51 SAYS Playing Feed 3

@@ -1,0 +1,712 @@
+tvOS button-round1: NOT CHOSEN Options: focus (0.0, 0.0, 1920.0, 1080.0)
+tvOS button-round1: Attributes: Application, 0x105b576d0, pid: 61590, label: 'AerioTV'
+tvOS button-round1: Element subtree:
+tvOS button-round1:  →Application, 0x105b576d0, pid: 61590, label: 'AerioTV'
+tvOS button-round1:     Window (Main), 0x105b61c70, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-round1:       Other, 0x105b590a0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-round1:         Other, 0x105b5e1c0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-round1:           Other, 0x105b5faa0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-round1:             Other, 0x105b4aa00, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-round1:               Other, 0x105b5bcd0, {{0.0, 0.0}, {1920.0, 1080.0}}, Disabled
+tvOS button-round1:                 Other, 0x105b62ff0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-round1:                   Other, 0x105b63110, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-round1:                     Other, 0x105b63230, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-round1:                       Other, 0x105b63350, {{0.0, 0.0}, {1920.0, 1080.0}}, Disabled
+tvOS button-round1:                         Other, 0x105b63470, {{-14010.0, 0.0}, {28800.0, 1080.0}}, Disabled
+tvOS button-round1:                           Other, 0x105b63590, {{80.0, 157.0}, {1760.0, 863.0}}, Disabled
+tvOS button-round1:                           Other, 0x105b636b0, {{80.0, 157.0}, {1760.0, 863.0}}, Disabled
+tvOS button-round1:                           StaticText, 0x105b637d0, {{803.0, 157.0}, {314.0, 35.0}}, label: 'Hold Left  Earlier  ·  Back  Top channel', Disabled
+tvOS button-round1:                           ScrollView, 0x105b638f0, {{0.0, 204.0}, {1920.0, 65.0}}, Disabled
+tvOS button-round1:                             Other, 0x105b63a10, {{80.0, 204.0}, {437.0, 65.0}}
+tvOS button-round1:                               Button, 0x105b63b30, {{240.0, 211.0}, {51.0, 51.0}}, identifier: 'line.3.horizontal.decrease.circle', label: 'Filter', Disabled
+tvOS button-round1:                               StaticText, 0x105b63c50, {{325.0, 223.0}, {25.0, 27.0}}, label: 'All', Disabled
+tvOS button-round1:                               Image, 0x105b63d70, {{359.0, 228.0}, {11.0, 17.0}}, identifier: 'pin.fill', label: 'Pin', Disabled
+tvOS button-round1:                               StaticText, 0x105b63e90, {{407.0, 210.0}, {94.0, 53.0}}, label: 'Test', Disabled
+tvOS button-round1:                           StaticText, 0x105b63fb0, {{-353.0, 292.0}, {68.0, 24.0}}, label: '1:30pm', Disabled
+tvOS button-round1:                           StaticText, 0x105b640d0, {{-53.0, 292.0}, {71.0, 24.0}}, label: '2:00pm', Disabled
+tvOS button-round1:                           StaticText, 0x105b641f0, {{247.0, 292.0}, {71.0, 24.0}}, label: '2:30pm', Disabled
+tvOS button-round1:                           StaticText, 0x105b64310, {{547.0, 292.0}, {72.0, 24.0}}, label: '3:00pm', Disabled
+tvOS button-round1:                           StaticText, 0x105b64430, {{847.0, 292.0}, {72.0, 24.0}}, label: '3:30pm', Disabled
+tvOS button-round1:                           StaticText, 0x105b64550, {{1147.0, 292.0}, {72.0, 24.0}}, label: '4:00pm', Disabled
+tvOS button-round1:                           StaticText, 0x105b64670, {{1447.0, 292.0}, {72.0, 24.0}}, label: '4:30pm', Disabled
+tvOS button-round1:                           StaticText, 0x105b64790, {{1747.0, 292.0}, {72.0, 24.0}}, label: '5:00pm', Disabled
+tvOS button-round1:                           StaticText, 0x105b648b0, {{2047.0, 292.0}, {71.0, 24.0}}, label: '5:30pm', Disabled
+tvOS button-round1:                           StaticText, 0x105b649d0, {{2347.0, 292.0}, {72.0, 24.0}}, label: '6:00pm', Disabled
+tvOS button-round1:                           StaticText, 0x105b64af0, {{82.0, 292.0}, {76.0, 24.0}}, label: '2:45 PM', Disabled
+tvOS button-round1:                           Other, 0x105b64c10, {{0.0, 279.0}, {240.0, 50.0}}, Disabled
+tvOS button-round1:                             Other, 0x105b64d30, {{0.0, 279.0}, {240.0, 50.0}}
+tvOS button-round1:                           Other, 0x105b64e50, {{0.0, 329.0}, {1920.0, 751.0}}, Disabled
+tvOS button-round1:                           Other, 0x105b64f70, {{0.0, 329.0}, {1920.0, 751.0}}, Disabled
+tvOS button-round1:                           ScrollView, 0x105b65090, {{0.0, 329.0}, {1920.0, 751.0}}, Disabled
+tvOS button-round1:                             Other, 0x105b651b0, {{0.0, 329.0}, {1920.0, 532.0}}
+tvOS button-round1:                               Other, 0x105b652d0, {{8.0, 330.0}, {1912.0, 531.0}}, Disabled
+tvOS button-round1:                                 StaticText, 0x105b653f0, {{8.0, 338.0}, {12.0, 22.0}}, label: '5', Disabled
+tvOS button-round1:                                 StaticText, 0x105b65510, {{8.0, 360.0}, {224.0, 94.0}}, label: 'Channel 5', Disabled
+tvOS button-round1:                                   Image, 0x105b65630, {{110.0, 384.0}, {20.0, 20.0}}, label: 'AerioLogo', Disabled
+tvOS button-round1:                                   StaticText, 0x105b65750, {{78.0, 432.0}, {84.0, 22.0}}, label: 'Channel 5', Disabled
+tvOS button-round1:                                 Button, 0x105b65870, {{240.0, 330.0}, {1680.0, 132.0}}, label: 'Channel 5', Disabled
+tvOS button-round1:                                 StaticText, 0x105b65990, {{8.0, 471.0}, {12.0, 22.0}}, label: '6', Disabled
+tvOS button-round1:                                 StaticText, 0x105b65ab0, {{8.0, 493.0}, {224.0, 94.0}}, label: 'Channel 6', Disabled
+tvOS button-round1:                                   Image, 0x105b65bd0, {{110.0, 517.0}, {20.0, 20.0}}, label: 'AerioLogo', Disabled
+tvOS button-round1:                                   StaticText, 0x105b65cf0, {{78.0, 565.0}, {84.0, 22.0}}, label: 'Channel 6', Disabled
+tvOS button-round1:                                 Button, 0x105b65e10, {{240.0, 463.0}, {1680.0, 132.0}}, label: 'Channel 6', Disabled
+tvOS button-round1:                                 StaticText, 0x105b65f30, {{8.0, 604.0}, {12.0, 22.0}}, label: '7', Disabled
+tvOS button-round1:                              
+tvOS button-round1: NOT FINISHED
+ment at index 1)
+    t =    44.89s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    45.04s Find the Any (Element at index 0)
+    t =    45.13s Pressing Right button
+    t =    46.06s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =    46.16s Find the Any (Element at index 0)
+    t =    46.28s Find the Any (Element at index 1)
+    t =    46.50s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    46.56s Find the Any (Element at index 0)
+    t =    46.72s Pressing Right button
+    t =    47.66s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =    47.75s Find the Any (Element at index 0)
+    t =    47.84s Find the Any (Element at index 1)
+    t =    48.00s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    48.08s Find the Any (Element at index 0)
+    t =    48.24s Pressing Right button
+    t =    49.17s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =    49.27s Find the Any (Element at index 0)
+    t =    49.39s Find the Any (Element at index 1)
+    t =    49.51s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    49.59s Find the Any (Element at index 0)
+    t =    49.70s Pressing Right button
+    t =    50.63s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    50.70s Find the Any (Element at index 0)
+    t =    50.99s Requesting snapshot of accessibility hierarchy for app with pid 61590
+    t =    52.56s Requesting snapshot of accessibility hierarchy for app with pid 61590
+    t =    52.67s Tear Down
+Test Case '-[AerioTVUITests.Blackout testBlackout]' passed (53.198 seconds).
+Test Suite 'Blackout' passed at 2026-12-31 14:45:27.497.
+	 Executed 1 test, with 0 failures (0 unexpected) in 53.198 (53.200) seconds
+Test Suite 'AerioTVUITests.xctest' passed at 2026-12-31 14:45:27.497.
+	 Executed 1 test, with 0 failures (0 unexpected) in 53.198 (53.201) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 14:45:27.498.
+	 Executed 1 test, with 0 failures (0 unexpected) in 53.198 (53.203) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/Aerio-gehajihrcorlqpahmynnopohndti/Logs/Test/Test-Aerio_tvOS-2026.12.31_14-44-21-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+ported platforms for the buildables in the current scheme is empty.
+2026-12-31 14:44:21.988 xcodebuild[61073:148218] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 14:44:22.446 xcodebuild[61073:148218] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 14:44:35.762 xcodebuild[61073:148218] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-31 14:44:35.762 xcodebuild[61073:148218] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-31 14:45:28.677 xcodebuild[61073:148218] [MT] IDETestOperationsObserverDebug: 66.198 elapsed -- Testing started completed.
+2026-12-31 14:45:28.677 xcodebuild[61073:148218] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 14:45:28.677 xcodebuild[61073:148218] [MT] IDETestOperationsObserverDebug: 66.198 sec, +66.198 sec -- end
+
+      0.0 s stream 1 opened: feed 1, notice1, asked for the channel
+     38.3 s stream 1 closed
+tvOS button-round1: NOT AS WANTED; feeds opened [1], last words None, longest time with two streams open 0.0 s, took 74 s
+tvOS button-two-notices-round1: NOT CHOSEN Options: focus (0.0, 0.0, 1920.0, 1080.0)
+tvOS button-two-notices-round1: Attributes: Application, 0x106c2d400, pid: 63978, label: 'AerioTV'
+tvOS button-two-notices-round1: Element subtree:
+tvOS button-two-notices-round1:  →Application, 0x106c2d400, pid: 63978, label: 'AerioTV'
+tvOS button-two-notices-round1:     Window (Main), 0x106c2c9a0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-two-notices-round1:       Other, 0x106c31070, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-two-notices-round1:         Other, 0x106c2d760, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-two-notices-round1:           Other, 0x106c29310, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-two-notices-round1:             Other, 0x106b5bf50, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-two-notices-round1:               Other, 0x106b20490, {{0.0, 0.0}, {1920.0, 1080.0}}, Disabled
+tvOS button-two-notices-round1:                 Other, 0x106b55e10, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-two-notices-round1:                   Other, 0x106b5d510, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-two-notices-round1:                     Other, 0x106b5d630, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-two-notices-round1:                       Other, 0x106b5d770, {{0.0, 0.0}, {1920.0, 1080.0}}, Disabled
+tvOS button-two-notices-round1:                         Other, 0x106b5d890, {{-14010.0, 0.0}, {28800.0, 1080.0}}, Disabled
+tvOS button-two-notices-round1:                           Other, 0x106b5d9b0, {{80.0, 157.0}, {1760.0, 863.0}}, Disabled
+tvOS button-two-notices-round1:                           Other, 0x106b5dad0, {{80.0, 157.0}, {1760.0, 863.0}}, Disabled
+tvOS button-two-notices-round1:                           StaticText, 0x106b5dbf0, {{803.0, 157.0}, {314.0, 35.0}}, label: 'Hold Left  Earlier  ·  Back  Top channel', Disabled
+tvOS button-two-notices-round1:                           ScrollView, 0x106b5dd10, {{0.0, 204.0}, {1920.0, 65.0}}, Disabled
+tvOS button-two-notices-round1:                             Other, 0x106b5de30, {{80.0, 204.0}, {437.0, 65.0}}
+tvOS button-two-notices-round1:                               Button, 0x106b5df50, {{240.0, 211.0}, {51.0, 51.0}}, identifier: 'line.3.horizontal.decrease.circle', label: 'Filter', Disabled
+tvOS button-two-notices-round1:                               StaticText, 0x106b5e070, {{325.0, 223.0}, {25.0, 27.0}}, label: 'All', Disabled
+tvOS button-two-notices-round1:                               Image, 0x106b5e190, {{359.0, 228.0}, {11.0, 17.0}}, identifier: 'pin.fill', label: 'Pin', Disabled
+tvOS button-two-notices-round1:                               StaticText, 0x106b5e2b0, {{407.0, 210.0}, {94.0, 53.0}}, label: 'Test', Disabled
+tvOS button-two-notices-round1:                           StaticText, 0x106b5e3d0, {{-364.0, 292.0}, {68.0, 24.0}}, label: '1:30pm', Disabled
+tvOS button-two-notices-round1:                           StaticText, 0x106b5e4f0, {{-64.0, 292.0}, {71.0, 24.0}}, label: '2:00pm', Disabled
+tvOS button-two-notices-round1:                           StaticText, 0x106b5e610, {{236.0, 292.0}, {71.0, 24.0}}, label: '2:30pm', Disabled
+tvOS button-two-notices-round1:                           StaticText, 0x106b5e730, {{536.0, 292.0}, {72.0, 24.0}}, label: '3:00pm', Disabled
+tvOS button-two-notices-round1:                           StaticText, 0x106b5e850, {{836.0, 292.0}, {72.0, 24.0}}, label: '3:30pm', Disabled
+tvOS button-two-notices-round1:                           StaticText, 0x106b5e970, {{1136.0, 292.0}, {72.0, 24.0}}, label: '4:00pm', Disabled
+tvOS button-two-notices-round1:                           StaticText, 0x106b5ea90, {{1436.0, 292.0}, {72.0, 24.0}}, label: '4:30pm', Disabled
+tvOS button-two-notices-round1:                           StaticText, 0x106b5ebb0, {{1736.0, 292.0}, {72.0, 24.0}}, label: '5:00pm', Disabled
+tvOS button-two-notices-round1:                           StaticText, 0x106b5ecd0, {{2036.0, 292.0}, {71.0, 24.0}}, label: '5:30pm', Disabled
+tvOS button-two-notices-round1:                           StaticText, 0x106b5edf0, {{2336.0, 292.0}, {72.0, 24.0}}, label: '6:00pm', Disabled
+tvOS button-two-notices-round1:                           StaticText, 0x106b5ef10, {{82.0, 292.0}, {76.0, 24.0}}, label: '2:46 PM', Disabled
+tvOS button-two-notices-round1:                           Other, 0x106b5f030, {{0.0, 279.0}, {240.0, 50.0}}, Disabled
+tvOS button-two-notices-round1:                             Other, 0x106b5f150, {{0.0, 279.0}, {240.0, 50.0}}
+tvOS button-two-notices-round1:                           Other, 0x106b5f270, {{0.0, 329.0}, {1920.0, 751.0}}, Disabled
+tvOS button-two-notices-round1:                           Other, 0x106b5f390, {{0.0, 329.0}, {1920.0, 751.0}}, Disabled
+tvOS button-two-notices-round1:                           ScrollView, 0x106b5f4b0, {{0.0, 329.0}, {1920.0, 751.0}}, Disabled
+tvOS button-two-notices-round1:                             Other, 0x106b5f5d0, {{0.0, 329.0}, {1920.0, 532.0}}
+tvOS button-two-notices-round1:                               Other, 0x106b5f6f0, {{8.0, 330.0}, {1912.0, 531.0}}, Disabled
+tvOS button-two-notices-round1:                                 StaticText, 0x106b5f810, {{8.0, 338.0}, {12.0, 22.0}}, label: '5', Disabled
+tvOS button-two-notices-round1:                                 StaticText, 0x106b5f930, {{8.0, 360.0}, {224.0, 94.0}}, label: 'Channel 5', Disabled
+tvOS button-two-notices-round1:                                   Image, 0x1069627e0, {{110.0, 384.0}, {20.0, 20.0}}, label: 'AerioLogo', Disabled
+tvOS button-two-notices-round1:                                   StaticText, 0x106964ee0, {{78.0, 432.0}, {84.0, 22.0}}, label: 'Channel 5', Disabled
+tvOS button-two-notices-round1:                                 Button, 0x106964b00, {{240.0, 330.0}, {1680.0, 132.0}}, label: 'Channel 5', Disabled
+tvOS button-two-notices-round1:                                 StaticText, 0x106961b70, {{8.0, 471.0}, {12.0, 22.0}}, label: '6', Disabled
+tvOS button-two-notices-round1:                                 StaticText, 0x106958f20, {{8.0, 493.0}, {224.0, 94.0}}, label: 'Channel 6', Disabled
+tvOS button-two-notices-round1:                                   Image, 0x106965910, {{110.0, 517.0}, {20.0, 20.0}}, label: 'AerioLogo', Disabled
+tvOS button-two-notices-round1:                                   StaticText, 0x106d62640, {{78.0, 565.0}, {84.0, 22.0}}, label: 'Channel 6', Disabled
+tvOS button-two-notices-round1:                                 Button, 0x106d66970, {{240.0, 463.0}, {1680.0, 132.0}}, label: 'Channel 6', Disabled
+tvOS button-two-notices-round1:                                 StaticText, 0x106b5fa50, {{8.0, 604.0}, {12.0, 22.0}}, label: '7', Disabled
+tvOS button-two-notices-round1:                              
+tvOS button-two-notices-round1: NOT FINISHED
+ment at index 1)
+    t =    42.37s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    42.44s Find the Any (Element at index 0)
+    t =    42.53s Pressing Right button
+    t =    43.46s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =    43.54s Find the Any (Element at index 0)
+    t =    43.65s Find the Any (Element at index 1)
+    t =    43.79s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    43.87s Find the Any (Element at index 0)
+    t =    43.97s Pressing Right button
+    t =    44.89s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =    44.97s Find the Any (Element at index 0)
+    t =    45.05s Find the Any (Element at index 1)
+    t =    45.16s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    45.22s Find the Any (Element at index 0)
+    t =    45.31s Pressing Right button
+    t =    46.26s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =    46.33s Find the Any (Element at index 0)
+    t =    46.43s Find the Any (Element at index 1)
+    t =    46.51s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    46.61s Find the Any (Element at index 0)
+    t =    46.67s Pressing Right button
+    t =    47.60s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    47.67s Find the Any (Element at index 0)
+    t =    47.93s Requesting snapshot of accessibility hierarchy for app with pid 63978
+    t =    48.63s Requesting snapshot of accessibility hierarchy for app with pid 63978
+    t =    48.75s Tear Down
+Test Case '-[AerioTVUITests.Blackout testBlackout]' passed (49.096 seconds).
+Test Suite 'Blackout' passed at 2026-12-31 14:46:32.723.
+	 Executed 1 test, with 0 failures (0 unexpected) in 49.096 (49.112) seconds
+Test Suite 'AerioTVUITests.xctest' passed at 2026-12-31 14:46:32.723.
+	 Executed 1 test, with 0 failures (0 unexpected) in 49.096 (49.131) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 14:46:32.724.
+	 Executed 1 test, with 0 failures (0 unexpected) in 49.096 (49.137) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/Aerio-bcuxqedlfmpufwcgglqzxxgumizj/Logs/Test/Test-Aerio_tvOS-2026.12.31_14-45-39-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+ported platforms for the buildables in the current scheme is empty.
+2026-12-31 14:45:39.211 xcodebuild[63449:154567] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 14:45:40.038 xcodebuild[63449:154567] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 14:45:43.864 xcodebuild[63449:154567] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-31 14:45:43.864 xcodebuild[63449:154567] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-31 14:46:33.784 xcodebuild[63449:154567] [MT] IDETestOperationsObserverDebug: 53.730 elapsed -- Testing started completed.
+2026-12-31 14:46:33.784 xcodebuild[63449:154567] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 14:46:33.784 xcodebuild[63449:154567] [MT] IDETestOperationsObserverDebug: 53.730 sec, +53.730 sec -- end
+
+      0.0 s stream 2 opened: feed 1, notice1, asked for the channel
+     35.8 s stream 2 closed
+tvOS button-two-notices-round1: NOT AS WANTED; feeds opened [1], last words None, longest time with two streams open 0.0 s, took 63 s
+tvOS button-all-out-round1: NOT CHOSEN Options: focus (0.0, 0.0, 1920.0, 1080.0)
+tvOS button-all-out-round1: Attributes: Application, 0x10fd66310, pid: 66129, label: 'AerioTV'
+tvOS button-all-out-round1: Element subtree:
+tvOS button-all-out-round1:  →Application, 0x10fd66310, pid: 66129, label: 'AerioTV'
+tvOS button-all-out-round1:     Window (Main), 0x10fe64f80, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-all-out-round1:       Other, 0x10fe60dd0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-all-out-round1:         Other, 0x10fe5e720, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-all-out-round1:           Other, 0x10fe629b0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-all-out-round1:             Other, 0x10fe6af50, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-all-out-round1:               Other, 0x10fe6c840, {{0.0, 0.0}, {1920.0, 1080.0}}, Disabled
+tvOS button-all-out-round1:                 Other, 0x10fe6c960, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-all-out-round1:                   Other, 0x10fe6ca80, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-all-out-round1:                     Other, 0x10ff28b60, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-all-out-round1:                       Other, 0x10ff28110, {{0.0, 0.0}, {1920.0, 1080.0}}, Disabled
+tvOS button-all-out-round1:                         Other, 0x10ff29690, {{-14010.0, 0.0}, {28800.0, 1080.0}}, Disabled
+tvOS button-all-out-round1:                           Other, 0x10ff29a00, {{80.0, 157.0}, {1760.0, 863.0}}, Disabled
+tvOS button-all-out-round1:                           Other, 0x10ff29d60, {{80.0, 157.0}, {1760.0, 863.0}}, Disabled
+tvOS button-all-out-round1:                           StaticText, 0x10ff2a0d0, {{803.0, 157.0}, {314.0, 35.0}}, label: 'Hold Left  Earlier  ·  Back  Top channel', Disabled
+tvOS button-all-out-round1:                           ScrollView, 0x10ff2a420, {{0.0, 204.0}, {1920.0, 65.0}}, Disabled
+tvOS button-all-out-round1:                             Other, 0x10ff2a780, {{80.0, 204.0}, {437.0, 65.0}}
+tvOS button-all-out-round1:                               Button, 0x10ff2aae0, {{240.0, 211.0}, {51.0, 51.0}}, identifier: 'line.3.horizontal.decrease.circle', label: 'Filter', Disabled
+tvOS button-all-out-round1:                               StaticText, 0x10ff2b070, {{325.0, 223.0}, {25.0, 27.0}}, label: 'All', Disabled
+tvOS button-all-out-round1:                               Image, 0x10ff2b400, {{359.0, 228.0}, {11.0, 17.0}}, identifier: 'pin.fill', label: 'Pin', Disabled
+tvOS button-all-out-round1:                               StaticText, 0x10ff2b790, {{407.0, 210.0}, {94.0, 53.0}}, label: 'Test', Disabled
+tvOS button-all-out-round1:                           StaticText, 0x10ff2c290, {{-374.0, 292.0}, {68.0, 24.0}}, label: '1:30pm', Disabled
+tvOS button-all-out-round1:                           StaticText, 0x10ff2c620, {{-74.0, 292.0}, {71.0, 24.0}}, label: '2:00pm', Disabled
+tvOS button-all-out-round1:                           StaticText, 0x10ff2c980, {{226.0, 292.0}, {71.0, 24.0}}, label: '2:30pm', Disabled
+tvOS button-all-out-round1:                           StaticText, 0x10ff2cd00, {{526.0, 292.0}, {72.0, 24.0}}, label: '3:00pm', Disabled
+tvOS button-all-out-round1:                           StaticText, 0x10ff2d080, {{826.0, 292.0}, {72.0, 24.0}}, label: '3:30pm', Disabled
+tvOS button-all-out-round1:                           StaticText, 0x10ff2d410, {{1126.0, 292.0}, {72.0, 24.0}}, label: '4:00pm', Disabled
+tvOS button-all-out-round1:                           StaticText, 0x10ff2dc80, {{1426.0, 292.0}, {72.0, 24.0}}, label: '4:30pm', Disabled
+tvOS button-all-out-round1:                           StaticText, 0x10ff2dfe0, {{1726.0, 292.0}, {72.0, 24.0}}, label: '5:00pm', Disabled
+tvOS button-all-out-round1:                           StaticText, 0x10ff2e340, {{2026.0, 292.0}, {71.0, 24.0}}, label: '5:30pm', Disabled
+tvOS button-all-out-round1:                           StaticText, 0x10ff2e6c0, {{2326.0, 292.0}, {72.0, 24.0}}, label: '6:00pm', Disabled
+tvOS button-all-out-round1:                           StaticText, 0x10ff2ea40, {{82.0, 292.0}, {76.0, 24.0}}, label: '2:47 PM', Disabled
+tvOS button-all-out-round1:                           Other, 0x10ff2ef80, {{0.0, 279.0}, {240.0, 50.0}}, Disabled
+tvOS button-all-out-round1:                             Other, 0x10ff2f300, {{0.0, 279.0}, {240.0, 50.0}}
+tvOS button-all-out-round1:                           Other, 0x10ff2f660, {{0.0, 329.0}, {1920.0, 751.0}}, Disabled
+tvOS button-all-out-round1:                           Other, 0x10ff2fbc0, {{0.0, 329.0}, {1920.0, 751.0}}, Disabled
+tvOS button-all-out-round1:                           ScrollView, 0x10ff2ff20, {{0.0, 329.0}, {1920.0, 751.0}}, Disabled
+tvOS button-all-out-round1:                             Other, 0x10ff30a20, {{0.0, 329.0}, {1920.0, 532.0}}
+tvOS button-all-out-round1:                               Other, 0x10ff30da0, {{8.0, 330.0}, {1912.0, 531.0}}, Disabled
+tvOS button-all-out-round1:                                 StaticText, 0x10ff31140, {{8.0, 338.0}, {12.0, 22.0}}, label: '5', Disabled
+tvOS button-all-out-round1:                                 StaticText, 0x10fd68970, {{8.0, 360.0}, {224.0, 94.0}}, label: 'Channel 5', Disabled
+tvOS button-all-out-round1:                                   Image, 0x10fd68a90, {{110.0, 384.0}, {20.0, 20.0}}, label: 'AerioLogo', Disabled
+tvOS button-all-out-round1:                                   StaticText, 0x10fd68bb0, {{78.0, 432.0}, {84.0, 22.0}}, label: 'Channel 5', Disabled
+tvOS button-all-out-round1:                                 Button, 0x10fd68cd0, {{240.0, 330.0}, {1680.0, 132.0}}, label: 'Channel 5', Disabled
+tvOS button-all-out-round1:                                 StaticText, 0x10fd68df0, {{8.0, 471.0}, {12.0, 22.0}}, label: '6', Disabled
+tvOS button-all-out-round1:                                 StaticText, 0x10fd68f10, {{8.0, 493.0}, {224.0, 94.0}}, label: 'Channel 6', Disabled
+tvOS button-all-out-round1:                                   Image, 0x10fd69030, {{110.0, 517.0}, {20.0, 20.0}}, label: 'AerioLogo', Disabled
+tvOS button-all-out-round1:                                   StaticText, 0x10fd69150, {{78.0, 565.0}, {84.0, 22.0}}, label: 'Channel 6', Disabled
+tvOS button-all-out-round1:                                 Button, 0x10fd69270, {{240.0, 463.0}, {1680.0, 132.0}}, label: 'Channel 6', Disabled
+tvOS button-all-out-round1:                                 StaticText, 0x10fd69390, {{8.0, 604.0}, {12.0, 22.0}}, label: '7', Disabled
+tvOS button-all-out-round1:                              
+tvOS button-all-out-round1: NOT FINISHED
+ment at index 1)
+    t =    40.26s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    40.32s Find the Any (Element at index 0)
+    t =    40.41s Pressing Right button
+    t =    41.35s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =    41.44s Find the Any (Element at index 0)
+    t =    41.55s Find the Any (Element at index 1)
+    t =    41.69s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    41.77s Find the Any (Element at index 0)
+    t =    41.87s Pressing Right button
+    t =    42.81s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =    42.90s Find the Any (Element at index 0)
+    t =    43.00s Find the Any (Element at index 1)
+    t =    43.21s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    43.30s Find the Any (Element at index 0)
+    t =    43.43s Pressing Right button
+    t =    44.36s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =    44.45s Find the Any (Element at index 0)
+    t =    44.56s Find the Any (Element at index 1)
+    t =    44.66s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    44.80s Find the Any (Element at index 0)
+    t =    44.92s Pressing Right button
+    t =    45.85s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    45.91s Find the Any (Element at index 0)
+    t =    46.21s Requesting snapshot of accessibility hierarchy for app with pid 66129
+    t =    47.17s Requesting snapshot of accessibility hierarchy for app with pid 66129
+    t =    47.29s Tear Down
+Test Case '-[AerioTVUITests.Blackout testBlackout]' passed (47.650 seconds).
+Test Suite 'Blackout' passed at 2026-12-31 14:47:30.253.
+	 Executed 1 test, with 0 failures (0 unexpected) in 47.650 (47.670) seconds
+Test Suite 'AerioTVUITests.xctest' passed at 2026-12-31 14:47:30.255.
+	 Executed 1 test, with 0 failures (0 unexpected) in 47.650 (47.672) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 14:47:30.256.
+	 Executed 1 test, with 0 failures (0 unexpected) in 47.650 (47.674) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/Aerio-aqihkridnyjdylhkdirjvrtryjun/Logs/Test/Test-Aerio_tvOS-2026.12.31_14-46-38-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+ported platforms for the buildables in the current scheme is empty.
+2026-12-31 14:46:38.293 xcodebuild[65538:159795] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 14:46:38.885 xcodebuild[65538:159795] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 14:46:42.920 xcodebuild[65538:159795] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-31 14:46:42.920 xcodebuild[65538:159795] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-31 14:47:31.951 xcodebuild[65538:159795] [MT] IDETestOperationsObserverDebug: 53.052 elapsed -- Testing started completed.
+2026-12-31 14:47:31.951 xcodebuild[65538:159795] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 14:47:31.951 xcodebuild[65538:159795] [MT] IDETestOperationsObserverDebug: 53.052 sec, +53.052 sec -- end
+
+      0.0 s stream 3 opened: feed 1, notice1, asked for the channel
+     36.2 s stream 3 closed
+tvOS button-all-out-round1: NOT AS WANTED; feeds opened [1], last words None, longest time with two streams open 0.0 s, took 59 s
+tvOS itself-round1: DONE
+      0.0 s stream 4 opened: feed 1, notice1, asked for the channel
+     56.6 s the screen says: Checking feed 1 of 3: Feed 2
+     56.6 s the screen says: The picture stands still. Checking the other feeds...
+     56.7 s stream 5 opened: feed 2, notice1, asked for by its hash
+     57.0 s stream 4 closed
+     63.6 s the screen says: Checking feed 2 of 3: Feed 3
+     63.8 s stream 6 opened: feed 3, program, asked for by its hash
+     63.9 s stream 5 closed
+     70.6 s the screen says: Playing Feed 3
+     86.0 s stream 6 closed
+tvOS itself-round1: AS WANTED; feeds opened [1, 2, 3], last words 'Playing Feed 3', longest time with two streams open 0.3 s, took 109 s
+tvOS itself-two-notices-round1: DONE
+      0.0 s stream 7 opened: feed 1, notice1, asked for the channel
+     55.9 s the screen says: Checking feed 1 of 3: Feed 2
+     55.9 s the screen says: The picture stands still. Checking the other feeds...
+     56.1 s stream 8 opened: feed 2, notice2, asked for by its hash
+     56.3 s stream 7 closed
+     62.8 s the screen says: Checking feed 2 of 3: Feed 3
+     63.0 s stream 9 opened: feed 3, program, asked for by its hash
+     63.3 s stream 8 closed
+     69.8 s the screen says: Playing Feed 3
+     84.4 s stream 9 closed
+tvOS itself-two-notices-round1: AS WANTED; feeds opened [1, 2, 3], last words 'Playing Feed 3', longest time with two streams open 0.3 s, took 113 s
+tvOS itself-program-round1: DONE
+      0.0 s stream 10 opened: feed 1, program, asked for the channel
+    118.1 s stream 10 closed
+tvOS itself-program-round1: AS WANTED; feeds opened [1], last words None, longest time with two streams open 0.0 s, took 146 s
+tvOS button-round2: NOT CHOSEN Options: focus (0.0, 0.0, 1920.0, 1080.0)
+tvOS button-round2: Attributes: Application, 0x10fa4d440, pid: 79934, label: 'AerioTV'
+tvOS button-round2: Element subtree:
+tvOS button-round2:  →Application, 0x10fa4d440, pid: 79934, label: 'AerioTV'
+tvOS button-round2:     Window (Main), 0x10fa40a50, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-round2:       Other, 0x10fa54a70, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-round2:         Other, 0x10fa54b90, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-round2:           Other, 0x10fa54920, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-round2:             Other, 0x10fa51550, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-round2:               Other, 0x10fa54cb0, {{0.0, 0.0}, {1920.0, 1080.0}}, Disabled
+tvOS button-round2:                 Other, 0x10fa54dd0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-round2:                   Other, 0x10fa54ef0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-round2:                     Other, 0x10fa55010, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-round2:                       Other, 0x10fa55130, {{0.0, 0.0}, {1920.0, 1080.0}}, Disabled
+tvOS button-round2:                         Other, 0x10fa55250, {{-14010.0, 0.0}, {28800.0, 1080.0}}, Disabled
+tvOS button-round2:                           Other, 0x10fa55370, {{80.0, 157.0}, {1760.0, 863.0}}, Disabled
+tvOS button-round2:                           Other, 0x10fa55490, {{80.0, 157.0}, {1760.0, 863.0}}, Disabled
+tvOS button-round2:                           StaticText, 0x10fa555b0, {{803.0, 157.0}, {314.0, 35.0}}, label: 'Hold Left  Earlier  ·  Back  Top channel', Disabled
+tvOS button-round2:                           ScrollView, 0x10fa556d0, {{0.0, 204.0}, {1920.0, 65.0}}, Disabled
+tvOS button-round2:                             Other, 0x10fa557f0, {{80.0, 204.0}, {437.0, 65.0}}
+tvOS button-round2:                               Button, 0x10fa55910, {{240.0, 211.0}, {51.0, 51.0}}, identifier: 'line.3.horizontal.decrease.circle', label: 'Filter', Disabled
+tvOS button-round2:                               StaticText, 0x10fa55a30, {{325.0, 223.0}, {25.0, 27.0}}, label: 'All', Disabled
+tvOS button-round2:                               Image, 0x10fa55b50, {{359.0, 228.0}, {11.0, 17.0}}, identifier: 'pin.fill', label: 'Pin', Disabled
+tvOS button-round2:                               StaticText, 0x10fa55c70, {{407.0, 210.0}, {94.0, 53.0}}, label: 'Test', Disabled
+tvOS button-round2:                           StaticText, 0x10fa55d90, {{-446.0, 292.0}, {68.0, 24.0}}, label: '1:30pm', Disabled
+tvOS button-round2:                           StaticText, 0x10fa55eb0, {{-146.0, 292.0}, {71.0, 24.0}}, label: '2:00pm', Disabled
+tvOS button-round2:                           StaticText, 0x10fa55fd0, {{154.0, 292.0}, {71.0, 24.0}}, label: '2:30pm', Disabled
+tvOS button-round2:                           StaticText, 0x10fa560f0, {{454.0, 292.0}, {72.0, 24.0}}, label: '3:00pm', Disabled
+tvOS button-round2:                           StaticText, 0x10fa56210, {{754.0, 292.0}, {72.0, 24.0}}, label: '3:30pm', Disabled
+tvOS button-round2:                           StaticText, 0x10fa56330, {{1054.0, 292.0}, {72.0, 24.0}}, label: '4:00pm', Disabled
+tvOS button-round2:                           StaticText, 0x10fa56450, {{1354.0, 292.0}, {72.0, 24.0}}, label: '4:30pm', Disabled
+tvOS button-round2:                           StaticText, 0x10fa56570, {{1654.0, 292.0}, {72.0, 24.0}}, label: '5:00pm', Disabled
+tvOS button-round2:                           StaticText, 0x10fa56690, {{1954.0, 292.0}, {71.0, 24.0}}, label: '5:30pm', Disabled
+tvOS button-round2:                           StaticText, 0x10fa567b0, {{2254.0, 292.0}, {72.0, 24.0}}, label: '6:00pm', Disabled
+tvOS button-round2:                           StaticText, 0x10fa568f0, {{82.0, 292.0}, {76.0, 24.0}}, label: '2:54 PM', Disabled
+tvOS button-round2:                           Other, 0x10fa56a10, {{0.0, 279.0}, {240.0, 50.0}}, Disabled
+tvOS button-round2:                             Other, 0x10fa56b30, {{0.0, 279.0}, {240.0, 50.0}}
+tvOS button-round2:                           Other, 0x10fa56c50, {{0.0, 329.0}, {1920.0, 751.0}}, Disabled
+tvOS button-round2:                           Other, 0x10fa56d70, {{0.0, 329.0}, {1920.0, 751.0}}, Disabled
+tvOS button-round2:                           ScrollView, 0x10fa56e90, {{0.0, 329.0}, {1920.0, 751.0}}, Disabled
+tvOS button-round2:                             Other, 0x10fa56fb0, {{0.0, 329.0}, {1920.0, 532.0}}
+tvOS button-round2:                               Other, 0x10fa570d0, {{8.0, 330.0}, {1912.0, 531.0}}, Disabled
+tvOS button-round2:                                 StaticText, 0x10fa571f0, {{8.0, 338.0}, {12.0, 22.0}}, label: '5', Disabled
+tvOS button-round2:                                 StaticText, 0x10fa57310, {{8.0, 360.0}, {224.0, 94.0}}, label: 'Channel 5', Disabled
+tvOS button-round2:                                   Image, 0x10fa57430, {{110.0, 384.0}, {20.0, 20.0}}, label: 'AerioLogo', Disabled
+tvOS button-round2:                                   StaticText, 0x10fa57550, {{78.0, 432.0}, {84.0, 22.0}}, label: 'Channel 5', Disabled
+tvOS button-round2:                                 Button, 0x10fa57670, {{240.0, 330.0}, {1680.0, 132.0}}, label: 'Channel 5', Disabled
+tvOS button-round2:                                 StaticText, 0x10fa57790, {{8.0, 471.0}, {12.0, 22.0}}, label: '6', Disabled
+tvOS button-round2:                                 StaticText, 0x10fa578b0, {{8.0, 493.0}, {224.0, 94.0}}, label: 'Channel 6', Disabled
+tvOS button-round2:                                   Image, 0x10fa579d0, {{110.0, 517.0}, {20.0, 20.0}}, label: 'AerioLogo', Disabled
+tvOS button-round2:                                   StaticText, 0x10fa57af0, {{78.0, 565.0}, {84.0, 22.0}}, label: 'Channel 6', Disabled
+tvOS button-round2:                                 Button, 0x10fa57c10, {{240.0, 463.0}, {1680.0, 132.0}}, label: 'Channel 6', Disabled
+tvOS button-round2:                                 StaticText, 0x10fa57d30, {{8.0, 604.0}, {12.0, 22.0}}, label: '7', Disabled
+tvOS button-round2:                             
+tvOS button-round2: NOT FINISHED
+ment at index 1)
+    t =    50.66s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    50.83s Find the Any (Element at index 0)
+    t =    50.99s Pressing Right button
+    t =    51.93s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =    52.08s Find the Any (Element at index 0)
+    t =    52.28s Find the Any (Element at index 1)
+    t =    52.49s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    52.66s Find the Any (Element at index 0)
+    t =    53.01s Pressing Right button
+    t =    53.95s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =    54.10s Find the Any (Element at index 0)
+    t =    54.30s Find the Any (Element at index 1)
+    t =    54.71s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    54.89s Find the Any (Element at index 0)
+    t =    55.17s Pressing Right button
+    t =    56.11s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =    56.34s Find the Any (Element at index 0)
+    t =    56.61s Find the Any (Element at index 1)
+    t =    56.82s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    56.95s Find the Any (Element at index 0)
+    t =    57.14s Pressing Right button
+    t =    58.08s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    58.20s Find the Any (Element at index 0)
+    t =    58.68s Requesting snapshot of accessibility hierarchy for app with pid 79934
+    t =    60.84s Requesting snapshot of accessibility hierarchy for app with pid 79934
+    t =    61.08s Tear Down
+Test Case '-[AerioTVUITests.Blackout testBlackout]' passed (65.617 seconds).
+Test Suite 'Blackout' passed at 2026-12-31 14:54:59.130.
+	 Executed 1 test, with 0 failures (0 unexpected) in 65.617 (65.621) seconds
+Test Suite 'AerioTVUITests.xctest' passed at 2026-12-31 14:54:59.131.
+	 Executed 1 test, with 0 failures (0 unexpected) in 65.617 (65.623) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 14:54:59.132.
+	 Executed 1 test, with 0 failures (0 unexpected) in 65.617 (65.627) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/Aerio-besjxpevynboscdoopiubwyxuija/Logs/Test/Test-Aerio_tvOS-2026.12.31_14-53-47-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+ported platforms for the buildables in the current scheme is empty.
+2026-12-31 14:53:47.559 xcodebuild[79489:194553] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 14:53:48.321 xcodebuild[79489:194553] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 14:53:53.741 xcodebuild[79489:194553] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-31 14:53:53.741 xcodebuild[79489:194553] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-31 14:55:00.651 xcodebuild[79489:194553] [MT] IDETestOperationsObserverDebug: 72.284 elapsed -- Testing started completed.
+2026-12-31 14:55:00.651 xcodebuild[79489:194553] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 14:55:00.651 xcodebuild[79489:194553] [MT] IDETestOperationsObserverDebug: 72.284 sec, +72.284 sec -- end
+
+      0.0 s stream 11 opened: feed 1, notice1, asked for the channel
+     51.1 s stream 11 closed
+tvOS button-round2: NOT AS WANTED; feeds opened [1], last words None, longest time with two streams open 0.0 s, took 85 s
+tvOS button-two-notices-round2: NOT CHOSEN Options: focus (0.0, 0.0, 1920.0, 1080.0)
+tvOS button-two-notices-round2: Attributes: Application, 0x105a51190, pid: 82924, label: 'AerioTV'
+tvOS button-two-notices-round2: Element subtree:
+tvOS button-two-notices-round2:  →Application, 0x105a51190, pid: 82924, label: 'AerioTV'
+tvOS button-two-notices-round2:     Window (Main), 0x105a54530, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-two-notices-round2:       Other, 0x105a43220, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-two-notices-round2:         Other, 0x105a4f990, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-two-notices-round2:           Other, 0x105a44460, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-two-notices-round2:             Other, 0x105a4e750, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-two-notices-round2:               Other, 0x105a51f10, {{0.0, 0.0}, {1920.0, 1080.0}}, Disabled
+tvOS button-two-notices-round2:                 Other, 0x105a5c5a0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-two-notices-round2:                   Other, 0x105a5c6c0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-two-notices-round2:                     Other, 0x105a5c7e0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-two-notices-round2:                       Other, 0x105a5c900, {{0.0, 0.0}, {1920.0, 1080.0}}, Disabled
+tvOS button-two-notices-round2:                         Other, 0x105a5cb20, {{-14010.0, 0.0}, {28800.0, 1080.0}}, Disabled
+tvOS button-two-notices-round2:                           Other, 0x105a5cc40, {{80.0, 157.0}, {1760.0, 863.0}}, Disabled
+tvOS button-two-notices-round2:                           Other, 0x105a5cd60, {{80.0, 157.0}, {1760.0, 863.0}}, Disabled
+tvOS button-two-notices-round2:                           StaticText, 0x105a5ce80, {{803.0, 157.0}, {314.0, 35.0}}, label: 'Hold Left  Earlier  ·  Back  Top channel', Disabled
+tvOS button-two-notices-round2:                           ScrollView, 0x105a5cfa0, {{0.0, 204.0}, {1920.0, 65.0}}, Disabled
+tvOS button-two-notices-round2:                             Other, 0x105a5d0c0, {{80.0, 204.0}, {437.0, 65.0}}
+tvOS button-two-notices-round2:                               Button, 0x105a5d1e0, {{240.0, 211.0}, {51.0, 51.0}}, identifier: 'line.3.horizontal.decrease.circle', label: 'Filter', Disabled
+tvOS button-two-notices-round2:                               StaticText, 0x105a5d300, {{325.0, 223.0}, {25.0, 27.0}}, label: 'All', Disabled
+tvOS button-two-notices-round2:                               Image, 0x105a5d420, {{359.0, 228.0}, {11.0, 17.0}}, identifier: 'pin.fill', label: 'Pin', Disabled
+tvOS button-two-notices-round2:                               StaticText, 0x105a5d540, {{407.0, 210.0}, {94.0, 53.0}}, label: 'Test', Disabled
+tvOS button-two-notices-round2:                           StaticText, 0x105a5d660, {{-463.0, 292.0}, {68.0, 24.0}}, label: '1:30pm', Disabled
+tvOS button-two-notices-round2:                           StaticText, 0x105b2a130, {{-163.0, 292.0}, {71.0, 24.0}}, label: '2:00pm', Disabled
+tvOS button-two-notices-round2:                           StaticText, 0x105b296b0, {{137.0, 292.0}, {71.0, 24.0}}, label: '2:30pm', Disabled
+tvOS button-two-notices-round2:                           StaticText, 0x105b2ab70, {{437.0, 292.0}, {72.0, 24.0}}, label: '3:00pm', Disabled
+tvOS button-two-notices-round2:                           StaticText, 0x105824180, {{737.0, 292.0}, {72.0, 24.0}}, label: '3:30pm', Disabled
+tvOS button-two-notices-round2:                           StaticText, 0x105827a20, {{1037.0, 292.0}, {72.0, 24.0}}, label: '4:00pm', Disabled
+tvOS button-two-notices-round2:                           StaticText, 0x1058257e0, {{1337.0, 292.0}, {72.0, 24.0}}, label: '4:30pm', Disabled
+tvOS button-two-notices-round2:                           StaticText, 0x105827d80, {{1637.0, 292.0}, {72.0, 24.0}}, label: '5:00pm', Disabled
+tvOS button-two-notices-round2:                           StaticText, 0x1058280e0, {{1937.0, 292.0}, {71.0, 24.0}}, label: '5:30pm', Disabled
+tvOS button-two-notices-round2:                           StaticText, 0x105826240, {{2237.0, 292.0}, {72.0, 24.0}}, label: '6:00pm', Disabled
+tvOS button-two-notices-round2:                           StaticText, 0x105828a20, {{82.0, 292.0}, {76.0, 24.0}}, label: '2:56 PM', Disabled
+tvOS button-two-notices-round2:                           Other, 0x105829460, {{0.0, 279.0}, {240.0, 50.0}}, Disabled
+tvOS button-two-notices-round2:                             Other, 0x1058297b0, {{0.0, 279.0}, {240.0, 50.0}}
+tvOS button-two-notices-round2:                           Other, 0x105829b10, {{0.0, 329.0}, {1920.0, 751.0}}, Disabled
+tvOS button-two-notices-round2:                           Other, 0x105829e70, {{0.0, 329.0}, {1920.0, 751.0}}, Disabled
+tvOS button-two-notices-round2:                           ScrollView, 0x10582a200, {{0.0, 329.0}, {1920.0, 751.0}}, Disabled
+tvOS button-two-notices-round2:                             Other, 0x10582a590, {{0.0, 329.0}, {1920.0, 532.0}}
+tvOS button-two-notices-round2:                               Other, 0x10582ab10, {{8.0, 330.0}, {1912.0, 531.0}}, Disabled
+tvOS button-two-notices-round2:                                 StaticText, 0x10582ba10, {{8.0, 338.0}, {12.0, 22.0}}, label: '5', Disabled
+tvOS button-two-notices-round2:                                 StaticText, 0x10582bda0, {{8.0, 360.0}, {224.0, 94.0}}, label: 'Channel 5', Disabled
+tvOS button-two-notices-round2:                                   Image, 0x10582c100, {{110.0, 384.0}, {20.0, 20.0}}, label: 'AerioLogo', Disabled
+tvOS button-two-notices-round2:                                   StaticText, 0x105c6f2d0, {{78.0, 432.0}, {84.0, 22.0}}, label: 'Channel 5', Disabled
+tvOS button-two-notices-round2:                                 Button, 0x105c29800, {{240.0, 330.0}, {1680.0, 132.0}}, label: 'Channel 5', Disabled
+tvOS button-two-notices-round2:                                 StaticText, 0x105c70a10, {{8.0, 471.0}, {12.0, 22.0}}, label: '6', Disabled
+tvOS button-two-notices-round2:                                 StaticText, 0x105c6d490, {{8.0, 493.0}, {224.0, 94.0}}, label: 'Channel 6', Disabled
+tvOS button-two-notices-round2:                                   Image, 0x105c71c90, {{110.0, 517.0}, {20.0, 20.0}}, label: 'AerioLogo', Disabled
+tvOS button-two-notices-round2:                                   StaticText, 0x105c71db0, {{78.0, 565.0}, {84.0, 22.0}}, label: 'Channel 6', Disabled
+tvOS button-two-notices-round2:                                 Button, 0x105c71ed0, {{240.0, 463.0}, {1680.0, 132.0}}, label: 'Channel 6', Disabled
+tvOS button-two-notices-round2:                                 StaticText, 0x105c71ff0, {{8.0, 604.0}, {12.0, 22.0}}, label: '7', Disabled
+tvOS button-two-notices-round2:                             
+tvOS button-two-notices-round2: NOT FINISHED
+ment at index 1)
+    t =    57.42s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    57.58s Find the Any (Element at index 0)
+    t =    57.76s Pressing Right button
+    t =    58.71s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =    58.89s Find the Any (Element at index 0)
+    t =    59.05s Find the Any (Element at index 1)
+    t =    59.26s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    59.42s Find the Any (Element at index 0)
+    t =    59.61s Pressing Right button
+    t =    60.56s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =    60.68s Find the Any (Element at index 0)
+    t =    60.86s Find the Any (Element at index 1)
+    t =    61.27s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    61.64s Find the Any (Element at index 0)
+    t =    62.20s Pressing Right button
+    t =    63.13s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =    63.41s Find the Any (Element at index 0)
+    t =    63.67s Find the Any (Element at index 1)
+    t =    64.18s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    64.36s Find the Any (Element at index 0)
+    t =    64.62s Pressing Right button
+    t =    65.55s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    65.70s Find the Any (Element at index 0)
+    t =    66.28s Requesting snapshot of accessibility hierarchy for app with pid 82924
+    t =    68.42s Requesting snapshot of accessibility hierarchy for app with pid 82924
+    t =    68.65s Tear Down
+Test Case '-[AerioTVUITests.Blackout testBlackout]' passed (69.324 seconds).
+Test Suite 'Blackout' passed at 2026-12-31 14:56:39.463.
+	 Executed 1 test, with 0 failures (0 unexpected) in 69.324 (69.328) seconds
+Test Suite 'AerioTVUITests.xctest' passed at 2026-12-31 14:56:39.465.
+	 Executed 1 test, with 0 failures (0 unexpected) in 69.324 (69.330) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 14:56:39.466.
+	 Executed 1 test, with 0 failures (0 unexpected) in 69.324 (69.333) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/Aerio-doqpxlgweedoysfqohvoaajrrvaq/Logs/Test/Test-Aerio_tvOS-2026.12.31_14-55-22-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+ported platforms for the buildables in the current scheme is empty.
+2026-12-31 14:55:21.942 xcodebuild[82156:201159] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 14:55:23.830 xcodebuild[82156:201159] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 14:55:30.456 xcodebuild[82156:201159] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-31 14:55:30.457 xcodebuild[82156:201159] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-31 14:56:40.969 xcodebuild[82156:201159] [MT] IDETestOperationsObserverDebug: 77.113 elapsed -- Testing started completed.
+2026-12-31 14:56:40.969 xcodebuild[82156:201159] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 14:56:40.969 xcodebuild[82156:201159] [MT] IDETestOperationsObserverDebug: 77.113 sec, +77.113 sec -- end
+
+      0.0 s stream 12 opened: feed 1, notice1, asked for the channel
+     50.9 s stream 12 closed
+tvOS button-two-notices-round2: NOT AS WANTED; feeds opened [1], last words None, longest time with two streams open 0.0 s, took 97 s
+tvOS button-all-out-round2: NOT CHOSEN Options: focus (0.0, 0.0, 1920.0, 1080.0)
+tvOS button-all-out-round2: Attributes: Application, 0x10ba34a40, pid: 85266, label: 'AerioTV'
+tvOS button-all-out-round2: Element subtree:
+tvOS button-all-out-round2:  →Application, 0x10ba34a40, pid: 85266, label: 'AerioTV'
+tvOS button-all-out-round2:     Window (Main), 0x10ba33ff0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-all-out-round2:       Other, 0x10ba35f90, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-all-out-round2:         Other, 0x10ba36a50, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-all-out-round2:           Other, 0x10ba35490, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-all-out-round2:             Other, 0x10ba35130, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-all-out-round2:               Other, 0x10ba37570, {{0.0, 0.0}, {1920.0, 1080.0}}, Disabled
+tvOS button-all-out-round2:                 Other, 0x10ba366b0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-all-out-round2:                   Other, 0x10ba378f0, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-all-out-round2:                     Other, 0x10ba36310, {{0.0, 0.0}, {1920.0, 1080.0}}
+tvOS button-all-out-round2:                       Other, 0x10ba37c80, {{0.0, 0.0}, {1920.0, 1080.0}}, Disabled
+tvOS button-all-out-round2:                         Other, 0x10ba38540, {{-14010.0, 0.0}, {28800.0, 1080.0}}, Disabled
+tvOS button-all-out-round2:                           Other, 0x10ba388d0, {{80.0, 157.0}, {1760.0, 863.0}}, Disabled
+tvOS button-all-out-round2:                           Other, 0x10ba38c30, {{80.0, 157.0}, {1760.0, 863.0}}, Disabled
+tvOS button-all-out-round2:                           StaticText, 0x10ba38f90, {{803.0, 157.0}, {314.0, 35.0}}, label: 'Hold Left  Earlier  ·  Back  Top channel', Disabled
+tvOS button-all-out-round2:                           ScrollView, 0x10ba39310, {{0.0, 204.0}, {1920.0, 65.0}}, Disabled
+tvOS button-all-out-round2:                             Other, 0x10ba39890, {{80.0, 204.0}, {437.0, 65.0}}
+tvOS button-all-out-round2:                               Button, 0x10ba39bf0, {{240.0, 211.0}, {51.0, 51.0}}, identifier: 'line.3.horizontal.decrease.circle', label: 'Filter', Disabled
+tvOS button-all-out-round2:                               StaticText, 0x10ba39f70, {{325.0, 223.0}, {25.0, 27.0}}, label: 'All', Disabled
+tvOS button-all-out-round2:                               Image, 0x10ba3a2c0, {{359.0, 228.0}, {11.0, 17.0}}, identifier: 'pin.fill', label: 'Pin', Disabled
+tvOS button-all-out-round2:                               StaticText, 0x10ba3a610, {{407.0, 210.0}, {94.0, 53.0}}, label: 'Test', Disabled
+tvOS button-all-out-round2:                           StaticText, 0x10ba3a990, {{-477.0, 292.0}, {68.0, 24.0}}, label: '1:30pm', Disabled
+tvOS button-all-out-round2:                           StaticText, 0x10ba3ad00, {{-177.0, 292.0}, {71.0, 24.0}}, label: '2:00pm', Disabled
+tvOS button-all-out-round2:                           StaticText, 0x10ba3b230, {{123.0, 292.0}, {71.0, 24.0}}, label: '2:30pm', Disabled
+tvOS button-all-out-round2:                           StaticText, 0x10ba3b590, {{423.0, 292.0}, {72.0, 24.0}}, label: '3:00pm', Disabled
+tvOS button-all-out-round2:                           StaticText, 0x10ba3b900, {{723.0, 292.0}, {72.0, 24.0}}, label: '3:30pm', Disabled
+tvOS button-all-out-round2:                           StaticText, 0x10bd67880, {{1023.0, 292.0}, {72.0, 24.0}}, label: '4:00pm', Disabled
+tvOS button-all-out-round2:                           StaticText, 0x10bd69620, {{1323.0, 292.0}, {72.0, 24.0}}, label: '4:30pm', Disabled
+tvOS button-all-out-round2:                           StaticText, 0x10bd65d40, {{1623.0, 292.0}, {72.0, 24.0}}, label: '5:00pm', Disabled
+tvOS button-all-out-round2:                           StaticText, 0x10bd69de0, {{1923.0, 292.0}, {71.0, 24.0}}, label: '5:30pm', Disabled
+tvOS button-all-out-round2:                           StaticText, 0x10bd6aca0, {{2223.0, 292.0}, {72.0, 24.0}}, label: '6:00pm', Disabled
+tvOS button-all-out-round2:                           StaticText, 0x10ba3bc60, {{82.0, 292.0}, {76.0, 24.0}}, label: '2:57 PM', Disabled
+tvOS button-all-out-round2:                           Other, 0x10ba3c9b0, {{0.0, 279.0}, {240.0, 50.0}}, Disabled
+tvOS button-all-out-round2:                             Other, 0x10ba3cd30, {{0.0, 279.0}, {240.0, 50.0}}
+tvOS button-all-out-round2:                           Other, 0x10ba3d0b0, {{0.0, 329.0}, {1920.0, 751.0}}, Disabled
+tvOS button-all-out-round2:                           Other, 0x10ba3d450, {{0.0, 329.0}, {1920.0, 751.0}}, Disabled
+tvOS button-all-out-round2:                           ScrollView, 0x10ba3d7d0, {{0.0, 329.0}, {1920.0, 751.0}}, Disabled
+tvOS button-all-out-round2:                             Other, 0x10ba3db30, {{0.0, 329.0}, {1920.0, 532.0}}
+tvOS button-all-out-round2:                               Other, 0x10ba3dea0, {{8.0, 330.0}, {1912.0, 531.0}}, Disabled
+tvOS button-all-out-round2:                                 StaticText, 0x10ba3e210, {{8.0, 338.0}, {12.0, 22.0}}, label: '5', Disabled
+tvOS button-all-out-round2:                                 StaticText, 0x10ba3e590, {{8.0, 360.0}, {224.0, 94.0}}, label: 'Channel 5', Disabled
+tvOS button-all-out-round2:                                   Image, 0x10ba3e920, {{110.0, 384.0}, {20.0, 20.0}}, label: 'AerioLogo', Disabled
+tvOS button-all-out-round2:                                   StaticText, 0x10ba3ecb0, {{78.0, 432.0}, {84.0, 22.0}}, label: 'Channel 5', Disabled
+tvOS button-all-out-round2:                                 Button, 0x10ba3f030, {{240.0, 330.0}, {1680.0, 132.0}}, label: 'Channel 5', Disabled
+tvOS button-all-out-round2:                                 StaticText, 0x10ba3f3c0, {{8.0, 471.0}, {12.0, 22.0}}, label: '6', Disabled
+tvOS button-all-out-round2:                                 StaticText, 0x10ba3f740, {{8.0, 493.0}, {224.0, 94.0}}, label: 'Channel 6', Disabled
+tvOS button-all-out-round2:                                   Image, 0x10ba3fac0, {{110.0, 517.0}, {20.0, 20.0}}, label: 'AerioLogo', Disabled
+tvOS button-all-out-round2:                                   StaticText, 0x10ba1c6c0, {{78.0, 565.0}, {84.0, 22.0}}, label: 'Channel 6', Disabled
+tvOS button-all-out-round2:                                 Button, 0x10ba407a0, {{240.0, 463.0}, {1680.0, 132.0}}, label: 'Channel 6', Disabled
+tvOS button-all-out-round2:                                 StaticText, 0x10ba40b20, {{8.0, 604.0}, {12.0, 22.0}}, label: '7', Disabled
+tvOS button-all-out-round2:                             
+tvOS button-all-out-round2: NOT FINISHED
+ment at index 1)
+    t =    51.40s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    51.49s Find the Any (Element at index 0)
+    t =    51.60s Pressing Right button
+    t =    52.53s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =    52.66s Find the Any (Element at index 0)
+    t =    52.82s Find the Any (Element at index 1)
+    t =    52.93s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    53.02s Find the Any (Element at index 0)
+    t =    53.14s Pressing Right button
+    t =    54.08s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =    54.23s Find the Any (Element at index 0)
+    t =    54.37s Find the Any (Element at index 1)
+    t =    54.54s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    54.80s Find the Any (Element at index 0)
+    t =    54.93s Pressing Right button
+    t =    55.86s Get all elements bound by index for: Elements matching predicate 'label == "Options"'
+    t =    55.95s Find the Any (Element at index 0)
+    t =    56.06s Find the Any (Element at index 1)
+    t =    56.15s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    56.25s Find the Any (Element at index 0)
+    t =    56.34s Pressing Right button
+    t =    57.28s Get all elements bound by index for: Elements matching predicate 'hasFocus == 1'
+    t =    57.37s Find the Any (Element at index 0)
+    t =    57.79s Requesting snapshot of accessibility hierarchy for app with pid 85266
+    t =    59.25s Requesting snapshot of accessibility hierarchy for app with pid 85266
+    t =    59.46s Tear Down
+Test Case '-[AerioTVUITests.Blackout testBlackout]' passed (59.870 seconds).
+Test Suite 'Blackout' passed at 2026-12-31 14:57:55.823.
+	 Executed 1 test, with 0 failures (0 unexpected) in 59.870 (59.905) seconds
+Test Suite 'AerioTVUITests.xctest' passed at 2026-12-31 14:57:55.824.
+	 Executed 1 test, with 0 failures (0 unexpected) in 59.870 (59.907) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 14:57:55.825.
+	 Executed 1 test, with 0 failures (0 unexpected) in 59.870 (59.909) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/Aerio-czkarikzcvtsvjbnprxszatdhflp/Logs/Test/Test-Aerio_tvOS-2026.12.31_14-56-50-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+ported platforms for the buildables in the current scheme is empty.
+2026-12-31 14:56:50.103 xcodebuild[84820:208153] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 14:56:50.703 xcodebuild[84820:208153] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-31 14:56:56.466 xcodebuild[84820:208153] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-31 14:56:56.466 xcodebuild[84820:208153] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-31 14:57:57.993 xcodebuild[84820:208153] [MT] IDETestOperationsObserverDebug: 67.276 elapsed -- Testing started completed.
+2026-12-31 14:57:57.994 xcodebuild[84820:208153] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 14:57:57.994 xcodebuild[84820:208153] [MT] IDETestOperationsObserverDebug: 67.276 sec, +67.276 sec -- end
+
+      0.0 s stream 13 opened: feed 1, notice1, asked for the channel
+     41.0 s stream 13 closed
+tvOS button-all-out-round2: NOT AS WANTED; feeds opened [1], last words None, longest time with two streams open 0.0 s, took 78 s
+tvOS itself-round2: DONE
+      0.0 s stream 14 opened: feed 1, notice1, asked for the channel
+     57.0 s the screen says: Checking feed 1 of 3: Feed 2
+     57.0 s the screen says: The picture stands still. Checking the other feeds...
+     57.4 s stream 14 closed
+     57.5 s stream 15 opened: feed 2, notice1, asked for by its hash
+     64.7 s the screen says: Checking feed 2 of 3: Feed 3
+     64.9 s stream 16 opened: feed 3, program, asked for by its hash
+     65.2 s stream 15 closed
+     71.6 s the screen says: Playing Feed 3
+     87.1 s stream 16 closed
+tvOS itself-round2: AS WANTED; feeds opened [1, 2, 3], last words 'Playing Feed 3', longest time with two streams open 0.3 s, took 121 s
+tvOS itself-two-notices-round2: DONE
+      0.0 s stream 17 opened: feed 1, notice1, asked for the channel
+     57.0 s the screen says: Checking feed 1 of 3: Feed 2
+     57.0 s the screen says: The picture stands still. Checking the other feeds...
+     57.3 s stream 18 opened: feed 2, notice2, asked for by its hash
+     57.5 s stream 17 closed
+     64.3 s the screen says: Checking feed 2 of 3: Feed 3
+     64.6 s stream 19 opened: feed 3, program, asked for by its hash
+     64.8 s stream 18 closed
+     71.8 s the screen says: Playing Feed 3
+     88.4 s stream 19 closed
+tvOS itself-two-notices-round2: AS WANTED; feeds opened [1, 2, 3], last words 'Playing Feed 3', longest time with two streams open 0.3 s, took 130 s
+tvOS itself-program-round2: DONE
+      0.0 s stream 20 opened: feed 1, program, asked for the channel
+    118.4 s stream 20 closed
+tvOS itself-program-round2: AS WANTED; feeds opened [1], last words None, longest time with two streams open 0.0 s, took 148 s
+tvOS button (channel 5): as wanted 0 of 2 times
+tvOS button-two-notices (channel 7): as wanted 0 of 2 times
+tvOS button-all-out (channel 6): as wanted 0 of 2 times
+tvOS itself (channel 5): as wanted 2 of 2 times
+tvOS itself-two-notices (channel 7): as wanted 2 of 2 times
+tvOS itself-program (channel 8): as wanted 2 of 2 times
+tvOS longest time with two streams open at once 0.3 s; tries to switch the channel for everybody 0
+NOT ALL AS WANTED
