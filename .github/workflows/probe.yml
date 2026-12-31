@@ -1,0 +1,25 @@
+# FORK-ONLY, throwaway: can this Mac record what it plays?
+name: Audio probe
+on: {push: {branches: ['sim/probe-audio']}}
+permissions: {contents: read}
+jobs:
+  probe:
+    if: github.repository_owner == 'nreeb'
+    strategy: {fail-fast: false, matrix: {os: [macos-26-intel, macos-26]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+    - run: |
+        which sox rec ffmpeg SwitchAudioSource || true
+        system_profiler SPAudioDataType || true
+        if ! system_profiler SPAudioDataType | grep -qi blackhole; then
+          time brew install --cask blackhole-2ch || true; sudo killall coreaudiod || true; sleep 5
+        fi
+        which SwitchAudioSource || brew install switchaudio-osx || true
+        which ffmpeg || time brew install ffmpeg || true
+        SwitchAudioSource -a; SwitchAudioSource -t output -s "BlackHole 2ch"; SwitchAudioSource -t input -s "BlackHole 2ch"; SwitchAudioSource -c
+        ffmpeg -hide_banner -f avfoundation -list_devices true -i "" 2>&1 | head -20 || true
+        ffmpeg -v error -f lavfi -i "sine=1000:duration=6" beep.wav
+        (ffmpeg -v error -y -f avfoundation -i ":BlackHole 2ch" -t 8 rec.wav < /dev/null & P=$!; sleep 30; kill -9 $P 2>/dev/null) &
+        sleep 2; afplay beep.wav; sleep 6
+        ls -l rec.wav; ffmpeg -hide_banner -i rec.wav -af volumedetect -f null - 2>&1 | grep volume
