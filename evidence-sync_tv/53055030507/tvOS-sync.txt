@@ -1,0 +1,49 @@
+tvOS new-together-round1: beep minus flash [-4, -4, -4, -4] ms; 4 flashes, 4 beeps; picture after 1.1 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-7.0, -7.0, -7.0, -7.0, -7.0] and after []
+tvOS new-together--200-round1: beep minus flash [-204, -206, -206, -206] ms; 4 flashes, 4 beeps; picture after 2.2 s; picture stood [2.45] s; player items 1; channel opened 1 times; seconds behind live before [-5.2, -5.2, -5.2, -5.2, -5.2] and after []
+tvOS new-together--3000-round1: beep minus flash [-3005, -3005, -2983, -2983] ms; 4 flashes, 4 beeps; picture after 4.4 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-7.6, -7.6, -7.6, -7.6, -7.6] and after []
+tvOS new-rewound-round1: PANEL ["Channel 1, audio on", "Audio Sync: -3000 ms", "Audio later +100 ms", "Audio earlier -100 ms", "Reset to 0"]
+tvOS new-rewound-round1: FIRST PRESS
+tvOS new-rewound-round1: LAST PRESS
+tvOS new-rewound-round1: PANEL ["Channel 1, audio on", "Audio Sync: -2500 ms", "Audio later +100 ms", "Audio earlier -100 ms", "Reset to 0"]
+tvOS new-rewound-round1: DONE
+tvOS new-rewound-round1: beep minus flash [-3004, -3004, -3004, -3003, -3203, -3184, -2984] ms, after the presses [-2504, -2504, -2504, -2504, -2504] ms; 13 flashes, 13 beeps; picture after 4.4 s; picture stood [0.66, 0.68, 0.63, 1.22, 1.14, 1.32, 0.53, 1.63] s; player items 2; channel opened 1 times; seconds behind live before [6.6, 16.6, 16.4, 16.5, 14.2] and after [15.5, 15.5, 15.5, 15.4, 15.4]
+tvOS new-together-round2: beep minus flash [-5, -5, -5, -5] ms; 4 flashes, 4 beeps; picture after 0.4 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-7.6, -7.6, -7.6, -7.6, -7.6] and after []
+tvOS new-together--200-round2: beep minus flash [-204, -204, -204, -204] ms; 4 flashes, 4 beeps; picture after 2.2 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-7.6, -7.6, -7.6, -7.6, -7.6] and after []
+tvOS new-together--3000-round2: beep minus flash [-3696, -3005, -3005, -3005] ms; 4 flashes, 4 beeps; picture after 4.2 s; picture stood [0.72] s; player items 1; channel opened 1 times; seconds behind live before [-7.0, -9.0, -7.0, -7.0, -7.0] and after []
+tvOS new-rewound-round2: PANEL ["Channel 1, audio on", "Audio Sync: -3000 ms", "Audio later +100 ms", "Audio earlier -100 ms", "Reset to 0"]
+tvOS new-rewound-round2: FIRST PRESS
+tvOS new-rewound-round2: LAST PRESS
+tvOS new-rewound-round2: PANEL ["Channel 1, audio on", "Audio Sync: -2500 ms", "Audio later +100 ms", "Audio earlier -100 ms", "Reset to 0"]
+tvOS new-rewound-round2: DONE
+tvOS new-rewound-round2: beep minus flash [-3006, -3006, -3004, -3004] ms, after the presses [-2504, -2504, -2504, -2504] ms; 9 flashes, 10 beeps; picture after 4.3 s; picture stood [2.52, 0.99, 0.86] s; player items 2; channel opened 1 times; seconds behind live before [25.1, 25.1, 25.1, 25.1, 25.1] and after [27.3, 27.3, 27.3, 27.3, 27.3]
+tvOS new-together-round3: beep minus flash [-4, -4, -4, -4] ms; 4 flashes, 4 beeps; picture after 0.7 s; picture stood [1.71] s; player items 1; channel opened 1 times; seconds behind live before [-7.5, -7.5, -7.5, -7.5, -7.5] and after []
+tvOS new-together--200-round3: beep minus flash [-204, -204, -204, -204] ms; 4 flashes, 4 beeps; picture after 2.3 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-7.6, -7.6, -7.6, -7.6, -7.7] and after []
+tvOS new-together--3000-round3: beep minus flash [-3006, -3006, -3006] ms; 4 flashes, 4 beeps; picture after 4.2 s; picture stood [2.71] s; player items 1; channel opened 1 times; seconds behind live before [-5.0, -5.0, -5.0, -5.0, -5.0] and after []
+tvOS new-rewound-round3: PANEL ["Channel 1, audio on", "Audio Sync: -3000 ms", "Audio later +100 ms", "Audio earlier -100 ms", "Reset to 0"]
+tvOS new-rewound-round3: FIRST PRESS
+tvOS new-rewound-round3: LAST PRESS
+tvOS new-rewound-round3: PANEL ["Channel 1, audio on", "Audio Sync: -2500 ms", "Audio later +100 ms", "Audio earlier -100 ms", "Reset to 0"]
+tvOS new-rewound-round3: DONE
+tvOS new-rewound-round3: beep minus flash [-3004, -3006, -3006, -3005, -3005, -3138] ms, after the presses [-2504, -2504, -2504, -2504] ms; 10 flashes, 11 beeps; picture after 4.4 s; picture stood [0.59, 3.24] s; player items 2; channel opened 1 times; seconds behind live before [15.3, 15.3, 15.3, 12.8, 16.8] and after [18.0, 18.0, 18.0, 18.0, 16.0]
+tvOS new-together-round4: beep minus flash [-5, -5, -5, -5] ms; 4 flashes, 4 beeps; picture after 0.6 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-7.6, -7.6, -7.6, -7.6, -7.6] and after []
+tvOS new-together--200-round4: beep minus flash [-204, -204, -204, -204] ms; 4 flashes, 4 beeps; picture after 2.2 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-7.7, -7.7, -7.7, -7.7, -7.7] and after []
+tvOS new-together--3000-round4: beep minus flash [-3005, -3005, -3005, -3005] ms; 4 flashes, 4 beeps; picture after 4.3 s; picture stood [0.66] s; player items 1; channel opened 1 times; seconds behind live before [-7.0, -7.0, -7.0, -7.0, -7.0] and after []
+tvOS new-rewound-round4: PANEL ["Channel 1, audio on", "Audio Sync: -3000 ms", "Audio later +100 ms", "Audio earlier -100 ms", "Reset to 0"]
+tvOS new-rewound-round4: FIRST PRESS
+tvOS new-rewound-round4: LAST PRESS
+tvOS new-rewound-round4: PANEL ["Channel 1, audio on", "Audio Sync: -2500 ms", "Audio later +100 ms", "Audio earlier -100 ms", "Reset to 0"]
+tvOS new-rewound-round4: DONE
+tvOS new-rewound-round4: beep minus flash [-3005, -3005, -3005, -3004, -3004, -3004, -3004, -3004] ms, after the presses [-2504, -2504, -2504, -2504, -2504, -2504] ms; 15 flashes, 16 beeps; picture after 4.4 s; picture stood [0.55, 0.96, 0.59, 0.64, 0.55, 0.5, 4.66, 0.69, 1.36, 0.82, 1.55] s; player items 2; channel opened 1 times; seconds behind live before [23.3, 21.2, 23.2, 23.2, 18.9] and after [22.1, 24.1, 24.1, 24.0, 23.9]
+tvOS channel 1 at 0 ms: beep -4 ms after the flash, from -5 to -4: the delay of the recording. Below it is taken off.
+tvOS a channel in sync, set to -200 ms: sound -200 ms from the picture (-202 to -200, 16 of 16 within 80 ms), should be -200: yes
+tvOS a channel in sync, set to -3000 ms: sound -3000 ms from the picture (-3692 to -2978, 14 of 15 within 80 ms), should be -3000: NO
+tvOS rewound 25 s, five presses from -3000 ms: sound -2500 ms from the picture (-2500 to -2500, 19 of 19 within 80 ms), should be -2500: yes
+tvOS every channel opened once, also while the sound was moved: True
+tvOS round 1, rewound: [6.6, 16.6, 16.4, 16.5, 14.2] s behind live before the presses, [15.5, 15.5, 15.5, 15.4, 15.4] after: same place
+tvOS round 2, rewound: [25.1, 25.1, 25.1, 25.1, 25.1] s behind live before the presses, [27.3, 27.3, 27.3, 27.3, 27.3] after: same place
+tvOS round 3, rewound: [15.3, 15.3, 15.3, 12.8, 16.8] s behind live before the presses, [18.0, 18.0, 18.0, 18.0, 16.0] after: same place
+tvOS round 4, rewound: [23.3, 21.2, 23.2, 23.2, 18.9] s behind live before the presses, [22.1, 24.1, 24.1, 24.0, 23.9] after: same place
+tvOS new-together: picture after [1.1, 0.4, 0.7, 0.6] s, stood still longer than 1 s: [[], [], [1.71], []]
+tvOS new-together--200: picture after [2.2, 2.2, 2.3, 2.2] s, stood still longer than 1 s: [[2.45], [], [], []]
+tvOS new-together--3000: picture after [4.4, 4.2, 4.2, 4.3] s, stood still longer than 1 s: [[], [], [2.71], []]
+NOT ALL AS WANTED
