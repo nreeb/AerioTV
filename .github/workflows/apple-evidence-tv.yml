@@ -1,0 +1,91 @@
+# FORK-ONLY (nreeb/AerioTV), and only on throwaway sim/*-tv branches. The Apple TV half of the evidence run, on the
+# regular Macs with Xcode 26. Made from the Xcode 27 workflow; that one has the comments.
+name: Compile only (fork-only)
+permissions:
+  contents: write
+  actions: read
+  checks: read
+concurrency:
+  group: compile-only-em
+  cancel-in-progress: false
+env:
+  BASE: 0b82d855faa722e8dea5b35ce196954a9338abea
+  CHECK: sync_tv
+jobs:
+  mac1:
+    name: Mac, try 1
+    if: github.repository_owner == 'nreeb'
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    outputs:
+      started: ${{ steps.started.outputs.yes }}
+    steps:
+    - id: started
+      name: Got a Mac
+      run: echo "yes=1" >> "$GITHUB_OUTPUT"
+    - name: Check out
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64)
+        G() { git -c credential.helper= -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" "$@"; }
+        G clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
+        G fetch -q --depth 1 origin "$BASE"
+        git log --oneline -1; git log --oneline -1 FETCH_HEAD
+        while security delete-internet-password -s github.com >/dev/null 2>&1; do :; done
+    - name: Pick Xcode
+      run: |
+        ls -d /Applications/Xcode_*.app
+        CHOSEN=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+        if [ -n "$CHOSEN" ]; then sudo xcode-select -s "$CHOSEN/Contents/Developer"; fi
+        xcodebuild -version; sw_vers
+    - name: Test hooks (runner copy only, never committed) and what Xcode 26 needs
+      run: |
+        # The same small changes in both versions; none is in a file the fix touches.
+        bash .github/apple-evidence/prep.sh
+    - name: Made-up server
+      if: ${{ !cancelled() }}
+      run: |
+        nohup python3 -u .github/apple-evidence/library_server.py 8099 > server.log 2>&1 &
+        curl -fsS --retry 20 --retry-delay 1 --retry-connrefused -o /dev/null http://127.0.0.1:8099/
+    - name: Build both versions (tvOS)
+      id: tvos
+      if: ${{ !cancelled() }}
+      env:
+        PLATFORM: tvOS
+        SCHEME: Aerio_tvOS
+        SDK: appletvsimulator
+        DEVICE: Apple TV 4K
+        ROUNDS: '2'
+      run: |
+        UDID=$(xcrun simctl list devices available -j | python3 -c '
+        import json, os, re, sys
+        best = None
+        for rt, ds in json.load(sys.stdin)["devices"].items():
+            m = re.search(r"\.%s-([\d-]+)$" % os.environ["PLATFORM"], rt)
+            for d in ds if m else []:
+                if d["name"].startswith(os.environ["DEVICE"]):
+                    k = ([int(x) for x in m.group(1).split("-")], [int(x) for x in re.findall(r"\d+", d["name"])])
+                    if best is None or k > best[0]: best = (k, d["udid"], d["name"], rt)
+        print(best[2], best[3], file=sys.stderr); print(best[1])')
+        echo "$UDID" > ".sim-$PLATFORM"
+        (xcrun simctl boot "$UDID" || true)
+        build() {
+          for n in 1 2 3 4 5; do if pod install > pods.log 2>&1; then break; fi; tail -4 pods.log; [ $n -lt 5 ] || return 1; sleep $((n * 30)); done
+          script -q /dev/null xcodebuild -IDEBuildingContinueBuildingAfterErrors=YES -workspace Aerio.xcworkspace -scheme "$SCHEME" -configuration Debug -sdk $SDK \
+            -destination "platform=$PLATFORM Simulator,id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            'OTHER_SWIFT_FLAGS=$(inherited) -Xfrontend -solver-scope-threshold=20000000 -Xfrontend -solver-memory-threshold=3000000000' \
+            -skipPackagePluginValidation -skipMacroValidation build-for-testing > "build-$PLATFORM-$1.log" 2>&1 || true
+          if ! grep -q "BUILD SUCCEEDED" "build-$PLATFORM-$1.log"; then
+            echo "---- $1: distinct compiler errors ----"; grep -E "error:" "build-$PLATFORM-$1.log" | sort -u | head -30; grep -n -i -A8 "stack dump\|crash\|unable to type-check\|failed with\|nonzero" "build-$PLATFORM-$1.log" | head -60; grep -n "SwiftCompile.*\(BlackoutCheck\|BlackoutLogic\|ChannelListView\|GroupOrder\|PlaybackChromeOverlay\|PlayerSettingsView\)" "build-$PLATFORM-$1.log" | cut -c1-160 | head -20; tail -20 "build-$PLATFORM-$1.log"; return 1
+          fi
+          APP=$(find "build/Build/Products/Debug-$SDK" -maxdepth 1 -name "*.app" ! -name "*TopShelf*" | head -1)
+          mkdir -p "apps/$PLATFORM-$1"; ditto "$APP" "apps/$PLATFORM-$1/Aerio.app"
+          echo "$1 built with: $(grep -c "besideSimilarKey" Features/LiveTV/ChannelListView.swift || true) lines of the change"
+        }
+        git checkout -q HEAD -- .; bash .github/apple-evidence/prep.sh
+        build after
+on:
+  push:
+    branches:
+    - sim/build-**

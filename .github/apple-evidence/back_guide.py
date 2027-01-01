@@ -1,0 +1,48 @@
+"""FORK-ONLY. Issue 282 on Apple TV: does Back from a channel to the guide get slower once Movies, TV Shows and Settings have been opened?
+back_guide.py tvOS <simulator id> <parent.app> <out dir> <rounds>. Only the parent's code. Each round starts the app twice, once with the tabs opened first."""
+import copy, glob, os, plistlib, re, statistics, subprocess, sys, time, urllib.request
+plat, udid, app, out, rounds = *sys.argv[1:5], int(sys.argv[5]); out = os.path.abspath(out)
+bid = plistlib.load(open(f'{app}/Info.plist', 'rb'))['CFBundleIdentifier']
+os.makedirs(out, exist_ok=True); report = open(f'{out}/{plat}-back.txt', 'a')
+def say(x): print(x, flush=True); report.write(x + '\n'); report.flush()
+runs = [f for f in glob.glob('build/Build/Products/*.xctestrun') if 'pick-' not in f]; assert len(runs) == 1, runs
+base = plistlib.load(open(runs[0], 'rb'))
+def targets(x):
+    if isinstance(x, dict):
+        if 'TestBundlePath' in x: yield x
+        else:
+            for v in x.values(): yield from targets(v)
+    elif isinstance(x, list):
+        for v in x: yield from targets(v)
+def fresh():
+    for a, limit in ((['shutdown', udid], 90), (['boot', udid], 90), (['bootstatus', udid, '-b'], 240)):
+        try: subprocess.run(['xcrun', 'simctl', *a], capture_output=True, timeout=limit)
+        except subprocess.TimeoutExpired: say(f'{plat} simctl {a[0]} did not answer in {limit} s')
+got = {'none': [], 'tabs': []}; starts = {'none': [], 'tabs': []}
+for r in range(1, rounds + 1):
+    for part in ('none', 'tabs') if r % 2 else ('tabs', 'none'):
+        name = f'{part}-round{r}'; plan = copy.deepcopy(base); ts = [t for t in targets(plan) if 'UITargetAppPath' in t]; assert ts, 'no app to test in the plan'
+        for t in ts:
+            old = t['UITargetAppPath']; t['UITargetAppPath'] = os.path.abspath(app)
+            t['DependentProductPaths'] = [os.path.abspath(app) if p == old else p for p in t.get('DependentProductPaths', [])]
+            for k in ('EnvironmentVariables', 'TestingEnvironmentVariables'): t.setdefault(k, {}).update(PICK_OUT=out, PICK_NAME=name, PICK_PART=part)
+        f = os.path.join(os.path.dirname(runs[0]), f'pick-{name}.xctestrun'); plistlib.dump(plan, open(f, 'wb')); t0 = time.time()
+        fresh(); subprocess.run(['xcrun', 'simctl', 'uninstall', udid, bid], capture_output=True, timeout=120)
+        try: p = subprocess.run(['xcodebuild', 'test-without-building', '-xctestrun', f, '-destination', f'platform=tvOS Simulator,id={udid}', '-only-testing:AerioTVUITests/BackGuide/testBack'], capture_output=True, text=True, timeout=1000); tail = p.stdout[-2500:] + p.stderr[-1000:]
+        except subprocess.TimeoutExpired as e: tail = 'took too long ' + str((e.stdout or b'')[-2500:])
+        read = lambda f: open(f).read() if os.path.exists(f) else ''
+        text, marks = read(f'{out}/{plat}-{name}.log'), read(f'{out}/{plat}-{name}-marks.txt')
+        for l in (text + marks).splitlines(): say(f'{plat} {name}: {l}')
+        if 'DONE' not in text: say(f'{plat} {name}: NOT FINISHED'); say(tail)
+        new = [(int(a), int(b), int(c)) for a, b, c, d in re.findall(r'BACK guide after (\d+) ms, player left after (-?\d+) ms, longest without a frame (\d+) ms, on the channel: (\w+), library loading: no', marks) if d == 'yes']
+        if part == 'none' or marks.count('TAB ') == 4: got[part] += new; starts[part].append([u[0] for u in new])
+        say(f'   {name}: {marks.count("library loading: yes")} presses left out because the library was loading')
+        say(f'   {name} took {time.time() - t0:.0f} s; the server was asked, in all, for ' + urllib.request.urlopen('http://127.0.0.1:8099/ctl/log').read().decode())
+for part, v in got.items():
+    what = 'no other tab opened' if part == 'none' else 'Movies, TV Shows and Settings opened'
+    for k, x in enumerate(('from the press until the guide has the focus', 'of it until the player leaves', 'longest without a new frame')):
+        t = sorted(u[k] for u in v); say(f'{plat} {what}: {x}: ' + (f'{len(t)} times, middle {statistics.median(t):.0f} ms, {t[0]} to {t[-1]}' if t else 'nothing measured'))
+for part, v in starts.items():
+    say(f'{plat} {part}: middle of each start {[round(statistics.median(t)) for t in v if t]}, without its first press {[round(statistics.median(t[1:])) for t in v if len(t) > 1]}')
+    say(f'{plat} {part}: middle by press, 1st to 8th {[round(statistics.median([t[k] for t in v if len(t) > k])) for k in range(8) if any(len(t) > k for t in v)]}')
+ok = all(len(v) >= rounds * 6 for v in got.values()); say('MEASURED' if ok else 'NOT ENOUGH MEASURED'); sys.exit(not ok)
