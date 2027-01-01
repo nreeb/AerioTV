@@ -1,0 +1,8 @@
+1798819817.62 OPEN
+1798819844.84 SAYS Checking the picture...
+1798819849.73 SAYS Checking feed 1 of 3: Feed 2
+1798819856.98 SAYS Checking feed 2 of 3: Feed 3
+1798819864.07 SAYS Playing Feed 3
+1798819897.85 SAYS This feed stopped. Checking the other feeds...
+1798819897.85 SAYS Checking feed 1 of 1: Feed 1
+1798819910.18 SAYS No other feed is playing either.

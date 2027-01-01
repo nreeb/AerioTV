@@ -1,0 +1,119 @@
+tvOS away-30-s-round1: DONE
+      0.0 s stream 29 opened: feed 1, notice1, asked for the channel
+     30.8 s the screen says: Checking the picture...
+     35.6 s the screen says: Checking feed 1 of 3: Feed 2
+     35.8 s stream 30 opened: feed 2, notice1, asked for by its hash
+     35.9 s stream 29 closed
+     42.9 s the screen says: Checking feed 2 of 3: Feed 3
+     43.1 s stream 31 opened: feed 3, program, asked for by its hash
+     43.4 s stream 30 closed
+     49.9 s the screen says: Playing Feed 3
+     62.2 s stream stopped 503 closed
+     62.4 s stream 31 closed
+     63.0 s stream refused 503
+     65.1 s stream refused 503
+     70.4 s stream refused 503
+     80.5 s stream refused 503
+    100.6 s stream 32 opened: feed 3, program, asked for by its hash
+    181.6 s stream 32 closed
+tvOS away-30-s-round1: AS WANTED; feeds opened [1, 2, 3, 3], longest time with two streams open 0.3 s, took 212 s
+tvOS gone-round1: DONE
+      0.0 s stream 33 opened: feed 1, notice1, asked for the channel
+     30.4 s the screen says: Checking the picture...
+     35.7 s the screen says: Checking feed 1 of 3: Feed 2
+     35.9 s stream 34 opened: feed 2, notice1, asked for by its hash
+     36.1 s stream 33 closed
+     43.2 s the screen says: Checking feed 2 of 3: Feed 3
+     43.4 s stream 35 opened: feed 3, program, asked for by its hash
+     43.5 s stream 34 closed
+     50.2 s the screen says: Playing Feed 3
+     62.7 s stream stopped 503 closed
+     62.9 s stream 35 closed
+     63.4 s stream refused 503
+     65.6 s stream refused 503
+     70.6 s stream refused 503
+     80.9 s stream refused 503
+    101.0 s stream refused 503
+    141.2 s stream refused 503
+    142.3 s stream refused 503
+    143.3 s stream refused 503
+    158.7 s stream refused 503
+tvOS gone-round1: NOT AS WANTED; feeds opened [1, 2, 3], longest time with two streams open 0.2 s, took 216 s
+tvOS silent-other-feed-round1: DONE
+      0.0 s stream 36 opened: feed 1, notice1, asked for the channel
+     31.3 s the screen says: Checking the picture...
+     36.7 s the screen says: Checking feed 1 of 3: Feed 2
+     37.0 s stream 37 opened: feed 2, program, asked for by its hash
+     37.4 s stream 36 closed
+     44.4 s the screen says: Playing Feed 2
+     56.9 s stream stopped 902 quiet
+     77.9 s stream 37 closed
+     78.9 s stream 38 opened: feed 2, program, asked for by its hash
+    109.0 s stream 38 closed
+    110.0 s stream 39 opened: feed 2, program, asked for by its hash
+    140.0 s stream 39 closed
+    155.1 s stream 40 opened: feed 2, program, asked for by its hash
+    175.8 s stream 40 closed
+tvOS silent-other-feed-round1: NOT AS WANTED; feeds opened [1, 2, 2, 2, 2], longest time with two streams open 0.4 s, took 205 s
+tvOS away-30-s-round2: DONE
+      0.0 s stream 41 opened: feed 1, notice1, asked for the channel
+     32.1 s the screen says: Checking the picture...
+     37.0 s the screen says: Checking feed 1 of 3: Feed 2
+     37.4 s stream 42 opened: feed 2, notice1, asked for by its hash
+     37.5 s stream 41 closed
+     44.7 s the screen says: Checking feed 2 of 3: Feed 3
+     44.9 s stream 43 opened: feed 3, program, asked for by its hash
+     45.2 s stream 42 closed
+     51.8 s the screen says: Playing Feed 3
+     64.3 s stream stopped 503 closed
+     64.4 s stream 43 closed
+     65.0 s stream refused 503
+     67.0 s stream refused 503
+     72.2 s stream refused 503
+     82.3 s stream refused 503
+    102.5 s stream 44 opened: feed 3, program, asked for by its hash
+    183.7 s stream 44 closed
+tvOS away-30-s-round2: AS WANTED; feeds opened [1, 2, 3, 3], longest time with two streams open 0.2 s, took 231 s
+tvOS gone-round2: DONE
+      0.0 s stream 45 opened: feed 1, notice1, asked for the channel
+     33.3 s the screen says: Checking the picture...
+     38.2 s the screen says: Checking feed 1 of 3: Feed 2
+     38.4 s stream 46 opened: feed 2, notice1, asked for by its hash
+     38.6 s stream 45 closed
+     45.7 s the screen says: Checking feed 2 of 3: Feed 3
+     46.0 s stream 47 opened: feed 3, program, asked for by its hash
+     46.1 s stream 46 closed
+     52.7 s the screen says: Playing Feed 3
+     65.1 s stream stopped 503 closed
+     65.3 s stream 47 closed
+     65.8 s stream refused 503
+     67.9 s stream refused 503
+     73.1 s stream refused 503
+     83.1 s stream refused 503
+    103.3 s stream refused 503
+    143.4 s stream refused 503
+    144.5 s stream refused 503
+    145.6 s stream refused 503
+    160.7 s stream refused 503
+tvOS gone-round2: NOT AS WANTED; feeds opened [1, 2, 3], longest time with two streams open 0.2 s, took 219 s
+tvOS silent-other-feed-round2: DONE
+      0.0 s stream 48 opened: feed 1, notice1, asked for the channel
+     31.0 s the screen says: Checking the picture...
+     36.4 s the screen says: Checking feed 1 of 3: Feed 2
+     36.8 s stream 48 closed
+     36.8 s stream 49 opened: feed 2, program, asked for by its hash
+     43.9 s the screen says: Playing Feed 2
+     56.2 s stream stopped 902 quiet
+     78.1 s stream 49 closed
+     78.8 s stream 50 opened: feed 2, program, asked for by its hash
+    108.9 s stream 50 closed
+    109.9 s stream 51 opened: feed 2, program, asked for by its hash
+    140.0 s stream 51 closed
+    155.1 s stream 52 opened: feed 2, program, asked for by its hash
+    175.3 s stream 52 closed
+tvOS silent-other-feed-round2: NOT AS WANTED; feeds opened [1, 2, 2, 2, 2], longest time with two streams open -0.0 s, took 219 s
+tvOS away-30-s (channel 5): back to a playing picture as wanted 2 of 2 times
+tvOS gone (channel 5): back to a playing picture as wanted 0 of 2 times
+tvOS silent-other-feed (channel 9): back to a playing picture as wanted 0 of 2 times
+tvOS longest time with two streams open at once 0.4 s; tries to switch the channel for everybody 0
+NOT ALL AS WANTED
