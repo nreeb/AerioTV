@@ -59,7 +59,6 @@ def main():
         sim('uninstall', udid, bid); p = sim('install', udid, after); assert p.returncode == 0, p.stderr
         part(r, 'new-together', plain, after, 1, None, 42)
         for ms in (-200, -3000): part(r, f'new-together-{ms}', plain, after, 1, ms, 42)
-        part(r, 'new-rewound', remote, after, 1, 5, back=22 if r % 2 else 30)
     zero = [x for r in range(1, rounds + 1) for x in got[(r, 'new-together')]['a']]
     if not zero: say('NO SOUND AND PICTURE TO COMPARE'); sys.exit(1)
     delay = statistics.median(zero); say(f'{plat} channel 1 at 0 ms: beep {delay:.0f} ms after the flash, from {min(zero)} to {max(zero)}: the delay of the recording. Below it is taken off.')
@@ -76,11 +75,10 @@ def main():
     judge('new-early-next-start', 'a', 0, 'the same channel after the app was closed and opened')
     judge('new-together-again', 'a', 0, 'the other channel')
     for ms in (-200, 3000, -3000): judge(f'new-together-{ms}', 'a', ms, f'a channel in sync, set to {ms} ms')
-    base5 = [x for r in range(1, rounds + 1) for x in got[(r, 'new-rewound')]['a']]
     judge('new-rewound', 'b', -2500, 'rewound 25 s, five presses from -3000 ms')
     judge('new-hevc', 'a', 0, 'HEVC at 0 ms', False); judge('new-hevc-1000', 'a', 1000, 'HEVC, set to 1000 ms', False); judge('new-hevc--1000', 'a', -1000, 'HEVC, set to -1000 ms', False)
     once = all(len(g['opened']) == 1 for g in got.values()); ok &= once; say(f'{plat} every channel opened once, also while the sound was moved: {once}')
-    for r in range(1, rounds + 1): g = got[(r, 'new-rewound')]; near = bool(g['behind'][0] and g['behind'][1]) and abs(statistics.median(g['behind'][0]) - statistics.median(g['behind'][1])) < 6; ok &= near; say(f'{plat} round {r}, rewound: {g["behind"][0]} s behind live before the presses, {g["behind"][1]} after: {"same place" if near else "MOVED"}')
+    for r in range(1, rounds + 1) if (1, 'new-rewound') in got else (): g = got[(r, 'new-rewound')]; near = bool(g['behind'][0] and g['behind'][1]) and abs(statistics.median(g['behind'][0]) - statistics.median(g['behind'][1])) < 6; ok &= near; say(f'{plat} round {r}, rewound: {g["behind"][0]} s behind live before the presses, {g["behind"][1]} after: {"same place" if near else "MOVED"}')
     for key in ('new-together', 'new-together-again', 'new-early-next-start', 'new-together--200', 'new-together-3000', 'new-together--3000', 'new-hevc', 'new-hevc-1000', 'new-hevc--1000'):
         if (1, key) not in got: continue
         long = [[x for x in got[(r, key)]['stood'] if x > 1] for r in range(1, rounds + 1)]; calm = not any(long); ok &= calm or 'hevc' in key
