@@ -1,0 +1,153 @@
+tvOS parent1-skip-404: 236s SCREEN 1-opened: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:00pm | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 5:48 PM | All | Test | 1 | No Catch-up
+tvOS parent1-skip-404: 236s SHOT 1-opened
+tvOS parent1-skip-404: 241s ACTED
+tvOS parent1-skip-404: 259s SCREEN 3-after-6s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Loading... | Connecting to server | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:00pm | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 5:48 PM | All | Test
+tvOS parent1-skip-404: 260s SHOT 3-after-6s
+tvOS parent1-skip-404: 291s SCREEN 4-after-26s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Loading... | Connecting to server | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:00pm | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 5:49 PM | All | Test
+tvOS parent1-skip-404: 291s SHOT 4-after-26s
+tvOS parent1-skip-404: 343s SCREEN 5-after-66s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Loading... | Connecting to server | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:00pm | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 5:49 PM | All | Test
+tvOS parent1-skip-404: 343s SHOT 5-after-66s
+tvOS parent1-skip-404: 343s DONE
+tvOS parent1-skip-404: what the server saw (seconds from the start of the program that is on)
+  t=221.2 what=from now on 404
+  t=465.2 what=asks for channel=2 program=before at=0 session=s1
+  t=466.5 what=sent session=s1 of=0 to=120 open_connections=1
+  t=501.1 what=asks for channel=2 program=before at=237 session=s2
+  t=501.5 what=says 404 session=s2 at=237 open_connections=1
+tvOS parent1-skip-404: waits for ever; most connections at once 1; at the end the screen has: 343s SCREEN 5-after-66s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Loading... | Connecting to server | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:00pm | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 5:49 PM | All | Test
+tvOS fix1-skip-404: 239s SCREEN 1-opened: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:00pm | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 5:55 PM | All | Test | 1 | No Catch-up
+tvOS fix1-skip-404: 240s SHOT 1-opened
+tvOS fix1-skip-404: 244s ACTED
+tvOS fix1-skip-404: 257s SCREEN 3-after-6s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Not Available in the Archive | Your provider doesn't have an archive for this program. | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:00pm | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 5:55 PM | All | Test
+tvOS fix1-skip-404: 257s SHOT 3-after-6s
+tvOS fix1-skip-404: 284s SCREEN 4-after-26s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Not Available in the Archive | Your provider doesn't have an archive for this program. | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:00pm | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 5:55 PM | All | Test
+tvOS fix1-skip-404: 285s SHOT 4-after-26s
+tvOS fix1-skip-404: 333s SCREEN 5-after-66s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Not Available in the Archive | Your provider doesn't have an archive for this program. | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:00pm | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 5:56 PM | All | Test
+tvOS fix1-skip-404: 334s SHOT 5-after-66s
+tvOS fix1-skip-404: 334s DONE
+tvOS fix1-skip-404: what the server saw (seconds from the start of the program that is on)
+  t=181.4 what=from now on 404
+  t=413.6 what=asks for channel=2 program=before at=0 session=s3
+  t=414.4 what=sent session=s3 of=0 to=120 open_connections=1
+  t=446.8 what=asks for channel=2 program=before at=235 session=s4
+  t=446.9 what=says 404 session=s4 at=235 open_connections=1
+tvOS fix1-skip-404: plays or says so; most connections at once 1; at the end the screen has: 333s SCREEN 5-after-66s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Not Available in the Archive | Your provider doesn't have an archive for this program. | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:00pm | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 5:56 PM | All | Test
+tvOS parent1-skip-empty: 230s SCREEN 1-opened: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 6:02 PM | All | Test | 1 | No Catch-up | Program -4
+tvOS parent1-skip-empty: 231s SHOT 1-opened
+tvOS parent1-skip-empty: 235s ACTED
+tvOS parent1-skip-empty: 254s SCREEN 3-after-6s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Loading... | Waiting for stream data  7 s | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 6:02 PM | All | Test | 1
+tvOS parent1-skip-empty: 255s SHOT 3-after-6s
+tvOS parent1-skip-empty: 288s SCREEN 4-after-26s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Loading... | Waiting for stream data  41 s | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 6:03 PM | All | Test | 1
+tvOS parent1-skip-empty: 289s SHOT 4-after-26s
+tvOS parent1-skip-empty: 344s SCREEN 5-after-66s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Loading... | Waiting for stream data  97 s | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 6:04 PM | All | Test | 1
+tvOS parent1-skip-empty: 345s SHOT 5-after-66s
+tvOS parent1-skip-empty: 345s DONE
+tvOS parent1-skip-empty: what the server saw (seconds from the start of the program that is on)
+  t=181.3 what=from now on empty
+  t=413.3 what=asks for channel=2 program=before at=0 session=s5
+  t=414.5 what=sent session=s5 of=0 to=120 open_connections=1
+  t=448.9 what=asks for channel=2 program=before at=237 session=s6
+  t=449.2 what=sends nothing session=s6 of=236 to=236 open_connections=1
+tvOS parent1-skip-empty: waits for ever; most connections at once 1; at the end the screen has: 344s SCREEN 5-after-66s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Loading... | Waiting for stream data  97 s | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 6:04 PM | All | Test | 1
+tvOS fix1-skip-empty: 209s SCREEN 1-opened: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 6:09 PM | All | Test | 1 | No Catch-up | Program -5
+tvOS fix1-skip-empty: 210s SHOT 1-opened
+tvOS fix1-skip-empty: 214s ACTED
+tvOS fix1-skip-empty: 227s SCREEN 3-after-6s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Not Available in the Archive | Your provider doesn't have an archive for this program. | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 6:09 PM | All | Test | 1
+tvOS fix1-skip-empty: 228s SHOT 3-after-6s
+tvOS fix1-skip-empty: 257s SCREEN 4-after-26s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Not Available in the Archive | Your provider doesn't have an archive for this program. | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 6:10 PM | All | Test | 1
+tvOS fix1-skip-empty: 258s SHOT 4-after-26s
+tvOS fix1-skip-empty: 305s SCREEN 5-after-66s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Not Available in the Archive | Your provider doesn't have an archive for this program. | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 6:10 PM | All | Test | 1
+tvOS fix1-skip-empty: 306s SHOT 5-after-66s
+tvOS fix1-skip-empty: 306s DONE
+tvOS fix1-skip-empty: what the server saw (seconds from the start of the program that is on)
+  t=211.3 what=from now on empty
+  t=416.0 what=asks for channel=2 program=before at=0 session=s7
+  t=417.5 what=sent session=s7 of=0 to=120 open_connections=1
+  t=453.0 what=asks for channel=2 program=before at=238 session=s8
+  t=453.2 what=sends nothing session=s8 of=238 to=238 open_connections=1
+  t=453.6 what=asks for channel=2 program=before at=238 session=s9
+  t=453.7 what=sends nothing session=s9 of=238 to=238 open_connections=1
+tvOS fix1-skip-empty: plays or says so; most connections at once 1; at the end the screen has: 305s SCREEN 5-after-66s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Not Available in the Archive | Your provider doesn't have an archive for this program. | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 6:10 PM | All | Test | 1
+tvOS parent1-resume-404: 229s SCREEN 1-opened: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 9:00pm | 6:16 PM | All | Test | 1 | No Catch-up
+tvOS parent1-resume-404: 230s SHOT 1-opened
+tvOS parent1-resume-404: 271s SCREEN 2-further-on: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 7:30pm | 8:00pm | 8:30pm | 9:00pm | 6:17 PM | All | Test
+tvOS parent1-resume-404: 271s SHOT 2-further-on
+tvOS parent1-resume-404: 278s BACK on [Program Before, audio on]
+tvOS parent1-resume-404: 279s ACTED
+tvOS parent1-resume-404: 301s SCREEN 3-after-6s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Resume  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Loading... | Connecting to server | Rewind | Play | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 9:00pm | 6:17 PM | All | Test
+tvOS parent1-resume-404: 302s SHOT 3-after-6s
+tvOS parent1-resume-404: 336s SCREEN 4-after-26s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Resume  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Loading... | Connecting to server | Rewind | Play | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 9:00pm | 6:18 PM | All | Test
+tvOS parent1-resume-404: 336s SHOT 4-after-26s
+tvOS parent1-resume-404: 390s SCREEN 5-after-66s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Resume  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Loading... | Connecting to server | Rewind | Play | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 9:00pm | 6:19 PM | All | Test
+tvOS parent1-resume-404: 391s SHOT 5-after-66s
+tvOS parent1-resume-404: 391s DONE
+tvOS parent1-resume-404: what the server saw (seconds from the start of the program that is on)
+  t=192.2 what=from now on 404
+  t=423.2 what=asks for channel=2 program=before at=0 session=s10
+  t=424.2 what=sent session=s10 of=0 to=120 open_connections=1
+  t=489.0 what=asks for channel=2 program=before at=119 session=s11
+  t=490.6 what=says 404 session=s11 at=119 open_connections=1
+tvOS parent1-resume-404: waits for ever; most connections at once 1; at the end the screen has: 390s SCREEN 5-after-66s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Resume  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Loading... | Connecting to server | Rewind | Play | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 9:00pm | 6:19 PM | All | Test
+tvOS fix1-resume-404: 235s SCREEN 1-opened: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 9:00pm | 6:25 PM | All | Test | 1 | No Catch-up
+tvOS fix1-resume-404: 235s SHOT 1-opened
+tvOS fix1-resume-404: 268s SCREEN 2-further-on: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 9:00pm | 6:25 PM | All | Test
+tvOS fix1-resume-404: 269s SHOT 2-further-on
+tvOS fix1-resume-404: 275s BACK on [Program Before, audio on]
+tvOS fix1-resume-404: 275s ACTED
+tvOS fix1-resume-404: 290s SCREEN 3-after-6s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Resume  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Not Available in the Archive | Your provider doesn't have an archive for this program. | Rewind | Play | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 9:00pm | 6:25 PM | All | Test
+tvOS fix1-resume-404: 290s SHOT 3-after-6s
+tvOS fix1-resume-404: 319s SCREEN 4-after-26s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Resume  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Not Available in the Archive | Your provider doesn't have an archive for this program. | Rewind | Play | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 9:00pm | 6:26 PM | All | Test
+tvOS fix1-resume-404: 320s SHOT 4-after-26s
+tvOS fix1-resume-404: 371s SCREEN 5-after-66s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Resume  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Not Available in the Archive | Your provider doesn't have an archive for this program. | Rewind | Play | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 9:00pm | 6:27 PM | All | Test
+tvOS fix1-resume-404: 371s SHOT 5-after-66s
+tvOS fix1-resume-404: 371s DONE
+tvOS fix1-resume-404: what the server saw (seconds from the start of the program that is on)
+  t=212.0 what=from now on 404
+  t=453.0 what=asks for channel=2 program=before at=0 session=s12
+  t=453.9 what=sent session=s12 of=0 to=120 open_connections=1
+  t=518.7 what=asks for channel=2 program=before at=119 session=s13
+  t=519.2 what=says 404 session=s13 at=119 open_connections=1
+tvOS fix1-resume-404: plays or says so; most connections at once 1; at the end the screen has: 371s SCREEN 5-after-66s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Resume  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Not Available in the Archive | Your provider doesn't have an archive for this program. | Rewind | Play | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 4:30pm | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 9:00pm | 6:27 PM | All | Test
+tvOS parent1-skip-502: 208s SCREEN 1-opened: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 9:00pm | 6:32 PM | All | Test | 1 | No Catch-up | Program -3
+tvOS parent1-skip-502: 209s SHOT 1-opened
+tvOS parent1-skip-502: 213s ACTED
+tvOS parent1-skip-502: 231s SCREEN 3-after-6s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Loading... | Connecting to server | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 9:00pm | 6:33 PM | All | Test | 1
+tvOS parent1-skip-502: 232s SHOT 3-after-6s
+tvOS parent1-skip-502: 264s SCREEN 4-after-26s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Loading... | Connecting to server | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 9:00pm | 6:33 PM | All | Test | 1
+tvOS parent1-skip-502: 265s SHOT 4-after-26s
+tvOS parent1-skip-502: 316s SCREEN 5-after-66s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Loading... | Connecting to server | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 9:00pm | 6:34 PM | All | Test | 1
+tvOS parent1-skip-502: 317s SHOT 5-after-66s
+tvOS parent1-skip-502: 317s DONE
+tvOS parent1-skip-502: what the server saw (seconds from the start of the program that is on)
+  t=237.8 what=from now on 502
+  t=459.2 what=asks for channel=2 program=before at=0 session=s14
+  t=460.1 what=sent session=s14 of=0 to=120 open_connections=1
+  t=492.3 what=asks for channel=2 program=before at=235 session=s15
+  t=492.6 what=says 502 session=s15 at=235 open_connections=1
+tvOS parent1-skip-502: waits for ever; most connections at once 1; at the end the screen has: 316s SCREEN 5-after-66s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Loading... | Connecting to server | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 9:00pm | 6:34 PM | All | Test | 1
+tvOS fix1-skip-502: 203s SCREEN 1-opened: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 9:00pm | 6:39 PM | All | Test | 1 | No Catch-up | Program -4
+tvOS fix1-skip-502: 203s SHOT 1-opened
+tvOS fix1-skip-502: 207s ACTED
+tvOS fix1-skip-502: 228s SCREEN 3-after-6s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Reconnecting... | Connecting to server | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 9:00pm | 6:39 PM | All | Test | 1
+tvOS fix1-skip-502: 228s SHOT 3-after-6s
+tvOS fix1-skip-502: 258s SCREEN 4-after-26s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Reconnecting... | Connecting to server | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 9:00pm | 6:40 PM | All | Test | 1
+tvOS fix1-skip-502: 259s SHOT 4-after-26s
+tvOS fix1-skip-502: 306s SCREEN 5-after-66s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Server Busy | The server couldn't start this channel. (Error 502) Try again in a moment. | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 9:00pm | 6:41 PM | All | Test | 1
+tvOS fix1-skip-502: 306s SHOT 5-after-66s
+tvOS fix1-skip-502: 306s DONE
+tvOS fix1-skip-502: what the server saw (seconds from the start of the program that is on)
+  t=239.1 what=from now on 502
+  t=443.2 what=asks for channel=2 program=before at=0 session=s16
+  t=444.1 what=sent session=s16 of=0 to=120 open_connections=1
+  t=477.5 what=asks for channel=2 program=before at=236 session=s17
+  t=477.7 what=says 502 session=s17 at=236 open_connections=1
+  t=480.4 what=says 502 session=s17 at=236 open_connections=1
+  t=485.7 what=says 502 session=s17 at=236 open_connections=1
+  t=496.1 what=says 502 session=s17 at=236 open_connections=1
+  t=516.4 what=says 502 session=s17 at=236 open_connections=1
+  t=556.7 what=says 502 session=s17 at=236 open_connections=1
+  t=557.8 what=says 502 session=s17 at=236 open_connections=1
+  t=558.9 what=says 502 session=s17 at=236 open_connections=1
+  t=558.9 what=asks for channel=2 program=before at=236 session=s18
+  t=559.0 what=says 502 session=s18 at=236 open_connections=1
+tvOS fix1-skip-502: plays or says so; most connections at once 1; at the end the screen has: 306s SCREEN 5-after-66s: Timeline | Timeline | AVPlayer · Catch-up | Video format 270p · 10 fps | Play/Pause  Pause  ·  Left  Channel list  ·  Right  Previous channel  ·  Up/Down  Change channel  ·  Back  Hide controls | Server Busy | The server couldn't start this channel. (Error 502) Try again in a moment. | Rewind | Pause | Forward | Options | Hold Left  Earlier  ·  Back  Top channel | 5:00pm | 5:30pm | 6:00pm | 6:30pm | 7:00pm | 7:30pm | 8:00pm | 8:30pm | 9:00pm | 6:41 PM | All | Test | 1
