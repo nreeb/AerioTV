@@ -806,8 +806,9 @@ struct SearchView: View {
         }.value
         let now = Date()
         let fmt = ClockFormat.short()
+        let calendar = AppTimeZone.calendar
         let lines = result.programMatches.mapValues {
-            LiveSearchMatcher.matchLine($0, now: now, time: { fmt.string(from: $0) })
+            LiveSearchMatcher.matchLine($0, now: now, calendar: calendar, time: { fmt.string(from: $0) })
         }
         return (result.orderedIDs.compactMap { channelsByID[$0] }, lines, hits.hits, hits.truncated)
     }
@@ -1171,7 +1172,7 @@ private struct LiveProgramHitRow: View {
     var body: some View {
         let now = Date()
         let fmt = ClockFormat.short()
-        let when = LiveProgramHit.whenText(hit.program, now: now, time: { fmt.string(from: $0) })
+        let when = LiveProgramHit.whenText(hit.program, now: now, calendar: AppTimeZone.calendar, time: { fmt.string(from: $0) })
         let art = artFailed ? nil : resolvedArt
         let artWidth = cardHeight * 1.4
         Button(action: onTap) {

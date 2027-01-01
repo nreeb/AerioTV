@@ -3337,14 +3337,14 @@ private struct PlayerRootView: View {
                                 Group {
                                     if let start = subtitleStart, let end = subtitleEnd {
                                         HStack(spacing: 3) {
-                                            Text(start, style: .time)
+                                            Text(ClockFormat.short().string(from: start))
                                             Text("–")
-                                            Text(end, style: .time)
+                                            Text(ClockFormat.short().string(from: end))
                                         }
                                     } else if let end = subtitleEnd {
                                         HStack(spacing: 3) {
                                             Text("ends")
-                                            Text(end, style: .time)
+                                            Text(ClockFormat.short().string(from: end))
                                         }
                                     }
                                 }
@@ -7520,14 +7520,14 @@ struct UnifiedPlayerChrome: View {
                                 if showCardProgramTime {
                                     if let programStart, let programEnd {
                                         HStack(spacing: 3) {
-                                            Text(programStart, style: .time)
+                                            Text(ClockFormat.short().string(from: programStart))
                                             Text("-")
-                                            Text(programEnd, style: .time)
+                                            Text(ClockFormat.short().string(from: programEnd))
                                         }
                                     } else if let programEnd {
                                         HStack(spacing: 3) {
                                             Text("ends")
-                                            Text(programEnd, style: .time)
+                                            Text(ClockFormat.short().string(from: programEnd))
                                         }
                                     }
                                 }

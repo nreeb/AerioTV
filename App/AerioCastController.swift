@@ -3759,7 +3759,7 @@ struct RemoteSessionSheet: View {
                     // rewind window): the timeline is a scrubber.
                     RemoteTimelineScrubber(window: window, onCommit: onSeekTo)
                 } else if let prog, prog.end > prog.start {
-                    Text("\(prog.start.formatted(date: .omitted, time: .shortened)) - \(prog.end.formatted(date: .omitted, time: .shortened))")
+                    Text("\(ClockFormat.short().string(from: prog.start)) - \(ClockFormat.short().string(from: prog.end))")
                         .scaledFont(.caption)
                         .foregroundStyle(.white.opacity(0.7))
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -6554,7 +6554,7 @@ struct KeptLiveCard: View {
                             .scaledFont(.subheadline.weight(.bold))
                             .foregroundStyle(.white)
                             .lineLimit(1)
-                        Text("Kept live since \(ch.since.formatted(date: .omitted, time: .shortened))")
+                        Text("Kept live since \(ClockFormat.short().string(from: ch.since))")
                             .scaledFont(.caption)
                             .foregroundStyle(Color.contrastText(ThemeManager.shared.accent))
                             .lineLimit(1)

@@ -27,10 +27,12 @@ enum ClockFormat {
     private static let lock = NSLock()
 
     private static func formatter(_ kind: String, _ build: (DateFormatter) -> Void) -> DateFormatter {
-        let key = "\(kind):\(mode)"
+        let zone = AppTimeZone.current
+        let key = "\(kind):\(mode):\(zone.identifier)"
         lock.lock(); defer { lock.unlock() }
         if let f = cache[key] { return f }
         let f = DateFormatter()
+        f.timeZone = zone
         f.dateStyle = .none
         build(f)
         cache[key] = f

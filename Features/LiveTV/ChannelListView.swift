@@ -3344,8 +3344,9 @@ struct ChannelListView: View {
             let rows = result.orderedIDs.compactMap { byID[$0] }
             let now = Date()
             let fmt = ClockFormat.short()
+            let calendar = AppTimeZone.calendar
             searchMatchLines = result.programMatches.mapValues {
-                LiveSearchMatcher.matchLine($0, now: now, time: { fmt.string(from: $0) })
+                LiveSearchMatcher.matchLine($0, now: now, calendar: calendar, time: { fmt.string(from: $0) })
             }
             let ms = Int(Date().timeIntervalSince(t0) * 1000)
             // Query length only, never the text.
@@ -3987,6 +3988,8 @@ struct EPGEntry: Identifiable, Equatable {
 
 // MARK: - Channel Row
 struct ChannelRow: View {
+    /// Re-render when the Time Zone setting changes.
+    @AppStorage(AppTimeZone.defaultsKey) private var timeZoneChoice = AppTimeZone.automatic
     /// Re-renders on a live theme change (sync apply, profile switch); the Color tokens read ThemeManager.shared directly.
     @ObservedObject private var themeLive = ThemeManager.shared
     /// Settings > Appearance > Text Size (fixed text frames grow with it).
@@ -5329,10 +5332,10 @@ struct ChannelRow: View {
                     .lineLimit(2)
                 if let start = entry.startTime {
                     HStack(spacing: 4) {
-                        Text(start, style: .time)
+                        Text(ClockFormat.short().string(from: start))
                         if let end = entry.endTime {
                             Text("–")
-                            Text(end, style: .time)
+                            Text(ClockFormat.short().string(from: end))
                         }
                     }
                     .scaledFont(.system(size: 12).subtext())
@@ -7724,6 +7727,7 @@ final class ListScheduleCache: @unchecked Sendable {
         let source: [GuideProgram]
         let fallback: [EPGEntry]
         let catchupDays: Int
+        let zoneID: String
         let schedule: ListSchedule
     }
     private let lock = NSLock()
@@ -7735,6 +7739,7 @@ final class ListScheduleCache: @unchecked Sendable {
         guard let slot = slots[channelID],
               now < slot.schedule.validUntil,
               slot.catchupDays == catchupDays,
+              slot.zoneID == AppTimeZone.current.identifier,
               slot.source == source,
               slot.fallback == fallback else { return nil }
         return slot.schedule
@@ -7746,12 +7751,13 @@ final class ListScheduleCache: @unchecked Sendable {
                             catchupDays: catchupDays, now: now) {
             return hit
         }
+        let zoneID = AppTimeZone.current.identifier
         let built = Self.build(source: source, fallback: fallback,
                                catchupDays: catchupDays, now: now)
         lock.lock()
         if slots.count > 64 { slots.removeAll(keepingCapacity: true) }
         slots[channelID] = Slot(source: source, fallback: fallback,
-                                catchupDays: catchupDays, schedule: built)
+                                catchupDays: catchupDays, zoneID: zoneID, schedule: built)
         lock.unlock()
         return built
     }
@@ -7760,17 +7766,15 @@ final class ListScheduleCache: @unchecked Sendable {
     /// `futurePrograms`, plus the formatting the rows did in `body`.
     static func build(source: [GuideProgram], fallback: [EPGEntry],
                       catchupDays: Int, now: Date) -> ListSchedule {
-        let cal = Calendar.current
+        let cal = AppTimeZone.calendar
         // `Text(date, style: .time)` renders the short time style.
         let timeFormatter = DateFormatter()
         timeFormatter.dateStyle = .none
         timeFormatter.timeStyle = .short
         // `DVRFormat.day` built a DateFormatter per call; same output with
         // one formatter per template.
-        let monthDay = DateFormatter()
-        monthDay.setLocalizedDateFormatFromTemplate("MMM d")
-        let monthDayYear = DateFormatter()
-        monthDayYear.setLocalizedDateFormatFromTemplate("MMM d yyyy")
+        let monthDay = AppTimeZone.formatter(template: "MMM d")
+        let monthDayYear = AppTimeZone.formatter(template: "MMM d yyyy")
         func dayText(_ date: Date) -> String? {
             if cal.isDateInToday(date) { return nil }
             if cal.isDateInTomorrow(date) { return "Tomorrow" }

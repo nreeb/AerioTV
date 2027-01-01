@@ -5506,6 +5506,8 @@ extension UIWindow {
 #endif
 
 struct EPGGuideView: View {
+    /// Re-render when the Time Zone setting changes.
+    @AppStorage(AppTimeZone.defaultsKey) private var timeZoneChoice = AppTimeZone.automatic
     /// Re-renders on a live theme change (sync apply, profile switch); the Color tokens read ThemeManager.shared directly.
     @ObservedObject private var themeLive = ThemeManager.shared
     /// Focus bookkeeping that no body reads. Held as a reference so writes
@@ -8853,7 +8855,7 @@ struct EPGGuideView: View {
 
     private func hourMarkers(from: Date, to: Date) -> [Date] {
         var markers: [Date] = []
-        let cal = Calendar.current
+        let cal = AppTimeZone.calendar
         let lower = max(windowStart, from.addingTimeInterval(-1800))
         let upper = min(windowEnd, to)
         var comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: lower)
@@ -8888,6 +8890,8 @@ struct EPGGuideView: View {
 /// @State instead. The locale-aware hour/minute format honors the
 /// device's 12 or 24-hour setting.
 private struct GuideCornerClock: View {
+    /// Re-render when the Time Zone setting changes.
+    @AppStorage(AppTimeZone.defaultsKey) private var timeZoneChoice = AppTimeZone.automatic
     /// Re-renders on a live theme change (sync apply, profile switch); the Color tokens read ThemeManager.shared directly.
     @ObservedObject private var themeLive = ThemeManager.shared
     let fontSize: CGFloat
@@ -8903,7 +8907,7 @@ private struct GuideCornerClock: View {
     var body: some View {
         Group {
             if let target {
-                let day = DateFormatter(); let _ = day.setLocalizedDateFormatFromTemplate("EEE")
+                let day = AppTimeZone.formatter(template: "EEE")
                 Text("\(day.string(from: target)) \(ClockFormat.short().string(from: target))")
                     .foregroundColor(Color.contrastText(.accentPrimary))
             } else {
@@ -11541,12 +11545,12 @@ struct GuideCanvasRow: View {
     @State private var newCollectionName = ""
 
     /// "h:mm - h:mm" strings, shared by every row. Keyed by the two
-    /// instants; dropped when the clock format changes.
+    /// instants; dropped when the clock format or the time zone changes.
     private static var timeCache: [String: String] = [:]
     private static var timeCacheFormat = ""
 
     private func timeText(_ p: GuideProgram) -> String {
-        let fmt = shortTimeFormatter.dateFormat ?? ""
+        let fmt = (shortTimeFormatter.dateFormat ?? "") + (shortTimeFormatter.timeZone?.identifier ?? "")
         if fmt != Self.timeCacheFormat || Self.timeCache.count > 4000 {
             Self.timeCache.removeAll(keepingCapacity: true)
             Self.timeCacheFormat = fmt
