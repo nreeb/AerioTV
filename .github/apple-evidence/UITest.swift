@@ -42,7 +42,7 @@ final class BackGuide: XCTestCase {
             remote.press(.down); pause(1.5)
         }
         shot("3-row")
-        for n in 1...8 {
+        for n in 1...25 {
             let before = marks("BACK"); remote.press(.select); pause(10)
             if n == 1 { shot("4-channel") }
             // The first Back may only bring up the player's controls; the next one closes it. Never two within the app's double-press time.
@@ -52,8 +52,6 @@ final class BackGuide: XCTestCase {
             if n == 1 || marks("BACK") == before { shot("5-back-\(n)") }
             pause(3)
         }
-        // One more, not timed: the Mac looks at what the app is doing meanwhile.
-        remote.press(.select); pause(10); say("LOOK"); pause(2); remote.press(.menu); pause(9)
         say("DONE"); app.terminate()
     }
 }

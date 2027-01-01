@@ -56,7 +56,8 @@ p = pathlib.Path(H); p.write_text(p.read_text() + '''
         let t = Self.now; worst = max(worst, t - last); if t - last > 34 { busyMs += t - last - 17 }; last = t
         guard land > 0, t - land > 1000 else { return }
         Self.mark(String(format: "BACK guide after %.0f ms, player left after %.0f ms, longest without a frame %.0f ms, on the channel: %@, library loading: %@", land - press, left - press, worst, onCell ? "yes" : "NO", busy || Self.loading ? "yes" : "no"))
-        Self.mark(String(format: "BUILT frames missed %.0f ms, worked=%.0f workedAll=%.0f ", busyMs, cpuLand - cpu, Self.work - cpu) + UITestCount.n.filter { ["MainTabView", "ChannelListView", "MoviesView", "SettingsView", "GuideProgramCell", "GuideCanvasRow", "GuideChannelRow", "pub:nowPlaying"].contains($0.key) }.sorted { $0.key < $1.key }.map { "\\($0.key)=\\($0.value)" }.joined(separator: " "))
+        Self.mark(String(format: "BUILT mode=\(UITestHold.mode) frames missed %.0f ms, worked=%.0f workedAll=%.0f ", busyMs, cpuLand - cpu, Self.work - cpu) + UITestCount.n.filter { ["MainTabView", "ChannelListView", "MoviesView", "SettingsView", "GuideProgramCell", "GuideCanvasRow", "GuideChannelRow", "pub:nowPlaying"].contains($0.key) }.sorted { $0.key < $1.key }.map { "\\($0.key)=\\($0.value)" }.joined(separator: " "))
+        UITestHold.n += 1
         press = 0; link?.invalidate(); link = nil
     }
     static func tabs(_ ready: @escaping @MainActor () -> Bool, _ open: @escaping @MainActor (AppTab) -> Void) {
@@ -102,7 +103,12 @@ a = """            SettingsView(selectedTab: $selectedTab,
 """; assert s.count(a) == 1
 s = s.replace(a, '            LazyTabContent(isSelected: selectedTab == .settings) {\n' + a + '            }\n            .equatable()\n')
 p.write_text(s + """
-enum UITestHold { nonisolated static let mode = UserDefaults.standard.integer(forKey: "uiTestHold") }
+/// Old and new take turns within one start of the app: old, new, new, old, and the other way round when -uiTestHold is 1.
+enum UITestHold {
+    nonisolated(unsafe) static var n = 0
+    nonisolated static let first = UserDefaults.standard.integer(forKey: "uiTestHold")
+    nonisolated static var mode: Int { ([0, 1, 1, 0][n % 4] + first) % 2 }
+}
 """)
 # How often each screen is built again between the press and a second after the guide has the focus.
 a = '    static func body(_ name: String, key: String? = nil) {\n'; put('App/DebugLogger.swift', a, a + '        UITestCount.n[name, default: 0] += 1\n')

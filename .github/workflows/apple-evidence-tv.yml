@@ -56,7 +56,7 @@ jobs:
         SCHEME: Aerio_tvOS
         SDK: appletvsimulator
         DEVICE: Apple TV 4K
-        ROUNDS: '3'
+        ROUNDS: '4'
       run: |
         UDID=$(xcrun simctl list devices available -j | python3 -c '
         import json, os, re, sys
@@ -91,7 +91,7 @@ jobs:
         SCHEME: Aerio_tvOS
         SDK: appletvsimulator
         DEVICE: Apple TV 4K
-        ROUNDS: '3'
+        ROUNDS: '4'
       run: |
         UDID=$(cat ".sim-$PLATFORM"); xcrun simctl bootstatus "$UDID" -b > /dev/null
         python3 .github/apple-evidence/$CHECK.py "$PLATFORM" "$UDID" "apps/$PLATFORM-before/Aerio.app" evidence "$ROUNDS" || R=$?
@@ -177,7 +177,7 @@ jobs:
         SCHEME: Aerio_tvOS
         SDK: appletvsimulator
         DEVICE: Apple TV 4K
-        ROUNDS: '3'
+        ROUNDS: '4'
       run: |
         UDID=$(xcrun simctl list devices available -j | python3 -c '
         import json, os, re, sys
@@ -212,7 +212,7 @@ jobs:
         SCHEME: Aerio_tvOS
         SDK: appletvsimulator
         DEVICE: Apple TV 4K
-        ROUNDS: '3'
+        ROUNDS: '4'
       run: |
         UDID=$(cat ".sim-$PLATFORM"); xcrun simctl bootstatus "$UDID" -b > /dev/null
         python3 .github/apple-evidence/$CHECK.py "$PLATFORM" "$UDID" "apps/$PLATFORM-before/Aerio.app" evidence "$ROUNDS" || R=$?
@@ -298,7 +298,7 @@ jobs:
         SCHEME: Aerio_tvOS
         SDK: appletvsimulator
         DEVICE: Apple TV 4K
-        ROUNDS: '3'
+        ROUNDS: '4'
       run: |
         UDID=$(xcrun simctl list devices available -j | python3 -c '
         import json, os, re, sys
@@ -333,7 +333,7 @@ jobs:
         SCHEME: Aerio_tvOS
         SDK: appletvsimulator
         DEVICE: Apple TV 4K
-        ROUNDS: '3'
+        ROUNDS: '4'
       run: |
         UDID=$(cat ".sim-$PLATFORM"); xcrun simctl bootstatus "$UDID" -b > /dev/null
         python3 .github/apple-evidence/$CHECK.py "$PLATFORM" "$UDID" "apps/$PLATFORM-before/Aerio.app" evidence "$ROUNDS" || R=$?
@@ -419,7 +419,7 @@ jobs:
         SCHEME: Aerio_tvOS
         SDK: appletvsimulator
         DEVICE: Apple TV 4K
-        ROUNDS: '3'
+        ROUNDS: '4'
       run: |
         UDID=$(xcrun simctl list devices available -j | python3 -c '
         import json, os, re, sys
@@ -454,7 +454,7 @@ jobs:
         SCHEME: Aerio_tvOS
         SDK: appletvsimulator
         DEVICE: Apple TV 4K
-        ROUNDS: '3'
+        ROUNDS: '4'
       run: |
         UDID=$(cat ".sim-$PLATFORM"); xcrun simctl bootstatus "$UDID" -b > /dev/null
         python3 .github/apple-evidence/$CHECK.py "$PLATFORM" "$UDID" "apps/$PLATFORM-before/Aerio.app" evidence "$ROUNDS" || R=$?
