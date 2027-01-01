@@ -452,6 +452,10 @@
 		MPV0000000000000000000003 /* MPVPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = MPV0000000000000000000001 /* MPVPlayerView.swift */; };
 		TSR0000000000000000000002 /* TSHLSRemuxer.swift in Sources */ = {isa = PBXBuildFile; fileRef = TSR0000000000000000000001 /* TSHLSRemuxer.swift */; };
 		TSR0000000000000000000003 /* TSHLSRemuxer.swift in Sources */ = {isa = PBXBuildFile; fileRef = TSR0000000000000000000001 /* TSHLSRemuxer.swift */; };
+		A5C00000000000000000B001 /* AudioSyncControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5C00000000000000000F001 /* AudioSyncControl.swift */; };
+		A5C00000000000000000B002 /* AudioSyncControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5C00000000000000000F001 /* AudioSyncControl.swift */; };
+		A5C00000000000000000B003 /* AudioSyncShift.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5C00000000000000000F002 /* AudioSyncShift.swift */; };
+		A5C00000000000000000B004 /* AudioSyncShift.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5C00000000000000000F002 /* AudioSyncShift.swift */; };
 		WHATSNEW00000000000ACE001 /* WhatsNew.swift in Sources */ = {isa = PBXBuildFile; fileRef = WHATSNEW00000000000ACE000 /* WhatsNew.swift */; };
 		WHATSNEW00000000000ACE002 /* WhatsNew.swift in Sources */ = {isa = PBXBuildFile; fileRef = WHATSNEW00000000000ACE000 /* WhatsNew.swift */; };
 		D5C0DA7A0000000000000101 /* DsyncJSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5C0DA7A0000000000000001 /* DsyncJSON.swift */; };
@@ -926,6 +930,8 @@
 		TEMP_93A8788A-B3FC-4682-A311-70E1AC4EB5A0 /* Aerio.xcworkspace */ = {isa = PBXFileReference; lastKnownFileType = wrapper.workspace; path = Aerio.xcworkspace; sourceTree = "<group>"; };
 		TEMP_EAAD0E1C-0C7B-498B-B3D7-2FBDAAD805A1 /* Podfile.lock */ = {isa = PBXFileReference; lastKnownFileType = text; path = Podfile.lock; sourceTree = "<group>"; };
 		TSR0000000000000000000001 /* TSHLSRemuxer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TSHLSRemuxer.swift; sourceTree = "<group>"; };
+		A5C00000000000000000F001 /* AudioSyncControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioSyncControl.swift; sourceTree = "<group>"; };
+		A5C00000000000000000F002 /* AudioSyncShift.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioSyncShift.swift; sourceTree = "<group>"; };
 		WHATSNEW00000000000ACE000 /* WhatsNew.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WhatsNew.swift; sourceTree = "<group>"; };
 		D5C0DA7A0000000000000001 /* DsyncJSON.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DsyncJSON.swift; sourceTree = "<group>"; };
 		D5C0DA7A0000000000000002 /* DsyncSyncItems.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DsyncSyncItems.swift; sourceTree = "<group>"; };
@@ -1535,6 +1541,7 @@
 				CARPLAYSCENE000000000001 /* CarPlaySceneDelegate.swift */,
 				MPV0000000000000000000001 /* MPVPlayerView.swift */,
 				TSR0000000000000000000001 /* TSHLSRemuxer.swift */,
+				A5C00000000000000000F001 /* AudioSyncControl.swift */,
 				LIVEFMP4000000000000000A1 /* LiveFMP4Remuxer.swift */,
 				MKVFMP40000000000000000B1 /* MKVFMP4Remuxer.swift */,
 				08B4D4146C07D85405524861 /* AerioApp.swift */,
@@ -1602,6 +1609,7 @@
 				DF8A376FD5FEC890DCE96005 /* GuideStorage.swift */,
 				786DC210526756BB9597609B /* CatchupHistoryLimit.swift */,
 				69B2FC27919EABA25DD80CB5 /* StandardFiller.swift */,
+				A5C00000000000000000F002 /* AudioSyncShift.swift */,
 				A1B2C3D4E5F67890CAFE0003 /* TVPressGesture.swift */,
 				A1B2C3D4E5F67890C10C0003 /* ClockFormat.swift */,
 				6C00CA11E5F6789062000003 /* PlaylistErrorCopy.swift */,
@@ -2106,6 +2114,8 @@
 				CARPLAYSCENE000000000002 /* CarPlaySceneDelegate.swift in Sources */,
 				MPV0000000000000000000002 /* MPVPlayerView.swift in Sources */,
 				TSR0000000000000000000002 /* TSHLSRemuxer.swift in Sources */,
+				A5C00000000000000000B001 /* AudioSyncControl.swift in Sources */,
+				A5C00000000000000000B003 /* AudioSyncShift.swift in Sources */,
 				LIVEFMP4000000000000000A2 /* LiveFMP4Remuxer.swift in Sources */,
 				MKVFMP40000000000000000B2 /* MKVFMP4Remuxer.swift in Sources */,
 				CASTHLSPROXY0000000000A1 /* CastFMP4Remuxer.swift in Sources */,
@@ -2412,6 +2422,8 @@
 				CARPLAYSCENE000000000003 /* CarPlaySceneDelegate.swift in Sources */,
 				MPV0000000000000000000003 /* MPVPlayerView.swift in Sources */,
 				TSR0000000000000000000003 /* TSHLSRemuxer.swift in Sources */,
+				A5C00000000000000000B002 /* AudioSyncControl.swift in Sources */,
+				A5C00000000000000000B004 /* AudioSyncShift.swift in Sources */,
 				LIVEFMP4000000000000000A3 /* LiveFMP4Remuxer.swift in Sources */,
 				MKVFMP40000000000000000B3 /* MKVFMP4Remuxer.swift in Sources */,
 				CASTHLSPROXY0000000000B1 /* CastFMP4Remuxer.swift in Sources */,

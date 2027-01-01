@@ -2295,7 +2295,7 @@ struct MultiviewTileView: View {
                 Task { @MainActor in showAudioTrackMenu = true }
             }
         }
-        // Task #184: mpv-engine tiles only (setAudioSyncAction nil on AVPlayer).
+        // Task #184: live tiles; unset where the engine has no knob.
         if progressStore.setAudioSyncAction != nil {
             Button(progressStore.audioSyncMs == 0
                     ? "Audio Sync…"

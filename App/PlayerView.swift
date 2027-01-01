@@ -1098,13 +1098,15 @@ final class PlayerProgressStore: ObservableObject, @unchecked Sendable {
     /// toggle, this actually stops video decode.
     var setVideoEnabledAction: ((Bool) -> Void)?
     /// Task #184: current audio sync offset in ms (positive = audio
-    /// later). Session-lifetime: mpv's audio-delay property lives on the
-    /// warm mpv instance, so it survives channel swaps and resets only
-    /// when the engine is torn down. Not persisted to disk.
+    /// later). AVPlayer live tiles: the channel's saved value
+    /// (AudioSyncControl). mpv: session-lifetime, its audio-delay property
+    /// lives on the warm mpv instance, survives channel swaps and resets only
+    /// when the engine is torn down.
     @Published var audioSyncMs: Int = 0
     /// Closure set by the Coordinator; applies an audio sync offset in ms
-    /// (mpv audio-delay). nil on engines without the knob (AVPlayer) -
-    /// the menus hide the control when unset.
+    /// (AudioSyncControl on live AVPlayer tiles, mpv audio-delay on mpv). nil
+    /// where there is no knob (movies, recordings, direct HLS): the menus
+    /// hide the control when unset.
     var setAudioSyncAction: ((Int) -> Void)?
     /// Whether PiP is currently active. Written synchronously by the
     /// AVPictureInPictureController delegates (auto-PiP only, the manual
@@ -4366,6 +4368,9 @@ struct TVPlayerOptionsPanel: View {
     var setAudioTrack: ((Int) -> Void)?
     var setSubtitleTrack: ((Int) -> Void)?
     var setSpeed: ((Double) -> Void)?
+    /// Audio Sync in ms, positive = audio later. nil hides the section.
+    var audioSyncMs = 0
+    var setAudioSync: ((Int) -> Void)?
     var onDismiss: (() -> Void)?
     /// Fires when the user picks "Enter Multiview" from the panel.
     /// The caller is responsible for seeding + flipping the
@@ -4421,6 +4426,7 @@ struct TVPlayerOptionsPanel: View {
                 if versionOptions.count > 1, onSelectVersion != nil { versionSection }
                 if !layoutOptions.isEmpty { layoutSection }
                 audioSection
+                if setAudioSync != nil { audioSyncSection }
                 subtitleSection
                 if !isLive { speedSection }
                 sleepTimerSection
@@ -4466,6 +4472,7 @@ struct TVPlayerOptionsPanel: View {
         if audioTracks.count > 1, let first = audioTracks.first {
             return "audio-\(first.id)"
         }
+        if setAudioSync != nil { return "sync-later" }
         if !subtitleTracks.isEmpty {
             return "sub-0"  // "Off" pill
         }
@@ -4530,6 +4537,23 @@ struct TVPlayerOptionsPanel: View {
                         setAudioTrack?(track.id); onDismiss?()
                     }
                 }
+            }
+        }
+    }
+
+    /// The panel stays open: finding the right value takes several steps.
+    @ViewBuilder private var audioSyncSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            sectionHeader(audioSyncMs == 0 ? "Audio Sync" : "Audio Sync: \(String(format: "%+d", audioSyncMs)) ms")
+            optionPill(id: "sync-later", text: "Audio later +100 ms", isSelected: false) {
+                setAudioSync?(audioSyncMs + 100)
+            }
+            optionPill(id: "sync-earlier", text: "Audio earlier -100 ms", isSelected: false) {
+                setAudioSync?(audioSyncMs - 100)
+            }
+            // Always there: a row that comes and goes moves the focus.
+            optionPill(id: "sync-reset", text: "Reset to 0", isSelected: audioSyncMs == 0) {
+                setAudioSync?(0)
             }
         }
     }
@@ -7471,6 +7495,7 @@ final class AVPlayerProgressDriver {
         store.seekToLiveAction = nil
         store.replayFromStartAction = nil
         store.setSpeedAction = nil
+        store.setAudioSyncAction = nil
         store.setAudioTrackAction = nil
         store.setSubtitleTrackAction = nil
     }
