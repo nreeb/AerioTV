@@ -141,6 +141,47 @@ struct BlackoutAutoWatch {
     }
 }
 
+/// What to do when the feed the check picked stops playing.
+///
+/// On a normal channel the server moves to another stream after about 15 s
+/// without data. A feed played directly has no other stream there, and the
+/// failover walk stands down for it (BlackoutPin), so the viewer was left with
+/// a frozen picture (a real server's log, Android, 2026-12-31). Same rule and
+/// times as the Android PinnedFeedWatch. Asked once a second.
+struct PinnedFeedWatch {
+    enum Action { case none, tryOthers, backToChannel }
+
+    /// Longer than a hiccup, for the menu row while the feed is stopped.
+    static let stands: TimeInterval = 3
+    /// A picture that stands still this long is a stopped feed.
+    static let stall: TimeInterval = 20
+    /// A feed that does not come back in this time is given up.
+    static let leaveAfter: TimeInterval = 60
+    /// Between two looks at the other feeds, so a shaky feed is not left every minute.
+    static let tryAgain: TimeInterval = 5 * 60
+
+    private var stoppedAt: Date?
+    private var triedAt: Date?
+
+    /// The picture on screen is a stopped one and says nothing about the feed.
+    func standsStill(_ now: Date) -> Bool {
+        stoppedAt.map { now.timeIntervalSince($0) >= Self.stands } ?? false
+    }
+
+    /// `playing` = the picture moves on, or is meant to stand still (paused, rewound).
+    mutating func observe(playing: Bool, failed: Bool, now: Date) -> Action {
+        if playing { stoppedAt = nil; return .none }
+        let since = stoppedAt ?? now
+        stoppedAt = since
+        let stoppedFor = now.timeIntervalSince(since)
+        if stoppedFor >= Self.leaveAfter { stoppedAt = nil; return .backToChannel }
+        if !failed, stoppedFor < Self.stall { return .none }
+        if let triedAt, now.timeIntervalSince(triedAt) < Self.tryAgain { return .none }
+        triedAt = now
+        return .tryOthers
+    }
+}
+
 /// Which feeds were found blacked out, per channel. In memory only; a
 /// blackout ends with the game, so every mark expires.
 struct BlackoutFeedTracker {
@@ -178,7 +219,8 @@ struct BlackoutFeed: Equatable, Sendable {
 
 enum BlackoutWalkResult: Equatable {
     case found(BlackoutFeed, skipped: [BlackoutFeed])
-    case allBlackedOut(skipped: [BlackoutFeed])
+    /// `notPlaying` = those of them that would not start.
+    case allBlackedOut(skipped: [BlackoutFeed], notPlaying: [BlackoutFeed])
     /// Automatic check: no other feed has a moving picture.
     case noneMoving
     case notCheckable
@@ -202,7 +244,10 @@ protocol BlackoutWalkPorts {
 ///
 /// With `requireMotion` (the automatic check) nobody said it is a blackout, only
 /// that the picture stands still. Then only a moving picture counts as found,
-/// and no feed is ruled out unless it shows the same picture or does not play.
+/// and no feed is ruled out unless it shows the same picture.
+///
+/// A feed that will not play is passed over without a mark: a good one can be
+/// refused for less than a minute, and a mark would hide it for hours.
 @MainActor
 enum BlackoutWalker {
     static func walk(channelID: String,
@@ -227,13 +272,14 @@ enum BlackoutWalker {
         }
 
         var skipped = start.map { [feeds[$0]] } ?? []
+        var notPlaying: [BlackoutFeed] = []
         for (i, feed) in candidates.enumerated() {
             if Task.isCancelled { return .notCheckable }
             ports.progress(position: i + 1, total: candidates.count, feed: feed)
             let started = await ports.play(feed)
             if Task.isCancelled { return .notCheckable }
             guard started else {
-                tracker.markBlackedOut(channelID, feed.id)
+                notPlaying.append(feed)
                 skipped.append(feed)
                 continue
             }
@@ -250,7 +296,7 @@ enum BlackoutWalker {
                 return .found(feed, skipped: skipped)
             }
         }
-        return requireMotion ? .noneMoving : .allBlackedOut(skipped: skipped)
+        return requireMotion ? .noneMoving : .allBlackedOut(skipped: skipped, notPlaying: notPlaying)
     }
 }
 

@@ -88,7 +88,11 @@ final class BlackoutCheck: ObservableObject {
         feeds = list
         offeredTileID = tile.id
 
-        await autoCheck()
+        // The task's end ends both.
+        await withTaskGroup(of: Void.self) { group in
+            group.addTask { await self.autoCheck() }
+            group.addTask { await self.watchPinned() }
+        }
     }
 
     /// The channel changed, or the player closed.
@@ -97,6 +101,8 @@ final class BlackoutCheck: ObservableObject {
         runTask = nil
         feeds = []
         offeredTileID = nil
+        notice = nil
+        died = false
         tileID = nil
         channelID = nil
         busy = false
@@ -117,7 +123,19 @@ final class BlackoutCheck: ObservableObject {
         runTask = Task { await self.run() }
     }
 
+    /// The player gave up on the picked feed.
+    func feedDied() {
+        debugLog("[BLACKOUT] the picked feed died")
+        died = true
+    }
+
     // MARK: The walk
+
+    /// The notice the last check started from, for a later look at the other feeds.
+    private var notice: [LumaFrame]?
+    private var pinnedWatch = PinnedFeedWatch()
+    /// Nothing plays the picked feed any more, so nothing tries it again either.
+    private var died = false
 
     private var tile: MultiviewTile? {
         MultiviewStore.shared.tiles.first { $0.id == tileID && $0.item.id == channelID }
@@ -149,6 +167,51 @@ final class BlackoutCheck: ObservableObject {
         }
     }
 
+    /// While a picked feed plays: when it stops, looks at the feeds that are not
+    /// known to be blacked out, and goes back to the channel when the feed does
+    /// not return. See PinnedFeedWatch.
+    private func watchPinned() async {
+        pinnedWatch = PinnedFeedWatch()
+        var position = -1.0
+        var replayed = Date.distantPast
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled, let tileID, let channelID else { return }
+            let player = BlackoutPlayers.shared.player(for: tileID)
+            let now = player?.currentTime().seconds ?? -1
+            let moved = now.isFinite && now != position
+            position = now.isFinite ? now : -1
+            let store = MultiviewStore.shared.progressStore(forTile: tileID)
+            // Paused or rewound, or sound only in the background: not the feed's fault.
+            let meant = !died && (store?.userPaused == true || store?.behindLiveEdge == true
+                || UIApplication.shared.applicationState != .active)
+            guard let pin = BlackoutPin.shared.current, pin.channelID == channelID, !busy else {
+                _ = pinnedWatch.observe(playing: true, failed: false, now: Date())
+                continue
+            }
+            switch pinnedWatch.observe(playing: meant || (!died && moved && isPlaying()), failed: died, now: Date()) {
+            case .none:
+                // Every ten seconds, closed first like any other change of source.
+                if died, Date().timeIntervalSince(replayed) >= 10, let feed = feeds.first(where: { $0.id == pin.feedID }) {
+                    replayed = Date()
+                    died = false
+                    _ = tune(feed, original: pin.original)
+                }
+            case .tryOthers:
+                let others = feeds.filter { $0.id != pin.feedID && !tracker.isBlackedOut(channelID, $0.id) }.count
+                debugLog("[BLACKOUT] feed \(pin.feedID) stopped, \(others) other feed(s) to look at")
+                guard let notice, others > 0 else { continue }
+                let walk = Task { await self.walk(picture: notice, feedStopped: true) }
+                runTask = walk
+                await walk.value
+            case .backToChannel:
+                debugLog("[BLACKOUT] feed \(pin.feedID) did not come back, playing the channel")
+                restore(pin.original)
+                say("This feed stopped. Back to the channel.", for: 6)
+            }
+        }
+    }
+
     /// Whether the player shows live picture now: not paused, rewound,
     /// buffering, sound only, or in the background.
     private func showsLivePicture() -> Bool {
@@ -161,6 +224,17 @@ final class BlackoutCheck: ObservableObject {
     /// Walks the feeds, comparing each with `picture` (the automatic check), or
     /// with what is on screen now.
     private func run(picture: [LumaFrame]? = nil) async {
+        // A picked feed that stopped shows its last picture, not a notice:
+        // compare with the notice from before, and do not rule that feed out.
+        if picture == nil, let notice, let channelID, BlackoutPin.shared.isPinned(channelID),
+           died || pinnedWatch.standsStill(Date()) {
+            await walk(picture: notice, feedStopped: true)
+        } else {
+            await walk(picture: picture, feedStopped: false)
+        }
+    }
+
+    private func walk(picture: [LumaFrame]?, feedStopped: Bool) async {
         guard !busy, let tile, let channelID, feeds.count >= 2 else { return }
         let auto = picture != nil
         busy = true
@@ -172,7 +246,8 @@ final class BlackoutCheck: ObservableObject {
             }
         }
 
-        say(auto ? "The picture stands still. Checking the other feeds..." : "Checking the picture...")
+        say(feedStopped ? "This feed stopped. Checking the other feeds..."
+            : auto ? "The picture stands still. Checking the other feeds..." : "Checking the picture...")
         var frames = picture
         if frames == nil { frames = await sampleNow() }
         guard !Task.isCancelled else { return }
@@ -180,9 +255,10 @@ final class BlackoutCheck: ObservableObject {
             say("Can't read the picture right now. Try again in a moment.", for: 6)
             return
         }
+        notice = frames
         let pin = BlackoutPin.shared.isPinned(channelID) ? BlackoutPin.shared.current : nil
         let original = pin?.original ?? tile.streamURL
-        let ports = Ports(owner: self, channelID: channelID, original: original)
+        let ports = Ports(owner: self, original: original)
         var marks = tracker
         let result = await BlackoutWalker.walk(
             channelID: channelID, feeds: feeds, currentFeedID: pin?.feedID,
@@ -194,17 +270,19 @@ final class BlackoutCheck: ObservableObject {
             found = true
             debugLog("[BLACKOUT] playing feed \(feed.id) after skipping \(skipped.count)")
             say("Playing \(feed.name)", for: 5)
-        case .allBlackedOut:
-            debugLog("[BLACKOUT] every feed is blacked out")
+        case .allBlackedOut(_, let notPlaying):
+            debugLog("[BLACKOUT] every feed is blacked out, \(notPlaying.count) would not play")
             restore(original)
-            say("All streams are blacked out for this channel.", for: 10)
+            say(notPlaying.isEmpty ? "All streams are blacked out for this channel."
+                : "No other feed will play right now. Try again in a moment.", for: 10)
         case .noneMoving:
             // Never known to be a blackout: back to what the viewer was on.
             debugLog("[BLACKOUT] no other feed is moving")
             var back = false
             if let start = feeds.first(where: { $0.id == pin?.feedID }) { back = await ports.play(start) }
             guard !Task.isCancelled else { return }
-            if !back { restore(original) }
+            // A stopped feed gets its minute to come back, see watchPinned.
+            if !back, !feedStopped || pin == nil { restore(original) }
             say("No other feed is playing either.", for: 6)
         case .notCheckable:
             say("Can't read the picture right now. Try again in a moment.", for: 6)
@@ -214,25 +292,35 @@ final class BlackoutCheck: ObservableObject {
     /// The channel's own address again, as a normal tune plays it.
     private func restore(_ original: URL) {
         BlackoutPin.shared.clear()
+        died = false
         if let tileID { _ = MultiviewStore.shared.setLiveFeedURL(tileID: tileID, url: original) }
+    }
+
+    /// Plays one feed by its own address. The part after # never leaves the
+    /// device; it makes a second try of the same feed a change of source.
+    private func tune(_ feed: BlackoutFeed, original: URL) -> Bool {
+        guard let channelID, let tile,
+              let string = BlackoutFeedURL.forHash(original.absoluteString, feed.hash),
+              var url = URL(string: string) else { return false }
+        if url == tile.streamURL, let again = URL(string: string + "#again") { url = again }
+        died = false
+        // Pin first: the tile's source change reads it.
+        BlackoutPin.shared.pin(channelID: channelID, feedID: feed.id, original: original, url: url)
+        _ = MultiviewStore.shared.setLiveFeedURL(tileID: tile.id, url: url)
+        debugLog("[BLACKOUT] playing feed \(feed.id) directly")
+        return true
     }
 
     private struct Ports: BlackoutWalkPorts {
         let owner: BlackoutCheck
-        let channelID: String
         let original: URL
 
         func sample() async -> [LumaFrame]? { await owner.sampleNow() }
 
         func play(_ feed: BlackoutFeed) async -> Bool {
-            guard !Task.isCancelled, let tile = owner.tile,
-                  let string = BlackoutFeedURL.forHash(original.absoluteString, feed.hash),
-                  let url = URL(string: string) else { return false }
+            guard !Task.isCancelled, let tile = owner.tile else { return false }
             let previous = BlackoutPlayers.shared.player(for: tile.id)?.currentItem
-            // Pin first: the tile's source change reads it.
-            BlackoutPin.shared.pin(channelID: channelID, feedID: feed.id, original: original, url: url)
-            _ = MultiviewStore.shared.setLiveFeedURL(tileID: tile.id, url: url)
-            debugLog("[BLACKOUT] playing feed \(feed.id) directly")
+            guard owner.tune(feed, original: original) else { return false }
             return await owner.awaitPicture(replacing: previous)
         }
 
@@ -253,7 +341,7 @@ final class BlackoutCheck: ObservableObject {
         let deadline = Date().addingTimeInterval(25)
         while Date() < deadline {
             try? await Task.sleep(for: .milliseconds(300))
-            guard !Task.isCancelled, let tileID else { return false }
+            guard !Task.isCancelled, !died, let tileID else { return false }
             if let item = BlackoutPlayers.shared.player(for: tileID)?.currentItem,
                item !== previous, isPlaying() {
                 try? await Task.sleep(for: .milliseconds(2500))

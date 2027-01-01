@@ -901,9 +901,13 @@ struct MultiviewTileView: View {
                         // going half-mpv. Every tile re-renders mpv on the
                         // next sessionEngine change.
                         // Except for a dead blackout-check feed: the check
-                        // moves on, and mpv would end it.
+                        // looks after it, and mpv would end it.
                         onEngineFallback: { _ in
-                            if !BlackoutPin.shared.isPinned(tile.item.id) { store.downgradeToMPV() }
+                            if BlackoutPin.shared.isPinned(tile.item.id) {
+                                BlackoutCheck.shared.feedDied()
+                            } else {
+                                store.downgradeToMPV()
+                            }
                         }
                     )
                 } else {
@@ -1295,9 +1299,13 @@ struct MultiviewTileView: View {
                         pipEnabled: isSoleTile,
                         isSoleTile: isSoleTile,
                         // Except for a dead blackout-check feed: the check
-                        // moves on, and mpv would end it.
+                        // looks after it, and mpv would end it.
                         onEngineFallback: { _ in
-                            if !BlackoutPin.shared.isPinned(tile.item.id) { store.downgradeToMPV() }
+                            if BlackoutPin.shared.isPinned(tile.item.id) {
+                                BlackoutCheck.shared.feedDied()
+                            } else {
+                                store.downgradeToMPV()
+                            }
                         }
                     )
                 } else {
