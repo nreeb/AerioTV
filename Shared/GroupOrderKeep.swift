@@ -28,4 +28,32 @@ enum GroupOrderKeep {
         }
         return result
     }
+
+    /// `names` in the `saved` order. A name the saved order does not have goes
+    /// to the end or, with `besideSimilar`, behind the last one of its `family`.
+    /// It is placed among the whole saved order, so it also finds similar
+    /// groups that have no channels today. Unsaved `pinned` names go first.
+    static func arrange(_ names: [String], saved: [String], besideSimilar: Bool, pinned: Set<String> = []) -> [String] {
+        guard !saved.isEmpty else { return names }
+        var known = Set<String>()
+        var all = saved.filter { known.insert($0).inserted }
+        var families = besideSimilar ? all.map(family) : []
+        for name in names where !known.contains(name) && !pinned.contains(name) {
+            let start = besideSimilar ? family(name) : nil
+            let last = start == nil ? nil : families.lastIndex(of: start)
+            all.insert(name, at: last.map { $0 + 1 } ?? all.count)
+            if besideSimilar { families.insert(start, at: last.map { $0 + 1 } ?? families.count) }
+        }
+        let present = Set(names)
+        return names.filter { pinned.contains($0) && !known.contains($0) } + all.filter { present.contains($0) }
+    }
+
+    /// What a group's name starts with, when names are built like "Hockey | AHL",
+    /// "US: Sports" or "|US| Sports"; nil for a plain name. Case does not count.
+    static func family(_ name: String) -> String? {
+        let from = name.drop { $0 == "|" || $0 == " " }
+        guard let end = from.firstIndex(where: { $0 == "|" || $0 == ":" }) else { return nil }
+        let start = from[..<end].trimmingCharacters(in: .whitespaces).lowercased()
+        return start.isEmpty ? nil : start
+    }
 }

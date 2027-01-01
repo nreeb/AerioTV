@@ -371,7 +371,8 @@ enum SyncItemCatalog {
             SyncItem("hiddenGroups", "Hidden Groups",
                      ["hiddenChannelGroups", "hiddenMovieGroups", "hiddenSeriesGroups"], isData: true),
             SyncItem("groupOrder", "Group Order",
-                     ["channelGroupOrder", "channelGroupOrder.sortMode", "defaultChannelGroup"], isData: true),
+                     ["channelGroupOrder", "channelGroupOrder.sortMode", "channelGroupOrder.newBesideSimilar",
+                      "defaultChannelGroup"], isData: true),
             SyncItem("radioDefault", "Radio Mode by Default", category: .radioModeDefault),
         ]),
     ]

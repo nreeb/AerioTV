@@ -64,7 +64,7 @@ enum DsyncSettingsValidator {
         "skipWithoutControls", "autoRecoverFrozenStreams", "edgeBrightnessGesture", "edgeVolumeGesture",
         "liveRewindEnabled", "liveRewindKeepRecent", "multiview.tilePadding", "multiview.tileCornersRounded",
         "multiview.showLogos", "multiview.pickerShowSubtitles", "multiview.pickerShowDescriptions",
-        "recentGroupVisible",
+        "recentGroupVisible", "newGroupsBesideSimilar",
     ] + INFO_CARD_ROWS.map { "playerInfoCard.\($0)" })
 
     /// Free strings with a max length (any value).

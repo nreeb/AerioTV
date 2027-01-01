@@ -298,7 +298,8 @@ string[] each, cap 500 names each.
 ```json
 {"mode":"manual","order":["Sports","News","Movies"]}
 ```
-`mode`: `"default"`, `"alphabetical"`, or `"manual"`. `order`: string[], cap 500, used when manual.
+`mode`: `"default"`, `"alphabetical"`, or `"manual"`. `order`: string[], cap 500, used when manual. It
+can name groups that have no channels right now: skip those when showing the list.
 
 ### 4.9 settings
 ```json
@@ -393,6 +394,7 @@ compatibility):
 | defaultGroup | string | groupOrder | defaultChannelGroup | default_group_token_<playlistId> | defaultGroup (JSON object, playlist id to token) |
 | lastGroup | string | groupOrder | (Android only) | live_group_token_<playlistId> | lastGroup (JSON object) |
 | recentGroupVisible | bool | groupOrder | (Android only) | recent_group_visible_<playlistId> | recentGroupVisible (JSON object) |
+| newGroupsBesideSimilar | bool | groupOrder | channelGroupOrder.newBesideSimilar | new_groups_beside_similar | |
 
 `defaultChannelGroup` (Apple's key) and `defaultGroup` are one setting; the schema name is
 `defaultGroup`. The three per-playlist names carry the session's playlist only on Dispatcharr (its data

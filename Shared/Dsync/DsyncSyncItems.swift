@@ -197,7 +197,7 @@ enum DsyncItemCatalog {
             D("hiddenTitles", "Hidden Titles", dsyncSuffix: "hiddenTitles"),
             D("hiddenGroups", "Hidden Groups", dsyncSuffix: "hiddenGroups"),
             // The per-playlist group choices ride `settings` but follow this toggle (Apple parity).
-            D("groupOrder", "Group Order", ["defaultGroup", "lastGroup", "recentGroupVisible"], dsyncSuffix: "groupOrder"),
+            D("groupOrder", "Group Order", ["defaultGroup", "lastGroup", "recentGroupVisible", "newGroupsBesideSimilar"], dsyncSuffix: "groupOrder"),
             D("profiles", "Profiles", dsyncSuffix: "profiles", dsyncOnly: true),
             D("radioDefault", "Radio Mode by Default", dsyncSuffix: "radioDefault"),
         ]),
