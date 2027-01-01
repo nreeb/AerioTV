@@ -299,6 +299,8 @@ enum BlackoutWalker {
                 return .found(feed, skipped: skipped)
             }
         }
+        // Some would not play, so the next press looks at every feed again.
+        if !requireMotion, !notPlaying.isEmpty { tracker.reset(channelID) }
         return requireMotion ? .noneMoving : .allBlackedOut(skipped: skipped, notPlaying: notPlaying)
     }
 }
