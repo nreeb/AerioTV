@@ -183,8 +183,8 @@ final class BlackoutCheck: ObservableObject {
             position = now.isFinite ? now : -1
             let store = MultiviewStore.shared.progressStore(forTile: tileID)
             // Paused or rewound, or sound only in the background: not the feed's fault.
-            let meant = !died && (store?.userPaused == true || store?.behindLiveEdge == true
-                || UIApplication.shared.applicationState != .active)
+            let meant = store?.userPaused == true || UIApplication.shared.applicationState != .active
+                || (!died && store?.behindLiveEdge == true)
             guard let pin = BlackoutPin.shared.current, pin.channelID == channelID, !busy else {
                 _ = pinnedWatch.observe(playing: true, failed: false, now: Date())
                 continue
@@ -204,6 +204,7 @@ final class BlackoutCheck: ObservableObject {
                 let walk = Task { await self.walk(picture: notice, feedStopped: true) }
                 runTask = walk
                 await walk.value
+                pinnedWatch.restart()
             case .backToChannel:
                 debugLog("[BLACKOUT] feed \(pin.feedID) did not come back, playing the channel")
                 restore(pin.original)
@@ -285,6 +286,8 @@ final class BlackoutCheck: ObservableObject {
             if !back, !feedStopped || pin == nil { restore(original) }
             say("No other feed is playing either.", for: 6)
         case .notCheckable:
+            // Nobody asked for this look, so do not stay on a feed nobody saw.
+            if feedStopped, let start = feeds.first(where: { $0.id == pin?.feedID }) { _ = tune(start, original: original) }
             say("Can't read the picture right now. Try again in a moment.", for: 6)
         }
     }

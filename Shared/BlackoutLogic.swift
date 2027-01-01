@@ -168,6 +168,9 @@ struct PinnedFeedWatch {
         stoppedAt.map { now.timeIntervalSince($0) >= Self.stands } ?? false
     }
 
+    /// The minute starts again, after the other feeds were looked at.
+    mutating func restart() { stoppedAt = nil }
+
     /// `playing` = the picture moves on, or is meant to stand still (paused, rewound).
     mutating func observe(playing: Bool, failed: Bool, now: Date) -> Action {
         if playing { stoppedAt = nil; return .none }
