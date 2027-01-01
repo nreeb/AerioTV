@@ -190,6 +190,7 @@ do {
     check(titles("player").count > 5, "page name finds the page's rows too")
     check(titles("max retries", platform: .tv).isEmpty, "Max Retries is not on the TV")
     check(titles("time format").first == "Time Format", "Appearance row")
+    check(titles("timezone").first == "Time Zone", "Time Zone by one word")
     check(titles("timeformat").isEmpty, "no fuzzy matching on squashed words")
     check(titles("tmdb").first == "Use TMDB for Movies and TV Shows", "acronym inside a title")
     check(titles("recommended").first == "Recommended Settings", "the new page is indexed")

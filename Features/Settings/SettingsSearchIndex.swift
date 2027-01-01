@@ -176,6 +176,7 @@ enum SettingsSearchIndex {
         e("Subtext Size", .appearance, ["font", "secondary text"]),
         e("Text Contrast", .appearance, ["readability", "brightness"]),
         e("Time Format", .appearance, ["12-hour", "24-hour", "clock"]),
+        e("Time Zone", .appearance, ["timezone", "clock", "utc", "city", "hour off", "daylight saving"]),
 
         // General
         e("Default Landing Tab", .general, ["startup", "default tab", "launch"]),

@@ -23,7 +23,7 @@ struct GuideJumpSheet: View {
         var label: String {
             guard let hour else { return "Same Time" }
             let f = ClockFormat.hour()
-            let cal = Calendar.current
+            let cal = AppTimeZone.calendar
             let date = cal.date(bySettingHour: hour, minute: 0, second: 0, of: Date()) ?? Date()
             return f.string(from: date)
         }
@@ -45,23 +45,21 @@ struct GuideJumpSheet: View {
     /// every day pill carries its date).
     private func dayLabel(_ offset: Int) -> String {
         let day = date(forDayOffset: offset, hour: nil)
-        let date = DateFormatter()
-        date.setLocalizedDateFormatFromTemplate("MMM d")
+        let date = AppTimeZone.formatter(template: "MMM d")
         let name: String
         switch offset {
         case 0: name = "Today"
         case 1: name = "Tomorrow"
         case -1: name = "Yesterday"
         default:
-            let f = DateFormatter()
-            f.setLocalizedDateFormatFromTemplate("EEE")
+            let f = AppTimeZone.formatter(template: "EEE")
             name = f.string(from: day)
         }
         return "\(name), \(date.string(from: day))"
     }
 
     private func date(forDayOffset offset: Int, hour: Int?) -> Date {
-        let cal = Calendar.current
+        let cal = AppTimeZone.calendar
         let day = cal.date(byAdding: .day, value: offset, to: Date()) ?? Date()
         guard let hour else { return day }
         return cal.date(bySettingHour: hour, minute: 0, second: 0, of: day) ?? day
@@ -70,7 +68,7 @@ struct GuideJumpSheet: View {
     private var target: Date { date(forDayOffset: dayOffset, hour: slot.hour) }
 
     private var summary: String {
-        let f = DateFormatter()
+        let f = AppTimeZone.formatter()
         f.dateStyle = .full
         f.timeStyle = .short
         return f.string(from: target)

@@ -9,6 +9,7 @@ cd "$(dirname "$0")"
 OUT=$(mktemp -d)
 xcrun swiftc -swift-version 6 -O -o "$OUT/guide_look_tests" \
     main.swift \
+    ../../Shared/AppTimeZone.swift \
     ../../Shared/ClockFormat.swift \
     ../../Shared/GuideLook.swift
 "$OUT/guide_look_tests"
