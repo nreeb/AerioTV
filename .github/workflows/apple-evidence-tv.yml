@@ -117,12 +117,18 @@ jobs:
         G() { git -c credential.helper= -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" "$@"; }
         URL="https://github.com/${GITHUB_REPOSITORY}.git"; rm -rf /tmp/pub; mkdir /tmp/pub; cd /tmp/pub; git init -q
         git config user.name "apple-simulation"; git config user.email "apple-simulation@users.noreply.github.com"
+        # Only the list of files is fetched: the branch's pictures are hundreds of megabytes, and fetching them timed out.
+        git remote add origin "$URL"
         for n in 1 2 3 4 5; do
-          G fetch -q --depth 1 "$URL" ci-screenshots; git checkout -q -B ci-screenshots FETCH_HEAD
-          mkdir -p "$DIR"; cp "$GITHUB_WORKSPACE"/evidence/"$PLATFORM"-* "$DIR/"
-          git add "$DIR"; git commit -q -m "Evidence: $CHECK $PLATFORM (run $GITHUB_RUN_ID)"
-          if G push -q "$URL" ci-screenshots; then break; fi; sleep $((n * 3))
+          if G fetch -q --depth 1 --filter=blob:none origin ci-screenshots; then
+            git read-tree FETCH_HEAD
+            for f in "$GITHUB_WORKSPACE"/evidence/"$PLATFORM"-*; do git update-index --add --cacheinfo "100644,$(git hash-object -w "$f"),$DIR/$(basename "$f")"; done
+            C=$(git commit-tree "$(git write-tree --missing-ok)" -p FETCH_HEAD -m "Evidence: $CHECK $PLATFORM (run $GITHUB_RUN_ID)")
+            if G push -q origin "$C:refs/heads/ci-screenshots"; then echo "Kept in $DIR"; exit 0; fi
+          fi
+          sleep $((n * 3))
         done
+        echo "The evidence could not be kept."; exit 1
   none1:
     name: No Mac on try 1?
     needs: mac1
@@ -247,12 +253,18 @@ jobs:
         G() { git -c credential.helper= -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" "$@"; }
         URL="https://github.com/${GITHUB_REPOSITORY}.git"; rm -rf /tmp/pub; mkdir /tmp/pub; cd /tmp/pub; git init -q
         git config user.name "apple-simulation"; git config user.email "apple-simulation@users.noreply.github.com"
+        # Only the list of files is fetched: the branch's pictures are hundreds of megabytes, and fetching them timed out.
+        git remote add origin "$URL"
         for n in 1 2 3 4 5; do
-          G fetch -q --depth 1 "$URL" ci-screenshots; git checkout -q -B ci-screenshots FETCH_HEAD
-          mkdir -p "$DIR"; cp "$GITHUB_WORKSPACE"/evidence/"$PLATFORM"-* "$DIR/"
-          git add "$DIR"; git commit -q -m "Evidence: $CHECK $PLATFORM (run $GITHUB_RUN_ID)"
-          if G push -q "$URL" ci-screenshots; then break; fi; sleep $((n * 3))
+          if G fetch -q --depth 1 --filter=blob:none origin ci-screenshots; then
+            git read-tree FETCH_HEAD
+            for f in "$GITHUB_WORKSPACE"/evidence/"$PLATFORM"-*; do git update-index --add --cacheinfo "100644,$(git hash-object -w "$f"),$DIR/$(basename "$f")"; done
+            C=$(git commit-tree "$(git write-tree --missing-ok)" -p FETCH_HEAD -m "Evidence: $CHECK $PLATFORM (run $GITHUB_RUN_ID)")
+            if G push -q origin "$C:refs/heads/ci-screenshots"; then echo "Kept in $DIR"; exit 0; fi
+          fi
+          sleep $((n * 3))
         done
+        echo "The evidence could not be kept."; exit 1
   none2:
     name: No Mac on try 2?
     needs: mac2
@@ -377,12 +389,18 @@ jobs:
         G() { git -c credential.helper= -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" "$@"; }
         URL="https://github.com/${GITHUB_REPOSITORY}.git"; rm -rf /tmp/pub; mkdir /tmp/pub; cd /tmp/pub; git init -q
         git config user.name "apple-simulation"; git config user.email "apple-simulation@users.noreply.github.com"
+        # Only the list of files is fetched: the branch's pictures are hundreds of megabytes, and fetching them timed out.
+        git remote add origin "$URL"
         for n in 1 2 3 4 5; do
-          G fetch -q --depth 1 "$URL" ci-screenshots; git checkout -q -B ci-screenshots FETCH_HEAD
-          mkdir -p "$DIR"; cp "$GITHUB_WORKSPACE"/evidence/"$PLATFORM"-* "$DIR/"
-          git add "$DIR"; git commit -q -m "Evidence: $CHECK $PLATFORM (run $GITHUB_RUN_ID)"
-          if G push -q "$URL" ci-screenshots; then break; fi; sleep $((n * 3))
+          if G fetch -q --depth 1 --filter=blob:none origin ci-screenshots; then
+            git read-tree FETCH_HEAD
+            for f in "$GITHUB_WORKSPACE"/evidence/"$PLATFORM"-*; do git update-index --add --cacheinfo "100644,$(git hash-object -w "$f"),$DIR/$(basename "$f")"; done
+            C=$(git commit-tree "$(git write-tree --missing-ok)" -p FETCH_HEAD -m "Evidence: $CHECK $PLATFORM (run $GITHUB_RUN_ID)")
+            if G push -q origin "$C:refs/heads/ci-screenshots"; then echo "Kept in $DIR"; exit 0; fi
+          fi
+          sleep $((n * 3))
         done
+        echo "The evidence could not be kept."; exit 1
   none3:
     name: No Mac on try 3?
     needs: mac3
@@ -507,12 +525,18 @@ jobs:
         G() { git -c credential.helper= -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" "$@"; }
         URL="https://github.com/${GITHUB_REPOSITORY}.git"; rm -rf /tmp/pub; mkdir /tmp/pub; cd /tmp/pub; git init -q
         git config user.name "apple-simulation"; git config user.email "apple-simulation@users.noreply.github.com"
+        # Only the list of files is fetched: the branch's pictures are hundreds of megabytes, and fetching them timed out.
+        git remote add origin "$URL"
         for n in 1 2 3 4 5; do
-          G fetch -q --depth 1 "$URL" ci-screenshots; git checkout -q -B ci-screenshots FETCH_HEAD
-          mkdir -p "$DIR"; cp "$GITHUB_WORKSPACE"/evidence/"$PLATFORM"-* "$DIR/"
-          git add "$DIR"; git commit -q -m "Evidence: $CHECK $PLATFORM (run $GITHUB_RUN_ID)"
-          if G push -q "$URL" ci-screenshots; then break; fi; sleep $((n * 3))
+          if G fetch -q --depth 1 --filter=blob:none origin ci-screenshots; then
+            git read-tree FETCH_HEAD
+            for f in "$GITHUB_WORKSPACE"/evidence/"$PLATFORM"-*; do git update-index --add --cacheinfo "100644,$(git hash-object -w "$f"),$DIR/$(basename "$f")"; done
+            C=$(git commit-tree "$(git write-tree --missing-ok)" -p FETCH_HEAD -m "Evidence: $CHECK $PLATFORM (run $GITHUB_RUN_ID)")
+            if G push -q origin "$C:refs/heads/ci-screenshots"; then echo "Kept in $DIR"; exit 0; fi
+          fi
+          sleep $((n * 3))
         done
+        echo "The evidence could not be kept."; exit 1
 on:
   push:
     branches:

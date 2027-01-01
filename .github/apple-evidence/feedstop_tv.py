@@ -24,18 +24,27 @@ for r in range(1, rounds + 1):
             old = t['UITargetAppPath']; t['UITargetAppPath'] = os.path.abspath(app)
             t['DependentProductPaths'] = [os.path.abspath(app) if p == old else p for p in t.get('DependentProductPaths', [])]
             for k in ('EnvironmentVariables', 'TestingEnvironmentVariables'): t.setdefault(k, {}).update(BO_OUT=out, BO_NAME=name, BO_CHANNEL=str(ch), BO_PRESSES='1', BO_LOOK=str(look + 15))
-        f = os.path.join(os.path.dirname(runs[0]), f'bo-{name}.xctestrun'); plistlib.dump(plan, open(f, 'wb')); t0 = time.time()
-        subprocess.run(['xcrun', 'simctl', 'uninstall', udid, bid], capture_output=True, timeout=120); ask('/ctl/reset')
-        def breaker():
-            f = f'{out}/{plat}-{name}-marks.txt'
-            while time.time() - t0 < 500:
-                if os.path.exists(f) and 'SAYS Playing Feed' in open(f).read(): time.sleep(12); ask(f'/ctl/stop?n={stop}&how={how}&s={secs}'); return
-                time.sleep(.5)
-        threading.Thread(target=breaker, daemon=True).start()
-        try: p = subprocess.run(['xcodebuild', 'test-without-building', '-xctestrun', f, '-destination', f'platform=tvOS Simulator,id={udid}', '-only-testing:AerioTVUITests/Blackout/testBlackout'], capture_output=True, text=True, timeout=600); tail = p.stdout[-2500:] + p.stderr[-1000:]
-        except subprocess.TimeoutExpired as e: tail = 'took too long ' + str((e.stdout or b'')[-2500:])
-        log = ask('/ctl/log'); read = lambda f: open(f).read() if os.path.exists(f) else ''
-        text, marks = read(f'{out}/{plat}-{name}.log'), read(f'{out}/{plat}-{name}-marks.txt')
+        # The test's remote can miss the menu. Then the feed was never stopped and the round says nothing about the app: it is done again, and not counted.
+        for again in range(3):
+            for x in glob.glob(f'{out}/{plat}-{name}[.-]*'): os.remove(x)
+            f = os.path.join(os.path.dirname(runs[0]), f'bo-{name}.xctestrun'); plistlib.dump(plan, open(f, 'wb')); t0 = time.time()
+            subprocess.run(['xcrun', 'simctl', 'uninstall', udid, bid], capture_output=True, timeout=120); ask('/ctl/reset')
+            this = object()
+            def breaker(mine=this):
+                f = f'{out}/{plat}-{name}-marks.txt'
+                while mine is this and time.time() - t0 < 500:
+                    if os.path.exists(f) and 'SAYS Playing Feed' in open(f).read():
+                        time.sleep(12)
+                        if mine is this: ask(f'/ctl/stop?n={stop}&how={how}&s={secs}')
+                        return
+                    time.sleep(.5)
+            threading.Thread(target=breaker, daemon=True).start()
+            try: p = subprocess.run(['xcodebuild', 'test-without-building', '-xctestrun', f, '-destination', f'platform=tvOS Simulator,id={udid}', '-only-testing:AerioTVUITests/Blackout/testBlackout'], capture_output=True, text=True, timeout=600); tail = p.stdout[-2500:] + p.stderr[-1000:]
+            except subprocess.TimeoutExpired as e: tail = 'took too long ' + str((e.stdout or b'')[-2500:])
+            log = ask('/ctl/log'); read = lambda f: open(f).read() if os.path.exists(f) else ''
+            text, marks = read(f'{out}/{plat}-{name}.log'), read(f'{out}/{plat}-{name}-marks.txt')
+            if again == 2 or any(x[1] == 'stopped' for x in log) or not ('NOT CHOSEN' in text or 'NOT OPENED' in text): break
+            say(f'{plat} {name}: not counted, the remote missed the menu; once more')
         for l in text.splitlines(): say(f'{plat} {name}: {l}')
         if 'DONE' not in text: say(f'{plat} {name}: NOT FINISHED'); say(tail)
         t1 = next((x[0] for x in log if x[1] == 'open'), t0); events = [(x[0], 'stream ' + (f'{x[2]} opened: feed {x[4]}, {x[5]}, asked for {x[6]}' if x[1] == 'open' else f'{x[2]} closed' if x[1] == 'closed' else ' '.join(map(str, x[1:])))) for x in log]
