@@ -1,0 +1,25 @@
+LOADED tabs there: true, channels 300
+TAB movies
+TAB tvshows
+TAB settings
+TAB back
+LIBRARY quiet: yes after 93 s
+GO
+BACK guide after 1718 ms, player left after 306 ms, longest without a frame 381 ms, on the channel: yes, library loading: no
+BUILT frames missed 1297 ms, worked=869 workedAll=994 ChannelListView=4 GuideChannelRow=42 GuideProgramCell=9 MainTabView=3 pub:nowPlaying=5
+BACK guide after 1494 ms, player left after 308 ms, longest without a frame 340 ms, on the channel: yes, library loading: no
+BUILT frames missed 1075 ms, worked=761 workedAll=902 ChannelListView=4 GuideChannelRow=36 GuideProgramCell=14 MainTabView=3 pub:nowPlaying=5
+BACK guide after 1998 ms, player left after 317 ms, longest without a frame 525 ms, on the channel: yes, library loading: no
+BUILT frames missed 1655 ms, worked=876 workedAll=1005 ChannelListView=4 GuideChannelRow=36 GuideProgramCell=9 MainTabView=3 pub:nowPlaying=5
+BACK guide after 2009 ms, player left after 318 ms, longest without a frame 568 ms, on the channel: yes, library loading: no
+BUILT frames missed 1599 ms, worked=842 workedAll=969 ChannelListView=4 GuideChannelRow=36 GuideProgramCell=9 MainTabView=3 pub:nowPlaying=5
+BACK guide after 1885 ms, player left after 318 ms, longest without a frame 944 ms, on the channel: yes, library loading: no
+BUILT frames missed 1534 ms, worked=869 workedAll=995 ChannelListView=4 GuideChannelRow=36 GuideProgramCell=9 MainTabView=3 pub:nowPlaying=5
+BACK guide after 1379 ms, player left after 321 ms, longest without a frame 353 ms, on the channel: yes, library loading: no
+BUILT frames missed 851 ms, worked=696 workedAll=828 ChannelListView=4 GuideChannelRow=36 GuideProgramCell=9 MainTabView=3 pub:nowPlaying=5
+BACK guide after 1434 ms, player left after 320 ms, longest without a frame 316 ms, on the channel: yes, library loading: no
+BUILT frames missed 905 ms, worked=724 workedAll=847 ChannelListView=4 GuideChannelRow=36 GuideProgramCell=14 MainTabView=3 pub:nowPlaying=5
+BACK guide after 1817 ms, player left after 316 ms, longest without a frame 464 ms, on the channel: yes, library loading: no
+BUILT frames missed 1453 ms, worked=874 workedAll=1019 ChannelListView=4 GuideChannelRow=36 GuideProgramCell=9 MainTabView=3 pub:nowPlaying=5
+BACK guide after 1867 ms, player left after 319 ms, longest without a frame 473 ms, on the channel: yes, library loading: no
+BUILT frames missed 1426 ms, worked=792 workedAll=940 ChannelListView=4 GuideChannelRow=36 GuideProgramCell=9 MainTabView=3 pub:nowPlaying=5
