@@ -1,4 +1,4 @@
-"""FORK-ONLY. Possible bug 38: a catch-up program on Apple TV, skipped to or resumed at a place the archive does not have.
+"""FORK-ONLY. Possible bug 38: a catch-up program on Apple TV, skipped to a place the archive does not have, or played on to it.
 catchup_skip.py tvOS <simulator id> <before.app> <after.app> <out dir> <rounds>. Before: the parent. After: the fix. The steps are in UITest.swift, the archive in skip_server.py."""
 import copy, glob, json, os, plistlib, subprocess, sys, time, urllib.request
 plat, udid, before, after, out, rounds = *sys.argv[1:6], int(sys.argv[6]); out = os.path.abspath(out)
@@ -50,9 +50,10 @@ def walk(name, app, part, later):
     text, asked, alive = once(name, app, part, later)
     if not alive and time.time() - T0 < 3000: say(f'{plat} {name}: the simulator stopped, once more'); text, asked, alive = once(name + '-again', app, part, later)
     return text, asked
-CASES = [('skip', '404', rounds), ('skip', 'empty', rounds), ('resume', '404', rounds), ('skip', '502', 1), ('skip', 'good', 1)]
+# Run 53168422500 did round 1 of everything in its two hours, with 502 and good. This is round 2 of the rest.
+CASES = [('skip', '404', rounds), ('skip', 'empty', rounds), ('nextpart', '404', rounds)]
 good = {}
-for r in range(1, rounds + 1):
+for r in range(2, rounds + 1):
     for part, later, times in CASES:
         if r > times: continue
         for build, app in (('parent', before), ('fix', after)):

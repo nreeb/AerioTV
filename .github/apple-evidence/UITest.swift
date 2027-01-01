@@ -48,7 +48,7 @@ final class Start: XCTestCase {
         say("SCREEN \(when): \(t.joined(separator: " | "))"); shot(when)
     }
 
-    /// A program that is over: skip ahead to what the first part did not hold, or leave and come back to it.
+    /// A program that is over: skip ahead to what the first part did not hold, or play on to the end of that part.
     func testStart() throws {
         app.launchArguments = ["-uiTestDispatcharr", "http://127.0.0.1:8099", "-whatsNew.permanentlyDisabled", "YES", "-dsyncUpgradeOfferDeclined", "YES",
                                "-hasCompletedOnboarding", "YES", "-defaultTab", "livetv"]
@@ -60,7 +60,7 @@ final class Start: XCTestCase {
         if part == "skip" { for _ in 0..<7 { press(.right, 0.4) } }
         else {
             for _ in 0..<2 { press(.right, 0.4) }
-            pause(20); screenSays("2-further-on"); leave(); press(.select, 0.1)
+            pause(26); screenSays("2-further-on")
         }
         say("ACTED"); pause(6); screenSays("3-after-6s"); pause(20); screenSays("4-after-26s"); pause(40); screenSays("5-after-66s")
         say("DONE"); app.terminate()
