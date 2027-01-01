@@ -679,8 +679,15 @@ final class TSHLSRemuxer: NSObject, @unchecked Sendable {
                 self.closeSegment(endPTS: start + self.targetSegmentSeconds)
             }
             self.playlistComplete = true
+            if !self.readySignaled {
+                DispatchQueue.main.async { [weak self] in self?.onCompletedEmpty?() }
+            }
         }
     }
+
+    /// Fires on the main queue when the ingest is complete and held too little
+    /// to play, so `onReady` never comes.
+    var onCompletedEmpty: (() -> Void)?
 
     /// Called by the tile when Dispatcharr confirmed change_stream on this
     /// ingest's channel. The connection is kept as is; this only arms the
@@ -8890,14 +8897,19 @@ struct AVPlayerMultiviewTile: View {
             // NOT playback death: finalize the playlist (ENDLIST) and
             // keep playing the downloaded window; the EOF handler
             // re-tunes when the playhead reaches its end. Only a death
-            // BEFORE anything played falls through to the error path.
-            if reason.contains("ingest failed"), progressStore.currentMs > 0 || readyLocalURL != nil {
+            // BEFORE this window played falls through to the error path.
+            if PlaybackFailure.catchupWindowPlaysOn(reason: reason, windowReady: readyLocalURL != nil) {
                 debugLog("[AVP-CU] ingest died (\(reason)); window finalized, playback continues title=\(channelName)")
                 mux?.markComplete()
                 return
             }
             debugLog("[AVP-CU] remux failed (\(reason)) title=\(channelName)")
             failOrFallback(reason)
+        }
+        mux.onCompletedEmpty = { [weak mux] in
+            guard let mux, remuxer === mux else { return }
+            debugLog("[AVP-CU] nothing to play at \(catchupBaseMs / 1000)s title=\(channelName)")
+            failOrFallback(PlaybackFailure.emptyArchive)
         }
         mux.onVideoParameters = { [weak mux] w, h, fps, tenBit in
             applyDisplayCriteria(width: w, height: h, fps: fps, is10Bit: tenBit,
