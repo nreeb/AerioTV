@@ -713,7 +713,7 @@ final class TSHLSRemuxer: NSObject, @unchecked Sendable {
     }
 
     /// Fires on the main queue when the ingest is complete and held too little
-    /// to play, so `onReady` never comes: an archive with nothing new yet.
+    /// to play, so `onReady` never comes.
     var onCompletedEmpty: (() -> Void)?
 
     /// Called by the tile when Dispatcharr confirmed change_stream on this
@@ -9247,8 +9247,8 @@ struct AVPlayerMultiviewTile: View {
             // NOT playback death: finalize the playlist (ENDLIST) and
             // keep playing the downloaded window; the EOF handler
             // re-tunes when the playhead reaches its end. Only a death
-            // BEFORE anything played falls through to the error path.
-            if reason.contains("ingest failed"), progressStore.currentMs > 0 || readyLocalURL != nil {
+            // BEFORE this window played falls through to the error path.
+            if PlaybackFailure.catchupWindowPlaysOn(reason: reason, windowReady: readyLocalURL != nil) {
                 debugLog("[AVP-CU] ingest died (\(reason)); window finalized, playback continues title=\(channelName)")
                 mux?.markComplete()
                 return
@@ -9257,9 +9257,10 @@ struct AVPlayerMultiviewTile: View {
             failOrFallback(reason)
         }
         mux.onCompletedEmpty = { [weak mux] in
-            // Only while a program is on: an empty part is waited for.
-            guard catchupWasOnAir, let mux, remuxer === mux else { return }
-            failOrFallback("nothing in this part of the archive")
+            // While a program is on, failOrFallback waits for the next part.
+            guard let mux, remuxer === mux else { return }
+            debugLog("[AVP-CU] nothing to play at \(catchupBaseMs / 1000)s title=\(channelName)")
+            failOrFallback(PlaybackFailure.emptyArchive)
         }
         mux.onVideoParameters = { [weak mux] w, h, fps, tenBit in
             applyDisplayCriteria(width: w, height: h, fps: fps, is10Bit: tenBit,
