@@ -1,0 +1,26 @@
+tvOS new-together-round1: beep minus flash [31, 31, 31, 31] ms; 4 flashes, 4 beeps; picture after 1.8 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-4.8, -4.8, -4.8, -4.8, -4.8] and after []
+tvOS new-together--200-round1: beep minus flash [-205, -205, -205, -205] ms; 4 flashes, 4 beeps; picture after 4.2 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-7.6, -7.6, -9.6, -9.6, -7.6] and after []
+tvOS new-together--3000-round1: beep minus flash [-3005, -3005, -3005, -3005] ms; 4 flashes, 4 beeps; picture after 6.3 s; picture stood [0.74] s; player items 1; channel opened 1 times; seconds behind live before [-7.0, -7.0, -7.0, -7.0, -7.0] and after []
+tvOS new-together-round2: beep minus flash [-4, -6, -6, -6] ms; 4 flashes, 4 beeps; picture after 0.4 s; picture stood [2.92] s; player items 1; channel opened 1 times; seconds behind live before [-4.6, -4.6, -4.6, -4.7, -4.7] and after []
+tvOS new-together--200-round2: beep minus flash [-204, -204, -204, -204] ms; 4 flashes, 4 beeps; picture after 4.3 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-5.7, -5.7, -5.7, -5.7, -5.7] and after []
+tvOS new-together--3000-round2: beep minus flash [-3004, -3004, -3004, -3004] ms; 4 flashes, 4 beeps; picture after 6.2 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-5.7, -5.7, -5.7, -5.7, -5.7] and after []
+tvOS new-together-round3: beep minus flash [-4, -4, -4, -4] ms; 4 flashes, 4 beeps; picture after 0.6 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-7.6, -7.6, -7.6, -7.6, -7.6] and after []
+tvOS new-together--200-round3: beep minus flash [-204, -205, -205, -205] ms; 4 flashes, 4 beeps; picture after 4.4 s; picture stood [2.4] s; player items 1; channel opened 1 times; seconds behind live before [-5.2, -5.2, -5.2, -5.2, -5.2] and after []
+tvOS new-together--3000-round3: beep minus flash [-3004, -3004, -3004, -3004] ms; 4 flashes, 4 beeps; picture after 6.2 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-5.6, -5.6, -5.6, -5.6, -5.6] and after []
+tvOS new-together-round4: beep minus flash [-4, -4, -4, -4] ms; 4 flashes, 4 beeps; picture after 0.6 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-7.5, -7.5, -7.5, -7.5, -7.5] and after []
+tvOS new-together--200-round4: beep minus flash [-205, -205, -205, -205] ms; 4 flashes, 4 beeps; picture after 4.4 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-7.6, -7.6, -7.6, -7.6, -7.6] and after []
+tvOS new-together--3000-round4: beep minus flash [-3005, -3005, -3006, -3006] ms; 4 flashes, 4 beeps; picture after 6.3 s; picture stood [0.67] s; player items 1; channel opened 1 times; seconds behind live before [-7.0, -7.0, -7.0, -7.0, -7.0] and after []
+tvOS new-together-round5: beep minus flash [-5, -5, -5, -5] ms; 4 flashes, 4 beeps; picture after 0.3 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-7.6, -7.6, -7.6, -7.6, -7.6] and after []
+tvOS new-together--200-round5: beep minus flash [-204, -204, -204, -204] ms; 4 flashes, 4 beeps; picture after 4.3 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-7.7, -7.7, -7.7, -7.7, -7.7] and after []
+tvOS new-together--3000-round5: beep minus flash [-3678, -3005, -3005, -3005] ms; 4 flashes, 4 beeps; picture after 6.2 s; picture stood [0.72] s; player items 1; channel opened 1 times; seconds behind live before [-7.0, -7.0, -7.0, -7.0, -7.0] and after []
+tvOS new-together-round6: beep minus flash [-4, -6, -6, -6] ms; 4 flashes, 4 beeps; picture after 0.3 s; picture stood [2.99] s; player items 1; channel opened 1 times; seconds behind live before [-4.7, -4.7, -4.7, -4.7, -4.7] and after []
+tvOS new-together--200-round6: beep minus flash [-204, -204, -204, -204] ms; 4 flashes, 4 beeps; picture after 4.4 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-5.5, -5.5, -5.5, -5.5, -5.6] and after []
+tvOS new-together--3000-round6: beep minus flash [-3004, -3004, -3004, -3004] ms; 4 flashes, 4 beeps; picture after 6.3 s; picture stood [] s; player items 1; channel opened 1 times; seconds behind live before [-5.6, -5.6, -5.6, -5.6, -5.6] and after []
+tvOS channel 1 at 0 ms: beep -4 ms after the flash, from -6 to 31: the delay of the recording. Below it is taken off.
+tvOS a channel in sync, set to -200 ms: sound -200 ms from the picture (-201 to -200, 24 of 24 within 80 ms), should be -200: yes
+tvOS a channel in sync, set to -3000 ms: sound -3000 ms from the picture (-3674 to -3000, 23 of 24 within 80 ms), should be -3000: NO
+tvOS every channel opened once, also while the sound was moved: True
+tvOS new-together: picture after [1.8, 0.4, 0.6, 0.6, 0.3, 0.3] s, stood still longer than 1 s: [[], [2.92], [], [], [], [2.99]]
+tvOS new-together--200: picture after [4.2, 4.3, 4.4, 4.4, 4.3, 4.4] s, stood still longer than 1 s: [[], [], [2.4], [], [], []]
+tvOS new-together--3000: picture after [6.3, 6.2, 6.2, 6.3, 6.2, 6.3] s, stood still longer than 1 s: [[], [], [], [], [], []]
+NOT ALL AS WANTED
