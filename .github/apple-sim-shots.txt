@@ -1,0 +1,5 @@
+appearance      | -settingsPage appearance
+guide-automatic | -defaultTab livetv -defaultLiveTVView guide
+guide-winnipeg  | -defaultTab livetv -defaultLiveTVView guide -appTimeZone America/Winnipeg
+guide-honolulu  | -defaultTab livetv -defaultLiveTVView guide -appTimeZone Pacific/Honolulu
+list-winnipeg   | -defaultTab livetv -defaultLiveTVView list -appTimeZone America/Winnipeg | ios
