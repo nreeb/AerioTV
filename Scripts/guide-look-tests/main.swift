@@ -63,6 +63,34 @@ do {
     check(GuideNowLine.x(now: start, cellStart: start, pointsPerSecond: 0, cellWidth: 240) == nil,
           "no scale: no line")
     check(GuideNowLine.width == 2, "a 2 point rule")
+
+    // The line in the rows and the line in the cell, as the Apple TV guide
+    // adds them up: 600 points an hour, a grid that starts a day back, laid
+    // out at 7:26:24, a program from 5:30 on.
+    let tv: CGFloat = 600.0 / 3600.0
+    let laidOut = start.addingTimeInterval(19 * 3600 + 26 * 60 + 24)
+    let gridStart = laidOut.addingTimeInterval(-86_400)
+    let program = start.addingTimeInterval(17 * 3600 + 30 * 60)
+    let cellX = GuideNowLine.gridX(at: program, gridStart: gridStart, pointsPerSecond: tv)
+    check(abs(GuideNowLine.gridX(at: laidOut, gridStart: gridStart, pointsPerSecond: tv) - 14_400) < 0.001,
+          "the grid's start to the moment it was laid out: 24 hours")
+    for minute in 0..<30 {
+        let now = start.addingTimeInterval(19 * 3600 + Double(27 + minute) * 60)
+        let inRow = GuideNowLine.gridX(at: now, gridStart: gridStart, pointsPerSecond: tv)
+        let inCell = GuideNowLine.x(now: now, cellStart: program, pointsPerSecond: tv, cellWidth: 3000)
+        check(abs(inRow - (cellX + (inCell ?? -1))) < 0.001,
+              "one line in row and cell, \(minute) minutes after the first tick")
+    }
+    // What was wrong: an edge worked out again at the tick is 36 s further on.
+    let first = start.addingTimeInterval(19 * 3600 + 27 * 60)
+    let moved = GuideNowLine.gridX(at: first, gridStart: first.addingTimeInterval(-86_400), pointsPerSecond: tv)
+    let kept = GuideNowLine.gridX(at: first, gridStart: gridStart, pointsPerSecond: tv)
+    check(abs(kept - moved - 6) < 0.001, "an edge that moves with the clock: 6 points off, as in the screenshot")
+
+    check(!GuideNowLine.gridIsStale(drawnStart: gridStart, currentStart: gridStart.addingTimeInterval(59)),
+          "laid out under a minute ago: left alone")
+    check(GuideNowLine.gridIsStale(drawnStart: gridStart, currentStart: gridStart.addingTimeInterval(60)),
+          "laid out a minute ago: laid out again")
 }
 
 // MARK: - FocusedSliver: the label tile of a focused narrow cell

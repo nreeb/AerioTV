@@ -25,6 +25,21 @@ enum GuideNowLine {
         guard x >= 0, x < cellWidth else { return nil }
         return x
     }
+
+    /// An instant's x from the grid's left edge. `gridStart` must be the edge
+    /// the cells on screen were laid out from, never one worked out again
+    /// from the clock: that one moves on with every minute while the cells
+    /// stay, so the line in the rows parted from the line in the cells by
+    /// 10 points a minute on Apple TV (2027-01-02).
+    static func gridX(at date: Date, gridStart: Date, pointsPerSecond: CGFloat) -> CGFloat {
+        CGFloat(date.timeIntervalSince(gridStart)) * pointsPerSecond
+    }
+
+    /// True when the grid was laid out a minute or more ago, so a scroll or a
+    /// return to now should lay it out again from the current time.
+    static func gridIsStale(drawnStart: Date, currentStart: Date) -> Bool {
+        currentStart.timeIntervalSince(drawnStart) >= 60
+    }
 }
 
 /// What the guide draws for a focused program cell that is too narrow to
