@@ -1698,6 +1698,8 @@ struct DVRView: View {
 /// Full-bleed hero, same construction as MoviesHero (art clipped to the
 /// rounded shape, alpha-mask fades, copy over it, capsule actions).
 struct DVRHero<Menu: View>: View {
+    /// Re-render when the Time Zone setting changes.
+    @AppStorage(AppTimeZone.defaultsKey) private var timeZoneChoice = AppTimeZone.automatic
     /// Re-renders on a live theme change (sync apply, profile switch); the Color tokens read ThemeManager.shared directly.
     @ObservedObject private var themeLive = ThemeManager.shared
     /// Settings > Appearance > Text Size: the hero keeps its fixed height
@@ -2012,6 +2014,8 @@ extension View {
 /// when neither exists), REC badge, progress bar, title and meta below,
 /// like the Movies grid (Logan 2026-09-05).
 struct DVRPosterCard: View {
+    /// Re-render when the Time Zone setting changes.
+    @AppStorage(AppTimeZone.defaultsKey) private var timeZoneChoice = AppTimeZone.automatic
     /// Re-renders on a live theme change (sync apply, profile switch); the Color tokens read ThemeManager.shared directly.
     @ObservedObject private var themeLive = ThemeManager.shared
     @Environment(\.aerioTextScale) private var textScale
@@ -2121,6 +2125,8 @@ struct DVRPosterCard: View {
 
 /// duration bottom-right, progress bar, centred title and meta below.
 struct DVRRecordingCard: View {
+    /// Re-render when the Time Zone setting changes.
+    @AppStorage(AppTimeZone.defaultsKey) private var timeZoneChoice = AppTimeZone.automatic
     /// Re-renders on a live theme change (sync apply, profile switch); the Color tokens read ThemeManager.shared directly.
     @ObservedObject private var themeLive = ThemeManager.shared
     let recording: Recording
@@ -2346,11 +2352,13 @@ enum DVRFormat {
 
     /// "Today", "Tomorrow", "Yesterday", else "Sep 5".
     static func day(_ date: Date) -> String {
-        let cal = Calendar.current
+        let cal = AppTimeZone.calendar
         if cal.isDateInToday(date) { return "Today" }
         if cal.isDateInTomorrow(date) { return "Tomorrow" }
         if cal.isDateInYesterday(date) { return "Yesterday" }
         let f = cal.isDate(date, equalTo: Date(), toGranularity: .year) ? dayFormatter : dayYearFormatter
+        // Kept from card to card, so set each time: the setting can change.
+        if f.timeZone != cal.timeZone { f.timeZone = cal.timeZone }
         return f.string(from: date)
     }
 

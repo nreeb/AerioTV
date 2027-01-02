@@ -31,7 +31,7 @@ enum EventTimeParser {
     ]
 
     /// Event start parsed from `name`, or nil. `now` resolves a missing year.
-    static func parse(_ name: String, now: Date = Date(), zone: TimeZone = .current) -> Date? {
+    static func parse(_ name: String, now: Date = Date(), zone: TimeZone = AppTimeZone.current) -> Date? {
         let ns = name as NSString
         let range = NSRange(location: 0, length: ns.length)
         func g(_ m: NSTextCheckingResult, _ i: Int) -> String? {
@@ -87,22 +87,35 @@ enum EventTimeParser {
     /// render across thousands of Xtream event rows ballooned the process
     /// (Apple TV, 2026-09-03: +10 MB per row until jetsam).
     private static let cacheLock = NSLock()
+    /// The zone both caches were filled in; a change empties them.
+    nonisolated(unsafe) private static var cacheZone = ""
     nonisolated(unsafe) private static var startCache: [String: Date?] = [:]
     nonisolated(unsafe) private static var labelCache: [String: String] = [:]
-    private static let labelFormatter: DateFormatter = {
+    nonisolated(unsafe) private static var labelFormatter = DateFormatter()
+
+    /// Call with `cacheLock` held, before reading a cache.
+    private static func useZone(_ zone: TimeZone) {
+        guard cacheZone != zone.identifier else { return }
+        cacheZone = zone.identifier
+        startCache.removeAll(keepingCapacity: true)
+        labelCache.removeAll(keepingCapacity: true)
         let f = DateFormatter()
         f.locale = .current
+        f.timeZone = zone
         f.setLocalizedDateFormatFromTemplate("EEE jmm")
-        return f
-    }()
+        labelFormatter = f
+    }
 
     /// Cached `parse` for hot paths (guide rows).
     static func cachedStart(for name: String, now: Date = Date()) -> Date? {
+        let zone = AppTimeZone.current
         cacheLock.lock()
+        useZone(zone)
         if let hit = startCache[name] { cacheLock.unlock(); return hit }
         cacheLock.unlock()
-        let d = parse(name, now: now)
+        let d = parse(name, now: now, zone: zone)
         cacheLock.lock()
+        useZone(zone)
         if startCache.count > 20_000 { startCache.removeAll(keepingCapacity: true) }
         startCache[name] = d
         cacheLock.unlock()
@@ -113,11 +126,15 @@ enum EventTimeParser {
     static func startLabel(for name: String, now: Date = Date()) -> String? {
         guard let start = cachedStart(for: name, now: now) else { return nil }
         let key = name + (start < now ? "|p" : "|f")
+        let zone = AppTimeZone.current
         cacheLock.lock()
+        useZone(zone)
         if let hit = labelCache[key] { cacheLock.unlock(); return hit }
+        let labelFormatter = labelFormatter
         cacheLock.unlock()
         let text = (start < now ? "Started " : "Starts ") + labelFormatter.string(from: start)
         cacheLock.lock()
+        useZone(zone)
         if labelCache.count > 20_000 { labelCache.removeAll(keepingCapacity: true) }
         labelCache[key] = text
         cacheLock.unlock()

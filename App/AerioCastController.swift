@@ -6554,7 +6554,7 @@ struct KeptLiveCard: View {
                             .scaledFont(.subheadline.weight(.bold))
                             .foregroundStyle(.white)
                             .lineLimit(1)
-                        Text("Kept live since \(ch.since.formatted(date: .omitted, time: .shortened))")
+                        Text("Kept live since \(ClockFormat.short().string(from: ch.since))")
                             .scaledFont(.caption)
                             .foregroundStyle(Color.contrastText(ThemeManager.shared.accent))
                             .lineLimit(1)

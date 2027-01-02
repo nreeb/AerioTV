@@ -41,6 +41,7 @@ Run `zsh Scripts/<name>/run.sh`. Read the last lines: most must end with ALL TES
 | `Shared/MovedReminders.swift` | reminder-tests |
 | `Shared/GuideLaunchBatches.swift` | guide-batch-tests |
 | `Shared/ClockFormat.swift`, `Shared/GuideLook.swift` | guide-look-tests |
+| `Shared/AppTimeZone.swift`, `Shared/EventTimeParser.swift` | time-zone-tests |
 | `Shared/PlaylistErrorCopy.swift` | playlist-error-tests |
 | `Shared/StandardFiller.swift`, `Shared/CatchupHistoryLimit.swift`, `Shared/GuideStorage.swift` | filler-tests, history-tests, storage-tests |
 | `Shared/LiveSearchMatcher.swift` | search-tests |

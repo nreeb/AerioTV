@@ -250,6 +250,9 @@ struct AppearanceSettingsView: View {
                                      })
             }
 
+            tvAppearanceSection("Time Zone") {
+                TimeZoneSettingRow()
+            }
         }
     }
 
@@ -596,6 +599,12 @@ struct AppearanceSettingsView: View {
                 // Glass Effect above.
                 .listSectionSeparator(.hidden)
 
+                // MARK: Time Zone
+                Section {
+                    TimeZoneSettingRow()
+                        .listRowBackground(Color.cardBackground)
+                }
+                .listSectionSeparator(.hidden)
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)

@@ -80,9 +80,9 @@ struct RecordingFacts: Equatable {
     }
     var rows: [(String, String)] {
         var out: [(String, String)] = []
-        let df = DateFormatter(); df.dateStyle = .medium; df.timeStyle = .none
+        let df = AppTimeZone.formatter(); df.dateStyle = .medium; df.timeStyle = .none
         out.append(("Recorded", df.string(from: recordedOn)))
-        let tf = DateFormatter(); tf.dateStyle = .none; tf.timeStyle = .short
+        let tf = AppTimeZone.formatter(); tf.dateStyle = .none; tf.timeStyle = .short
         out.append(("Window", "\(tf.string(from: windowStart)) to \(tf.string(from: windowEnd))"))
         if let qualityLabel { out.append(("Quality", qualityLabel)) }
         if let audioLabel { out.append(("Audio", audioLabel)) }
@@ -317,12 +317,12 @@ struct ProgramInfoView: View {
     // row. 12-hour on iOS (user locale), short style on tvOS.
     private static var timeFormatter: DateFormatter { ClockFormat.short() }
 
-    private static let dateFormatter: DateFormatter = {
-        let f = DateFormatter()
+    private static var dateFormatter: DateFormatter {
+        let f = AppTimeZone.formatter()
         f.timeStyle = .none
         f.dateStyle = .medium
         return f
-    }()
+    }
 
     /// Duration label, "45 min", "1 h 30 min", "2 h". Duration of 0
     /// or negative (malformed EPG) falls back to "-".

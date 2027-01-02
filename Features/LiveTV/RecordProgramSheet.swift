@@ -722,7 +722,7 @@ struct RecordProgramSheet: View {
     private var recordingWindowSummary: String {
         let start = isLive ? Date() : scheduledStart.addingTimeInterval(TimeInterval(-preRoll * 60))
         let end = scheduledEnd.addingTimeInterval(TimeInterval(postRoll * 60))
-        let f = DateFormatter(); f.timeStyle = .short; f.dateStyle = .none
+        let f = AppTimeZone.formatter(); f.timeStyle = .short; f.dateStyle = .none
         let minutes = max(1, Int(end.timeIntervalSince(start) / 60))
         let length = minutes >= 60 ? "\(minutes / 60) h \(minutes % 60) min" : "\(minutes) min"
         return "Records \(f.string(from: start)) to \(f.string(from: end)) · \(length)"
