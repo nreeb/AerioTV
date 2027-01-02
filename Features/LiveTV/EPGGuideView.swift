@@ -5352,7 +5352,8 @@ final class GuideGridSignal: ObservableObject {
 
     /// Grid window registered by EPGGuideView (plain storage, never
     /// published). Nil until the guide has rendered once; then every change
-    /// counts.
+    /// counts. Also the left edge everything in the grid is drawn from
+    /// (`EPGGuideView.drawnWindow`).
     private(set) var window: (start: Date, end: Date)?
     /// Programs this far before the window start still count (the grid
     /// draws a cell that started before its left edge).
@@ -6147,10 +6148,30 @@ struct EPGGuideView: View {
 
     private func snapToNow() {
         jumpTarget = nil
+        redrawGridIfStale()
         withAnimation(.easeInOut(duration: 0.35)) { horizontalOffset = nowAnchorOffset() }
     }
     private var windowStart: Date { Date().addingTimeInterval(-hoursBack * 3600) }
     private var windowEnd: Date { Date().addingTimeInterval(hoursForward * 3600) }
+    /// The window the grid on screen was last laid out from. Cells, time
+    /// header and now line all draw from this one: `windowStart` follows the
+    /// clock, so a part that redraws alone (a minute tick, a half-hour scroll
+    /// step) would place itself against another left edge than its neighbors.
+    private var drawnWindow: (start: Date, end: Date) {
+        gridSignal.window ?? (windowStart, windowEnd)
+    }
+    /// Where an instant sits in the grid on screen.
+    private func drawnX(for date: Date) -> CGFloat {
+        GuideNowLine.gridX(at: date, gridStart: drawnWindow.start, pointsPerSecond: pixelsPerHour / 3600)
+    }
+    /// Written only to lay the grid out again (`redrawGridIfStale`).
+    @State private var gridPass = 0
+    /// One grid pass when the grid was laid out a minute or more ago. Called
+    /// on a half-hour scroll step and on a return to now, never per frame.
+    private func redrawGridIfStale() {
+        guard GuideNowLine.gridIsStale(drawnStart: drawnWindow.start, currentStart: windowStart) else { return }
+        gridPass &+= 1
+    }
     private var totalDuration: TimeInterval { (hoursBack + hoursForward) * 3600 }
 
     // Layout constants
@@ -6232,6 +6253,8 @@ struct EPGGuideView: View {
     var body: some View {
         // Register the grid window with the signal (plain storage, no
         // publish) so off-window writes do not re-render the grid.
+        // The grid below draws from this window until the next pass.
+        let _ = gridPass
         let _ = gridSignal.noteWindow(start: windowStart, end: windowEnd)
         bodyContent
             // Input-to-frame + render-load probe runs only while the guide is
@@ -6527,7 +6550,8 @@ struct EPGGuideView: View {
                     // it fills the gaps between rows; each row draws it again
                     // under its cells (programRow) and the cell it crosses
                     // draws it over its fill and under its text
-                    // (GuideNowLine). All three tick on the minute.
+                    // (GuideNowLine). All three tick on the minute and measure
+                    // from the same left edge (drawnWindow).
                     .background(alignment: .topLeading) {
                         // The layer spans the whole stack, which on iPad
                         // includes the bottom-pill clearance spacer: with a
@@ -6634,6 +6658,10 @@ struct EPGGuideView: View {
                 // scroll: pull an offset past the new end back in, unanimated.
                 if horizontalOffset < maxHorizontalOffset { horizontalOffset = maxHorizontalOffset }
             }
+            // A scroll brings a grid that has stood still back in step with the clock.
+            .background(GuideHSliceReader(scroll: hScroll) { sliceOffset in
+                Color.clear.onChange(of: sliceOffset) { _, _ in redrawGridIfStale() }
+            })
             // Jump-to-day (Logan 2026-09-06): scrolling back until the now
             // line is on screen ends the jump on its own; the clock returns
             // to the live time and the grid width settles back.
@@ -8282,6 +8310,7 @@ struct EPGGuideView: View {
     /// initial offset went stale as the guide view outlived its build time
     /// (the "opens two hours in the past" launches).
     private func reAnchorTimelineToNow(animated: Bool = true) {
+        redrawGridIfStale()
         let target = nowAnchorOffset()
         if animated {
             withAnimation(.easeOut(duration: 0.3)) { horizontalOffset = target }
@@ -8625,7 +8654,7 @@ struct EPGGuideView: View {
             GuideHSliceReader(scroll: hScroll) { sliceOffset in
             let range = visibleTimeRange(sliceOffset: sliceOffset)
             ForEach(hourMarkers(from: range.start, to: range.end), id: \.self) { date in
-                let offset = xOffset(for: date)
+                let offset = drawnX(for: date)
                 // Broadcast reads in hour blocks: hour labels bold and bright,
                 // half-hour labels smaller and dimmer. Classic: one weight.
                 let tier = GuideTimeLabelTier(broadcast: guideIsBroadcast, date: date)
@@ -8705,7 +8734,7 @@ struct EPGGuideView: View {
                     .fill(Color.statusLive)
                     .frame(width: GuideNowLine.width)
                     .frame(maxHeight: .infinity)
-                    .offset(x: xOffset(for: context.date))
+                    .offset(x: drawnX(for: context.date))
             }
             .allowsHitTesting(false)
 
@@ -8718,7 +8747,7 @@ struct EPGGuideView: View {
             // plus 30-min padding on each side for smooth scrolling.
             let visibleFraction = -sliceOffset / totalGridWidth
             let visibleWidthFraction = (visibleProgramWidth + hScroll.stepWidth) / totalGridWidth
-            let visibleTimeStart = windowStart.addingTimeInterval(Double(visibleFraction) * totalDuration)
+            let visibleTimeStart = drawnWindow.start.addingTimeInterval(Double(visibleFraction) * totalDuration)
             let visibleTimeEnd = visibleTimeStart.addingTimeInterval(Double(visibleWidthFraction) * totalDuration)
             let pad: TimeInterval = 1800 // 30 minutes
             // Hour-aligned slice bounds (iPad drag lag, Logan 2026-10-07): with
@@ -8834,10 +8863,10 @@ struct EPGGuideView: View {
         var out: [GuideCanvasSlot] = []
         out.reserveCapacity(progs.count)
         for (i, prog) in progs.enumerated() {
-            let clampedStart = max(prog.start, windowStart)
-            var maxEnd = min(prog.end, windowEnd)
-            if i + 1 < progs.count { maxEnd = min(maxEnd, max(progs[i + 1].start, windowStart)) }
-            let x = xOffset(for: clampedStart)
+            let clampedStart = max(prog.start, drawnWindow.start)
+            var maxEnd = min(prog.end, drawnWindow.end)
+            if i + 1 < progs.count { maxEnd = min(maxEnd, max(progs[i + 1].start, drawnWindow.start)) }
+            let x = drawnX(for: clampedStart)
             let rawWidth = CGFloat(maxEnd.timeIntervalSince(clampedStart) / totalDuration) * totalGridWidth
             out.append(GuideCanvasSlot(prog: prog, x: x, width: max(20, rawWidth - cellGap),
                                        start: clampedStart, pointsPerSecond: pixelsPerHour / 3600))
@@ -8849,17 +8878,17 @@ struct EPGGuideView: View {
     // MARK: - Program Cell
     private func programCell(_ prog: GuideProgram, channelItem: ChannelDisplayItem, nextProgramStart: Date? = nil,
                              previous: GuideProgram? = nil) -> some View {
-        let clampedStart = max(prog.start, windowStart)
-        let clampedEnd   = min(prog.end, windowEnd)
+        let clampedStart = max(prog.start, drawnWindow.start)
+        let clampedEnd   = min(prog.end, drawnWindow.end)
         // Clamp end to the next program's start to prevent overlap
         let maxEnd: Date = {
             if let next = nextProgramStart {
-                let clampedNext = max(next, windowStart)
+                let clampedNext = max(next, drawnWindow.start)
                 return min(clampedEnd, clampedNext)
             }
             return clampedEnd
         }()
-        let x = xOffset(for: clampedStart)
+        let x = drawnX(for: clampedStart)
         let rawWidth = CGFloat(maxEnd.timeIntervalSince(clampedStart) / totalDuration) * totalGridWidth
         let width = max(20, rawWidth - cellGap)
 
@@ -8882,10 +8911,10 @@ struct EPGGuideView: View {
         let isLive = prog.start <= now && prog.end > now
         let previousLive: (x: CGFloat, width: CGFloat)? = previous.flatMap { p in
             guard p.start <= now, p.end > now else { return nil }
-            let pStart = max(p.start, windowStart)
-            let pEnd = min(min(p.end, windowEnd), max(prog.start, windowStart))
+            let pStart = max(p.start, drawnWindow.start)
+            let pEnd = min(min(p.end, drawnWindow.end), max(prog.start, drawnWindow.start))
             let pWidth = max(20, CGFloat(pEnd.timeIntervalSince(pStart) / totalDuration) * totalGridWidth - cellGap)
-            return (xOffset(for: pStart), pWidth)
+            return (drawnX(for: pStart), pWidth)
         }
         return GuideCellPinReader(scroll: hScroll, cellX: x, cellWidth: width, isLive: isLive,
                                   previousLive: previousLive,
@@ -8946,7 +8975,7 @@ struct EPGGuideView: View {
 
     // MARK: - Time Indicator Line
     private func timeIndicatorLine(screenWidth: CGFloat, now: Date = Date(), offset: CGFloat) -> some View {
-        let x = xOffset(for: now)
+        let x = drawnX(for: now)
         let screenX = channelColumnWidth + offset + x
         // Only show if it's within the visible program area
         let visible = screenX >= channelColumnWidth && screenX <= screenWidth
@@ -9121,7 +9150,7 @@ struct EPGGuideView: View {
     /// keys only once a matching, loaded channel exists, so an early
     /// call (channels not yet present) leaves the target for a later
     /// retry via `.task(id: channels.count)`. The horizontal position
-    /// uses the same `xOffset(for:)` date→pixel map the now-line uses,
+    /// uses the `xOffset(for:)` date→pixel map the scroll targets use,
     /// biased a little right of the channel column.
     /// GH #71: number-entry target. Rides the same stash + notification
     /// path the EPG-search jump uses (`consumePendingGuideJump` owns the
@@ -9293,7 +9322,7 @@ struct EPGGuideView: View {
     private func visibleTimeRange(sliceOffset: CGFloat) -> (start: Date, end: Date) {
         let visibleFraction = -sliceOffset / totalGridWidth
         let visibleWidthFraction = (visibleProgramWidth + hScroll.stepWidth) / totalGridWidth
-        let visibleTimeStart = windowStart.addingTimeInterval(Double(visibleFraction) * totalDuration)
+        let visibleTimeStart = drawnWindow.start.addingTimeInterval(Double(visibleFraction) * totalDuration)
         let visibleTimeEnd = visibleTimeStart.addingTimeInterval(Double(visibleWidthFraction) * totalDuration)
         let pad: TimeInterval = 1800 // 30 minutes
         return (visibleTimeStart.addingTimeInterval(-pad), visibleTimeEnd.addingTimeInterval(pad))
@@ -9302,8 +9331,8 @@ struct EPGGuideView: View {
     private func hourMarkers(from: Date, to: Date) -> [Date] {
         var markers: [Date] = []
         let cal = AppTimeZone.calendar
-        let lower = max(windowStart, from.addingTimeInterval(-1800))
-        let upper = min(windowEnd, to)
+        let lower = max(drawnWindow.start, from.addingTimeInterval(-1800))
+        let upper = min(drawnWindow.end, to)
         var comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: lower)
         let m = comps.minute ?? 0
         if m < 30 {

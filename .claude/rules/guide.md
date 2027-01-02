@@ -34,6 +34,8 @@ paths:
 - The now line never crosses text. It is drawn behind the rows, in each row under its cells, and in the cell
   it crosses over the fill and under the text (`GuideNowLine`): the tvOS cell and the iOS canvas row each
   have their own code for the last one.
+- Everything in the grid is placed from `drawnWindow`, the window of the last grid pass. `windowStart` follows the
+  clock: only work out scroll targets with it. Drawn from it, the now line split in two after a minute tick.
 - A program flag is one chip everywhere: radius and padding come from `EpgBadgeStyle`, for `EPGFlagBadge` and
   for the chips `GuideCanvasRenderer` draws.
 - tvOS: a cell under the text floor draws through an overlay, so the frame the focus engine sees stays as it
