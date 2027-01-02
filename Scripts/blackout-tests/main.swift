@@ -43,6 +43,38 @@ check(walks(fresh, [still, still, moving] + times(3, still)) == [6], "motion sta
 check(walks(waiting(found: true), times(10, still)) == [9], "after switching it waits a minute")
 check(walks(waiting(found: false), times(64, still)) == [63], "with nothing better it looks again after ten minutes")
 
+// A picked feed that stops: what is asked for, by second.
+func second(_ s: Int) -> Date { zero.addingTimeInterval(Double(s)) }
+func stops(_ w: inout PinnedFeedWatch, _ from: Int, _ to: Int, playing: Bool = false, failed: Bool = false) -> [Int: PinnedFeedWatch.Action] {
+    var out: [Int: PinnedFeedWatch.Action] = [:]
+    for s in from...to {
+        let a = w.observe(playing: playing, failed: failed, now: second(s))
+        if a != .none { out[s] = a }
+    }
+    return out
+}
+@MainActor func pinnedTests() {
+    var w = PinnedFeedWatch()
+    check(stops(&w, 0, 600, playing: true).isEmpty, "a playing feed is left alone")
+    w = PinnedFeedWatch()
+    check(stops(&w, 0, 15).isEmpty && stops(&w, 16, 20, playing: true).isEmpty && stops(&w, 21, 36).isEmpty, "a short stall is left alone")
+    w = PinnedFeedWatch()
+    check(stops(&w, 0, 60) == [20: .tryOthers, 60: .backToChannel], "a long stall looks at the others and then gives up")
+    w = PinnedFeedWatch()
+    check(stops(&w, 0, 59, failed: true) == [0: .tryOthers], "a failed feed looks at once")
+    w = PinnedFeedWatch()
+    check(stops(&w, 0, 25) == [20: .tryOthers] && stops(&w, 26, 60, playing: true).isEmpty && stops(&w, 61, 90).isEmpty, "a shaky feed is not left every minute")
+    w = PinnedFeedWatch()
+    _ = stops(&w, 0, 20); w.restart()
+    check(stops(&w, 70, 130) == [130: .backToChannel], "the minute starts again after a look")
+    w = PinnedFeedWatch()
+    _ = stops(&w, 0, 3)
+    check(!w.standsStill(second(2)) && w.standsStill(second(3)), "a stopped picture is known as one")
+    _ = stops(&w, 4, 4, playing: true)
+    check(!w.standsStill(second(60)), "a playing picture is not")
+}
+pinnedTests()
+
 // URL.
 check(BlackoutFeedURL.forHash("http://h:9191/proxy/ts/stream/abc?output_format=mpegts", "f00")
       == "http://h:9191/proxy/ts/stream/f00?output_format=mpegts", "hash url")
@@ -92,6 +124,7 @@ let feeds = (1...3).map { BlackoutFeed(id: $0, name: "F\($0)", hash: "h\($0)") }
     check(await walk(from: 2) == .found(feeds[0], skipped: [feeds[1], feeds[2]]) && fake.played == [3, 1], "wraps around")
     start([3: moving], dead: [2])
     check(await walk(from: 1) == .found(feeds[2], skipped: [feeds[0], feeds[1]]), "a feed that will not play is skipped")
+    check(!t.isBlackedOut("c", 2), "not playing now is no blackout")
 
     start([1: moving])
     check(await walk(from: nil) == .found(feeds[0], skipped: [feeds[1], feeds[2]]) && fake.played == [2, 3, 1],
@@ -108,7 +141,7 @@ let feeds = (1...3).map { BlackoutFeed(id: $0, name: "F\($0)", hash: "h\($0)") }
     check(await walk(from: 1, motion: true) == .noneMoving && t.isBlackedOut("c", 3) && !t.isBlackedOut("c", 1), "it says when nothing moves")
 
     start([:], dead: [2])
-    check(await walk(from: 1) == .allBlackedOut(skipped: feeds), "all blacked out")
+    check(await walk(from: 1) == .allBlackedOut(skipped: feeds, notPlaying: [feeds[1]]), "all blacked out")
     fake.played = []
     _ = await walk(from: 1)
     check(fake.played == [2, 3], "a second press looks again")

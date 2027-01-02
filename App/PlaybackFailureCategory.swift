@@ -59,6 +59,18 @@ struct PlaybackFailureText: Equatable, Sendable {
 
 enum PlaybackFailure {
 
+    // MARK: - Catch-up windows
+
+    /// The reason for an archive that answered and sent nothing to play.
+    static let emptyArchive = "archive unavailable (nothing to play)"
+
+    /// Whether a catch-up window plays on after its download failed: only when
+    /// this window had something to play. The position says nothing about that.
+    /// A skip or a resume sets it to the target before the first byte.
+    static func catchupWindowPlaysOn(reason: String, windowReady: Bool) -> Bool {
+        windowReady && reason.contains("ingest failed")
+    }
+
     // MARK: - Classification
 
     /// Classifies an internal failure reason (TSHLSRemuxer / tile reason
