@@ -1,0 +1,2 @@
+guide-classic | -defaultTab livetv -defaultLiveTVView guide -guide.style classic
+guide-broadcast | -defaultTab livetv -defaultLiveTVView guide -guide.style broadcast
